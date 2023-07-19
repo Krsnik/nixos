@@ -34,5 +34,5 @@ with pkgs; [
   # Misc
   nerdfonts # Font with glyphs for status bar
 
-  zigpkgs.master; # latest nightly release of zig
+  zigpkgs.master # latest nightly release of zig
 ]
