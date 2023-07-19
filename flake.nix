@@ -46,7 +46,7 @@
           {
 	    nixpkgs.overlays = [
               hyprland.overlays.default # Adds waybar-hyprland
-	      zig.overlay.default
+	      zig.overlays.default
             ];
 	  }
 
