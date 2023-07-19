@@ -19,6 +19,9 @@
 
     # Nix User Repository
     nur.url = github:nix-community/NUR;
+
+    # Zig
+    inputs.zig.url = "github:mitchellh/zig-overlay";
   };
 
   outputs = { self
@@ -26,6 +29,7 @@
 	    , home-manager
 	    , hyprland
 	    , nur
+	    , zig
 	    , ...
             }@inputs:
   {
@@ -42,6 +46,7 @@
           {
 	    nixpkgs.overlays = [
               hyprland.overlays.default # Adds waybar-hyprland
+	      zig.overlay.default
             ];
 	  }
 
