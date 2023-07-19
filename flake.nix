@@ -21,7 +21,7 @@
     nur.url = github:nix-community/NUR;
 
     # Zig
-    inputs.zig.url = "github:mitchellh/zig-overlay";
+    zig.url = "github:mitchellh/zig-overlay";
   };
 
   outputs = { self
