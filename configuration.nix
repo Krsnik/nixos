@@ -16,6 +16,9 @@
   # Limit the number of generations nixos keeps
   boot.loader.systemd-boot.configurationLimit = 100;
 
+  # For cross-compilations with arm64 machines
+  boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
+
   # Setup keyfile
   boot.initrd.secrets = {
     "/crypto_keyfile.bin" = null;
