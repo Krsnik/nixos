@@ -31,6 +31,7 @@
   networking.hostName = "nixos"; # Define your hostname.
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
   networking.firewall.enable = true;
+  networking.firewall.allowPing = false;
 
   # Enable networking
   networking.networkmanager.enable = true;
@@ -54,8 +55,12 @@
     git # Flakes use Git to pull dependencies from data sources, so Git must be installed first
   ];
 
-  # So that the cursor does not disappear in wayland with Nvidia.
-  environment.sessionVariables.WLR_NO_HARDWARE_CURSORS = "1";
+  environment.sessionVariables = {
+    # If your cursor becomes invisible
+    WLR_NO_HARDWARE_CURSORS = "1";
+    # Hint electron apps to use wayland
+    NIXOS_OZONE_WL = "1";
+  };
 
   # Set your time zone.
   time.timeZone = "Europe/Vienna";
@@ -178,7 +183,10 @@
 
   # Hyprland with Nvidia drivers
   hardware = {
+    # OpenGL
     opengl.enable = true;
+
+    # Most wayland compositors need this
     nvidia.modesetting.enable = true;
   };
 
@@ -193,6 +201,10 @@
     enable = true;
     user = "kristian";
   };
+
+  # Desktop Portals
+  xdg.portal.enable = true;
+  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
