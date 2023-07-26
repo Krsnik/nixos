@@ -2,7 +2,7 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ config, pkgs, ... }:
+{ config, pkgs, lib, ... }:
 {
   imports =
     [ # Include the results of thehardware scan.
@@ -43,22 +43,28 @@
   nix.settings.auto-optimise-store = true;
 
   # Allow unfree packages
-  nixpkgs.config.allowUnfree = true;
+  nixpkgs.config.allowUnfree = false;
+  nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [
+    "nvidia-x11" "nvidia-settings"
+  ];
 
-  # Required by davinci-resolve
-  #nixpkgs.config.permittedInsecurePackages = [
-  #  "python-2.7.18.6"
-  #];
+  # Printing
+  services.printing.enable = true;
+  services.avahi.enable = true;
+  services.avahi.nssmdns = true;
+  # for a WiFi printer
+  services.avahi.openFirewall = true;
 
   # System Packages
   environment.systemPackages = with pkgs; [
     git # Flakes use Git to pull dependencies from data sources, so Git must be installed first
+    #sshfs
   ];
 
   environment.sessionVariables = {
     # If your cursor becomes invisible
     WLR_NO_HARDWARE_CURSORS = "1";
-    # Hint electron apps to use wayland
+    # Optional, hint electron apps to use wayland:
     NIXOS_OZONE_WL = "1";
   };
 
@@ -94,46 +100,48 @@
     isNormalUser = true;
     description = "Kristian";
     extraGroups = [ "networkmanager" "wheel" ];
+    packages = [ pkgs.home-manager ];
   };
 
 
   # Enable automatic login for the user.
   services.getty.autologinUser = "kristian";
 
+
   # SSHFS
   system.fsPackages = [ pkgs.sshfs ];
-  fileSystems."/mnt/Media" = {
-    device = "kristian@krsnik.at:/mnt/TITAN/Media";
-    fsType = "sshfs";
-    options = [
-      # Filesystem options
-      "allow_other"         # for non-root access
-      "_netdev"             # this is a network fs
-      "x-systemd.automount" # mount on demand
-
-      # SSH options
-      "reconnect"              # handle connection drops
-      "ServerAliveInterval=15" # keep connections alive
-      "IdentityFile=/home/kristian/.ssh/id_ed25519"
-      #"idmap=1000" # id of user kristian
-    ];
-  };
-  fileSystems."/mnt/Documents" = {
-    device = "kristian@krsnik.at:/mnt/TITAN/Documents";
-    fsType = "sshfs";
-    options = [
-      # Filesystem options
-      "allow_other"         # for non-root access
-      "_netdev"             # this is a network fs
-      "x-systemd.automount" # mount on demand
-
-      # SSH options
-      "reconnect"              # handle connection drops
-      "ServerAliveInterval=15" # keep connections alive
-      "IdentityFile=/home/kristian/.ssh/id_ed25519"
-      #"idmap=1000" # id of user kristian
-    ];
-  };
+  #fileSystems."/mnt/Media" = {
+  #  device = "kristian@krsnik.at:/mnt/TITAN/Media";
+  #  fsType = "sshfs";
+  #  options = [
+  #    # Filesystem options
+  #    "allow_other"         # for non-root access
+  #    "_netdev"             # this is a network fs
+  #    "x-systemd.automount" # mount on demand
+#
+#      # SSH options
+#      "reconnect"              # handle connection drops
+#      "ServerAliveInterval=15" # keep connections alive
+#      "IdentityFile=/home/kristian/.ssh/id_ed25519"
+#      #"idmap=1000" # id of user kristian
+#    ];
+#  };
+#  fileSystems."/mnt/Documents" = {
+#    device = "kristian@krsnik.at:/mnt/TITAN/Documents";
+#    fsType = "sshfs";
+#    options = [
+#      # Filesystem options
+#      "allow_other"         # for non-root access
+#      "_netdev"             # this is a network fs
+#      "x-systemd.automount" # mount on demand
+#
+#      # SSH options
+#      "reconnect"              # handle connection drops
+#      "ServerAliveInterval=15" # keep connections alive
+#      "IdentityFile=/home/kristian/.ssh/id_ed25519"
+#      #"idmap=1000" # id of user kristian
+#    ];
+#  };
 
   # Syncthing
   services.syncthing = {
@@ -163,11 +171,14 @@
   };
 
   # Steam
-  programs.steam = {
-    enable = true;
-    remotePlay.openFirewall = false; # Open ports in the firewall for Steam Remote Play
-    dedicatedServer.openFirewall = false; # Open ports in the firewall for Source Dedicated Server
-  };
+  #programs.steam = {
+  #  enable = true;
+  #  remotePlay.openFirewall = false; # Open ports in the firewall for Steam Remote Play
+  #  dedicatedServer.openFirewall = false; # Open ports in the firewall for Source Dedicated Server
+  #};
+
+  # For swaylock in home manager
+  security.polkit.enable = true;
 
   # Sound (Pipewire)
   security.rtkit.enable = true;
@@ -202,9 +213,16 @@
     user = "kristian";
   };
 
+  # Hyprland
+  programs.hyprland = {
+    enable = true;
+    xwayland.enable = true;
+    nvidiaPatches = true;
+  };
+
   # Desktop Portals
   xdg.portal.enable = true;
-  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-hyprland ];
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
