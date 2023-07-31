@@ -92,7 +92,7 @@
   users.users.kristian = {
     isNormalUser = true;
     description = "Kristian";
-    extraGroups = ["networkmanager" "wheel"];
+    extraGroups = ["networkmanager" "wheel" "scanner" "lp"];
     packages = [pkgs.home-manager];
   };
 
@@ -133,6 +133,17 @@
     #  dedicatedServer.openFirewall = false; # Open ports in the firewall for Source Dedicated Server
   };
 
+  # Printing
+  services.printing.enable = true;
+  services.avahi.enable = true;
+  services.avahi.nssmdns = true;
+  # for a WiFi printer
+  services.avahi.openFirewall = true;
+
+  # Scanning
+  hardware.sane.enable = true;
+  hardware.sane.extraBackends = [pkgs.sane-airscan];
+
   # Hyprland with Nvidia drivers
   hardware = {
     # OpenGL
@@ -148,24 +159,26 @@
   # Desktop Environment
   services.xserver.desktopManager.gnome.enable = true;
   # Remove unwanted gnome applications
-  environment.gnome.excludePackages = (with pkgs; [
-    # gnome-photos
-    gnome-tour
-  ]) ++ (with pkgs.gnome; [
-    # cheese # webcam tool
-    gnome-music
-    # gnome-terminal
-    gedit # text editor
-    epiphany # web browser
-    geary # email reader
-    # evince # document viewer
-    gnome-characters
-    totem # video player
-    tali # poker game
-    iagno # go game
-    hitori # sudoku game
-    atomix # puzzle game
-]);
+  environment.gnome.excludePackages =
+    (with pkgs; [
+      # gnome-photos
+      gnome-tour
+    ])
+    ++ (with pkgs.gnome; [
+      # cheese # webcam tool
+      gnome-music
+      # gnome-terminal
+      gedit # text editor
+      epiphany # web browser
+      geary # email reader
+      # evince # document viewer
+      gnome-characters
+      totem # video player
+      tali # poker game
+      iagno # go game
+      hitori # sudoku game
+      atomix # puzzle game
+    ]);
   # Display Manager and login
   services.xserver.displayManager = {
     defaultSession = "gnome";
