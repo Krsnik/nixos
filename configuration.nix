@@ -154,7 +154,7 @@
   ]) ++ (with pkgs.gnome; [
     # cheese # webcam tool
     gnome-music
-    gnome-terminal
+    # gnome-terminal
     gedit # text editor
     epiphany # web browser
     geary # email reader
