@@ -3,7 +3,7 @@
 
   inputs = {
     # Official NixOS package source. For unstable use nixos-unstable branch here.
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-23.05";
+    nixpkgs.url = github:NixOS/nixpkgs/nixos-23.05;
   };
 
   outputs = {
