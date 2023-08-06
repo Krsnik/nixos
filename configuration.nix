@@ -58,6 +58,7 @@
   # System Packages
   environment.systemPackages = with pkgs; [
     git # Flakes use Git to pull dependencies from data sources, so Git must be installed first
+    opentabletdriver
   ];
 
   # Set your time zone.
@@ -150,6 +151,10 @@
 
     # Most wayland compositors need this
     nvidia.modesetting.enable = true;
+    
+    # Fix graphical corruption on suspend/resume
+    # https://nixos.wiki/wiki/Nvidia#Fix_graphical_corruption_on_suspend.2Fresume
+    nvidia.powerManagement.enable = true;
   };
 
   services.xserver.enable = true;
