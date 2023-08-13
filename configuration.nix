@@ -27,8 +27,8 @@
   };
 
   # Enable swap on luks
-  boot.initrd.luks.devices."luks-417186ba-db11-44e1-a2af-54c529731359".device = "/dev/disk/by-uuid/417186ba-db11-44e1-a2af-54c529731359";
-  boot.initrd.luks.devices."luks-417186ba-db11-44e1-a2af-54c529731359".keyFile = "/crypto_keyfile.bin";
+  boot.initrd.luks.devices."luks-3c01f0b7-cc86-4fb5-9ccc-4f9d398c9c16".device = "/dev/disk/by-uuid/3c01f0b7-cc86-4fb5-9ccc-4f9d398c9c16";
+  boot.initrd.luks.devices."luks-3c01f0b7-cc86-4fb5-9ccc-4f9d398c9c16".keyFile = "/crypto_keyfile.bin";
 
   networking.hostName = "nixos"; # Define your hostname.
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
