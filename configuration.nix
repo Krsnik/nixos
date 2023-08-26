@@ -20,7 +20,7 @@
       systemd-boot = {
         enable = true;
 
-        # Limit the number of generations nixos keeps
+        # Limit the number of generations nixos should keep
         configurationLimit = 100;
       };
     };
