@@ -4,10 +4,11 @@
 {pkgs, ...}: {
   imports = [
     ./hardware-configuration.nix
-    ./modules/packages.nix
-    ./modules/syncthing.nix
-    ./modules/printing.nix
+    ./modules/audio.nix
     ./modules/desktop.nix
+    ./modules/packages.nix
+    ./modules/printing.nix
+    ./modules/syncthing.nix
     ./modules/virtualisation.nix
   ];
 
@@ -27,19 +28,24 @@
   boot.initrd.luks.devices."luks-3c01f0b7-cc86-4fb5-9ccc-4f9d398c9c16".device = "/dev/disk/by-uuid/3c01f0b7-cc86-4fb5-9ccc-4f9d398c9c16";
   boot.initrd.luks.devices."luks-3c01f0b7-cc86-4fb5-9ccc-4f9d398c9c16".keyFile = "/crypto_keyfile.bin";
 
-  networking.hostName = "nixos"; # Define your hostname.
-  # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
-  networking.firewall.enable = true;
-  networking.firewall.allowPing = false;
+  networking = {
+    hostName = "nixos"; # Define your hostname.
 
-  # Enable networking
-  networking.networkmanager.enable = true;
+    # Enable networking
+    networkmanager.enable = true;
+    # wireless.enable = true;  # Enables wireless support via wpa_supplicant.
+
+    firewall.enable = true;
+    firewall.allowPing = false;
+  };
 
   # Allow Flakes
-  nix.settings.experimental-features = ["nix-command" "flakes"];
+  nix.settings = {
+    experimental-features = ["nix-command" "flakes"];
 
-  # Reduce the space nix takes
-  nix.settings.auto-optimise-store = true;
+    # Reduce the space nix takes
+    auto-optimise-store = true;
+  };
 
   # Set your time zone.
   time.timeZone = "Europe/Vienna";
@@ -78,29 +84,6 @@
 
   # Enable automatic login for the user.
   services.getty.autologinUser = "kristian";
-
-  hardware.pulseaudio = {
-    enable = true;
-    # For extra codecs
-    package = pkgs.pulseaudioFull;
-    # Does not currently work
-    # extraConfig = ''
-    #   load-module module-switch-on-connect
-    # '';
-  };
-
-  hardware.bluetooth.settings = {
-    General = {
-      Enable = "Source,Sink,Media,Socket";
-    };
-  };
-
-  # Steam
-  programs.steam = {
-    enable = true;
-    #  remotePlay.openFirewall = false; # Open ports in the firewall for Steam Remote Play
-    #  dedicatedServer.openFirewall = false; # Open ports in the firewall for Source Dedicated Server
-  };
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
