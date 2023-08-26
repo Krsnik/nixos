@@ -4,6 +4,7 @@
 {pkgs, ...}: {
   imports = [
     ./hardware-configuration.nix
+
     ./modules/audio.nix
     ./modules/desktop.nix
     ./modules/packages.nix
@@ -12,21 +13,29 @@
     ./modules/virtualisation.nix
   ];
 
-  # Bootloader.
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
+  boot = {
+    loader = {
+      efi.canTouchEfiVariables = true;
 
-  # Limit the number of generations nixos keeps
-  boot.loader.systemd-boot.configurationLimit = 100;
+      systemd-boot = {
+        enable = true;
 
-  # Setup keyfile
-  boot.initrd.secrets = {
-    "/crypto_keyfile.bin" = null;
+        # Limit the number of generations nixos keeps
+        configurationLimit = 100;
+      };
+    };
+
+    initrd = {
+      # Setup keyfile
+      secrets."/crypto_keyfile.bin" = null;
+
+      # Enable swap on luks
+      luks.devices."luks-3c01f0b7-cc86-4fb5-9ccc-4f9d398c9c16" = {
+        device = "/dev/disk/by-uuid/3c01f0b7-cc86-4fb5-9ccc-4f9d398c9c16";
+        keyFile = "/crypto_keyfile.bin";
+      };
+    };
   };
-
-  # Enable swap on luks
-  boot.initrd.luks.devices."luks-3c01f0b7-cc86-4fb5-9ccc-4f9d398c9c16".device = "/dev/disk/by-uuid/3c01f0b7-cc86-4fb5-9ccc-4f9d398c9c16";
-  boot.initrd.luks.devices."luks-3c01f0b7-cc86-4fb5-9ccc-4f9d398c9c16".keyFile = "/crypto_keyfile.bin";
 
   networking = {
     hostName = "nixos"; # Define your hostname.
