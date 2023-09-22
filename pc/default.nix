@@ -30,6 +30,11 @@
 
   services.xserver.videoDrivers = ["nvidia"];
 
+  programs.bash.shellAliases = {
+    nrs = "sudo nixos-rebuild switch --flake /etc/nixos#pc";
+    nrb = "sudo nixos-rebuild boot --flake /etc/nixos#pc";
+  };
+
   services.syncthing = {
     devices.Laptop = {id = "NRLJNJD-CLG6VKD-QO3QLIN-LCAL6GK-WKAQW6S-JBPYUD3-IGFCQ7O-BHEKIQL";};
     folders.Sync.devices = ["Laptop"];
