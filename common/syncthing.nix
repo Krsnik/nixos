@@ -12,7 +12,7 @@
         id = "l3rel-ouprr";
         ignorePerms = false;
         path = "/home/kristian/Sync";
-        devices = ["Server" "Phone" "Laptop"];
+        devices = ["Server" "Phone"];
       };
     };
     devices = {
@@ -22,7 +22,6 @@
         autoAcceptFolders = true;
       };
       Phone = {id = "6YE5XCM-MDEEQKZ-5XIBZX5-ZKLLDH2-B4MCVWG-2ICPJXV-HD5TGD7-SFGKTQN";};
-      Laptop = {id = "5F3Q572-TMXEXU6-NO3VUXJ-AJ6466I-ZFSQHKJ-UBB6GLF-T5CDHY7-U7R2VQT";};
     };
   };
 }

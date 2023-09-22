@@ -1,14 +1,16 @@
 {
-  description = "Kris' NixOS Flake";
+  description = "Kris' NixOS Configurations";
 
   inputs = {
     # Official NixOS package source. For unstable use nixos-unstable branch here.
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-23.05";
+    nixos-hardware.url = "github:NixOS/nixos-hardware/master";
   };
 
   outputs = {
     self,
     nixpkgs,
+    nixos-hardware,
   }: let
     system = "x86_64-linux";
   in {
@@ -17,11 +19,22 @@
 
     # System configurations
     nixosConfigurations = {
-      nixos = nixpkgs.lib.nixosSystem {
+      pc = nixpkgs.lib.nixosSystem {
         inherit system;
 
         modules = [
-          ./configuration.nix
+          ./common
+          ./pc
+        ];
+      };
+
+      laptop = nixpkgs.lib.nixosSystem {
+        inherit system;
+
+        modules = [
+          ./common
+          ./laptop
+          nixos-hardware.nixosModules.lenovo-thinkpad-x1-7th-gen
         ];
       };
     };

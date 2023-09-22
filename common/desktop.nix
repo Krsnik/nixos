@@ -1,27 +1,12 @@
-{
-  pkgs,
-  config,
-  ...
-}: {
+{pkgs, ...}: {
   config = {
     # Hyprland with Nvidia drivers
     hardware = {
       # OpenGL
       opengl.enable = true;
-
-      # Most wayland compositors need this
-      nvidia = {
-        modesetting.enable = true;
-
-        # Fix graphical corruption on suspend/resume
-        # https://nixos.wiki/wiki/Nvidia#Fix_graphical_corruption_on_suspend.2Fresume
-        powerManagement.enable = true;
-        package = config.boot.kernelPackages.nvidiaPackages.stable;
-      };
     };
 
     services.xserver.enable = true;
-    services.xserver.videoDrivers = ["nvidia"];
 
     # Desktop Environment
     services.xserver.desktopManager.gnome.enable = true;
