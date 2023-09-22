@@ -16,27 +16,27 @@
         };
       };
     };
-  };
 
-  # Most wayland compositors need this
-  nvidia = {
-    modesetting.enable = true;
+    # Most wayland compositors need this
+    hardware.nvidia = {
+      modesetting.enable = true;
 
-    # Fix graphical corruption on suspend/resume
-    # https://nixos.wiki/wiki/Nvidia#Fix_graphical_corruption_on_suspend.2Fresume
-    powerManagement.enable = true;
-    package = config.boot.kernelPackages.nvidiaPackages.stable;
-  };
+      # Fix graphical corruption on suspend/resume
+      # https://nixos.wiki/wiki/Nvidia#Fix_graphical_corruption_on_suspend.2Fresume
+      powerManagement.enable = true;
+      package = config.boot.kernelPackages.nvidiaPackages.stable;
+    };
 
-  services.xserver.videoDrivers = ["nvidia"];
+    services.xserver.videoDrivers = ["nvidia"];
 
-  programs.bash.shellAliases = {
-    nrs = "sudo nixos-rebuild switch --flake /etc/nixos#pc";
-    nrb = "sudo nixos-rebuild boot --flake /etc/nixos#pc";
-  };
+    programs.bash.shellAliases = {
+      nrs = "sudo nixos-rebuild switch --flake /etc/nixos#pc";
+      nrb = "sudo nixos-rebuild boot --flake /etc/nixos#pc";
+    };
 
-  services.syncthing = {
-    devices.Laptop = {id = "NRLJNJD-CLG6VKD-QO3QLIN-LCAL6GK-WKAQW6S-JBPYUD3-IGFCQ7O-BHEKIQL";};
-    folders.Sync.devices = ["Laptop"];
+    services.syncthing = {
+      devices.Laptop = {id = "NRLJNJD-CLG6VKD-QO3QLIN-LCAL6GK-WKAQW6S-JBPYUD3-IGFCQ7O-BHEKIQL";};
+      folders.Sync.devices = ["Laptop"];
+    };
   };
 }
