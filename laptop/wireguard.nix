@@ -8,7 +8,7 @@
       # "homenet" is the network interface name. You can name the interface arbitrarily.
       homenet = {
         # Determines the IP address and subnet of the client's end of the tunnel interface.
-        ips = ["10.100.0.3/24"];
+        ips = ["10.100.0.3/32"];
         listenPort = 51820; # to match firewall allowedUDPPorts (without this wg uses random port numbers)
 
         # Path to the private key file.
@@ -16,7 +16,12 @@
         # Note: The private key can also be included inline via the privateKey option,
         # but this makes the private key world-readable; thus, using privateKeyFile is
         # recommended.
-        privateKeyFile = "/run/keys/wireguard";
+        # To generate the keys:
+        # umask 077
+        # mkdir ~/wireguard-keys
+        # wg genkey > ~/wireguard-keys/private
+        # wg pubkey < ~/wireguard-keys/private > ~/wireguard-keys/public
+        privateKeyFile = "/home/kristian/.keys/wireguard";
 
         peers = [
           # For a client configuration, one peer entry for the server will suffice.
