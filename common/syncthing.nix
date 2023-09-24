@@ -1,11 +1,13 @@
 {...}: {
   # https://nixos.wiki/wiki/Syncthing
-  config.services.syncthing = {
+  services.syncthing = {
     enable = true;
     user = "kristian";
     dataDir = "/home/kristian";
+
     overrideDevices = true; # overrides any devices added or deleted through the WebUI
     overrideFolders = true; # overrides any folders added or deleted through the WebUI
+
     folders = {
       Sync = {
         enable = true;
@@ -15,6 +17,7 @@
         devices = ["Server" "Phone"];
       };
     };
+
     devices = {
       Server = {
         id = "JDHNKTX-VMKTMRB-YHN5Y2G-FXHRY5R-GTVGTJK-A2Q3OQB-I4A3KHG-V3UG4A4";

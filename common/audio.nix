@@ -1,17 +1,17 @@
 {pkgs, ...}: {
-  hardware.pulseaudio = {
-    enable = true;
-    # For extra codecs
-    package = pkgs.pulseaudioFull;
-    # Does not currently work
-    # extraConfig = ''
-    #   load-module module-switch-on-connect
-    # '';
-  };
+  hardware = {
+    pulseaudio = {
+      enable = true;
 
-  hardware.bluetooth.settings = {
-    General = {
-      Enable = "Source,Sink,Media,Socket";
+      # For extra codecs
+      package = pkgs.pulseaudioFull;
+
+      # Does not currently work
+      # extraConfig = ''
+      #   load-module module-switch-on-connect
+      # '';
     };
+
+    bluetooth.settings.General.Enable = "Source,Sink,Media,Socket";
   };
 }
