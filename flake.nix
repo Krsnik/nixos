@@ -29,8 +29,8 @@
         system = "x86_64-linux";
 
         modules = [
-          ./common
-          ./pc
+          ./systems/common
+          ./systems/pc
         ];
       };
 
@@ -38,8 +38,8 @@
         system = "x86_64-linux";
 
         modules = [
-          ./common
-          ./laptop
+          ./systems/common
+          ./systems/laptop
           nixos-hardware.nixosModules.lenovo-thinkpad-x1-7th-gen
         ];
       };
@@ -48,13 +48,13 @@
         system = "aarch64-linux";
 
         modules = [
-          ./raspberrypi/common
+          ./systems/raspberrypi/common
         ];
       };
 
       homebase-full = self.nixosConfigurations.homebase-minimal.extendModules {
         modules = [
-          ./raspberrypi/homebase
+          ./systems/raspberrypi/homebase
           dyn-gandi.nixosModules.default
           outage-detector.nixosModules.default
         ];
