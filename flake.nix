@@ -29,8 +29,8 @@
         system = "x86_64-linux";
 
         modules = [
-          ./systems/common
-          ./systems/pc
+          ./systems/desktop/common
+          ./systems/desktop/pc
         ];
       };
 
@@ -38,8 +38,8 @@
         system = "x86_64-linux";
 
         modules = [
-          ./systems/common
-          ./systems/laptop
+          ./systems/desktop/common
+          ./systems/desktop/laptop
           nixos-hardware.nixosModules.lenovo-thinkpad-x1-7th-gen
         ];
       };

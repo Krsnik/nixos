@@ -1,7 +1,7 @@
 {...}: {
   imports = [
     ./hardware-configuration.nix
-    ./wireguard.nix
+    # ./wireguard.nix # Does not currently work
   ];
 
   # Setup keyfile
