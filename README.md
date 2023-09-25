@@ -2,6 +2,8 @@
 
 This flake contains the system topology of my main desktops and RaspberryPIs.
 
+Every time `nix shell` is invoked can be left out if you just do a `nix develop` before or use `direnv`.
+
 ## Desktop PC
 
 Build with `sudo nixos-rebuild switch --flake .#pc`
@@ -34,15 +36,82 @@ On NixOS systems other than `aarch-64-linux` add this to your configuration:
 
 On other systems you will have to figure this out yourself.
 
+To build an image run:
+
 ### Homebase
 
-#### homebase-minimal
+Available images are:
 
-`homebase-minimal` is just is a minimal working system that has only a ssh connection configured.
-An image can be built by doing `nix build .#images.homebase-minimal`.
+* `homebase-minimal`  
+  A minimal working system that has only a ssh connection configured.
+* `homebase-full`  
+   A fully configured reverse proxy, add blocker, vpn, uptime checker and dyn-dns for my home system.
 
-#### homebase-full
+An image can be built by doing:
 
-`homebase-full` is a fully configured reverse proxy, add blocker, vpn, uptime checker and dyn-dns for my home system.
-An image can be built by doing `nix build .#images.homebase-full`.
-This configurations can also be deployed remotely with `deploy .#homebase`.
+```txt
+nix build .#images.[image-name]
+```
+
+This `homebase-full` configurations can also be deployed remotely with:
+
+```txt
+nix shell nixpkgs#deploy-rs
+deploy .#homebase
+```
+
+### Flashing
+
+After building the image uncompress it with:
+
+```txt
+nix shell nixpkgs#zstd -c unzstd -o nixos-raspberrypi.img ./result/sd-image/*.img.zst
+```
+
+Then flash the resulting image onto a device with:
+
+```txt
+sudo dd if=nixos-raspberrypi.img of=/path/to/device status=progress
+```
+
+### Cleanup
+
+Delete `nixos-raspberrypi.img` with:
+
+```txt
+rm nixos-raspberrypi.img
+```
+
+The resulting image will be saved in the nix store and symlinked to the `result` directory.
+Therefore to cleanup the file unlink the directory with:
+
+```txt
+unlink result
+```
+
+After that run:
+
+```txt
+nix store gc
+```
+
+to remove the image and its dependencies from the nix store.
+
+### Wireguard
+
+Create the keys with:
+
+```txt
+nix shell nixpkgs#wireguard-tools
+umask 077
+mkdir ~/keys
+wg genkey > ~/keys/wireguard
+wg pubkey < ~/keys/wireguard > ~/keys/wireguard.pub
+```
+
+## References
+
+This repo has be inspired by and used code from:
+
+* [Matthew Croughan's Example](https://github.com/MatthewCroughan/raspberrypi-nixos-example)
+* [NixOS: On Raspberry Pi 3B](https://myme.no/posts/2022-12-01-nixos-on-raspberrypi.html)
