@@ -6,7 +6,16 @@ Every time `nix shell` is invoked can be left out if you just do a `nix develop`
 
 ## Desktop PC
 
-Build with `sudo nixos-rebuild switch --flake .#pc`
+Available configurations are:
+
+* `pc`
+* `laptop`
+
+Build with
+
+```txt
+sudo nixos-rebuild switch --flake .#[configuration]
+```
 
 After first deployment it suffices to do `nrs` for `sudo nixos-rebuid switch ...` or `nrb` for `sudo nixos-rebuild boot ...`.
 
