@@ -18,6 +18,7 @@ sudo nixos-rebuild switch --flake .#[configuration]
 ```
 
 After first deployment it suffices to do `nrs` for `sudo nixos-rebuid switch ...` or `nrb` for `sudo nixos-rebuild boot ...`.
+This relies on the flake being saved to `/etc/nixos`.
 
 ## Laptop
 
