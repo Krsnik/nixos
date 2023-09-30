@@ -5,6 +5,8 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-23.05";
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
 
+    inputs.nix-ld.url = "github:Mic92/nix-ld";
+
     deploy-rs.url = "github:serokell/deploy-rs";
 
     dyn-gandi.url = "git+http://git.krsnik.at/Kristian/dyn-gandi";
@@ -15,6 +17,7 @@
     self,
     nixpkgs,
     nixos-hardware,
+    nix-ld,
     deploy-rs,
     dyn-gandi,
     outage-detector,
@@ -24,24 +27,35 @@
     pkgs = forAllSystems (system: nixpkgs.legacyPackages.${system});
   in {
     # System configurations
-    nixosConfigurations = {
+    nixosConfigurations = let
+      commonModules = [
+        ./systems/desktop/common
+
+        nix-ld.nixosModules.nix-ld
+        {
+          programs.nix-ld.dev.enable = true;
+        }
+      ];
+    in {
       pc = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
 
-        modules = [
-          ./systems/desktop/common
-          ./systems/desktop/pc
-        ];
+        modules =
+          [
+            ./systems/desktop/pc
+          ]
+          ++ self.commonModules;
       };
 
       laptop = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
 
-        modules = [
-          ./systems/desktop/common
-          ./systems/desktop/laptop
-          nixos-hardware.nixosModules.lenovo-thinkpad-x1-7th-gen
-        ];
+        modules =
+          [
+            ./systems/desktop/laptop
+            nixos-hardware.nixosModules.lenovo-thinkpad-x1-7th-gen
+          ]
+          ++ commonModules;
       };
 
       homebase-minimal = nixpkgs.lib.nixosSystem {
