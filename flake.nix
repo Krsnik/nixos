@@ -5,8 +5,6 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-23.05";
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
 
-    nix-ld.url = "github:Mic92/nix-ld";
-
     deploy-rs.url = "github:serokell/deploy-rs";
 
     dyn-gandi.url = "git+http://git.krsnik.at/Kristian/dyn-gandi";
@@ -17,7 +15,6 @@
     self,
     nixpkgs,
     nixos-hardware,
-    nix-ld,
     deploy-rs,
     dyn-gandi,
     outage-detector,
@@ -30,11 +27,6 @@
     nixosConfigurations = let
       commonModules = [
         ./systems/desktop/common
-
-        nix-ld.nixosModules.nix-ld
-        {
-          programs.nix-ld.dev.enable = true;
-        }
       ];
     in {
       pc = nixpkgs.lib.nixosSystem {
