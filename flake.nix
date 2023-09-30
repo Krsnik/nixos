@@ -5,7 +5,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-23.05";
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
 
-    inputs.nix-ld.url = "github:Mic92/nix-ld";
+    nix-ld.url = "github:Mic92/nix-ld";
 
     deploy-rs.url = "github:serokell/deploy-rs";
 
@@ -44,7 +44,7 @@
           [
             ./systems/desktop/pc
           ]
-          ++ self.commonModules;
+          ++ commonModules;
       };
 
       laptop = nixpkgs.lib.nixosSystem {
