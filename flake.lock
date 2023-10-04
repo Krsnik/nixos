@@ -139,11 +139,11 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1692459890,
-        "narHash": "sha256-IVYlncUA0bqXf/IC9djrTwI40RNJnrPjqz9LnpgggKk=",
+        "lastModified": 1696439555,
+        "narHash": "sha256-8UBsnR3DwH0BQ816f5bcujN6SHdoZkbCkxGrzyrrICM=",
         "ref": "refs/heads/main",
-        "rev": "7d73544d0aa4739b7288893423e1942534e4358b",
-        "revCount": 5,
+        "rev": "c317b7a1371b0ba19f14b86acaa0f7814562d4a7",
+        "revCount": 18,
         "type": "git",
         "url": "http://git.krsnik.at/Kristian/outage-detector"
       },
