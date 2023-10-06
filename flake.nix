@@ -24,37 +24,43 @@
     pkgs = forAllSystems (system: nixpkgs.legacyPackages.${system});
   in {
     # System configurations
-    nixosConfigurations = {
+    nixosConfigurations = let
+      commonModules = [
+        ./systems/desktop/common
+      ];
+    in {
       pc = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
 
-        modules = [
-          ./common
-          ./pc
-        ];
+        modules =
+          [
+            ./systems/desktop/pc
+          ]
+          ++ commonModules;
       };
 
       laptop = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
 
-        modules = [
-          ./common
-          ./laptop
-          nixos-hardware.nixosModules.lenovo-thinkpad-x1-7th-gen
-        ];
+        modules =
+          [
+            ./systems/desktop/laptop
+            nixos-hardware.nixosModules.lenovo-thinkpad-x1-7th-gen
+          ]
+          ++ commonModules;
       };
 
       homebase-minimal = nixpkgs.lib.nixosSystem {
         system = "aarch64-linux";
 
         modules = [
-          ./raspberrypi/common
+          ./systems/raspberrypi/common
         ];
       };
 
       homebase-full = self.nixosConfigurations.homebase-minimal.extendModules {
         modules = [
-          ./raspberrypi/homebase
+          ./systems/raspberrypi/homebase
           dyn-gandi.nixosModules.default
           outage-detector.nixosModules.default
         ];
