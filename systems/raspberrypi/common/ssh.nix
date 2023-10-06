@@ -1,8 +1,8 @@
-{...}: {
+{lib, ...}: {
   services.openssh = {
     enable = true;
     settings.PasswordAuthentication = false; # require public key authentication for better security
-    settings.PermitRootLogin = "no";
+    settings.PermitRootLogin = lib.mkForce "no";
   };
 
   # Open ports for SSH
