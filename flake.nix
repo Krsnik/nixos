@@ -75,7 +75,7 @@
         ];
       };
 
-      offsite-full = self.nixosConfigurations.homebase-minimal.extendModules {
+      offsite-full = self.nixosConfigurations.offsite-minimal.extendModules {
         modules = [
           ./systems/raspberrypi/offsite
           dyn-gandi.nixosModules.default
@@ -124,7 +124,7 @@
       };
 
       offsite = {
-        hostname = "10.0.0.100";
+        hostname = "192.168.0.100";
         profiles.system = {
           user = "root";
           sshUser = "kristian";
