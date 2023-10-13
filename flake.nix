@@ -89,7 +89,7 @@
       homebase-full = (self.nixosConfigurations.homebase-full.extendModules {modules = ["${nixpkgs}/nixos/modules/installer/sd-card/sd-image-aarch64.nix"];}).config.system.build.sdImage;
 
       offsite-minimal = (self.nixosConfigurations.offsite-minimal.extendModules {modules = ["${nixpkgs}/nixos/modules/installer/sd-card/sd-image-aarch64-new-kernel-no-zfs-installer.nix"];}).config.system.build.sdImage;
-      offsite-full = (self.nixosConfigurations.ofssite-full.extendModules {modules = ["${nixpkgs}/nixos/modules/installer/sd-card/sd-image-aarch64-new-kernel-no-zfs-installer.nix"];}).config.system.build.sdImage;
+      offsite-full = (self.nixosConfigurations.offsite-full.extendModules {modules = ["${nixpkgs}/nixos/modules/installer/sd-card/sd-image-aarch64-new-kernel-no-zfs-installer.nix"];}).config.system.build.sdImage;
     };
 
     # For local build and rmeote deplyment via `deploy .#homebase`
@@ -124,7 +124,7 @@
       };
 
       offsite = {
-        hostname = "192.168.0.100";
+        hostname = "10.0.0.180";
         profiles.system = {
           user = "root";
           sshUser = "kristian";
