@@ -84,6 +84,8 @@ Then flash the resulting image onto a device with:
 sudo dd if=nixos-raspberrypi.img of=/path/to/device status=progress
 ```
 
+After flashing resize the `NIXOS_SD` partition to use the whole size of the disk with a tool like `gnome disks`.
+
 ### Cleanup
 
 Delete `nixos-raspberrypi.img` with:
