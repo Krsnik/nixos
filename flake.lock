@@ -25,11 +25,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1692133269,
-        "narHash": "sha256-PuJdINNRecluzos1RuXynwdjkCzJqOoAXVuEOCiek1E=",
+        "lastModified": 1697201938,
+        "narHash": "sha256-iziBEG8piyQtjawRscpiUEb9dcPf61gmiXUZmUBPOqo=",
         "ref": "refs/heads/main",
-        "rev": "ea99231f0355f5507107c75c2e3abb08fe266885",
-        "revCount": 33,
+        "rev": "6e44ec49353618d00dcf9637c8885083863d43f8",
+        "revCount": 41,
         "type": "git",
         "url": "http://git.krsnik.at/Kristian/dyn-gandi"
       },
@@ -139,11 +139,11 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1696439555,
-        "narHash": "sha256-8UBsnR3DwH0BQ816f5bcujN6SHdoZkbCkxGrzyrrICM=",
+        "lastModified": 1697203228,
+        "narHash": "sha256-WGwnGnGVYZF7gakPDiFxo4usK6AdAQsqEzGVUSHar28=",
         "ref": "refs/heads/main",
-        "rev": "c317b7a1371b0ba19f14b86acaa0f7814562d4a7",
-        "revCount": 18,
+        "rev": "113ec3130c5e25032513d0bd17785e2fc7b8b0a3",
+        "revCount": 23,
         "type": "git",
         "url": "http://git.krsnik.at/Kristian/outage-detector"
       },
