@@ -40,8 +40,8 @@
         }
       ];
       ssl = {
-        enableACME = true;
         forceSSL = true;
+        enableACME = true;
       };
     in {
       "cloud.krsnik.at" = import ./cloud.krsnik.at.nix {
