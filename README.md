@@ -4,6 +4,22 @@ This flake contains the system topology of my main desktops and RaspberryPIs.
 
 Every time `nix shell` is invoked can be left out if you just do a `nix develop` before or use `direnv`.
 
+## Imperative configuration steps
+
+To enable [Flathub](https://flathub.org/) do:
+
+```txt
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+```
+
+Then download the following applications:
+
+```txt
+flatpak install com.github.tchx84.Flatseal de.shorsh.discord-screenaudio
+```
+
+To fix an issue with `discord-screenaudio` not properly displaying on wayland disable `Wayland windowing system` via `flatseal`.
+
 ## Desktop PC
 
 Available configurations are:
