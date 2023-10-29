@@ -6,6 +6,68 @@ Every time `nix shell` is invoked can be left out if you just do a `nix develop`
 
 ## Imperative configuration steps
 
+### Tailscale
+
+#### Create a new headscale user
+
+```txt
+sudo headscale users create <USER>
+```
+
+#### Add a machine with a preauthkey
+
+* Generate the preauthkey on the server:  
+  `sudo headscale preauthkeys create -e 1h -u <USER>`
+* Use the key to connect a client  
+  `sudo tailscale up --login-server <SERVER_URL> --authkey <KEY>`
+
+#### Add an android phone
+
+* Download the [Tailscale](https://f-droid.org/packages/com.tailscale.ipn/) app from F-Droid.
+* Click on the upper-right 3-dots menu several time until the option `Change server` appears.
+* Click on `Change server` and enter the full url.
+* Click `Save`.
+* Click `Sign in`.  
+  This will open a browser and give a command like this:  
+  `sudo headscale nodes register --user USERNAME --key nodekey:<KEY>`
+* Replace `USERNAME` with the right username and enter it on the server.
+
+#### Configure a subnet route.
+
+On NixOS add
+
+```nix
+{
+  services.tailscale.useRoutingFeatures = "server";
+}
+```
+
+to the node that offers the subnet route and add
+
+```nix
+{
+  services.tailscale.useRoutingFeatures = "client";
+}
+```
+
+to the nodes that want to use the subnet routes.
+
+On the node offering the subnet routes do
+
+* `sudo tailscale set --advertise-routes 10.0.0.0/24`
+* Check that the route exists with  
+  `sudo headscale routes list`
+* Then do  
+  `sudo headscale routes enable -r <ID>`
+* On the other nodes enable the routes with  
+  `sudo tailscale set --accept-routes`
+
+On the Tailscale android app the routing should work automatically.
+
+Now all traffic should flow normally except for calls to the specified subnet, which get tunneled through the node offering itself as the server.
+
+### Flatpak
+
 To enable [Flathub](https://flathub.org/) do:
 
 ```txt
