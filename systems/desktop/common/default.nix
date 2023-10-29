@@ -9,6 +9,7 @@
     ./printing.nix
     ./syncthing.nix
     ./virtualisation.nix
+    ./vpn
   ];
 
   boot.loader = {
