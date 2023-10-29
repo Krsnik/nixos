@@ -3,7 +3,8 @@
     ./nginx
     ./dyn-gandi.nix
     ./outage-detector.nix
-    ./wireguard.nix
     ./blocky.nix
+    ./headscale.nix
+    ./tailscale.nix
   ];
 }
