@@ -32,7 +32,7 @@ sudo headscale users create <USER>
   `sudo headscale nodes register --user USERNAME --key nodekey:<KEY>`
 * Replace `USERNAME` with the right username and enter it on the server.
 
-#### Configure a subnet route.
+#### Configure a subnet route
 
 On NixOS add
 
