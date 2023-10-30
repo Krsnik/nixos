@@ -187,18 +187,6 @@ nix store gc
 
 to remove the image and its dependencies from the nix store.
 
-### Wireguard
-
-Create the keys with:
-
-```txt
-nix shell nixpkgs#wireguard-tools
-umask 077
-mkdir ~/keys
-wg genkey > ~/keys/wireguard
-wg pubkey < ~/keys/wireguard > ~/keys/wireguard.pub
-```
-
 ## References
 
 This repo has be inspired by and used code from:
