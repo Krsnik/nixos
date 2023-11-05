@@ -82,6 +82,10 @@ flatpak install com.github.tchx84.Flatseal de.shorsh.discord-screenaudio
 
 To fix an issue with `discord-screenaudio` not properly displaying on wayland disable `Wayland windowing system` via `flatseal`.
 
+### Keys
+
+On the `hombase` pi add the gandi API key to `/home/kristian/.keys/gandi`.
+
 ## Desktop PC
 
 Available configurations are:

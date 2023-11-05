@@ -5,7 +5,7 @@
 
     settings = {
       api = {
-        "/run/keys/gandi" = {
+        "/home/kristian/.keys/gandi" = {
           "krsnik.at" = ["@" "vpn" "git" "cloud" "theater" "plex" "neko"];
         };
       };
