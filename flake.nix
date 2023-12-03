@@ -2,7 +2,7 @@
   description = "Kris' NixOS Configurations";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-23.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-23.11";
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
 
     deploy-rs.url = "github:serokell/deploy-rs";
@@ -124,7 +124,7 @@
       };
 
       offsite = {
-        hostname = "10.0.0.180";
+        hostname = "10.0.0.181";
         profiles.system = {
           user = "root";
           sshUser = "kristian";

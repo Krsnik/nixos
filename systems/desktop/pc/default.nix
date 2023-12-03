@@ -33,7 +33,7 @@
     nrb = "sudo nixos-rebuild boot --flake /etc/nixos#pc";
   };
 
-  services.syncthing = {
+  services.syncthing.settings = {
     devices.Laptop = {id = "NRLJNJD-CLG6VKD-QO3QLIN-LCAL6GK-WKAQW6S-JBPYUD3-IGFCQ7O-BHEKIQL";};
     folders.Sync.devices = ["Laptop"];
   };
