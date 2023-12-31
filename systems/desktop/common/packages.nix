@@ -16,7 +16,10 @@
       ];
   };
 
-  services.flatpak.enable = true;
+  services = {
+    flatpak.enable = true;
+    mullvad-vpn.enable = true;
+  };
 
   # System Packages
   environment.systemPackages = with pkgs; [
