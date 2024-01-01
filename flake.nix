@@ -7,8 +7,15 @@
 
     deploy-rs.url = "github:serokell/deploy-rs";
 
-    dyn-gandi.url = "git+http://git.krsnik.at/Kristian/dyn-gandi";
-    outage-detector.url = "git+http://git.krsnik.at/Kristian/outage-detector";
+    dyn-gandi = {
+      url = "git+http://git.krsnik.at/Kristian/dyn-gandi";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    outage-detector = {
+      url = "git+http://git.krsnik.at/Kristian/outage-detector";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {
@@ -139,6 +146,9 @@
         };
       };
     };
+
+    # This is highly advised, and will prevent many possible mistakes
+    checks = builtins.mapAttrs (system: deployLib: deployLib.deployChecks self.deploy) deploy-rs.lib;
 
     # For formatting with `nix fmt`
     formatter = forAllSystems (system: pkgs.${system}.alejandra);
