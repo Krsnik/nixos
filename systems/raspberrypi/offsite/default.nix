@@ -7,6 +7,6 @@
 
   users.users.gabriele = {
     isNormalUser = true;
-    password = "1234";
+    hashedPassword = "$y$j9T$8HeSazoMQCyK420y6CxJF.$MYWyCQzQFh..F9kLlGYNlwvXf3MACUohdL6hSZhjhc1";
   };
 }
