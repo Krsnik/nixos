@@ -73,6 +73,7 @@
   users.users.kristian = {
     isNormalUser = true;
     description = "Kristian";
+    hashedPassword = "$y$j9T$3iFGtNa/RdsK5p4r7UEJj.$DdNnW/Ol6RXYpHMuPQ2Z/hjyneGpHW5E7HniV.LXOc7";
     extraGroups = ["networkmanager" "wheel"];
     packages = [pkgs.home-manager];
   };
