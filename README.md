@@ -2,9 +2,7 @@
 
 This flake contains the system topology of my main desktops and RaspberryPIs.
 
-Every time `nix shell` is invoked can be left out if you just do a `nix develop` before or use `direnv`.
-
-## Installation
+## Installation (Desktop)
 
 ### Disk Partitioning
 
@@ -22,6 +20,8 @@ Make sure you have the correct keyboard layout set.
 sudo nixos-generate-config --no-filesystems --root /mnt
 ```
 
+Integrate into existing config.
+
 ### Install from Flake
 
 ```txt
@@ -32,20 +32,20 @@ sudo nixos-install --no-root-password --root /mnt --flake .#<system>
 
 ### Tailscale
 
-#### Create a new headscale user
+#### Create a new headscale user (Server)
 
 ```txt
 sudo headscale users create <USER>
 ```
 
-#### Add a machine with a preauthkey
+#### Add a machine with a preauthkey (Server and Client)
 
 * Generate the preauthkey on the server:  
   `sudo headscale preauthkeys create -e 1h -u <USER>`
 * Use the key to connect a client  
   `sudo tailscale up --login-server <SERVER_URL> --authkey <KEY> --accept-routes`
 
-#### Add an android phone
+#### Add an Android Phone
 
 * Download the [Tailscale](https://f-droid.org/packages/com.tailscale.ipn/) app from F-Droid.
 * Click on the upper-right 3-dots menu several time until the option `Change server` appears.
@@ -86,7 +86,7 @@ On the node offering the subnet routes do
 * On the other nodes enable the routes with  
   `sudo tailscale set --accept-routes`
 
-On the Tailscale android app the routing should work automatically.
+On the Tailscale Android app the routing should work automatically.
 
 Now all traffic should flow normally except for calls to the specified subnet, which get tunneled through the node offering itself as the server.
 
