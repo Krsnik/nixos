@@ -31,12 +31,17 @@
   environment.persistence."/persist" = {
     hideMounts = true;
     directories = [
-      "/etc/nixos"
+      {
+        directory = "/etc/nixos";
+        user = "kristian";
+        mode = "u=rwx,g=rx,o=rx";
+      }
       "/var/log"
       "/var/lib/bluetooth"
       "/var/lib/nixos"
       "/var/lib/systemd/coredump"
       "/etc/NetworkManager/system-connections"
+      "/var/lib/tailscale"
     ];
     files = [
       "/etc/machine-id"
@@ -44,8 +49,6 @@
         file = "/var/keys/secret_file";
         parentDirectory = {mode = "u=rwx,g=,o=";};
       }
-
-      "/var/lib/tailscale/tailscaled.state"
     ];
 
     users."kristian" = {
