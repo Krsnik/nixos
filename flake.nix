@@ -84,7 +84,7 @@
     images = import ./images {inherit inputs;};
 
     # For local build and rmeote deplyment via `deploy .#<system>`
-    deploy.nodes = import ./deploy {inherit inputs;};
+    deploy = import ./deploy {inherit inputs;};
 
     # This is highly advised, and will prevent many possible mistakes
     checks = builtins.mapAttrs (system: deployLib: deployLib.deployChecks self.deploy) inputs.deploy-rs.lib;
