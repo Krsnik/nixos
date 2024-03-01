@@ -49,7 +49,7 @@
   users = {
     mutableUsers = false; # Disallow creation of new users and groups
 
-    users.kristian = {
+    users."kristian" = {
       isNormalUser = true;
       extraGroups = ["wheel"];
       openssh.authorizedKeys.keys = [

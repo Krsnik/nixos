@@ -1,20 +1,12 @@
-{config, ...}: {
+{
+  config,
+  lib,
+  ...
+}: {
   imports = [
     ./hardware-configuration.nix
+    (import ./disko.nix {})
   ];
-
-  boot = {
-    initrd = {
-      # Setup keyfile
-      secrets."/crypto_keyfile.bin" = null;
-
-      # Enable swap on luks
-      luks.devices."luks-3c01f0b7-cc86-4fb5-9ccc-4f9d398c9c16" = {
-        device = "/dev/disk/by-uuid/3c01f0b7-cc86-4fb5-9ccc-4f9d398c9c16";
-        keyFile = "/crypto_keyfile.bin";
-      };
-    };
-  };
 
   # Most wayland compositors need this
   hardware.nvidia = {
@@ -37,4 +29,14 @@
     devices.Laptop = {id = "NRLJNJD-CLG6VKD-QO3QLIN-LCAL6GK-WKAQW6S-JBPYUD3-IGFCQ7O-BHEKIQL";};
     folders.Sync.devices = ["Laptop"];
   };
+
+  services.xserver.displayManager.defaultSession = lib.mkForce "gnome-xorg";
+
+  # This value determines the NixOS release from which the default
+  # settings for stateful data, like file locations and database versions
+  # on your system were taken. It`s perfectly fine and recommended to leave
+  # this value at the release version of the first install of this system.
+  # Before changing this value read the documentation for this option
+  # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
+  system.stateVersion = "23.05"; # Did you read the comment?
 }

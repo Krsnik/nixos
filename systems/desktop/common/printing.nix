@@ -10,6 +10,6 @@
   # Scanning
   # https://nixos.wiki/wiki/Scanners
   hardware.sane.enable = true;
-  users.users.kristian.extraGroups = ["scanner" "lp"];
+  users.users."kristian".extraGroups = ["scanner" "lp"];
   hardware.sane.extraBackends = [pkgs.sane-airscan];
 }

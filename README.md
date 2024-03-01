@@ -4,6 +4,30 @@ This flake contains the system topology of my main desktops and RaspberryPIs.
 
 Every time `nix shell` is invoked can be left out if you just do a `nix develop` before or use `direnv`.
 
+## Installation
+
+### Disk Partitioning
+
+```txt
+nix develop .#fist-install --extra-experimental-features "nix-command flakes"
+sudo disko --mode disko ./systems/desktop/<system>/disko.nix
+```
+
+While formatting you will be asked for a password which is used for disk encryption with LUKS.
+Make sure you have the correct keyboard layout set.
+
+### [Optional] Generate Hardware Configuration (for new Systems)
+
+```txt
+sudo nixos-generate-config --no-filesystems --root /mnt
+```
+
+### Install from Flake
+
+```txt
+sudo nixos-install --no-root-password --root /mnt --flake .#<system>
+```
+
 ## Imperative configuration steps
 
 ### Tailscale
@@ -19,7 +43,7 @@ sudo headscale users create <USER>
 * Generate the preauthkey on the server:  
   `sudo headscale preauthkeys create -e 1h -u <USER>`
 * Use the key to connect a client  
-  `sudo tailscale up --login-server <SERVER_URL> --authkey <KEY>`
+  `sudo tailscale up --login-server <SERVER_URL> --authkey <KEY> --accept-routes`
 
 #### Add an android phone
 
@@ -190,6 +214,30 @@ nix store gc
 ```
 
 to remove the image and its dependencies from the nix store.
+
+## GPG
+
+### Transfer a Key
+
+On the old machine
+
+```txt
+gpg --export-secret-keys <KEY> > key.gpg 
+```
+
+On new machine
+
+```txt
+gpg --import key.gpg
+```
+
+Set the trust level of the new key
+
+```txt
+gpg --edit-key <KEY> trust
+  # enter 5<RETURN> (I trust ultimately)
+  # enter y<RETURN> (Really set this key to ultimate trust - Yes)
+```
 
 ## References
 

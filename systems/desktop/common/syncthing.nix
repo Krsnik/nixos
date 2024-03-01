@@ -10,7 +10,7 @@
 
     settings = {
       folders = {
-        Sync = {
+        "Sync" = {
           enable = true;
           id = "l3rel-ouprr";
           ignorePerms = false;
@@ -20,7 +20,7 @@
       };
 
       devices = {
-        Server = {
+        "Server" = {
           id = "JDHNKTX-VMKTMRB-YHN5Y2G-FXHRY5R-GTVGTJK-A2Q3OQB-I4A3KHG-V3UG4A4";
           introducer = true;
           autoAcceptFolders = true;
