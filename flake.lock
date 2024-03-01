@@ -23,11 +23,11 @@
         "utils": "utils"
       },
       "locked": {
-        "lastModified": 1703087360,
-        "narHash": "sha256-0VUbWBW8VyiDRuimMuLsEO4elGuUw/nc2WDeuO1eN1M=",
+        "lastModified": 1708091384,
+        "narHash": "sha256-dTGGw2y8wvfjr+J9CjQbfdulOq72hUG17HXVNxpH1yE=",
         "owner": "serokell",
         "repo": "deploy-rs",
-        "rev": "b709d63debafce9f5645a5ba550c9e0983b3d1f7",
+        "rev": "0a0187794ac7f7a1e62cda3dabf8dc041f868790",
         "type": "github"
       },
       "original": {
@@ -43,11 +43,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1708910350,
-        "narHash": "sha256-cTuJVlOm05aQFIgGuYikgkrI61P2vTO2OfXwIRWEzUg=",
+        "lastModified": 1709286488,
+        "narHash": "sha256-RDpTZ72zLu05djvXRzK76Ysqp9zSdh84ax/edEaJucs=",
         "owner": "nix-community",
         "repo": "disko",
-        "rev": "a13f36255cf4ce99cc4236a34251c2e7106e101d",
+        "rev": "bde7dd352c07d43bd5b8245e6c39074a391fdd46",
         "type": "github"
       },
       "original": {
@@ -61,14 +61,14 @@
         "nixpkgs": [
           "nixpkgs"
         ],
-        "poetry2nix": "poetry2nix"
+        "poetry2nix-lib": "poetry2nix-lib"
       },
       "locked": {
-        "lastModified": 1704064939,
-        "narHash": "sha256-rcd+e3oR06oh/Fbl7iXgH7iAS1FYLGFzZEmExjMctgE=",
+        "lastModified": 1704204771,
+        "narHash": "sha256-BRvWZfaZzdQjy3G1iTE42jC3zfAHo5fTTZtbVvd9H1o=",
         "ref": "refs/heads/main",
-        "rev": "2e0b010bcd9a131f6cb54035bd78532aeabc1eba",
-        "revCount": 42,
+        "rev": "334d806ea048d27badb18766b414174fd52b4f8b",
+        "revCount": 45,
         "type": "git",
         "url": "http://git.krsnik.at/Kristian/dyn-gandi"
       },
@@ -330,7 +330,7 @@
       "inputs": {
         "nixpkgs": [
           "dyn-gandi",
-          "poetry2nix",
+          "poetry2nix-lib",
           "nixpkgs"
         ]
       },
@@ -352,7 +352,7 @@
       "inputs": {
         "nixpkgs": [
           "outage-detector",
-          "poetry2nix",
+          "poetry2nix-lib",
           "nixpkgs"
         ]
       },
@@ -392,11 +392,11 @@
     },
     "nixos-hardware": {
       "locked": {
-        "lastModified": 1704061647,
-        "narHash": "sha256-M/Kxfmb/fkgOz94jQ9eLFpXOhjQJ3CRmdPhVIVXqJmg=",
+        "lastModified": 1709147990,
+        "narHash": "sha256-vpXMWoaCtMYJ7lisJedCRhQG9BSsInEyZnnG5GfY9tQ=",
         "owner": "NixOS",
         "repo": "nixos-hardware",
-        "rev": "316bc98323fe3a7e7f72dbbbe68dce0cce3d4984",
+        "rev": "33a97b5814d36ddd65ad678ad07ce43b1a67f159",
         "type": "github"
       },
       "original": {
@@ -440,11 +440,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1703900474,
-        "narHash": "sha256-Zu+chYVYG2cQ4FCbhyo6rc5Lu0ktZCjRbSPE0fDgukI=",
+        "lastModified": 1709218635,
+        "narHash": "sha256-nytX/MkfqeTD4z7bMq4QRXcHxO9B3vRo9tM6fMtPFA8=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "9dd7699928e26c3c00d5d46811f1358524081062",
+        "rev": "068d4db604958d05d0b46c47f79b507d84dbc069",
         "type": "github"
       },
       "original": {
@@ -471,11 +471,11 @@
     },
     "nur": {
       "locked": {
-        "lastModified": 1709144707,
-        "narHash": "sha256-RvJU+wWBs05ET56LSK8gXIC6vXZuKl9HewCezS1Ta2Q=",
+        "lastModified": 1709307967,
+        "narHash": "sha256-PyDnQzZL/aBogcRS9Tq5oFqopsqG3L9NO3kOAyGkTzg=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "a6e5afae495cf1dd3dcd1d89c672885fc5eb2688",
+        "rev": "622446714ffabe84c4e007ad8d14be1a44d051a3",
         "type": "github"
       },
       "original": {
@@ -489,14 +489,14 @@
         "nixpkgs": [
           "nixpkgs"
         ],
-        "poetry2nix": "poetry2nix_2"
+        "poetry2nix-lib": "poetry2nix-lib_2"
       },
       "locked": {
-        "lastModified": 1704065138,
-        "narHash": "sha256-HUUE9dwdFBPPPoiVgQWxm6Bk73MY58MANO7MSXSajUU=",
+        "lastModified": 1704204765,
+        "narHash": "sha256-G6f6hyJ8+NmVTzWKrMn44VBuhmb+pMAHisLAkoZOPNg=",
         "ref": "refs/heads/main",
-        "rev": "1b876c098c53b3047da728f7649faefd1535ead0",
-        "revCount": 24,
+        "rev": "d6a1798e085e9f0d55a8f529992f31590432a0c9",
+        "revCount": 26,
         "type": "git",
         "url": "http://git.krsnik.at/Kristian/outage-detector"
       },
@@ -505,7 +505,7 @@
         "url": "http://git.krsnik.at/Kristian/outage-detector"
       }
     },
-    "poetry2nix": {
+    "poetry2nix-lib": {
       "inputs": {
         "flake-utils": "flake-utils",
         "nix-github-actions": "nix-github-actions",
@@ -530,7 +530,7 @@
         "type": "github"
       }
     },
-    "poetry2nix_2": {
+    "poetry2nix-lib_2": {
       "inputs": {
         "flake-utils": "flake-utils_2",
         "nix-github-actions": "nix-github-actions_2",
@@ -802,7 +802,7 @@
       "inputs": {
         "nixpkgs": [
           "dyn-gandi",
-          "poetry2nix",
+          "poetry2nix-lib",
           "nixpkgs"
         ]
       },
@@ -824,7 +824,7 @@
       "inputs": {
         "nixpkgs": [
           "outage-detector",
-          "poetry2nix",
+          "poetry2nix-lib",
           "nixpkgs"
         ]
       },
@@ -869,11 +869,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1709082883,
-        "narHash": "sha256-KIt4XTDspnUze/QUU8mqiHea3opOv9hXl91N2L8bAB0=",
+        "lastModified": 1709256035,
+        "narHash": "sha256-ITBljUSiKjrxkmY/TnLWARn2C/DkvehAreyObQ3et+4=",
         "owner": "nix-community",
         "repo": "nix-vscode-extensions",
-        "rev": "de410fd3d5915c9ac8ba5a3bd1464ba623933656",
+        "rev": "4c837a448eec3c02bcc632c5edd3474173e5cb12",
         "type": "github"
       },
       "original": {
