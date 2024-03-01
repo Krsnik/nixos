@@ -85,6 +85,8 @@
 
         ".config/syncthing" # Syncthing
 
+        ".config/obs-studio"
+
         ".config/Signal"
         ".config/WebCord"
 
