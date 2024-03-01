@@ -30,7 +30,7 @@
     };
   };
 
-  programs.obs.autostart = true;
+  programs.obs.autostart = false;
 
-  home.stateVersion = "23.05";
+  home.stateVersion = "23.11";
 }

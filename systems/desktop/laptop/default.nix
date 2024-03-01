@@ -13,8 +13,8 @@
   };
 
   services.syncthing.settings = {
-    devices.PC = {id = "3ZD7SFN-GAINOPT-26X2EVU-HYDPYOA-CCZLT26-Z6GVXQU-3KQLR36-VWAJEAT";};
-    folders.Sync.devices = ["PC"];
+    devices."PC" = {id = "OXCHLTT-XEVKEHX-K22NZIN-XAVFAYA-BNGPXCX-DPZ6UAA-GY6D3Z7-ZMJFQQR";};
+    folders."Sync".devices = ["PC"];
   };
 
   # This value determines the NixOS release from which the default

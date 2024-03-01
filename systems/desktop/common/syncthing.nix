@@ -25,7 +25,7 @@
           introducer = true;
           autoAcceptFolders = true;
         };
-        Phone = {id = "6YE5XCM-MDEEQKZ-5XIBZX5-ZKLLDH2-B4MCVWG-2ICPJXV-HD5TGD7-SFGKTQN";};
+        "Phone" = {id = "6YE5XCM-MDEEQKZ-5XIBZX5-ZKLLDH2-B4MCVWG-2ICPJXV-HD5TGD7-SFGKTQN";};
       };
     };
   };

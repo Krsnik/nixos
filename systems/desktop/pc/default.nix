@@ -26,8 +26,8 @@
   };
 
   services.syncthing.settings = {
-    devices.Laptop = {id = "NRLJNJD-CLG6VKD-QO3QLIN-LCAL6GK-WKAQW6S-JBPYUD3-IGFCQ7O-BHEKIQL";};
-    folders.Sync.devices = ["Laptop"];
+    devices."Laptop" = {id = "NQ3ILWR-IVXDJMJ-6UJ35ZW-RCIDFIJ-6OLVR7Z-5AFP4KQ-5GKIRYR-P3DFIQG";};
+    folders."Sync".devices = ["Laptop"];
   };
 
   services.xserver.displayManager.defaultSession = lib.mkForce "gnome-xorg";
@@ -38,5 +38,5 @@
   # this value at the release version of the first install of this system.
   # Before changing this value read the documentation for this option
   # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
-  system.stateVersion = "23.05"; # Did you read the comment?
+  system.stateVersion = "23.11"; # Did you read the comment?
 }
