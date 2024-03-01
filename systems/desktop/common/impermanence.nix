@@ -76,9 +76,17 @@
           mode = "0700";
         }
         ".local/share/direnv"
+        ".local/share/Trash" # File Manager (nautilus) trash
+
+        ".config/gtk-3.0" # Nautilus bookmarks
+        ".config/gtk-4.0"
+
         ".local/share/TelegramDesktop"
 
         ".config/syncthing" # Syncthing
+
+        ".config/Signal"
+        ".config/WebCord"
 
         ".config/spotify"
         ".cache/spotify"

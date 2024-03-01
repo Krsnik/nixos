@@ -2,6 +2,7 @@
   diskSetup = {
     device ? throw "Missing required argument device. (e.g. /dev/sda)",
     swapCapacity ? throw "Missing required argument swapCapacity. (e.g. 16G)",
+    ssd ? false,
     ...
   }: {
     disko.devices = {
@@ -36,15 +37,42 @@
                   subvolumes = {
                     "/root" = {
                       mountpoint = "/";
-                      mountOptions = ["compress=zstd" "noatime"];
+                      mountOptions =
+                        [
+                          "compress=zstd"
+                          "noatime"
+                        ]
+                        ++ (
+                          if ssd
+                          then ["ssd"]
+                          else []
+                        );
                     };
                     "/persist" = {
                       mountpoint = "/persist";
-                      mountOptions = ["compress=zstd" "noatime"];
+                      mountOptions =
+                        [
+                          "compress=zstd"
+                          "noatime"
+                        ]
+                        ++ (
+                          if ssd
+                          then ["ssd"]
+                          else []
+                        );
                     };
                     "/nix" = {
                       mountpoint = "/nix";
-                      mountOptions = ["compress=zstd" "noatime"];
+                      mountOptions =
+                        [
+                          "compress=zstd"
+                          "noatime"
+                        ]
+                        ++ (
+                          if ssd
+                          then ["ssd"]
+                          else []
+                        );
                     };
                     "/swap" = {
                       mountpoint = "/.swapvol";
