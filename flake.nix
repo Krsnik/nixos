@@ -94,5 +94,9 @@
 
     # For build tools like `deploy-rs`
     devShells = forAllSystems (system: import ./shells {inherit inputs system pkgs;});
+
+    # For sue with `nix flake init --template </path/to/this/flake>#<template>` or
+    # `nix flake new --template .#<template> /path/to/project`
+    templates = import ./templates {};
   };
 }
