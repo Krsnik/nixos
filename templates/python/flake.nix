@@ -1,5 +1,5 @@
 {
-  description = "A program to update an A record with the Gandi API v5.";
+  description = "PLACEHOLDER";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
