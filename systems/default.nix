@@ -14,18 +14,14 @@
           inputs.starc.overlays.default
           inputs.scanned-image-extractor.overlays.default
 
-          #     # ( # https://github.com/nix-community/home-manager/issues/1538#issuecomment-706627100
-          #     #   final: prev: {
-          #     #     unstable = import inputs.nixpkgs-unstable {
-          #     #       system = final.system;
-          #     #       config.allowUnfreePredicate = _: true;
-          #     #     };
-          #     #     master = import inputs.nixpkgs-master {
-          #     #       system = final.system;
-          #     #       config.allowUnfreePredicate = _: true;
-          #     #     };
-          #     #   }
-          #     # )
+          ( # https://github.com/nix-community/home-manager/issues/1538#issuecomment-706627100
+            final: prev: {
+              unstable = import inputs.nixpkgs-unstable {
+                system = final.system;
+                config.allowUnfreePredicate = _: true;
+              };
+            }
+          )
         ];
         config = {
           allowUnfree = false;

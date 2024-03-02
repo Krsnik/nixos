@@ -1,8 +1,4 @@
-{
-  pkgs,
-  lib,
-  ...
-}: {
+{pkgs, ...}: {
   home.packages = with pkgs; [
     # Basic utils
     unzip
@@ -26,6 +22,7 @@
 
     # Communication
     webcord
+    unstable.discord-screenaudio
     telegram-desktop
     signal-desktop
     element-desktop

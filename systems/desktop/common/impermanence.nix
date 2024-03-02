@@ -93,6 +93,9 @@
         ".config/Signal"
         ".config/WebCord"
 
+        ".config/discord-screenaudio"
+        ".cache/discord-screenaudio"
+
         ".config/spotify"
         ".cache/spotify"
 
