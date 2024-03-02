@@ -75,6 +75,9 @@
           directory = ".local/share/keyrings";
           mode = "0700";
         }
+
+        ".local/state/wireplumber"
+
         ".local/share/direnv"
         ".local/share/Trash" # File Manager (nautilus) trash
 
