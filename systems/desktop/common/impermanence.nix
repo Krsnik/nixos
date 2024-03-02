@@ -104,6 +104,8 @@
 
         ".thunderbird"
         ".cache/thunderbird"
+
+        ".local/share/PrismLauncher"
       ];
     };
   };
