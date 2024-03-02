@@ -16,4 +16,15 @@
         * `nix develop`
     '';
   };
+
+  zig = {
+    path = ./zig;
+
+    welcomeText = ''
+      Created a Zig project.
+
+      1. Enter an environment with the project's dependencies:
+        * `nix develop`
+    '';
+  };
 }
