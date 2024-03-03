@@ -1,6 +1,6 @@
 {pkgs, ...}: {
   services = {
-    flatpak.enable = true;
+    flatpak.enable = false;
     mullvad-vpn.enable = true;
   };
 
