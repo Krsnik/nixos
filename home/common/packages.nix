@@ -22,6 +22,8 @@
 
     # Communication
     webcord
+    # Does not save login information.
+    # Don't know the location where it should be saved to.
     unstable.discord-screenaudio
     telegram-desktop
     signal-desktop
