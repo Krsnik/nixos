@@ -14,7 +14,7 @@ in {
     ];
   };
 
-  fist-install = mkShellNoCC {
+  first-install = mkShellNoCC {
     packages = [
       inputs.disko.packages.${system}.default
     ];

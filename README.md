@@ -7,7 +7,7 @@ This flake contains the system topology of my main desktops and RaspberryPIs.
 ### Disk Partitioning
 
 ```txt
-nix develop .#fist-install --extra-experimental-features "nix-command flakes"
+nix develop .#first-install --extra-experimental-features "nix-command flakes"
 sudo disko --mode disko ./systems/desktop/<system>/disko.nix
 ```
 
