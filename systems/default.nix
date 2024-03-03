@@ -6,9 +6,9 @@
 
     {
       nix.registry = {
-        self.flake = inputs.self;
-        stable.flake = inputs.nixpkgs;
-        unstable.flake = inputs.nixpkgs-unstable;
+        "self".flake = inputs.self;
+        "stable".flake = inputs.nixpkgs;
+        "unstable".flake = inputs.nixpkgs-unstable;
       };
     }
 
