@@ -2,6 +2,8 @@
   python = {
     path = ./python;
 
+    description = "A flake template for a Python program unsing poetry.";
+
     welcomeText = ''
       Created a Python project with poetry.
 
@@ -19,6 +21,8 @@
 
   zig = {
     path = ./zig;
+
+    description = "A flake template for a Zig program.";
 
     welcomeText = ''
       Created a Zig project.

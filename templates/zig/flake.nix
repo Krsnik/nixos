@@ -1,5 +1,5 @@
 {
-  description = "A flake template for a Zig program.";
+  description = "PLACEHOLDER";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
