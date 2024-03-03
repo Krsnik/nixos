@@ -3,6 +3,15 @@
 
   commonModules = [
     ./desktop/common
+
+    {
+      nix.registry = {
+        self.flake = inputs.self;
+        stable.flake = inputs.nixpkgs;
+        unstable.flake = inputs.nixpkgs-unstable;
+      };
+    }
+
     inputs.disko.nixosModules.default
     inputs.impermanence.nixosModules.impermanence
 
