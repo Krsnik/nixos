@@ -1,8 +1,10 @@
 {pkgs, ...}: {
-  programs.vscode = {
+  programs.vscode = let
+    package = pkgs.vscodium; # Replace VSCode with VSCodium
+  in {
     enable = true;
 
-    package = pkgs.vscodium; # Replace VSCode with VSCodium
+    inherit package;
 
     enableUpdateCheck = false;
     enableExtensionUpdateCheck = false;
@@ -16,11 +18,10 @@
     ];
 
     # This will only yield extensions that are compatible with the installed version of vscode
-    extensions = with pkgs.vscode-marketplace; [
+    extensions = with (pkgs.forVSCodeVersion package.version).open-vsx; [
       jnoortheen.nix-ide
       mkhl.direnv
       ms-python.python
-      ms-python.vscode-pylance
       ms-python.autopep8
       james-yu.latex-workshop
       davidanson.vscode-markdownlint
@@ -28,7 +29,7 @@
       asciidoctor.asciidoctor-vscode
       ziglang.vscode-zig
       slevesque.shader
-      ms-vscode.cpptools
+      ms-vscode.cpptools-themes
       nvarner.typst-lsp
       redhat.java
 
