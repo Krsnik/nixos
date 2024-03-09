@@ -19,6 +19,19 @@
     '';
   };
 
+  typst = {
+    path = ./typst;
+
+    description = "A flake template for a typeset PDF with Typst.";
+
+    welcomeText = ''
+      Created a Typst project.
+
+      1. Enter an environment with the project's dependencies:
+        * `nix develop`
+    '';
+  };
+
   zig = {
     path = ./zig;
 
