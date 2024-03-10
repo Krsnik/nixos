@@ -17,22 +17,21 @@
     packages = forAllSystems (system: {
       default = let
         # The main package repository
-        previewPackages =
-          pkgs.${system}.fetchFromGitHub
-          {
-            owner = "typst";
-            repo = "packages";
-            rev = "0a5370faafd3b0662310255c4f827f9f2f1425cb";
-            sha256 = "J7dJnrTzBzj0DI9Y3G7RNAtgPdp6AmbQo5AhAw79L2U=";
-          };
+        previewPackages = pkgs.${system}.fetchFromGitHub {
+          owner = "typst";
+          repo = "packages";
+          rev = "0a5370faafd3b0662310255c4f827f9f2f1425cb";
+          sha256 = "J7dJnrTzBzj0DI9Y3G7RNAtgPdp6AmbQo5AhAw79L2U=";
+        };
 
-        packages = [
-          rec {
-            namespace = "preview";
-            name = "polylux";
-            version = "0.3.1";
-            src = "${previewPackages}/packages/${namespace}/${name}/${version}";
-          }
+        # Additional packages from different sources
+        extraPackages = [
+          # rec {
+          #   namespace = "local";
+          #   name = "myPackage";
+          #   version = "0.1.0";
+          #   src = ./src/packages/${namespace}/${name}/${version};
+          # }
         ];
 
         lists = pkgs.${system}.lib.lists;
@@ -46,11 +45,16 @@
             typst
           ];
 
-          # Add packages to the local cache as typst cannot download them in the sandbox.
+          # Add the main package repository to the local cache as well extra packages from different sources.
+          # Collitions result in build error.
+          # This is done as Typst cannot access the internet in the sandbox.
           configurePhase = ''
             HOME=$(pwd)
 
-            ${strings.concatStringsSep "\n" (lists.forEach packages (
+            mkdir -p $HOME/.cache/typst
+            cp -r --no-preserve mode ${previewPackages}/packages $HOME/.cache/typst
+
+            ${strings.concatStringsSep "\n" (lists.forEach extraPackages (
               {
                 namespace,
                 name,
