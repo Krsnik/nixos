@@ -28,8 +28,8 @@
         strings = pkgs.${system}.lib.strings;
       in
         {
-          name,
           src,
+          name ? "main",
           entrypoint ? "main.typ",
           enablePreviewPackages ? false,
           extraPackages ? [],
@@ -79,7 +79,6 @@
           };
     in {
       default = mkTypstDerivation {
-        name = "main";
         src = ./src;
         enablePreviewPackages = true;
         # extraPackages = [
