@@ -33,6 +33,7 @@
     gimp
     inkscape
     davinci-resolve
+    libsForQt5.kdenlive
 
     ardour # DAW
     # plugins
