@@ -10,6 +10,7 @@
     xournalpp
     libreoffice
     onlyoffice-bin
+    foliate
 
     # For windows applications
     bottles
