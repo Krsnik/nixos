@@ -92,6 +92,7 @@
 
         ".config/Signal"
         ".config/WebCord"
+        ".config/Element"
 
         ".config/spotify"
         ".cache/spotify"
