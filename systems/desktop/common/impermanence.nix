@@ -106,6 +106,8 @@
         ".cache/thunderbird"
 
         ".local/share/PrismLauncher"
+
+        ".local/share/komikku"
       ];
     };
   };

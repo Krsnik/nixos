@@ -10,7 +10,7 @@
     xournalpp
     libreoffice
     onlyoffice-bin
-    foliate
+    komikku
 
     # For windows applications
     bottles
