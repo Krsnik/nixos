@@ -109,6 +109,8 @@
         ".local/share/PrismLauncher"
 
         ".local/share/komikku"
+
+        ".local/share/Steam"
       ];
     };
   };
