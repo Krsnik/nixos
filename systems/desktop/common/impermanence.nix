@@ -100,6 +100,8 @@
         ".config/keepassxc"
         ".cache/keepassxc"
 
+        ".config/VirtualBox"
+
         ".mozilla"
         ".cache/mozilla"
 
