@@ -41,6 +41,7 @@
       "/var/lib/nixos"
       "/var/lib/systemd/coredump"
       "/etc/NetworkManager/system-connections"
+      "/etc/cups"
       "/var/lib/tailscale"
     ];
     files = [
