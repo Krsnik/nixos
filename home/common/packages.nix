@@ -37,6 +37,7 @@
     libsForQt5.kdenlive
 
     ardour # DAW
+    zrythm
     # plugins
     sfizz
     swh_lv2
