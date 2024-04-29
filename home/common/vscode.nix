@@ -121,7 +121,7 @@
       "zig.zls.path" = "";
       "zig.initialSetupDone" = true;
 
-      "typst-lsp.serverPath" = "${pkgs.typst-lsp}/bin/typst-lsp";
+      "typst-lsp.serverPath" = "${pkgs.unstable.typst-lsp}/bin/typst-lsp";
       "typst-lsp.experimentalFormatterMode" = "on";
 
       "C_Cpp.default.compilerPath" = "${pkgs.gnat}/bin/g++";
