@@ -53,6 +53,10 @@
     ];
 
     users."kristian" = {
+      files = [
+        ".config/monitors.xml"
+      ];
+
       directories = [
         "Documents"
         "Downloads"
