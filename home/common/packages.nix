@@ -22,7 +22,8 @@
     prismlauncher
 
     # Communication
-    unstable.discord-screenaudio
+    # unstable.discord-screenaudio
+    webcord
     telegram-desktop
     signal-desktop
     element-desktop
