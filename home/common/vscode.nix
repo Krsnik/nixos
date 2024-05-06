@@ -123,6 +123,7 @@
 
       "typst-lsp.serverPath" = "${pkgs.unstable.typst-lsp}/bin/typst-lsp";
       "typst-lsp.experimentalFormatterMode" = "on";
+      "typst-lsp.exportPdf" = "never";
 
       "C_Cpp.default.compilerPath" = "${pkgs.gnat}/bin/g++";
       "C_Cpp.default.includePath" = [
