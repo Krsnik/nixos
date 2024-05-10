@@ -25,10 +25,16 @@
     description = "A flake template for a typeset PDF with Typst.";
 
     welcomeText = ''
-      Created a Typst project.
+      Created a minimal Typst project.
 
-      1. Enter an environment with the project's dependencies:
-        * `nix develop`
+      * Compile with:
+        * `nix build .#example1`
+
+      * Watch with:
+        * `nix run .#example1`
+
+      * Enter an environment with the project's dependencies:
+        * `nix develop .#example`
     '';
   };
 
