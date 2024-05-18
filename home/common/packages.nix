@@ -8,6 +8,7 @@
     keepassxc
     logseq
     xournalpp
+    rnote
     libreoffice
     onlyoffice-bin
     komikku
