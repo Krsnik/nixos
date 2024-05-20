@@ -61,6 +61,37 @@
     LC_TIME = "de_AT.UTF-8";
   };
 
+  # https://nixos.wiki/wiki/Fcitx5
+  i18n.inputMethod = {
+    enabled = "fcitx5";
+    fcitx5 = {
+      addons = with pkgs; [
+        fcitx5-mozc
+        fcitx5-gtk
+      ];
+
+      settings.inputMethod = {
+        "Groups/0" = {
+          Name = "Default";
+          "Default Layout" = "at";
+          "DefaultIM" = "mozc";
+        };
+        "Groups/0/Items/0" = {
+          Name = "keyboard-at";
+          Layout = "";
+        };
+        "Groups/0/Items/1" = {
+          Name = "mozc";
+          Layout = "";
+        };
+        "GroupOrder" = {
+          "0" = "Default";
+        };
+      };
+    };
+    ibus.engines = with pkgs.ibus-engines; [mozc];
+  };
+
   # Configure console keyboard layout
   console.keyMap = "de";
 
