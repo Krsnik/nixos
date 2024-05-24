@@ -21,7 +21,7 @@
     extensions = with (pkgs.forVSCodeVersion package.version).open-vsx; [
       jnoortheen.nix-ide
       mkhl.direnv
-      ms-python.python
+      # ms-python.python
       ms-python.autopep8
       james-yu.latex-workshop
       davidanson.vscode-markdownlint

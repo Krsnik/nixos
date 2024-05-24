@@ -65,6 +65,14 @@
         server = neko;
         port = 8080;
       };
+      "manga.krsnik.at" = import ./manga.krsnik.at.nix {
+        inherit server listen ssl;
+        port = 9456;
+      };
+      "manga.nadja.krsnik.at" = import ./manga.nadja.krsnik.at.nix {
+        inherit server listen ssl;
+        port = 9457;
+      };
     };
   };
 }
