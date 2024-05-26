@@ -21,6 +21,7 @@
     osu-lazer
     r2modman
     prismlauncher
+    dolphin-emu
 
     # Communication
     # unstable.discord-screenaudio
