@@ -6,12 +6,12 @@
     (with pkgs; [
       # gnome-photos
       gnome-tour
+      gedit # text editor
     ])
     ++ (with pkgs.gnome; [
       # cheese # webcam tool
       gnome-music
       # gnome-terminal
-      gedit # text editor
       # eog # image viewer
       epiphany # web browser
       geary # email reader
@@ -30,17 +30,19 @@
     desktopManager.gnome.enable = true;
 
     displayManager = {
-      defaultSession = "gnome";
-
       gdm = {
         enable = true;
         wayland = true;
       };
+    };
+  };
 
-      autoLogin = {
-        enable = true;
-        user = "kristian";
-      };
+  services.displayManager = {
+    defaultSession = "gnome";
+
+    autoLogin = {
+      enable = true;
+      user = "kristian";
     };
   };
 

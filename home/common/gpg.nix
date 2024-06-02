@@ -1,8 +1,10 @@
-{...}: {
+{pkgs, ...}: {
   programs.gpg.enable = true;
 
   services.gpg-agent = {
     enable = true;
+
+    pinentryPackage = pkgs.pinentry-gnome3;
 
     enableSshSupport = true;
     sshKeys = ["A0B5D579ECACC45C51B2B38E317D346182083CD8"];

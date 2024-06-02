@@ -8,8 +8,8 @@
   services.auto-cpufreq.enable = true;
 
   programs.bash.shellAliases = {
-    nrs = "sudo nixos-rebuild switch --flake /etc/nixos#laptop";
-    nrb = "sudo nixos-rebuild boot --flake /etc/nixos#laptop";
+    nrs = "sudo nixos-rebuild switch --flake /etc/nixos#${builtins.baseNameOf (builtins.toString ./.)}";
+    nrb = "sudo nixos-rebuild boot --flake /etc/nixos#${builtins.baseNameOf (builtins.toString ./.)}";
   };
 
   services.syncthing.settings = {

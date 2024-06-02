@@ -21,8 +21,8 @@
   services.xserver.videoDrivers = ["nvidia"];
 
   programs.bash.shellAliases = {
-    nrs = "sudo nixos-rebuild switch --flake /etc/nixos#pc";
-    nrb = "sudo nixos-rebuild boot --flake /etc/nixos#pc";
+    nrs = "sudo nixos-rebuild switch --flake /etc/nixos#${builtins.baseNameOf (builtins.toString ./.)}";
+    nrb = "sudo nixos-rebuild boot --flake /etc/nixos#${builtins.baseNameOf (builtins.toString ./.)}";
   };
 
   services.syncthing.settings = {
@@ -30,7 +30,7 @@
     folders."Sync".devices = ["Laptop"];
   };
 
-  services.xserver.displayManager.defaultSession = lib.mkForce "gnome-xorg";
+  services.displayManager.defaultSession = lib.mkForce "gnome-xorg";
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions

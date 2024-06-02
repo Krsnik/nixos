@@ -96,9 +96,9 @@
   console.keyMap = "de";
 
   # Configure keymap in X11
-  services.xserver = {
+  services.xserver.xkb = {
     layout = "at";
-    xkbVariant = "nodeadkeys";
+    variant = "nodeadkeys";
   };
 
   # Define a user account. Don't forget to set a password with `passwd`.

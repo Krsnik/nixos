@@ -60,6 +60,7 @@
     # Misc
     gnome-decoder
     tor-browser-bundle-bin
+    microsoft-edge
     obsidian
     easyeffects
 
@@ -72,6 +73,9 @@
 
     # Entertainment
     hypnotix
+
+    # Education
+    anki
 
     # VPN client for university
     (

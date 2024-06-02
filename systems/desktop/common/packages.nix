@@ -1,6 +1,5 @@
 {pkgs, ...}: {
   services = {
-    flatpak.enable = false;
     mullvad-vpn.enable = true;
   };
 
@@ -12,7 +11,7 @@
   # Steam
   programs.steam = {
     enable = true;
-    #  remotePlay.openFirewall = false; # Open ports in the firewall for Steam Remote Play
-    #  dedicatedServer.openFirewall = false; # Open ports in the firewall for Source Dedicated Server
+    remotePlay.openFirewall = false; # Open ports in the firewall for Steam Remote Play
+    dedicatedServer.openFirewall = false; # Open ports in the firewall for Source Dedicated Server
   };
 }
