@@ -27,11 +27,12 @@
             final: prev: {
               unstable = import inputs.nixpkgs-unstable {
                 system = final.system;
-                config.allowUnfreePredicate = _: true;
+                # config.allowUnfreePredicate = _: true;
               };
             }
           )
         ];
+
         config = {
           allowUnfree = false;
 
