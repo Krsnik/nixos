@@ -22,6 +22,7 @@
       jnoortheen.nix-ide
       mkhl.direnv
       ms-python.python
+      ms-python.pylint
       ms-python.autopep8
       james-yu.latex-workshop
       davidanson.vscode-markdownlint
