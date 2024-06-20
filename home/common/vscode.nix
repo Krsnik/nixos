@@ -33,6 +33,7 @@
       ms-vscode.cpptools-themes
       nvarner.typst-lsp
       redhat.java
+      mechatroner.rainbow-csv
 
       streetsidesoftware.code-spell-checker
       streetsidesoftware.code-spell-checker-german
