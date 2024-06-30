@@ -119,8 +119,8 @@
 
       "cSpell.language" = "en,de-de";
 
-      "zig.path" = "";
-      "zig.zls.path" = "";
+      "zig.path" = "zig";
+      "zig.zls.path" = "zls";
       "zig.initialSetupDone" = true;
 
       "typst-lsp.serverPath" = "${pkgs.unstable.typst-lsp}/bin/typst-lsp";
