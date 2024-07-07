@@ -1,4 +1,4 @@
-{...}: {
+{config, ...}: {
   programs.bash = {
     enable = true;
 
@@ -7,7 +7,7 @@
     '';
 
     shellAliases = {
-      code = "codium"; # Alias VSCode with VSCodium
+      code = config.programs.vscode.package.meta.mainProgram; # Alias to dynamically work with VSCode and VSCodium
       ll = "ls -lh";
       la = "ls -lah";
       ".." = "cd ..";

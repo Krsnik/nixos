@@ -1,6 +1,8 @@
 {pkgs, ...}: {
   programs.vscode = let
-    package = pkgs.vscodium; # Replace VSCode with VSCodium
+    # Use official VSCode for Pylance compatability.
+    # See: https://github.com/VSCodium/vscodium/discussions/1641
+    package = pkgs.vscode; # pkgs.vscodium;
   in {
     enable = true;
 
@@ -23,6 +25,7 @@
       mkhl.direnv
       ms-python.python
       ms-python.pylint
+      ms-python.debugpy
       ms-python.autopep8
       james-yu.latex-workshop
       davidanson.vscode-markdownlint

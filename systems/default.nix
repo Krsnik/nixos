@@ -60,6 +60,7 @@
               "steam-original"
               "davinci-resolve"
               "microsoft-edge-stable"
+              "vscode"
             ];
         };
       };
