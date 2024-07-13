@@ -2,8 +2,40 @@
   programs.bash = {
     enable = true;
 
-    initExtra = ''
-      PS1='\[\033[1;32m\][\[\e]0;\u@\h: \w\a\]\w]\$\[\033[0m\] '
+    initExtra = let
+      green = "\\033[32;1m";
+      red = "\\033[31;1m";
+      cyan = "\\033[36;1m";
+      endColor = "\\033[0m";
+
+      cwdColor = green;
+      gitDirtyColor = red;
+      gitCleanColor = cyan;
+    in ''
+      ###################
+      # Terminal Prompt #
+      ###################
+      # Inspiration: https://code.mendhak.com/simple-bash-prompt-for-developers-ps1-git/
+
+      ps1_git_color() {
+          local dirty=$(git status --porcelain 2>/dev/null)
+
+          if [[ $dirty ]]; then
+              echo -e "${gitDirtyColor}"
+          else
+              echo -e "${gitCleanColor}"
+          fi
+      }
+
+      ps1_git_ref() {
+          local ref=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null)
+
+          if [[ $ref ]]; then
+            echo "$ref "
+          fi
+      }
+
+      PS1="[ \t \[${cwdColor}\]\w\[${endColor}\] \[\$(ps1_git_color)\]\$(ps1_git_ref)\[${endColor}\]] \$ "
     '';
 
     shellAliases = {
