@@ -3,10 +3,10 @@
     enable = true;
 
     initExtra = let
-      green = "\\033[32;1m";
-      red = "\\033[31;1m";
-      cyan = "\\033[36;1m";
-      endColor = "\\033[0m";
+      green = ''\033[32;1m'';
+      red = ''\033[31;1m'';
+      cyan = ''\033[36;1m'';
+      endColor = ''\033[0m'';
 
       cwdColor = green;
       gitDirtyColor = red;
