@@ -31,11 +31,11 @@
           local ref=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null)
 
           if [[ $ref ]]; then
-            echo "$ref "
+            echo " $ref"
           fi
       }
 
-      PS1="[ \t \[${cwdColor}\]\w\[${endColor}\] \[\$(ps1_git_color)\]\$(ps1_git_ref)\[${endColor}\]] \$ "
+      PS1="[\t \[${cwdColor}\]\w\[${endColor}\]\[\$(ps1_git_color)\]\$(ps1_git_ref)\[${endColor}\]]\$ "
     '';
 
     shellAliases = {
