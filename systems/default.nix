@@ -66,43 +66,6 @@
       };
     }
   ];
-  # desktopSystems = [
-  #   {
-  #     system = "x86_64-linux";
-  #     systemModulePath = ./desktop/pc;
-  #     homeModulePath = ../home/pc;
-  #   }
-  #   {
-  #     system = "x86_64-linux";
-  #     systemModulePath = ./desktop/x1;
-  #     homeModulePath = ../home/x1;
-  #   }
-  #   {
-  #     system = "x86_64-linux";
-  #     systemModulePath = ./desktop/c13;
-  #     homeModulePath = ../home/c13;
-  #   }
-  # ];
-  # createDesktopSystem = {
-  #   systemModulePath,
-  #   homeModulePath,
-  #   system,
-  # }:
-  #   nixosSystem {
-  #     inherit system;
-  #     modules =
-  #       [
-  #         systemModulePath
-  #         inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x1-7th-gen
-  #         inputs.home-manager.nixosModules.home-manager
-  #         {
-  #           home-manager.useGlobalPkgs = true;
-  #           home-manager.useUserPackages = true;
-  #           home-manager.users."kristian" = import homeModulePath {inherit inputs system;};
-  #         }
-  #       ]
-  #       ++ commonModules;
-  #   };
 in rec {
   pc = let
     system = "x86_64-linux";

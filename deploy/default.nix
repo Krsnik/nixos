@@ -19,11 +19,19 @@
         magicRollback = true;
 
         # Fast connection to the node. If this is true, copy the whole closure instead of letting the node substitute.
-        fastConnection = false;
+        fastConnection = true;
 
         # Build the derivation on the target system.
         # Will also fetch all external dependencies from the target system's substituters.
         remoteBuild = false;
+
+        # Timeout for profile activation.
+        # This defaults to 240 seconds.
+        activationTimeout = 300;
+
+        # Timeout for profile activation confirmation.
+        # This defaults to 30 seconds.
+        confirmTimeout = 300;
 
         path = inputs.deploy-rs.lib.aarch64-linux.activate.nixos inputs.self.nixosConfigurations.homebase-full;
       };
@@ -40,6 +48,9 @@
 
         fastConnection = false;
         remoteBuild = false;
+
+        activationTimeout = 300;
+        confirmTimeout = 300;
 
         path = inputs.deploy-rs.lib.aarch64-linux.activate.nixos inputs.self.nixosConfigurations.offsite-full;
       };
