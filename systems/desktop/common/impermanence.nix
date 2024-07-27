@@ -128,6 +128,9 @@
         ###############
         ".local/share/direnv"
 
+        # VSCode #
+        ".config/Code/User"
+
         #################
         # Entertainment #
         #################
