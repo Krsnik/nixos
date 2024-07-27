@@ -11,13 +11,13 @@
 
     # The amount of time a key is kept in the cache before it is removed.
     # The timer is reset after each use within that window.
-    defaultCacheTtl = 86400; # 1 Day
-    defaultCacheTtlSsh = 86400; # 1 Day
+    defaultCacheTtl = 60 * 60 * 24; # 1 Day
+    defaultCacheTtlSsh = 60 * 60 * 24; # 1 Day
 
     # The maximum amount after which the passphrase has to be retyped,
     # even if the key is still cached.
-    maxCacheTtl = 86400; # 1 Day
-    maxCacheTtlSsh = 86400; # 1 Day
+    maxCacheTtl = 60 * 60 * 24; # 1 Day
+    maxCacheTtlSsh = 60 * 60 * 24; # 1 Day
   };
 
   # Disable gnome-keyring-ssh for gpg-agent to work

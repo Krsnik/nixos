@@ -1,6 +1,7 @@
 {...}: {
   programs.mpv = {
     enable = true;
+
     bindings = let
       volume-step = "5";
       speed-step = "0.125";

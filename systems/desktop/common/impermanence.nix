@@ -98,9 +98,7 @@
         ".config/Signal"
         ".config/WebCord"
         ".config/Element"
-
-        ".config/discord-screenaudio"
-        ".cache/discord-screenaudio"
+        ".config/DeltaChat"
 
         ".config/spotify"
         ".cache/spotify"

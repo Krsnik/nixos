@@ -15,7 +15,6 @@ in {
       shuffle # shuffle+ (special characters are sanitized out of ext names)
       groupSession
       wikify
-      fullScreen
       playlistIntersection
       phraseToPlaylist
     ];

@@ -1,96 +1,46 @@
 {pkgs, ...}: {
   home.packages = with pkgs; [
-    # Basic utils
-    unzip
+    ############################
+    # Basic command-line utils #
+    ############################
     magic-wormhole
 
-    # Important graphical applications
+    ############################
+    # Office-type Applications #
+    ############################
     keepassxc
-    logseq
     xournalpp
     rnote
-    libreoffice
     onlyoffice-bin
-    komikku
+    gnome-decoder
 
-    # For windows applications
-    bottles
-
-    # Games
-    lutris
-    osu-lazer
-    r2modman
-    prismlauncher
-    dolphin-emu
-
-    # Communication
-    # unstable.discord-screenaudio
+    #################
+    # Communication #
+    #################
     webcord
+    # vesktop
     telegram-desktop
     signal-desktop
     element-desktop
+    deltachat-desktop
 
-    # Creative software
+    #####################
+    # Creative software #
+    #####################
     gimp
-    inkscape
-    davinci-resolve
     libsForQt5.kdenlive
 
-    ardour # DAW
-    zrythm
-    # plugins
-    sfizz
-    swh_lv2
-    zynaddsubfx
-    caps
-    cmt
-    distrho
-    surge
-    calf
-    dexed
-    odin2
-    ninjas2
-    linuxsampler
-
-    yabridge
-    yabridgectl
-
-    geonkick # for drums
-
-    # Misc
-    gnome-decoder
-    tor-browser-bundle-bin
-    microsoft-edge
-    obsidian
+    ###############
+    # Audio/Music #
+    ###############
     easyeffects
 
-    starc
-    scanned-image-extractor
-
+    ########
+    # Misc #
+    ########
+    tor-browser-bundle-bin
     rustdesk
     wireshark
     mullvad-vpn
-
-    # Entertainment
-    hypnotix
-
-    # Education
-    anki
-
-    # VPN client for university
-    (
-      pkgs.writeScriptBin "univpn"
-      ''
-        read -p "Username: " username
-        read -s -p "Password: " password
-
-        # newline
-        echo ""
-
-        read -p "OTP: " otp
-
-        sudo ${pkgs.gof5}/bin/gof5 --server "vpn.univie.ac.at" --username "$username@$otp" --password "$password"
-      ''
-    )
   ];
 }

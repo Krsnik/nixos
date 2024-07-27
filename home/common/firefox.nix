@@ -10,10 +10,8 @@
       extensions = with config.nur.repos.rycee.firefox-addons; [
         ublock-origin
         umatrix
-        sidebery
         sponsorblock
         dearrow
-        user-agent-string-switcher
         yomitan
       ];
 

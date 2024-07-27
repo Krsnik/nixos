@@ -83,9 +83,10 @@
     # System configurations `sudo nixos-rebuild --flake .#<system>`
     nixosConfigurations = import ./systems {inherit inputs;};
 
+    # RaspberryPi images. Build with `nix build .#images.<rpi-system>`
     images = import ./images {inherit inputs;};
 
-    # For local build and rmeote deplyment via `deploy .#<system>`
+    # For local build and remeote deplyment via `deploy .#<system>`
     deploy = import ./deploy {inherit inputs;};
 
     # This is highly advised, and will prevent many possible mistakes

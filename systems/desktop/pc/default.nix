@@ -30,7 +30,7 @@
     folders."Sync".devices = ["Laptop"];
   };
 
-  services.displayManager.defaultSession = lib.mkForce "gnome-xorg";
+  # services.displayManager.defaultSession = lib.mkForce "gnome-xorg";
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
