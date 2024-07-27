@@ -17,15 +17,14 @@
     #################
     # Communication #
     #################
-    webcord
-    # vesktop
+    vesktop
     telegram-desktop
     signal-desktop
     element-desktop
     deltachat-desktop
 
     #####################
-    # Creative software #
+    # Creative Software #
     #####################
     gimp
     libsForQt5.kdenlive

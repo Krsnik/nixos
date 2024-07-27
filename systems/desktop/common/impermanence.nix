@@ -58,6 +58,9 @@
       ];
 
       directories = [
+        ########
+        # Home #
+        ########
         "Documents"
         "Downloads"
         "Code"
@@ -65,8 +68,7 @@
         "Pictures"
         "Videos"
 
-        "Sync" # Syncthing
-
+        # VirtualBox #
         "VirtualBox VMs"
         {
           directory = ".gnupg";
@@ -80,45 +82,63 @@
           directory = ".local/share/keyrings";
           mode = "0700";
         }
+        ".config/VirtualBox"
 
-        ".local/state/wireplumber"
+        # Syncthing #
+        "Sync"
+        ".config/syncthing"
 
-        ".local/share/direnv"
-        ".local/share/Trash" # File Manager (nautilus) trash
-
-        ".config/gtk-3.0" # Nautilus bookmarks
-        ".config/gtk-4.0"
-
-        ".local/share/TelegramDesktop"
-
-        ".config/syncthing" # Syncthing
-
-        ".config/obs-studio"
-
-        ".config/Signal"
-        ".config/WebCord"
-        ".config/Element"
-        ".config/DeltaChat"
-
-        ".config/spotify"
-        ".cache/spotify"
-
+        # Keepass #
         ".config/keepassxc"
         ".cache/keepassxc"
 
-        ".config/VirtualBox"
-
+        # Firefox #
         ".mozilla"
         ".cache/mozilla"
 
+        # Thunderbird #
         ".thunderbird"
         ".cache/thunderbird"
 
-        ".local/share/PrismLauncher"
+        # OBS #
+        ".config/obs-studio"
 
-        ".local/share/komikku"
+        ##########
+        # System #
+        ##########
 
+        # Audio Settings #
+        ".local/state/wireplumber"
+
+        # GNOME #
+        ".config/gtk-3.0" # Nautilus bookmarks
+        ".config/gtk-4.0"
+
+        #################
+        # Communication #
+        #################
+        ".config/vesktop"
+        ".local/share/TelegramDesktop"
+        ".config/Signal"
+        ".config/Element"
+        ".config/DeltaChat"
+
+        ###############
+        # Development #
+        ###############
+        ".local/share/direnv"
+
+        #################
+        # Entertainment #
+        #################
+        ".config/spotify"
+        ".cache/spotify"
+
+        ##########
+        # Gaming #
+        ##########
         ".local/share/Steam"
+        ".local/share/PrismLauncher"
       ];
     };
   };
