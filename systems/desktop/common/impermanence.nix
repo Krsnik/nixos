@@ -43,6 +43,7 @@
       "/etc/NetworkManager/system-connections"
       "/etc/cups"
       "/var/lib/tailscale"
+      "/var/lib/libvirt"
     ];
     files = [
       "/etc/machine-id"
@@ -68,8 +69,7 @@
         "Pictures"
         "Videos"
 
-        # VirtualBox #
-        "VirtualBox VMs"
+        # Key Storage #
         {
           directory = ".gnupg";
           mode = "0700";
@@ -82,7 +82,6 @@
           directory = ".local/share/keyrings";
           mode = "0700";
         }
-        ".config/VirtualBox"
 
         # Syncthing #
         "Sync"
