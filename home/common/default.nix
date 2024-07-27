@@ -2,11 +2,6 @@
   home.username = "kristian";
   home.homeDirectory = "/home/kristian";
 
-  home.sessionVariables = {
-    # Electron programms won't render correctly under wayland without this
-    NIXOS_OZONE_WL = 1;
-  };
-
   # Keyboard Layout
   home.keyboard.layout = "at";
 
