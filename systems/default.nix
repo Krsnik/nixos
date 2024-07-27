@@ -42,24 +42,23 @@
 
           allowUnfreePredicate = pkg:
             builtins.elem (inputs.nixpkgs.lib.getName pkg) [
-              # Sytsem
+              ##########
+              # Sytsem #
+              ##########
+
+              # Nvidia #
               "nvidia-x11"
               "nvidia-settings"
+
+              # Steam #
               "steam"
               "steam-original"
               "steam-run"
-              "Oracle_VM_VirtualBox_Extension_Pack"
 
-              # Home Manager
-              "osu-lazer"
+              ###############################
+              # Installed with Home Manager #
+              ###############################
               "spotify"
-              "linuxsampler"
-              "libsciter"
-              "obsidian"
-              "steam"
-              "steam-original"
-              "davinci-resolve"
-              "microsoft-edge-stable"
               "vscode"
             ];
         };

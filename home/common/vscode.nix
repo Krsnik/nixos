@@ -21,37 +21,61 @@
 
     # This will only yield extensions that are compatible with the installed version of vscode
     extensions = with (pkgs.forVSCodeVersion package.version).open-vsx; [
-      jnoortheen.nix-ide
+      # Meta Development #
       mkhl.direnv
+
+      # Python #
       ms-python.python
       ms-python.pylint
       ms-python.debugpy
       ms-python.autopep8
-      james-yu.latex-workshop
-      davidanson.vscode-markdownlint
-      tamasfe.even-better-toml
-      asciidoctor.asciidoctor-vscode
-      ziglang.vscode-zig
-      slevesque.shader
-      ms-vscode.cpptools-themes
-      nvarner.typst-lsp
-      redhat.java
-      mechatroner.rainbow-csv
 
+      # Other Languages #
+      jnoortheen.nix-ide
+      ziglang.vscode-zig
+      redhat.java
+      slevesque.shader
+
+      # Config/Data Format #
+      mechatroner.rainbow-csv
+      tamasfe.even-better-toml
+
+      # Markup #
+      davidanson.vscode-markdownlint
+      asciidoctor.asciidoctor-vscode
+      nvarner.typst-lsp
+      james-yu.latex-workshop
+
+      # Spell Checker #
       streetsidesoftware.code-spell-checker
       streetsidesoftware.code-spell-checker-german
     ];
 
     userSettings = {
+      ###################
+      # VSCode Settings #
+      ###################
+
       "git.enableCommitSigning" = true;
 
       "window.menuBarVisibility" = "toggle";
+      "extensions.ignoreRecommendations" = true;
 
       "editor.fontFamily" = "'FiraCode Nerd Font'";
       "editor.fontLigatures" = true;
       "editor.minimap.enabled" = false;
 
-      "extensions.ignoreRecommendations" = true;
+      "terminal.integrated.profiles.linux" = {
+        "bash" = {
+          "path" = "${pkgs.bashInteractive}/bin/bash";
+          "args" = [];
+        };
+      };
+      "terminal.integrated.defaultProfile.linux" = "bash";
+
+      #####################
+      # Language Settings #
+      #####################
 
       "[nix]" = {
         "editor.formatOnSave" = true;
@@ -95,49 +119,44 @@
       };
 
       "[typst]" = {
-        "editor.defaultFormatter" = "nvarner.typst-lsp";
         "editor.formatOnSave" = true;
         "editor.formatOnSaveMode" = "modificationsIfAvailable";
+        "editor.defaultFormatter" = "nvarner.typst-lsp";
       };
 
+      ######################
+      # Extension Settings #
+      ######################
+
+      # Direnv #
+      "direnv.path.executable" = "${pkgs.direnv}/bin/direnv";
+
+      # Nix #
       "nix.enableLanguageServer" = true;
       "nix.serverPath" = "${pkgs.nil}/bin/nil";
       "nix.serverSettings" = {
-        nil = {
-          formatting = {command = ["${pkgs.alejandra}/bin/alejandra"];};
-        };
+        nil.formatting.command = ["${pkgs.alejandra}/bin/alejandra"];
       };
 
-      "direnv.path.executable" = "${pkgs.direnv}/bin/direnv";
-
-      "latex-workshop.latex.outDir" = "%DIR%/out";
-
-      "terminal.integrated.profiles.linux" = {
-        "bash" = {
-          "path" = "${pkgs.bashInteractive}/bin/bash";
-          "args" = [];
-        };
-      };
-      "terminal.integrated.defaultProfile.linux" = "bash";
-
-      "cSpell.language" = "en,de-de";
-
+      # Zig #
       "zig.path" = "zig";
       "zig.zls.path" = "zls";
       "zig.initialSetupDone" = true;
 
+      # Java #
+      "redhat.telemetry.enabled" = false;
+      "java.jdt.ls.java.home" = "${pkgs.jdk21_headless}";
+
+      # LaTeX #
+      "latex-workshop.latex.outDir" = "%DIR%/out";
+
+      # Typst #
       "typst-lsp.serverPath" = "${pkgs.unstable.typst-lsp}/bin/typst-lsp";
       "typst-lsp.experimentalFormatterMode" = "on";
       "typst-lsp.exportPdf" = "never";
 
-      "C_Cpp.default.compilerPath" = "${pkgs.gnat}/bin/g++";
-      "C_Cpp.default.includePath" = [
-        "\${workspaceFolder}/**"
-      ];
-      "C_Cpp.clang_format_fallbackStyle" = "Microsoft";
-
-      "redhat.telemetry.enabled" = false;
-      "java.jdt.ls.java.home" = "${pkgs.jdk21_headless}";
+      # Spell Checker #
+      "cSpell.language" = "en,de-de";
     };
   };
 }
