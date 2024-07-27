@@ -38,7 +38,7 @@
     # Misc #
     ########
     tor-browser-bundle-bin
-    rustdesk
+    rustdesk-flutter
     wireshark
     mullvad-vpn
   ];
