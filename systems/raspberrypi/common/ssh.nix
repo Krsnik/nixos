@@ -5,6 +5,10 @@
     settings.PermitRootLogin = lib.mkForce "no";
   };
 
+  services.fail2ban = {
+    enable = true;
+  };
+
   # Open ports for SSH
   networking.firewall = {
     allowedTCPPorts = [22];
