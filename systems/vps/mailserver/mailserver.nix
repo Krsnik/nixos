@@ -1,0 +1,47 @@
+{...}: {
+  mailserver = {
+    enable = true;
+    fqdn = "mail.krsnik.at";
+    domains = ["krsnik.at" "krezzlu.com"];
+
+    # A list of all login accounts. To create the password hashes, use
+    # nix shell nixpkgs#mkpasswd -c mkpasswd -m bcrypt
+    loginAccounts = {
+      "kristian@krsnik.at" = {
+        hashedPassword = "$2b$05$K/eaI84zD/.kZHQ/jt/vdeboVMWw0zjQGn0wjOeWuiufzXKOdIKRa";
+
+        aliases = [
+          "postmaster@krsnik.at"
+          "abuse@krsnik.at"
+          "gabriele@krsnik.at"
+          "@krsnik.at"
+
+          "postmaster@krezzlu.com"
+          "abuse@krezzlu.com"
+          "@krezzlu.com"
+        ];
+      };
+
+      "truenas@krsnik.at" = {
+        hashedPassword = "$2b$05$/CZFT2p6bPQOkPVMKZvHXeMDZUtABlV0Edq0YG4zXKyvvhMxGiMnK";
+      };
+
+      "delta.kristian@krsnik.at" = {
+        hashedPassword = "$2b$05$Mo/jy8I0orHwWIlrg1AfC.kEWkaCRK/GtgyOjo9WsVa0UJZFpTlvW";
+      };
+    };
+
+    forwards = {
+      "truenas@krsnik.at" = "kristian@krsnik.at";
+    };
+
+    # Use Let's Encrypt certificates. Note that this needs to set up a stripped
+    # down nginx and opens port 80.
+    certificateScheme = "acme-nginx";
+  };
+
+  security.acme = {
+    acceptTerms = true;
+    defaults.email = "red.acme@krsnik.at";
+  };
+}

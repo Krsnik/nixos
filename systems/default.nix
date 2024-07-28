@@ -125,6 +125,19 @@ in rec {
         ++ commonModules;
     };
 
+  mailserver = let
+    system = "x86_64-linux";
+  in
+    nixosSystem {
+      inherit system;
+
+      modules = [
+        ./vps/mailserver
+
+        inputs.mailserver.nixosModule
+      ];
+    };
+
   testdata = let
     system = "x86_64-linux";
   in
