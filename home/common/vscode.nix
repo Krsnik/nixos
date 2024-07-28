@@ -20,14 +20,15 @@
     ];
 
     # This will only yield extensions that are compatible with the installed version of vscode
-    extensions = with (pkgs.forVSCodeVersion package.version).open-vsx; [
+    extensions = with (pkgs.forVSCodeVersion package.version).vscode-marketplace; [
       # Meta Development #
       mkhl.direnv
 
       # Python #
       ms-python.python
-      ms-python.pylint
       ms-python.debugpy
+      ms-python.vscode-pylance
+      ms-python.pylint
       ms-python.autopep8
 
       # Other Languages #
