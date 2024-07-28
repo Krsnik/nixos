@@ -66,109 +66,94 @@
     }
   ];
 in rec {
-  pc = let
+  pc = nixosSystem rec {
     system = "x86_64-linux";
-  in
-    nixosSystem {
-      inherit system;
 
-      modules =
-        [
-          ./desktop/pc
-          inputs.home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.users."kristian" = import ../home/pc {inherit inputs system;};
-          }
-        ]
-        ++ commonModules;
-    };
-
-  x1 = let
-    system = "x86_64-linux";
-  in
-    nixosSystem {
-      inherit system;
-
-      modules =
-        [
-          ./desktop/x1
-          inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x1-7th-gen
-          inputs.home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.users."kristian" = import ../home/x1 {inherit inputs system;};
-          }
-        ]
-        ++ commonModules;
-    };
-
-  c13 = let
-    system = "x86_64-linux";
-  in
-    nixosSystem {
-      inherit system;
-
-      modules =
-        [
-          ./desktop/c13
-          inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x1-7th-gen
-          inputs.home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.users."kristian" = import ../home/c13 {inherit inputs system;};
-          }
-        ]
-        ++ commonModules;
-    };
-
-  mailserver = let
-    system = "x86_64-linux";
-  in
-    nixosSystem {
-      inherit system;
-
-      modules = [
-        ./vps/mailserver
-
-        inputs.mailserver.nixosModule
-      ];
-    };
-
-  testdata = let
-    system = "x86_64-linux";
-  in
-    nixosSystem {
-      inherit system;
-
-      modules = [
-        ./vps/testdata
-
-        inputs.testdata.nixosModules.default
+    modules =
+      [
+        ./desktop/pc
+        inputs.home-manager.nixosModules.home-manager
         {
-          testdata = {
-            enable = true;
-
-            settings = {
-              binds = [
-                "0.0.0.0:9250"
-              ];
-              log = "-";
-              buffer-size = 2097152; # 2MiB
-              max-size = "2GB";
-              keys = [
-                "A1Testing"
-              ];
-              max-data = "1TB";
-              database = "/home/kristian/testdata/database.json";
-            };
-          };
+          home-manager.useGlobalPkgs = true;
+          home-manager.useUserPackages = true;
+          home-manager.users."kristian" = import ../home/pc {inherit inputs system;};
         }
-      ];
-    };
+      ]
+      ++ commonModules;
+  };
+
+  x1 = nixosSystem rec {
+    system = "x86_64-linux";
+
+    modules =
+      [
+        ./desktop/x1
+        inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x1-7th-gen
+        inputs.home-manager.nixosModules.home-manager
+        {
+          home-manager.useGlobalPkgs = true;
+          home-manager.useUserPackages = true;
+          home-manager.users."kristian" = import ../home/x1 {inherit inputs system;};
+        }
+      ]
+      ++ commonModules;
+  };
+
+  c13 = nixosSystem rec {
+    system = "x86_64-linux";
+
+    modules =
+      [
+        ./desktop/c13
+        inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x1-7th-gen
+        inputs.home-manager.nixosModules.home-manager
+        {
+          home-manager.useGlobalPkgs = true;
+          home-manager.useUserPackages = true;
+          home-manager.users."kristian" = import ../home/c13 {inherit inputs system;};
+        }
+      ]
+      ++ commonModules;
+  };
+
+  mailserver = nixosSystem {
+    system = "x86_64-linux";
+
+    modules = [
+      ./vps/mailserver
+
+      inputs.mailserver.nixosModule
+    ];
+  };
+
+  testdata = nixosSystem {
+    system = "x86_64-linux";
+
+    modules = [
+      ./vps/testdata
+
+      inputs.testdata.nixosModules.default
+      {
+        testdata = {
+          enable = true;
+
+          settings = {
+            binds = [
+              "0.0.0.0:9250"
+            ];
+            log = "-";
+            buffer-size = 2097152; # 2MiB
+            max-size = "2GB";
+            keys = [
+              "A1Testing"
+            ];
+            max-data = "1TB";
+            database = "/home/kristian/testdata/database.json";
+          };
+        };
+      }
+    ];
+  };
 
   homebase-minimal = nixosSystem {
     system = "aarch64-linux";
