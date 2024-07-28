@@ -125,6 +125,38 @@ in rec {
         ++ commonModules;
     };
 
+  testdata = let
+    system = "x86_64-linux";
+  in
+    nixosSystem {
+      inherit system;
+
+      modules = [
+        ./vps/testdata
+
+        inputs.testdata.nixosModules.default
+        {
+          testdata = {
+            enable = true;
+
+            settings = {
+              binds = [
+                "0.0.0.0:9250"
+              ];
+              log = "-";
+              buffer-size = 2097152; # 2MiB
+              max-size = "2GB";
+              keys = [
+                "A1Testing"
+              ];
+              max-data = "1TB";
+              database = "/home/kristian/testdata/database.json";
+            };
+          };
+        }
+      ];
+    };
+
   homebase-minimal = nixosSystem {
     system = "aarch64-linux";
 
