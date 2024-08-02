@@ -38,11 +38,30 @@
       PS1="[\t \[${cwdColor}\]\w\[${endColor}\]\[\$(ps1_git_color)\]\$(ps1_git_ref)\[${endColor}\]]\$ "
     '';
 
-    shellAliases = {
-      code = config.programs.vscode.package.meta.mainProgram; # Alias to dynamically work with VSCode and VSCodium
-      ll = "ls -lh";
-      la = "ls -lah";
-      ".." = "cd ..";
-    };
+    shellAliases =
+      {
+        ll = "ls -lh";
+        la = "ls -lah";
+        ".." = "cd ..";
+      }
+      // (
+        if config.programs.vscode.enable
+        then {
+          code = config.programs.vscode.package.meta.mainProgram; # Alias to dynamically work with VSCode and VSCodium
+        }
+        else {}
+      )
+      // (
+        if config.programs.git.enable
+        then {
+          gs = "git status";
+          ga = "git add";
+          gc = "git commit";
+          gca = "git add --all && git commit -m ";
+          gpp = "git pull && git push";
+          gl = "git log";
+        }
+        else {}
+      );
   };
 }
