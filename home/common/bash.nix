@@ -40,9 +40,16 @@
 
     shellAliases =
       {
+        # List Files #
         ll = "ls -lh";
         la = "ls -lah";
         ".." = "cd ..";
+
+        # Nix #
+        nd = "nix develop";
+        nb = "nix build";
+        nr = "nix run";
+        ns = "nix shell";
       }
       // (
         if config.programs.vscode.enable
