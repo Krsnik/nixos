@@ -1092,11 +1092,11 @@
         "poetry2nix-lib": "poetry2nix-lib_3"
       },
       "locked": {
-        "lastModified": 1722167735,
-        "narHash": "sha256-PRgVkIWvNzIT+wjH/U/4dHWMs+xHlKa3twRAYQz/qDg=",
+        "lastModified": 1722847311,
+        "narHash": "sha256-DpUkRc1EbpvYipKUCxLLiJq1Etmehcu0Z4shVPWRsyY=",
         "ref": "refs/heads/main",
-        "rev": "09473e1050918a882f8ac4bd76138e3534111302",
-        "revCount": 19,
+        "rev": "3270e3fe2c38e40695eaf6bd5e86e38d55c3ec02",
+        "revCount": 21,
         "type": "git",
         "url": "https://git.krsnik.at/Kristian/testdata"
       },

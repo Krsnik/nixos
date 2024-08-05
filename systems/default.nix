@@ -144,9 +144,7 @@ in rec {
             log = "-";
             buffer-size = 2097152; # 2MiB
             max-size = "2GB";
-            keys = [
-              "A1Testing"
-            ];
+            keys = "/home/kristian/testdata/api_keys.txt";
             max-data = "1TB";
             database = "/home/kristian/testdata/database.json";
           };
