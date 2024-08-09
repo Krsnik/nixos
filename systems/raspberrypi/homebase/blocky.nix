@@ -1,4 +1,4 @@
-{...}: {
+{pkgs, ...}: {
   networking.firewall.allowedTCPPorts = [53];
   networking.firewall.allowedUDPPorts = [53];
 
@@ -57,10 +57,18 @@
         startStrategy = "fast"; # DNS resolution starts immediately without blocking which will be enabled after list load is completed
         refreshPeriod = "4h";
 
-        whiteLists = {}; # TODO: Will be renamed to 'allowlist' in v0.24
+        whiteLists =
+          # TODO: Will be renamed to 'allowlists' in v0.24
+          {
+            everything = [
+              "${pkgs.writeText "whitelist.txt" ''
+                instagram.com
+              ''}"
+            ];
+          };
 
         blackLists =
-          # TODO: Will be renamed to 'denylist' in v0.24
+          # TODO: Will be renamed to 'denylists' in v0.24
           # Lists from https://firebog.net/
           {
             suspicious = [
@@ -132,7 +140,7 @@
           };
 
         clientGroupsBlock = {
-          default = (builtins.attrNames blackLists) ++ (builtins.attrNames whiteLists);
+          default = pkgs.lib.lists.unique ((builtins.attrNames blackLists) ++ (builtins.attrNames whiteLists));
         };
       };
     };
