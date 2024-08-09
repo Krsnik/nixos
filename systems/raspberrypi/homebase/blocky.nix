@@ -4,6 +4,8 @@
 
   services.blocky = {
     enable = true;
+
+    # https://0xerr0r.github.io/blocky/latest/installation/
     settings = {
       port = 53; # Port for incoming DNS Queries.
       bootstrapDns.upstream = "9.9.9.9";
@@ -26,6 +28,7 @@
           "https://dnsforge.de/dns-query"
         ];
       };
+
       customDNS = {
         mapping = let
           proxy = "10.0.0.100";
@@ -48,11 +51,16 @@
         };
         filterUnmappedTypes = false;
       };
+
       #Enable Blocking of certian domains.
-      blocking = {
+      blocking = rec {
         startStrategy = "fast"; # DNS resolution starts immediately without blocking which will be enabled after list load is completed
         refreshPeriod = "4h";
+
+        whiteLists = {}; # TODO: Will be renamed to 'allowlist' in v0.24
+
         blackLists =
+          # TODO: Will be renamed to 'denylist' in v0.24
           # Lists from https://firebog.net/
           {
             suspicious = [
@@ -122,25 +130,9 @@
             torrent = ["https://blocklistproject.github.io/Lists/torrent.txt"];
             tracking = ["https://blocklistproject.github.io/Lists/tracking.txt"];
           };
+
         clientGroupsBlock = {
-          default = [
-            "suspicious"
-            "advertising"
-            "tracking"
-            "malicious"
-            "other"
-            "abuse"
-            "crypto"
-            "drugs"
-            "fraud"
-            "gambling"
-            "malware"
-            "phishing"
-            "ransomware"
-            "redirect"
-            "scam"
-            "tiktok"
-          ];
+          default = (builtins.attrNames blackLists) ++ (builtins.attrNames whiteLists);
         };
       };
     };
