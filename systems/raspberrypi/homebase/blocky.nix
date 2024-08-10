@@ -5,7 +5,7 @@
   services.blocky = {
     enable = true;
 
-    # https://0xerr0r.github.io/blocky/latest/installation/
+    # https://0xerr0r.github.io/blocky/latest/configuration/
     settings = {
       port = 53; # Port for incoming DNS Queries.
       bootstrapDns.upstream = "9.9.9.9";
@@ -57,18 +57,24 @@
         startStrategy = "fast"; # DNS resolution starts immediately without blocking which will be enabled after list load is completed
         refreshPeriod = "4h";
 
-        whiteLists =
-          # TODO: Will be renamed to 'allowlists' in v0.24
-          {
-            everything = [
-              "${pkgs.writeText "whitelist.txt" ''
-                instagram.com
-              ''}"
-            ];
-          };
+        # TODO: Will be renamed to 'allowlists' in v0.24
+        whiteLists = {
+          facebook = [
+            ''
+              # Whats App
+              *.whatsapp.com
+              *.whatsapp.net
 
+              # Instagram
+              *.instagram.com
+              *.cdninstagram.com
+              instagram.*.fbcdn.net
+            ''
+          ];
+        };
+
+        # TODO: Will be renamed to 'denylists' in v0.24
         blackLists =
-          # TODO: Will be renamed to 'denylists' in v0.24
           # Lists from https://firebog.net/
           {
             suspicious = [
@@ -117,25 +123,64 @@
               "https://v.firebog.net/hosts/Prigent-Adult.txt"
             ];
           }
-          // {
-            # Lists from https://github.com/blocklistproject/Lists
+          //
+          # Lists from https://github.com/blocklistproject/Lists
+          {
+            # Lists of sites created to deceive
             abuse = ["https://blocklistproject.github.io/Lists/abuse.txt"];
+
+            # Ad servers / sites
             advertising = ["https://blocklistproject.github.io/Lists/ads.txt"];
+
+            # Crypto / cryptojacking based sites.
+            # Can break normal "good" crypto sites
             crypto = ["https://blocklistproject.github.io/Lists/crypto.txt"];
+
+            # RE sites that deal with illegal drugs
+            # Including RX drugs illegal to posses in the US
             drugs = ["https://blocklistproject.github.io/Lists/drugs.txt"];
-            everything = ["https://blocklistproject.github.io/Lists/everything.txt"];
+
+            # List including all non beta list domains
+            # everything = ["https://blocklistproject.github.io/Lists/everything.txt"];
+
+            # Block FB and FB related / owned services
             facebook = ["https://blocklistproject.github.io/Lists/facebook.txt"];
+
+            # Sites created to defraud
             fraud = ["https://blocklistproject.github.io/Lists/fraud.txt"];
+
+            # All gambling based site legit and illegal
             gambling = ["https://blocklistproject.github.io/Lists/gambling.txt"];
+
+            # Known sites that host malware
             malware = ["https://blocklistproject.github.io/Lists/malware.txt"];
+
+            # Sites created to phish info
             phishing = ["https://blocklistproject.github.io/Lists/phishing.txt"];
+
+            # Known sites that allow for illegal downloads
             piracy = ["https://blocklistproject.github.io/Lists/piracy.txt"];
+
+            # Porn or sites that promote porn
             porn = ["https://blocklistproject.github.io/Lists/porn.txt"];
+
+            # Known sites that host or contain ransomware
             ransomware = ["https://blocklistproject.github.io/Lists/ransomware.txt"];
+
+            # Sites that redirect you from your intended site
             redirect = ["https://blocklistproject.github.io/Lists/redirect.txt"];
+
+            # Sites that intend to scam
             scam = ["https://blocklistproject.github.io/Lists/scam.txt"];
+
+            # Copy and pasted into your device
             tiktok = ["https://blocklistproject.github.io/Lists/tiktok.txt"];
+
+            # Torrent directory
+            # Will likely block legit torrent sites used for legal software download
             torrent = ["https://blocklistproject.github.io/Lists/torrent.txt"];
+
+            # Sites dedicated to tracking and gathering visitor info
             tracking = ["https://blocklistproject.github.io/Lists/tracking.txt"];
           };
 
