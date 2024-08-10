@@ -60,16 +60,20 @@
         # TODO: Will be renamed to 'allowlists' in v0.24
         whiteLists = {
           facebook = [
-            ''
-              # Whats App
-              *.whatsapp.com
-              *.whatsapp.net
-
-              # Instagram
-              *.instagram.com
-              *.cdninstagram.com
-              instagram.*.fbcdn.net
-            ''
+            (
+              # Whats App #
+              ''
+                *.whatsapp.com
+                *.whatsapp.net
+              ''
+              +
+              # Instagram #
+              ''
+                *.instagram.com
+                *.cdninstagram.com
+                instagram.*.fbcdn.net
+              ''
+            )
           ];
         };
 
