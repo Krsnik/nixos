@@ -44,13 +44,9 @@
         enableACME = true;
       };
     in {
-      "cloud.krsnik.at" = import ./cloud.krsnik.at.nix {
-        inherit server listen ssl;
-        port = 9001;
-      };
       "theater.krsnik.at" = import ./theater.krsnik.at.nix {
         inherit server listen ssl;
-        port = 8096;
+        port = 30013;
       };
       "git.krsnik.at" = import ./git.krsnik.at.nix {
         inherit server listen ssl;

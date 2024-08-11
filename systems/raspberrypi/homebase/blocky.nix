@@ -41,7 +41,6 @@
           "mail.krsnik.at" = vps;
           "cal.krsnik.at" = vps;
           "blog.krsnik.at" = blog;
-          "cloud.krsnik.at" = proxy;
           "theater.krsnik.at" = proxy;
           "git.krsnik.at" = proxy;
           "plex.krsnik.at" = proxy;

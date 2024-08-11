@@ -6,7 +6,7 @@
     settings = {
       api = {
         "/home/kristian/.keys/gandi" = {
-          "krsnik.at" = ["@" "vpn" "git" "cloud" "theater" "plex" "neko" "manga" "manga.nadja"];
+          "krsnik.at" = ["@" "vpn" "git" "theater" "plex" "neko" "manga" "manga.nadja"];
         };
       };
       resolvers = [
