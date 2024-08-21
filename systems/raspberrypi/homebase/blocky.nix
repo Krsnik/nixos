@@ -181,7 +181,7 @@
 
             # Torrent directory
             # Will likely block legit torrent sites used for legal software download
-            torrent = ["https://blocklistproject.github.io/Lists/torrent.txt"];
+            # torrent = ["https://blocklistproject.github.io/Lists/torrent.txt"];
 
             # Sites dedicated to tracking and gathering visitor info
             tracking = ["https://blocklistproject.github.io/Lists/tracking.txt"];
