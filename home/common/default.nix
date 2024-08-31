@@ -16,7 +16,7 @@
     ./nvim
     ./obs.nix
     ./packages.nix
-    ./spiceify.nix
+    ./spicetify.nix
     ./thunderbird.nix
     ./vscode.nix
     ./mpv.nix
