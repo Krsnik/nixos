@@ -14,7 +14,7 @@
     }
 
     inputs.impermanence.nixosModules.home-manager.impermanence
-    inputs.spicetify.homeManagerModule
+    inputs.spicetify.homeManagerModules.default
     inputs.nur.nixosModules.nur
     inputs.nix-index-database.hmModules.nix-index
     {

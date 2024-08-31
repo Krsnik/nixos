@@ -3,7 +3,7 @@
   spicetify,
   ...
 }: let
-  spicePkgs = spicetify.packages.${pkgs.system}.default;
+  spicePkgs = spicetify.legacyPackages.${pkgs.system};
 in {
   programs.spicetify = {
     enable = true;
