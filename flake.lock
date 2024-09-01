@@ -80,11 +80,11 @@
         "poetry2nix-lib": "poetry2nix-lib"
       },
       "locked": {
-        "lastModified": 1722101473,
-        "narHash": "sha256-5SgPpieJ5w51fXsWNq12ddLCkye9+wCIi7XQxEzJKCc=",
+        "lastModified": 1725195504,
+        "narHash": "sha256-sj/Vmk927ivIMXzEG8phlOHXaQUQdVVlLbWtETbpDs4=",
         "ref": "refs/heads/main",
-        "rev": "8e16fdebfd4403e2d5338969b4847562434475e4",
-        "revCount": 50,
+        "rev": "fc0d16319209b4e987b5d85deffddac045866591",
+        "revCount": 51,
         "type": "git",
         "url": "http://git.krsnik.at/Kristian/dyn-gandi"
       },
