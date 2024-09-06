@@ -125,6 +125,13 @@
               "https://raw.githubusercontent.com/chadmayfield/my-pihole-blocklists/master/lists/pi_blocklist_porn_top1m.list"
               "https://v.firebog.net/hosts/Prigent-Adult.txt"
             ];
+            custom = [
+              # 4chan #
+              ''
+                *.4chan.org
+                *.4channel.org
+              ''
+            ];
           }
           //
           # Lists from https://github.com/blocklistproject/Lists
