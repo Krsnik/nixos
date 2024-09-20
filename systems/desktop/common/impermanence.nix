@@ -102,6 +102,9 @@
         # OBS #
         ".config/obs-studio"
 
+        # Mullvad VPN #
+        ".config/Mullvad VPN"
+
         ##########
         # System #
         ##########
