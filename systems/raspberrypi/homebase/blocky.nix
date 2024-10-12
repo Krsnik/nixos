@@ -169,7 +169,7 @@
             phishing = ["https://blocklistproject.github.io/Lists/phishing.txt"];
 
             # Known sites that allow for illegal downloads
-            piracy = ["https://blocklistproject.github.io/Lists/piracy.txt"];
+            # piracy = ["https://blocklistproject.github.io/Lists/piracy.txt"];
 
             # Porn or sites that promote porn
             porn = ["https://blocklistproject.github.io/Lists/porn.txt"];
