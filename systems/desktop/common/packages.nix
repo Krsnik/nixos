@@ -8,7 +8,6 @@
     git # Flakes use Git to pull dependencies from data sources, so Git must be installed first
     android-udev-rules
     android-tools
-    chromium
   ];
 
   # Steam

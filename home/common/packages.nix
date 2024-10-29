@@ -37,8 +37,6 @@
     ############################
     # Android (Flash Firmware) #
     ############################
-    android-udev-rules
-    android-tools
     chromium
 
     ########
