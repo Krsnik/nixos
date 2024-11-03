@@ -69,6 +69,8 @@
         "Pictures"
         "Videos"
 
+        "VirtualBox VMs"
+
         # Key Storage #
         {
           directory = ".gnupg";
@@ -82,6 +84,7 @@
           directory = ".local/share/keyrings";
           mode = "0700";
         }
+        ".config/VirtualBox"
 
         # Syncthing #
         "Sync"

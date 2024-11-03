@@ -58,6 +58,9 @@
               # osu #
               "osu-lazer-bin"
 
+              # VirtualBox #
+              "Oracle_VM_VirtualBox_Extension_Pack"
+
               ###############################
               # Installed with Home Manager #
               ###############################
