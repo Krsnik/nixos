@@ -55,6 +55,9 @@
               "steam-original"
               "steam-run"
 
+              # osu #
+              "osu-lazer-bin"
+
               ###############################
               # Installed with Home Manager #
               ###############################

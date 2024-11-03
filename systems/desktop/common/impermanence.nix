@@ -144,6 +144,7 @@
         ##########
         ".local/share/Steam"
         ".local/share/PrismLauncher"
+        ".local/share/osu"
       ];
     };
   };
