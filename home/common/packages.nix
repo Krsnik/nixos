@@ -37,7 +37,7 @@
     #########
     # Games #
     #########
-    osu-lazer-bin
+    unstable.osu-lazer-bin
 
     ############################
     # Android (Flash Firmware) #
