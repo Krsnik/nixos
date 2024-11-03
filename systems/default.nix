@@ -16,7 +16,35 @@
     inputs.impermanence.nixosModules.impermanence
 
     {
-      nixpkgs = {
+      nixpkgs = let
+        allowUnfreePredicate = pkg:
+          builtins.elem (inputs.nixpkgs.lib.getName pkg) [
+            ##########
+            # Sytsem #
+            ##########
+
+            # Nvidia #
+            "nvidia-x11"
+            "nvidia-settings"
+
+            # Steam #
+            "steam"
+            "steam-original"
+            "steam-run"
+
+            # osu #
+            "osu-lazer-bin"
+
+            # VirtualBox #
+            "Oracle_VM_VirtualBox_Extension_Pack"
+
+            ###############################
+            # Installed with Home Manager #
+            ###############################
+            "spotify"
+            "vscode"
+          ];
+      in {
         overlays = [
           inputs.vscode-extensions.overlays.default
 
@@ -27,7 +55,11 @@
             final: prev: {
               unstable = import inputs.nixpkgs-unstable {
                 system = final.system;
-                # config.allowUnfreePredicate = _: true;
+                allowUnfree = false;
+                config = {
+                  allowUnfree = false;
+                  inherit allowUnfreePredicate;
+                };
               };
             }
           )
@@ -35,38 +67,11 @@
 
         config = {
           allowUnfree = false;
+          inherit allowUnfreePredicate;
 
           permittedInsecurePackages = [
             "electron-25.9.0"
           ];
-
-          allowUnfreePredicate = pkg:
-            builtins.elem (inputs.nixpkgs.lib.getName pkg) [
-              ##########
-              # Sytsem #
-              ##########
-
-              # Nvidia #
-              "nvidia-x11"
-              "nvidia-settings"
-
-              # Steam #
-              "steam"
-              "steam-original"
-              "steam-run"
-
-              # osu #
-              "osu-lazer-bin"
-
-              # VirtualBox #
-              "Oracle_VM_VirtualBox_Extension_Pack"
-
-              ###############################
-              # Installed with Home Manager #
-              ###############################
-              "spotify"
-              "vscode"
-            ];
         };
       };
     }
