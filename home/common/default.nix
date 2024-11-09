@@ -4,6 +4,7 @@
 
   # Keyboard Layout
   home.keyboard.layout = "at";
+  xsession.numlock.enable = true;
 
   imports = [
     ./bash.nix
