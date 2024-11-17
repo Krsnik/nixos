@@ -9,9 +9,10 @@ with lib; let
   htpasswd = pkgs.writeText "radicale.users" (
     concatStrings
     (flip mapAttrsToList mailAccounts (
-      mail: user:
-        mail + ":" + user.hashedPassword + "\n"
-    ))
+        mail: user:
+          mail + ":" + user.hashedPassword + "\n"
+      )
+      ++ ["gabriele@krsnik.at:$2b$05$b25WAQMuaF1NDgTFLl9f4uEuCofSQq1Yih5YY8GmbgqG5zGSZup0G\n"])
   );
 in {
   services = {
