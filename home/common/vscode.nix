@@ -44,7 +44,7 @@
       # Markup #
       davidanson.vscode-markdownlint
       asciidoctor.asciidoctor-vscode
-      nvarner.typst-lsp
+      myriad-dreamin.tinymist
       james-yu.latex-workshop
 
       # Spell Checker #

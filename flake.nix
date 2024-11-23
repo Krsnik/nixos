@@ -38,7 +38,7 @@
 
     wallpaper = {
       url = "github:lunik1/nix-wallpaper";
-      inputs.nixpkgs.follows = "nixpkgs";
+      # inputs.nixpkgs.follows = "nixpkgs"; # had to comment out because of a conflict # TODO: uncomment
     };
 
     nix-index-database = {

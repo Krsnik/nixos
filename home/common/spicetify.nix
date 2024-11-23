@@ -6,7 +6,7 @@
   spicePkgs = spicetify.legacyPackages.${pkgs.system};
 in {
   programs.spicetify = {
-    enable = true;
+    enable = false;
 
     theme = spicePkgs.themes.text;
     colorScheme = "CatppuccinLatte";
