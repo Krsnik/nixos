@@ -37,6 +37,7 @@
     #########
     # Games #
     #########
+    unstable.lutris
     unstable.osu-lazer-bin
 
     ############################

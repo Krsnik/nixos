@@ -31,6 +31,7 @@
             "steam"
             "steam-original"
             "steam-run"
+            "steam-unwrapped"
 
             # osu #
             "osu-lazer-bin"

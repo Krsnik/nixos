@@ -108,6 +108,10 @@
         # Mullvad VPN #
         ".config/Mullvad VPN"
 
+        # Lutris #
+        "Games"
+        ".local/share/lutris"
+
         ##########
         # System #
         ##########
