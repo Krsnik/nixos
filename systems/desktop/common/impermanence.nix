@@ -1,28 +1,49 @@
 {lib, ...}: {
   # darling erasure
   boot.initrd.postDeviceCommands = lib.mkAfter ''
-    mkdir /btrfs_tmp
-    mount /dev/mapper/crypted /btrfs_tmp
-    if [[ -e /btrfs_tmp/root ]]; then
-        mkdir -p /btrfs_tmp/old_roots
-        timestamp=$(date --date="@$(stat -c %Y /btrfs_tmp/root)" "+%Y-%m-%-d_%H:%M:%S")
-        mv /btrfs_tmp/root "/btrfs_tmp/old_roots/$timestamp"
-    fi
+    BTRFS_TMP=/btrfs_tmp
+    mkdir "$BTRFS_TMP"
+    mount /dev/mapper/crypted "$BTRFS_TMP"
+
+
+    # Helper Functions #
+    set_subvolume_read_only_recursively() {
+        IFS=$'\n'
+        for i in $(btrfs subvolume list -o "$1" | cut -f 9- -d ' '); do
+            set_subvolume_read_only_recursively "$BTRFS_TMP/$i"
+        done
+        btrfs property set "$1" ro true
+    }
 
     delete_subvolume_recursively() {
         IFS=$'\n'
         for i in $(btrfs subvolume list -o "$1" | cut -f 9- -d ' '); do
-            delete_subvolume_recursively "/btrfs_tmp/$i"
+            delete_subvolume_recursively "$BTRFS_TMP/$i"
         done
         btrfs subvolume delete "$1"
     }
 
-    for i in $(find /btrfs_tmp/old_roots/ -maxdepth 1 -mtime +30); do
+
+    # Check if a root exists and back it up to a new subvolume with the timestamp of last modification as its name.
+    if [[ -e "$BTRFS_TMP/root" ]]; then
+        timestamp=$(date --date="@$(stat -c %Y "$BTRFS_TMP/root")" "+%Y-%m-%d_%H:%M:%S") # %Y - time of last data modification, seconds since Epoch
+        mkdir -p "$BTRFS_TMP/old_roots"
+        mv "$BTRFS_TMP/root" "$BTRFS_TMP/old_roots/$timestamp"
+
+        # make backup subvolume read-only
+        set_subvolume_read_only_recursively "$BTRFS_TMP/old_roots/$timestamp"
+    fi
+
+    # Delete subvolume older than 30 days
+    for i in $(find "$BTRFS_TMP/old_roots/" -maxdepth 1 -mtime +30); do
         delete_subvolume_recursively "$i"
     done
 
-    btrfs subvolume create /btrfs_tmp/root
-    umount /btrfs_tmp
+    # create new root
+    btrfs subvolume create "$BTRFS_TMP/root"
+
+    # unmount filesystem
+    umount "$BTRFS_TMP"
   '';
 
   # programs.fuse.userAllowOther = true;
