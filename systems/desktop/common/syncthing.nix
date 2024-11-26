@@ -16,6 +16,21 @@
           ignorePerms = false;
           path = "/home/kristian/Sync";
           devices = ["Server" "Phone"];
+          versioning = {
+            type = "simple";
+            params.keep = "10";
+          };
+        };
+        "Game Saves" = {
+          enable = true;
+          id = "unfmg-ggqi7";
+          ignorePerms = false;
+          path = "/home/kristian/Games/Saves";
+          devices = ["Server"];
+          versioning = {
+            type = "simple";
+            params.keep = "10";
+          };
         };
       };
 
