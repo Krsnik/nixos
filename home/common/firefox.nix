@@ -8,6 +8,7 @@
       search.force = true;
 
       extensions = with config.nur.repos.rycee.firefox-addons; [
+        keepassxc-browser
         ublock-origin
         umatrix
         sponsorblock
