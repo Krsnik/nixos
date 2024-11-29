@@ -133,6 +133,9 @@
         "Games"
         ".local/share/lutris"
 
+        # Work #
+        ".ICAClient" # Citrix
+
         ##########
         # System #
         ##########

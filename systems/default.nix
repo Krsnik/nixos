@@ -44,6 +44,9 @@
             ###############################
             "spotify"
             "vscode"
+
+            # Work #
+            "citrix-workspace"
           ];
       in {
         overlays = [
