@@ -1,13 +1,12 @@
 {
   pkgs,
-  libs,
   config,
   ...
 }: let
   cfg = config.programs.obs;
 in {
   options.programs.obs = {
-    autostart = pkgs.lib.mkOption {
+    autostartReplayBuffer = pkgs.lib.mkOption {
       type = pkgs.lib.types.bool;
       default = false;
     };
@@ -21,11 +20,10 @@ in {
       ];
     };
 
-    xdg.configFile = pkgs.lib.mkIf cfg.autostart {
-      "autostart/obs-autostart.desktop" = libs.mkAutostart {
-        inherit pkgs;
+    xdg.configFile = pkgs.lib.mkIf cfg.autostartReplayBuffer {
+      "autostart/obs-replay-buffer.desktop" = pkgs.mkAutostart {
         name = "obs";
-        command = "obs --startreplaybuffer";
+        command = "${config.programs.obs-studio.package}/bin/obs --startreplaybuffer";
       };
     };
   };

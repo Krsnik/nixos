@@ -9,7 +9,6 @@
       _module.args = {
         spicetify = inputs.spicetify;
         wallpaper = inputs.wallpaper.packages.${system}.default;
-        libs = import ../../libs;
       };
     }
 
@@ -30,7 +29,7 @@
     };
   };
 
-  programs.obs.autostart = false;
+  programs.obs.autostartReplayBuffer = true;
 
   home.stateVersion = "23.11";
 }

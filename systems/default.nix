@@ -56,16 +56,19 @@
           inputs.scanned-image-extractor.overlays.default
 
           ( # https://github.com/nix-community/home-manager/issues/1538#issuecomment-706627100
-            final: prev: {
-              unstable = import inputs.nixpkgs-unstable {
-                system = final.system;
-                allowUnfree = false;
-                config = {
+            final: prev:
+              {
+                unstable = import inputs.nixpkgs-unstable {
+                  system = final.system;
                   allowUnfree = false;
-                  inherit allowUnfreePredicate;
+                  config = {
+                    allowUnfree = false;
+                    inherit allowUnfreePredicate;
+                  };
                 };
-              };
-            }
+                lib = prev.lib // import ../libs; # add own libs
+              }
+              // import ../pkgs-lib {pkgs = final;} # add own packages
           )
         ];
 

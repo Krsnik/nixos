@@ -9,7 +9,6 @@
       _module.args = {
         spicetify = inputs.spicetify;
         wallpaper = inputs.wallpaper.packages.${system}.default;
-        libs = import ../../libs;
       };
     }
 
@@ -30,8 +29,6 @@
       power-button-action = "hibernate";
     };
   };
-
-  programs.obs.autostart = false;
 
   home.stateVersion = "24.05";
 }
