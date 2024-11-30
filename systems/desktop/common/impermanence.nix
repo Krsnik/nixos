@@ -76,6 +76,7 @@
 
     users."kristian" = {
       files = [
+        # Display Configuration #
         ".config/monitors.xml"
       ];
 
@@ -123,7 +124,7 @@
         ".thunderbird"
         ".cache/thunderbird"
 
-        # OBS #
+        # OBS Studio #
         ".config/obs-studio"
 
         # Mullvad VPN #
@@ -132,6 +133,9 @@
         # Lutris #
         "Games"
         ".local/share/lutris"
+
+        # RustDesk #
+        ".config/rustdesk"
 
         # Work #
         ".ICAClient" # Citrix
