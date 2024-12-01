@@ -16,6 +16,7 @@
     devices."X1" = {id = "NQ3ILWR-IVXDJMJ-6UJ35ZW-RCIDFIJ-6OLVR7Z-5AFP4KQ-5GKIRYR-P3DFIQG";};
 
     folders."Sync".devices = ["PC" "X1"];
+    folders."Game Saves".devices = ["PC" "X1"];
   };
 
   # This value determines the NixOS release from which the default

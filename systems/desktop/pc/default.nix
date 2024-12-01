@@ -27,6 +27,7 @@
     devices."C13" = {id = "Z772XKE-BMVCH4A-EAEK7BB-OWAKU4B-PZXVOTD-X2GNNK6-3FHLOBA-2Z23MQI";};
 
     folders."Sync".devices = ["X1" "C13"];
+    folders."Game Saves".devices = ["X1" "C13"];
   };
 
   # services.displayManager.defaultSession = lib.mkForce "gnome-xorg";

@@ -16,6 +16,7 @@
     devices."C13" = {id = "Z772XKE-BMVCH4A-EAEK7BB-OWAKU4B-PZXVOTD-X2GNNK6-3FHLOBA-2Z23MQI";};
 
     folders."Sync".devices = ["PC" "C13"];
+    folders."Game Saves".devices = ["PC" "C13"];
   };
 
   # This value determines the NixOS release from which the default
