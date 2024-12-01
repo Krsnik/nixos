@@ -7,6 +7,8 @@
   xsession.numlock.enable = true;
 
   imports = [
+    ../modules
+
     ./bash.nix
     ./direnv.nix
     ./firefox.nix
@@ -14,6 +16,7 @@
     ./git.nix
     ./gnome.nix
     ./gpg.nix
+    ./keepassxc.nix
     ./nvim
     ./obs-studio.nix
     ./packages.nix

@@ -8,7 +8,6 @@
     ############################
     # Office-type Applications #
     ############################
-    keepassxc
     xournalpp
     rnote
     onlyoffice-bin
