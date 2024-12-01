@@ -92,6 +92,18 @@
     # System configurations `sudo nixos-rebuild --flake .#<system>`
     nixosConfigurations = import ./systems {inherit inputs;};
 
+    # Library functions written in pure nix
+    lib = import ./lib;
+
+    # Packages and overlayed packages
+    packages = forAllSystems (system:
+      import ./packages {
+        pkgs = pkgs.${system};
+      });
+
+    # For package overlays
+    overlays = import ./overlays {inherit inputs;};
+
     # RaspberryPi images. Build with `nix build .#images.<rpi-system>`
     images = import ./images {inherit inputs;};
 
