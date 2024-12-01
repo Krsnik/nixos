@@ -27,6 +27,7 @@
     #####################
     gimp
     libsForQt5.kdenlive
+    starc
 
     ###############
     # Audio/Music #

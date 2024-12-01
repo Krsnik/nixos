@@ -78,6 +78,9 @@
       files = [
         # Display Configuration #
         ".config/monitors.xml"
+
+        # Story Architect #
+        ".config/Story Apps/Story Architect.conf"
       ];
 
       directories = [

@@ -95,7 +95,7 @@
     # Library functions written in pure nix
     lib = import ./lib;
 
-    # Packages and overlayed packages
+    # Packages
     packages = forAllSystems (system:
       import ./packages {
         pkgs = pkgs.${system};
@@ -123,7 +123,7 @@
         pkgs = pkgs.${system};
       });
 
-    # For sue with `nix flake init --template </path/to/this/flake>#<template>` or
+    # For use with `nix flake init --template </path/to/this/flake>#<template>` or
     # `nix flake new --template .#<template> /path/to/project`
     templates = import ./templates {};
   };

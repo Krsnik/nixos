@@ -16,11 +16,6 @@
     }/share/applications/${name}-autostart.desktop";
   };
 
-  helloWorld = pkgs.writers.writeBashBin "hello-world" {} ''
-    echo "hello world"
-    echo "two"
-  '';
-
   writeAmberApplication = {
     name,
     text,
