@@ -36,6 +36,7 @@
       ziglang.vscode-zig
       redhat.java
       slevesque.shader
+      ph0enixkm.amber-language
 
       # Config/Data Format #
       mechatroner.rainbow-csv
