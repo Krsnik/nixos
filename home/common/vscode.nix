@@ -152,7 +152,7 @@
       "latex-workshop.latex.outDir" = "%DIR%/out";
 
       # Typst #
-      "typst-lsp.serverPath" = "${pkgs.unstable.typst-lsp}/bin/typst-lsp";
+      "typst-lsp.serverPath" = "${pkgs.typst-lsp}/bin/typst-lsp";
       "typst-lsp.experimentalFormatterMode" = "on";
       "typst-lsp.exportPdf" = "never";
 

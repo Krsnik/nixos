@@ -3,7 +3,7 @@
 
   inputs = {
     # Core System
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
 
@@ -28,7 +28,7 @@
 
     # Home Manager
     home-manager = {
-      url = "github:nix-community/home-manager/release-24.05";
+      url = "github:nix-community/home-manager/release-24.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -117,7 +117,11 @@
     formatter = forAllSystems (system: pkgs.${system}.alejandra);
 
     # For build tools like `deploy-rs`
-    devShells = forAllSystems (system: import ./shells {inherit inputs system pkgs;});
+    devShells = forAllSystems (system:
+      import ./shells {
+        inherit inputs;
+        pkgs = pkgs.${system};
+      });
 
     # For sue with `nix flake init --template </path/to/this/flake>#<template>` or
     # `nix flake new --template .#<template> /path/to/project`

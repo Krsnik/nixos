@@ -25,7 +25,7 @@
     citrix_workspace = prev.citrix_workspace.overrideAttrs {
       src =
         if final.system == "x86_64-linux"
-        then ../assets/linuxx64-24.2.0.65.tar.gz
+        then ./citrix_workspace/linuxx64-24.5.0.76.tar.gz
         else throw "No matching file for '${final.system}'";
     };
   };

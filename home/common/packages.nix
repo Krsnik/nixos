@@ -37,8 +37,8 @@
     #########
     # Games #
     #########
-    unstable.lutris
-    unstable.osu-lazer-bin
+    lutris
+    osu-lazer-bin
 
     ############################
     # Android (Flash Firmware) #

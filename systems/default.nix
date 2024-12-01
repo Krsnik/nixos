@@ -42,7 +42,7 @@
         inherit allowUnfreePredicate;
 
         permittedInsecurePackages = [
-          "electron-30.4.0"
+          "electron-30.5.1"
         ];
       };
 

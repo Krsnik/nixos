@@ -39,7 +39,7 @@
         bash
       ]);
 
-    extraPackages = [pkgs.nodePackages.pyright];
+    extraPackages = [pkgs.pyright];
     extraLuaConfig =
       builtins.readFile ./keybinds.lua
       + builtins.readFile ./colors.lua

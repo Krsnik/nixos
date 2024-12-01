@@ -6,6 +6,7 @@
 
   # Most wayland compositors need this
   hardware.nvidia = {
+    open = false;
     modesetting.enable = true;
 
     # Fix graphical corruption on suspend/resume
