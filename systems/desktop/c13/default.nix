@@ -12,10 +12,12 @@
     nrb = "sudo nixos-rebuild boot --flake /etc/nixos#${builtins.baseNameOf (builtins.toString ./.)}";
   };
 
-  # services.syncthing.settings = {
-  #   devices."PC" = {id = "OXCHLTT-XEVKEHX-K22NZIN-XAVFAYA-BNGPXCX-DPZ6UAA-GY6D3Z7-ZMJFQQR";};
-  #   folders."Sync".devices = ["PC"];
-  # };
+  services.syncthing.settings = {
+    devices."PC" = {id = "OXCHLTT-XEVKEHX-K22NZIN-XAVFAYA-BNGPXCX-DPZ6UAA-GY6D3Z7-ZMJFQQR";};
+    devices."X1" = {id = "NQ3ILWR-IVXDJMJ-6UJ35ZW-RCIDFIJ-6OLVR7Z-5AFP4KQ-5GKIRYR-P3DFIQG";};
+
+    folders."Sync".devices = ["PC" "X1"];
+  };
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
