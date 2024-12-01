@@ -115,7 +115,7 @@ in rec {
     modules =
       [
         ./desktop/c13
-        inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x1-7th-gen
+        inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x13-amd
         inputs.home-manager.nixosModules.home-manager
         {
           home-manager.useGlobalPkgs = true;

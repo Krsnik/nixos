@@ -5,7 +5,6 @@
   ];
 
   services.fprintd.enable = true; # use `fprintd-enroll` to add a fingerprint
-  services.auto-cpufreq.enable = true;
 
   programs.bash.shellAliases = {
     nrs = "sudo nixos-rebuild switch --flake /etc/nixos#${builtins.baseNameOf (builtins.toString ./.)}";
