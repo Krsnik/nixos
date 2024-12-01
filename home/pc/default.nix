@@ -29,7 +29,7 @@
     };
   };
 
-  programs.obs.autostartReplayBuffer = true;
+  programs.obs-studio.autostartReplayBuffer = true;
 
   home.stateVersion = "23.11";
 }

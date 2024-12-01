@@ -15,7 +15,7 @@
     ./gnome.nix
     ./gpg.nix
     ./nvim
-    ./obs.nix
+    ./obs-studio.nix
     ./packages.nix
     ./spicetify.nix
     ./thunderbird.nix
