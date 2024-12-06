@@ -14,10 +14,10 @@
         ip_prefixes = ["100.64.0.0/10"];
 
         # Add our custom DNS with blocky.
-        dns_config = {
+        dns = {
           magic_dns = true;
-          override_local_dns = true;
-          nameservers = ["10.0.0.100"];
+          base_domain = "krsnik.lan";
+          nameservers.global = ["10.0.0.100"];
         };
       };
     };
