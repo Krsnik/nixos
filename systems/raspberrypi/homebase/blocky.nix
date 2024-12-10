@@ -59,7 +59,7 @@
           "homebase.krsnik.at" = proxy;
           "mystrom.krsnik.at" = smartOutlet;
         };
-        filterUnmappedTypes = false;
+        filterUnmappedTypes = true;
       };
 
       #Enable Blocking of certian domains.

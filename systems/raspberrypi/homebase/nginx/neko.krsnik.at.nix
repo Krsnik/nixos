@@ -1,14 +1,34 @@
 {
-  ssl ? {},
-  server,
-  listen,
+  host,
   port,
-}:
-{
+  public ? false,
+  allowedIPs ? [],
+  listen ?
+    [
+      {
+        addr = "0.0.0.0";
+        port = 80;
+      }
+    ]
+    ++ (
+      if public
+      then [
+        {
+          addr = "0.0.0.0";
+          port = 443;
+          ssl = true;
+        }
+      ]
+      else []
+    ),
+}: {
   inherit listen;
 
+  forceSSL = public;
+  enableACME = public;
+
   locations."/" = {
-    proxyPass = "http://${server}:${toString port}";
+    proxyPass = "http://${host}:${toString port}";
     extraConfig = ''
       proxy_http_version 1.1;
       proxy_set_header Upgrade $http_upgrade;
@@ -24,6 +44,11 @@
   };
   extraConfig = ''
     client_max_body_size 0M;
+    ${builtins.foldl' (x: y: x + y + ";\n") "" (builtins.map (x: "allow " + x) allowedIPs)}
+    ${
+      if !public
+      then "deny all;"
+      else ""
+    }
   '';
 }
-// ssl

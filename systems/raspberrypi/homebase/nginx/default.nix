@@ -26,48 +26,68 @@
     enable = true;
     package = pkgs.nginxStable.override {openssl = pkgs.libressl;};
     virtualHosts = let
-      server = "10.0.0.101";
-      neko = "10.0.0.102";
-      listen = [
-        {
-          addr = "0.0.0.0";
-          port = 80;
-        }
-        {
-          addr = "0.0.0.0";
-          port = 443;
-          ssl = true;
-        }
-      ];
-      ssl = {
-        forceSSL = true;
-        enableACME = true;
-      };
+      allowedIPs = ["10.0.0.0/8"];
+      host = "10.0.0.101";
     in {
       "theater.krsnik.at" = import ./theater.krsnik.at.nix {
-        inherit server listen ssl;
+        inherit host allowedIPs;
         port = 30013;
+        public = true;
       };
       "git.krsnik.at" = import ./git.krsnik.at.nix {
-        inherit server listen ssl;
+        inherit host allowedIPs;
         port = 13000;
+        public = true;
       };
       "plex.krsnik.at" = import ./plex.krsnik.at.nix {
-        inherit server listen ssl;
+        inherit host allowedIPs;
         port = 32400;
+        public = true;
       };
       "neko.krsnik.at" = import ./neko.krsnik.at.nix {
-        inherit listen ssl;
-        server = neko;
+        inherit host allowedIPs;
         port = 8080;
+        public = true;
       };
       "manga.krsnik.at" = import ./manga.krsnik.at.nix {
-        inherit server listen ssl;
+        inherit host allowedIPs;
         port = 9456;
+        public = true;
       };
       "manga.nadja.krsnik.at" = import ./manga.nadja.krsnik.at.nix {
-        inherit server listen ssl;
+        inherit host allowedIPs;
         port = 9457;
+        public = true;
+      };
+      "syncthing.krsnik.at" = import ./base.nix {
+        inherit host allowedIPs;
+        port = 20910;
+        public = false;
+      };
+      "qbittorrent.krsnik.at" = import ./base.nix {
+        inherit host allowedIPs;
+        port = 6011;
+        public = false;
+      };
+      "sonarr.krsnik.at" = import ./base.nix {
+        inherit host allowedIPs;
+        port = 30027;
+        public = false;
+      };
+      "radarr.krsnik.at" = import ./base.nix {
+        inherit host allowedIPs;
+        port = 30025;
+        public = false;
+      };
+      "prowlarr.krsnik.at" = import ./base.nix {
+        inherit host allowedIPs;
+        port = 9696;
+        public = false;
+      };
+      "flaresolverr.krsnik.at" = import ./base.nix {
+        inherit host allowedIPs;
+        port = 8191;
+        public = false;
       };
     };
   };

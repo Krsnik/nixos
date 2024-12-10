@@ -1,17 +1,38 @@
 {
-  ssl ? {},
-  server,
-  listen,
+  host,
   port,
-}:
-{
+  public ? false,
+  allowedIPs ? [],
+  listen ?
+    [
+      {
+        addr = "0.0.0.0";
+        port = 80;
+      }
+    ]
+    ++ (
+      if public
+      then [
+        {
+          addr = "0.0.0.0";
+          port = 443;
+          ssl = true;
+        }
+      ]
+      else []
+    ),
+}: {
   inherit listen;
+
+  forceSSL = public;
+  enableACME = public;
+
   locations = {
     "= /" = {
       return = "302 http://$host/web/";
     };
     "/" = {
-      proxyPass = "http://${server}:${toString port}";
+      proxyPass = "http://${host}:${toString port}";
       extraConfig = ''
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -25,7 +46,7 @@
     };
     # location block for /web - This is purely for aesthetics so /web/#!/ works instead of having to go to /web/index.html/#!/
     "= /web/" = {
-      proxyPass = "http://${server}:${toString port}/web/index.html";
+      proxyPass = "http://${host}:${toString port}/web/index.html";
       extraConfig = ''
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -36,7 +57,7 @@
       '';
     };
     "/socket" = {
-      proxyPass = "http://${server}:${toString port}";
+      proxyPass = "http://${host}:${toString port}";
       extraConfig = ''
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
@@ -56,6 +77,11 @@
     add_header X-Frame-Options "SAMEORIGIN";
     add_header X-XSS-Protection "1; mode=block";
     add_header X-Content-Type-Options "nosniff";
+    ${builtins.foldl' (x: y: x + y + ";\n") "" (builtins.map (x: "allow " + x) allowedIPs)}
+    ${
+      if !public
+      then "deny all;"
+      else ""
+    }
   '';
 }
-// ssl
