@@ -7,26 +7,28 @@
 
     # https://0xerr0r.github.io/blocky/latest/configuration/
     settings = {
-      port = 53; # Port for incoming DNS Queries.
+      ports.dns = 53; # Port for incoming DNS Queries.
       bootstrapDns.upstream = "9.9.9.9";
-      upstreamTimeout = "2s";
-      upstream = {
-        default = [
-          # Cloudflare https://1.1.1.1/
-          "1.1.1.1"
-          "1.0.0.1"
-          # DNS.WATCH https://dns.watch/
-          "84.200.69.80"
-          "84.200.70.40"
-          # quad9 https://www.quad9.net/
-          "9.9.9.9"
-          "149.112.112.112"
-          "https://dns.quad9.net/dns-query"
-          # dnsforge https://dnsforge.de/
-          "176.9.93.198"
-          "176.9.1.117"
-          "https://dnsforge.de/dns-query"
-        ];
+      upstreams = {
+        timeout = "2s";
+        groups = {
+          default = [
+            # Cloudflare https://1.1.1.1/
+            "1.1.1.1"
+            "1.0.0.1"
+            # DNS.WATCH https://dns.watch/
+            "84.200.69.80"
+            "84.200.70.40"
+            # quad9 https://www.quad9.net/
+            "9.9.9.9"
+            "149.112.112.112"
+            "https://dns.quad9.net/dns-query"
+            # dnsforge https://dnsforge.de/
+            "176.9.93.198"
+            "176.9.1.117"
+            "https://dnsforge.de/dns-query"
+          ];
+        };
       };
 
       customDNS = {
@@ -35,6 +37,7 @@
           nas = "10.0.0.101";
           vps = "46.226.105.234";
           blog = "185.199.108.153"; # GitHub Pages
+          smartOutlet = "10.0.0.111";
         in {
           "krsnik.at" = nas;
           "vpn.krsnik.at" = proxy;
@@ -47,17 +50,27 @@
           "neko.krsnik.at" = proxy;
           "manga.krsnik.at" = proxy;
           "manga.nadja.krsnik.at" = proxy;
+          "syncthing.krsnik.at" = proxy;
+          "qbittorrent.krsnik.at" = proxy;
+          "sonarr.krsnik.at" = proxy;
+          "radarr.krsnik.at" = proxy;
+          "prowlarr.krsnik.at" = proxy;
+          "flaresolverr.krsnik.at" = proxy;
+          "homebase.krsnik.at" = proxy;
+          "mystrom.krsnik.at" = smartOutlet;
         };
         filterUnmappedTypes = false;
       };
 
       #Enable Blocking of certian domains.
       blocking = rec {
-        startStrategy = "fast"; # DNS resolution starts immediately without blocking which will be enabled after list load is completed
-        refreshPeriod = "4h";
+        loading = {
+          strategy = "fast"; # DNS resolution starts immediately without blocking which will be enabled after list load is completed
+          refreshPeriod = "4h";
+        };
 
         # TODO: Will be renamed to 'allowlists' in v0.24
-        whiteLists = {
+        allowlists = {
           facebook = [
             (
               # Whats App #
@@ -77,7 +90,7 @@
         };
 
         # TODO: Will be renamed to 'denylists' in v0.24
-        blackLists =
+        denylists =
           # Lists from https://firebog.net/
           {
             suspicious = [
@@ -195,7 +208,7 @@
           };
 
         clientGroupsBlock = {
-          default = pkgs.lib.lists.unique ((builtins.attrNames blackLists) ++ (builtins.attrNames whiteLists));
+          default = pkgs.lib.lists.unique ((builtins.attrNames denylists) ++ (builtins.attrNames allowlists));
         };
       };
     };
