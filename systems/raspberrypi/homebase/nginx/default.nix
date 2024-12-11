@@ -26,7 +26,7 @@
     enable = true;
     package = pkgs.nginxStable.override {openssl = pkgs.libressl;};
     virtualHosts = let
-      allowedIPs = ["10.0.0.0/8"];
+      allowedIPs = ["10.0.0.0/8" "100.64.0.0/10"];
       host = "10.0.0.101";
     in {
       "theater.krsnik.at" = import ./theater.krsnik.at.nix {
