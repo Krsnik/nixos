@@ -2,22 +2,20 @@
   lib = final: prev: inputs.self.lib;
 
   mkAutostart = final: prev: {
-    mkAutostart = inputs.self.packages.${final.system}.mkAutostart;
+    mkAutostart = inputs.self.pkgs-lib.${final.system}.mkAutostart;
+  };
+
+  writeAmberApplication = final: prev: {
+    writeAmberApplication = inputs.self.pkgs-lib.${final.system}.writeAmberApplication;
   };
 
   # Explose all package overlays as one overlay
   pkgs = inputs.nixpkgs.lib.composeManyExtensions [mkAutostart];
 
-  unstable = {
-    allowUnfreePredicate ? _: false,
-    allowUnfree ? false,
-  }: final: prev: {
+  unstable = final: prev: {
     # https://github.com/nix-community/home-manager/issues/1538#issuecomment-706627100
     unstable = import inputs.nixpkgs-unstable {
-      system = final.system;
-      config = {
-        inherit allowUnfree allowUnfreePredicate;
-      };
+      inherit (final) system config;
     };
   };
 

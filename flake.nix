@@ -101,6 +101,12 @@
         pkgs = pkgs.${system};
       });
 
+    # Packages
+    pkgs-lib = forAllSystems (system:
+      import ./pkgs-lib {
+        pkgs = pkgs.${system};
+      });
+
     # For package overlays
     overlays = import ./overlays {inherit inputs;};
 

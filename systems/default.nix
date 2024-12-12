@@ -49,7 +49,7 @@
       overlays = [
         inputs.self.overlays.lib # add own lib
         inputs.self.overlays.pkgs # add all own packages
-        (inputs.self.overlays.unstable {inherit allowUnfreePredicate;}) # add unstable branch
+        inputs.self.overlays.unstable # add unstable branch
         inputs.self.overlays.citrix_workspace
 
         inputs.nur.overlays.default
