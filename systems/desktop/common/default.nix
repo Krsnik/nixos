@@ -71,7 +71,7 @@
 
       addons = with pkgs; [
         fcitx5-gtk
-        fcitx5-mozc
+        fcitx5-mozc # japanese
       ];
 
       # /etc/xdg/fcitx5/profile #
@@ -94,7 +94,6 @@
         };
       };
     };
-    ibus.engines = with pkgs.ibus-engines; [mozc];
   };
 
   # Configure console keyboard layout

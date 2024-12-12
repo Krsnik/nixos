@@ -8,6 +8,7 @@
     tray-icons-reloaded
     espresso
     pano
+    kimpanel
   ];
 
   dconf.settings = {
@@ -21,6 +22,7 @@
         "trayIconsReloaded@selfmade.pl"
         "espresso@coadmunkee.github.com"
         "pano@elhan.io"
+        "kimpanel@kde.org"
       ];
     };
 
