@@ -945,11 +945,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1733081165,
-        "narHash": "sha256-/4TlZI6xIq5xr2EH6foKLEUJmJ/MEYN/ON5pWDjhOm8=",
+        "lastModified": 1734028525,
+        "narHash": "sha256-kEp0zd66dj2AWOjSx8U9n68r3zUpO2zpkQOH43726nY=",
         "ref": "refs/heads/main",
-        "rev": "cf08d0e3b479c073c0a13ae6eeb3ce5d702df145",
-        "revCount": 19,
+        "rev": "e230bf8cc6cc36014fb6260304a7835c388d1460",
+        "revCount": 20,
         "type": "git",
         "url": "https://git.krsnik.at/Kristian/starc-flake.git"
       },
