@@ -52,6 +52,7 @@
         (inputs.self.overlays.unstable {inherit allowUnfreePredicate;}) # add unstable branch
         inputs.self.overlays.citrix_workspace
 
+        inputs.nur.overlays.default
         inputs.vscode-extensions.overlays.default
         inputs.starc.overlays.default
         inputs.scanned-image-extractor.overlays.default

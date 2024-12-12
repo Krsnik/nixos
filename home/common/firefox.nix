@@ -1,4 +1,4 @@
-{config, ...}: {
+{pkgs, ...}: {
   programs.firefox = {
     enable = true;
 
@@ -7,7 +7,7 @@
       search.default = "DuckDuckGo";
       search.force = true;
 
-      extensions = with config.nur.repos.rycee.firefox-addons; [
+      extensions = with pkgs.nur.repos.rycee.firefox-addons; [
         keepassxc-browser
         ublock-origin
         umatrix
