@@ -15,6 +15,14 @@
         btrfs property set "$1" ro true
     }
 
+    set_subvolume_writeable_recursively() {
+        IFS=$'\n'
+        for i in $(btrfs subvolume list -o "$1" | cut -f 9- -d ' '); do
+            set_subvolume_writeable_recursively "$BTRFS_TMP/$i"
+        done
+        btrfs property set "$1" ro false
+    }
+
     delete_subvolume_recursively() {
         IFS=$'\n'
         for i in $(btrfs subvolume list -o "$1" | cut -f 9- -d ' '); do
@@ -36,6 +44,7 @@
 
     # Delete subvolume older than 30 days
     for i in $(find "$BTRFS_TMP/old_roots/" -maxdepth 1 -mtime +30); do
+        set_subvolume_writeable_recursively "$i"
         delete_subvolume_recursively "$i"
     done
 
