@@ -2,20 +2,20 @@
 name = "main"
 version = "0.1.0"
 requires-python = ">=3.10.14, <4"
-dependencies = [ ]
+dependencies = []
 
 [project.optional-dependencies]
-dev = [ "pytest" ]
+dev = ["pytest"]
 
 [project.scripts]
 main = "main.__main__:main"
 
 [build-system]
-requires = [ "setuptools>=61.0" ]
+requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-main = [ "py.typed" ]
+main = ["py.typed"]

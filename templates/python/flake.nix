@@ -11,26 +11,41 @@
   }: let
     supportedSystems = ["x86_64-linux" "x86_64-darwin" "aarch64-linux" "aarch64-darwin"];
     forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
-    pkgs = forAllSystems (system: nixpkgs.legacyPackages.${system});
+    pkgs = forAllSystems (system: nixpkgs.legacyPackages.${system}.extend overlay);
+
+    overlay = final: prev: rec {
+      python3Packages = prev.python3Packages.overrideScope (pfinal: pprev: {
+        packageNameToDrv = x: builtins.getAttr (cleanPythonPackageName x) final.python3Packages;
+      });
+
+      cleanPythonPackageName = x: let
+        cleanName = builtins.match "([a-z,A-Z,0-9,_]+).*" x;
+      in
+        if cleanName != null
+        then builtins.elemAt cleanName 0
+        else builtins.warn "Could not determine package name from '${x}'" null;
+    };
+
+    pyproject = builtins.fromTOML (builtins.readFile ./pyproject.toml);
+
+    buildDependencies = forAllSystems (system: builtins.map pkgs.${system}.python3Packages.packageNameToDrv pyproject.build-system.requires);
+    runtimeDependencies = forAllSystems (system: builtins.map pkgs.${system}.python3Packages.packageNameToDrv pyproject.project.dependencies);
+    optionalDependencies = forAllSystems (system: builtins.mapAttrs (name: value: builtins.map pkgs.${system}.python3Packages.packageNameToDrv value) pyproject.project.optional-dependencies);
   in {
     # `nix build`
     packages = forAllSystems (system: {
       default = pkgs.${system}.python3Packages.buildPythonPackage {
-        pname = "main";
-        version = "0.1.0";
+        pname = pyproject.project.name;
+        version = pyproject.project.version;
         src = ./.;
 
         pyproject = true;
 
-        build-system = with pkgs.${system}.python3Packages; [
-          setuptools
-        ];
+        build-system = buildDependencies.${system};
 
-        dependencies = with pkgs.${system}.python3Packages; [];
+        dependencies = runtimeDependencies.${system};
 
-        optional-dependencies = with pkgs.${system}.python3Packages; {
-          dev = [pytest];
-        };
+        optional-dependencies = optionalDependencies.${system};
 
         nativeCheckInputs = with pkgs.${system}.python3Packages; [
           pytest
@@ -48,9 +63,7 @@
     # `nix develop`
     devShells = forAllSystems (system: {
       default = let
-        pythonEnv =
-          pkgs.${system}.python3.withPackages (ps:
-            with ps; [pytest]);
+        pythonEnv = buildDependencies.${system} ++ runtimeDependencies.${system} ++ optionalDependencies.${system}.dev;
       in
         pkgs.${system}.mkShell {
           packages = [
