@@ -1,17 +1,21 @@
-[tool.poetry]
+[project]
 name = "main"
 version = "0.1.0"
-description = ""
-authors = ["Your Name <you@example.com>"]
-readme = "README.md"
-packages = [{ include = "src" }]
+requires-python = ">=3.10.14, <4"
+dependencies = [ ]
 
-[tool.poetry.dependencies]
-python = "^3.11"
+[project.optional-dependencies]
+dev = [ "pytest" ]
 
-[tool.poetry.scripts]
-main = "src.main:main"
+[project.scripts]
+main = "main.__main__:main"
 
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = [ "setuptools>=61.0" ]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+main = [ "py.typed" ]

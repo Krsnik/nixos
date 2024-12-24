@@ -3,26 +3,42 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    poetry2nix-lib = {
-      url = "github:nix-community/poetry2nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs = {
     self,
     nixpkgs,
-    poetry2nix-lib,
   }: let
     supportedSystems = ["x86_64-linux" "x86_64-darwin" "aarch64-linux" "aarch64-darwin"];
     forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
     pkgs = forAllSystems (system: nixpkgs.legacyPackages.${system});
-    poetry2nix = forAllSystems (system: poetry2nix-lib.lib.mkPoetry2Nix {pkgs = pkgs.${system};});
   in {
     # `nix build`
     packages = forAllSystems (system: {
-      default = poetry2nix.${system}.mkPoetryApplication {
-        projectDir = self;
+      default = pkgs.${system}.python3Packages.buildPythonPackage {
+        pname = "main";
+        version = "0.1.0";
+        src = ./.;
+
+        pyproject = true;
+
+        build-system = with pkgs.${system}.python3Packages; [
+          setuptools
+        ];
+
+        dependencies = with pkgs.${system}.python3Packages; [];
+
+        optional-dependencies = with pkgs.${system}.python3Packages; {
+          dev = [pytest];
+        };
+
+        nativeCheckInputs = with pkgs.${system}.python3Packages; [
+          pytest
+        ];
+
+        checkPhase = ''
+          python -m pytest
+        '';
       };
     });
 
@@ -32,17 +48,26 @@
     # `nix develop`
     devShells = forAllSystems (system: {
       default = let
-        poetryEnv =
-          if builtins.pathExists ./poetry.lock
-          then poetry2nix.${system}.mkPoetryEnv {projectDir = self;}
-          else null;
+        pythonEnv =
+          pkgs.${system}.python3.withPackages (ps:
+            with ps; [pytest]);
       in
-        pkgs.${system}.mkShellNoCC {
-          packages = with pkgs.${system};
-            [
-              poetry
-            ]
-            ++ [poetryEnv];
+        pkgs.${system}.mkShell {
+          packages = [
+            pythonEnv
+          ];
+
+          shellHook = ''
+            if [ ! -d .venv/ ]; then
+              echo "Creating Virtual Environment..."
+              python -m venv .venv
+            fi
+
+            alias activate='source .venv/bin/activate'
+
+            echo "Entering Virtual Environment..."
+            source .venv/bin/activate
+          '';
         };
     });
   };

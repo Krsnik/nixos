@@ -5,17 +5,7 @@
     description = "A flake template for a Python program unsing poetry.";
 
     welcomeText = ''
-      Created a Python project with poetry.
-
-      1. Change your information in `/pyproject.toml`.
-
-      2. Generate a `.lock` file:
-        * `nix develop`
-        * `poetry lock`
-        * `exit`
-
-      3. Enter an environment with the project's dependencies:
-        * `nix develop`
+      Created a Python project.
     '';
   };
 
