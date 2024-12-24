@@ -143,7 +143,6 @@
       # Zig #
       "zig.path" = "zig";
       "zig.zls.path" = "zls";
-      "zig.initialSetupDone" = true;
 
       # Java #
       "redhat.telemetry.enabled" = false;

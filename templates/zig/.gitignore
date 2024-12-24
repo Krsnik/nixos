@@ -1,6 +1,9 @@
+# Nix #
 /result
 
 /.direnv/
 
+
+# Zig #
 /zig-cache/
 /zig-out/
