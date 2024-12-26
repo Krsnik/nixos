@@ -37,6 +37,7 @@
       redhat.java
       slevesque.shader
       ph0enixkm.amber-language
+      ms-vscode.hexeditor
 
       # Config/Data Format #
       mechatroner.rainbow-csv
