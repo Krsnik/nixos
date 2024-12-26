@@ -24,8 +24,9 @@
 
   dconf.settings = {
     "org/gnome/settings-daemon/plugins/power" = {
-      sleep-inactive-ac-type = "suspend";
-      power-button-action = "hibernate";
+      sleep-inactive-battery-type = "nothing";
+      sleep-inactive-ac-type = "nothing";
+      power-button-action = "nothing";
     };
   };
 
