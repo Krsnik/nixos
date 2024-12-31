@@ -43,6 +43,7 @@
           "vpn.krsnik.at" = proxy;
           "mail.krsnik.at" = vps;
           "cal.krsnik.at" = vps;
+          "testdata.krsnik.at" = vps;
           "blog.krsnik.at" = blog;
           "theater.krsnik.at" = proxy;
           "git.krsnik.at" = proxy;
