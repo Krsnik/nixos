@@ -20,6 +20,7 @@
     ./nvim
     ./obs-studio.nix
     ./packages.nix
+    ./starship.nix
     ./spicetify.nix
     ./thunderbird.nix
     ./vscode.nix
