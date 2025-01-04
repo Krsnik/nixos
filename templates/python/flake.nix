@@ -1,14 +1,15 @@
 {
-  description = "PLACEHOLDER";
+  description = "A webserver to create files for testing purposes";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:nixos/nixpkgs?rev=a73246e2eef4c6ed172979932bc80e1404ba2d56";
   };
 
   outputs = {
     self,
     nixpkgs,
-  }: let
+    ...
+  } @ inputs: let
     supportedSystems = ["x86_64-linux" "x86_64-darwin" "aarch64-linux" "aarch64-darwin"];
     forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
     pkgs = forAllSystems (system: nixpkgs.legacyPackages.${system}.extend overlay);
@@ -19,7 +20,7 @@
       });
 
       cleanPythonPackageName = x: let
-        cleanName = builtins.match "([a-z,A-Z,0-9,_]+).*" x;
+        cleanName = builtins.match "([a-z,A-Z,0-9,_,-]+).*" x;
       in
         if cleanName != null
         then builtins.elemAt cleanName 0
@@ -33,55 +34,69 @@
     optionalDependencies = forAllSystems (system: builtins.mapAttrs (name: value: builtins.map pkgs.${system}.python3Packages.packageNameToDrv value) pyproject.project.optional-dependencies);
   in {
     # `nix build`
-    packages = forAllSystems (system: {
-      default = pkgs.${system}.python3Packages.buildPythonPackage {
-        pname = pyproject.project.name;
-        version = pyproject.project.version;
-        src = ./.;
+    packages = forAllSystems (system: let
+      buildProject = {skipCheck ? false}:
+        pkgs.${system}.python3Packages.buildPythonPackage {
+          pname = pyproject.project.name;
+          version = pyproject.project.version;
+          src = ./.;
 
-        pyproject = true;
+          pyproject = true;
 
-        build-system = buildDependencies.${system};
+          build-system = buildDependencies.${system};
 
-        dependencies = runtimeDependencies.${system};
+          dependencies = runtimeDependencies.${system};
 
-        optional-dependencies = optionalDependencies.${system};
+          optional-dependencies = optionalDependencies.${system};
 
-        nativeCheckInputs = with pkgs.${system}.python3Packages; [
-          pytest
-        ];
+          nativeCheckInputs = optionalDependencies.${system}.dev;
 
-        checkPhase = ''
-          python -m pytest
-        '';
-      };
+          checkPhase = let
+            dev = builtins.map (x: x.pname) optionalDependencies.${system}.dev;
+          in ''
+            ${
+              if builtins.elem "pytest" dev && !skipCheck
+              then "pytest tests"
+              else ""
+            }
+            ${
+              if builtins.elem "mypy" dev && !skipCheck
+              then "mypy src"
+              else ""
+            }
+            ${
+              if builtins.elem "pylint" dev && !skipCheck
+              then "pylint src"
+              else ""
+            }
+          '';
+        };
+    in rec {
+      default = my-project;
+      my-project = buildProject {skipCheck = false;};
+      quick = buildProject {skipCheck = true;};
     });
 
     # `nix fmt`
     formatter = forAllSystems (system: pkgs.${system}.alejandra);
 
     # `nix develop`
-    devShells = forAllSystems (system: {
-      default = let
-        pythonEnv = buildDependencies.${system} ++ runtimeDependencies.${system} ++ optionalDependencies.${system}.dev;
-      in
-        pkgs.${system}.mkShell {
-          packages = [
-            pythonEnv
-          ];
+    devShells = forAllSystems (system: rec {
+      default = venv;
 
-          shellHook = ''
-            if [ ! -d .venv/ ]; then
-              echo "Creating Virtual Environment..."
-              python -m venv .venv
-            fi
+      venv = pkgs.${system}.mkShell {
+        shellHook = ''
+          if [ ! -d .venv/ ]; then
+            echo "Creating Virtual Environment..."
+            ${pkgs.${system}.python3}/bin/python3 -m venv .venv
+          fi
 
-            alias activate='source .venv/bin/activate'
+          alias activate='source .venv/bin/activate'
 
-            echo "Entering Virtual Environment..."
-            source .venv/bin/activate
-          '';
-        };
+          echo "Entering Virtual Environment..."
+          source .venv/bin/activate
+        '';
+      };
     });
   };
 }

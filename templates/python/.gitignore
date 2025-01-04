@@ -1,12 +1,22 @@
 # Python #
+# Virtual Environment
 /.venv/
+
+# Cache
 __pycache__/
+
+# Build
 /dist/
 *.egg-info/
-.pytest_cache/
+
+# Tools
+/.pytest_cache/
+/.mypy_cache/
 
 # Nix #
 /result
 
-# Direnv
+# Direnv #
 /.direnv/
+
+# Project specific files #

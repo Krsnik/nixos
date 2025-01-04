@@ -1,21 +1,38 @@
 [project]
-name = "main"
+name = "my-project"
 version = "0.1.0"
-requires-python = ">=3.10.14, <4"
+requires-python = "~=3.12, <4"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = [
+    "pytest~=8.3.4",
+    "mypy~=1.13.0",
+    "pylint~=3.3.3"
+]
 
 [project.scripts]
-main = "main.__main__:main"
+my-project = "my_project.main:main"
 
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools~=75.1.1"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-main = ["py.typed"]
+my_project = ["py.typed"]
+
+[tool.autopep8]
+max_line_length = 150
+
+[tool.pylint.'MESSAGES CONTROL']
+disable = [
+    "line-too-long",
+    "missing-module-docstring",
+    "missing-class-docstring",
+    "missing-function-docstring",
+    "too-few-public-methods",
+    "broad-exception-caught"
+]
