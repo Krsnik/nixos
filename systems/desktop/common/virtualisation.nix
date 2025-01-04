@@ -1,4 +1,4 @@
-{...}: {
+{pkgs, ...}: {
   # For cross-compilations with other machine architectures
   boot.binfmt.emulatedSystems = ["aarch64-linux"];
 
@@ -10,4 +10,16 @@
   virtualisation.virtualbox.host.enable = true;
   users.extraGroups."vboxusers".members = ["kristian"];
   # virtualisation.virtualbox.host.enableExtensionPack = true;
+
+  # Docker
+  virtualisation.docker.enable = true;
+  virtualisation.docker.storageDriver = "btrfs";
+  users.users."kristian".extraGroups = ["docker"];
+  virtualisation.docker.rootless = {
+    enable = true;
+    setSocketVariable = true;
+  };
+  environment.systemPackages = with pkgs; [
+    docker-compose
+  ];
 }
