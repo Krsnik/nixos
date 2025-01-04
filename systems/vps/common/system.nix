@@ -5,12 +5,11 @@
 }: {
   networking.hostName = "vps";
   networking.firewall.enable = true;
-  networking.firewall.allowPing = true;
+  networking.firewall.allowPing = false;
 
   environment.systemPackages = with pkgs; [
     git
     magic-wormhole
-    wireshark
   ];
 
   nix.settings = {

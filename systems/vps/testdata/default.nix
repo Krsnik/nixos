@@ -1,8 +1,10 @@
 {...}: {
   imports = [
-    ./gandicloud.nix
-    ./base.nix
+    ../common
+
     ./testdata.krsnik.at.nix
     ./wireguard.nix
   ];
+
+  system.stateVersion = "23.11";
 }

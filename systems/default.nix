@@ -144,23 +144,6 @@ in rec {
       ./vps/testdata
 
       inputs.testdata.nixosModules.default
-      {
-        testdata = {
-          enable = true;
-
-          settings = {
-            binds = [
-              "0.0.0.0:9250"
-            ];
-            log = "-";
-            buffer-size = 2097152; # 2MiB
-            max-size = "2GB";
-            keys = "/home/kristian/testdata/api_keys.txt";
-            max-data = "1TB";
-            database = "/home/kristian/testdata/database.json";
-          };
-        };
-      }
     ];
   };
 

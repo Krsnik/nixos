@@ -1,8 +1,10 @@
 {...}: {
   imports = [
-    ./gandicloud.nix
-    ./system.nix
+    ../common
+
     ./mailserver.nix
     ./radicale.nix # needs mailserver
   ];
+
+  system.stateVersion = "23.05";
 }
