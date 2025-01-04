@@ -1034,11 +1034,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1735949140,
-        "narHash": "sha256-pIjUiTZ8Rfhy0ZqqGizd+UL44CqdzKM6FlMZ0O+e8Hk=",
+        "lastModified": 1736017549,
+        "narHash": "sha256-M4bgOZ+vfc3AkJidNHqsMN8i59UuV7DbEhNP6ktxPro=",
         "ref": "refs/heads/main",
-        "rev": "5050996547155bdb49b8b30f75bb90631f4e9c88",
-        "revCount": 24,
+        "rev": "2414e01f8b683c9aa042c2b37e1d3987fddedae5",
+        "revCount": 28,
         "type": "git",
         "url": "https://git.krsnik.at/Kristian/testdata"
       },
