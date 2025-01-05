@@ -42,9 +42,7 @@
       proxy = {
         locations."/" = {
           proxyPass = "http://${server}:${toString port}/";
-          extraConfig = ''
-            proxy_set_header Host $host;
-          '';
+          recommendedProxySettings = true;
         };
         extraConfig = ''
           client_max_body_size 0M;
