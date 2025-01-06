@@ -52,6 +52,9 @@
       # Spell Checker #
       streetsidesoftware.code-spell-checker
       streetsidesoftware.code-spell-checker-german
+
+      # JSON Formatter #
+      clemenspeters.format-json
     ];
 
     userSettings = {
