@@ -163,6 +163,9 @@
         ".config/gtk-3.0" # Nautilus bookmarks
         ".config/gtk-4.0"
 
+        # Docker #
+        ".docker"
+
         #################
         # Communication #
         #################
