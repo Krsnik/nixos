@@ -54,7 +54,6 @@
           "plex.krsnik.at" = proxy;
           "neko.krsnik.at" = proxy;
           "manga.krsnik.at" = proxy;
-          "manga.nadja.krsnik.at" = proxy;
           "syncthing.krsnik.at" = proxy;
           "qbittorrent.krsnik.at" = proxy;
           "sonarr.krsnik.at" = proxy;
