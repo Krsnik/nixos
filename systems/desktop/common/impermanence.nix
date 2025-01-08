@@ -7,22 +7,6 @@
 
 
     # Helper Functions #
-    set_subvolume_read_only_recursively() {
-        IFS=$'\n'
-        for i in $(btrfs subvolume list -o "$1" | cut -f 9- -d ' '); do
-            set_subvolume_read_only_recursively "$BTRFS_TMP/$i"
-        done
-        btrfs property set "$1" ro true
-    }
-
-    set_subvolume_writeable_recursively() {
-        IFS=$'\n'
-        for i in $(btrfs subvolume list -o "$1" | cut -f 9- -d ' '); do
-            set_subvolume_writeable_recursively "$BTRFS_TMP/$i"
-        done
-        btrfs property set "$1" ro false
-    }
-
     delete_subvolume_recursively() {
         IFS=$'\n'
         for i in $(btrfs subvolume list -o "$1" | cut -f 9- -d ' '); do
@@ -37,14 +21,10 @@
         timestamp=$(date --date="@$(stat -c %Y "$BTRFS_TMP/root")" "+%Y-%m-%d_%H:%M:%S") # %Y - time of last data modification, seconds since Epoch
         mkdir -p "$BTRFS_TMP/old_roots"
         mv "$BTRFS_TMP/root" "$BTRFS_TMP/old_roots/$timestamp"
-
-        # make backup subvolume read-only
-        set_subvolume_read_only_recursively "$BTRFS_TMP/old_roots/$timestamp"
     fi
 
     # Delete subvolume older than 30 days
     for i in $(find "$BTRFS_TMP/old_roots/" -maxdepth 1 -mtime +30); do
-        set_subvolume_writeable_recursively "$i"
         delete_subvolume_recursively "$i"
     done
 
