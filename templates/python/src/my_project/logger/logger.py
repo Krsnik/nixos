@@ -83,7 +83,7 @@ class NonErrorFilter(logging.Filter):
         return record.levelno <= logging.INFO
 
 
-def generate_log_config(log_path: str | None = None) -> dict:
+def generate_log_config(log_path: str | None = None, backup_count: int = 3, max_bytes: int = 1024 * 1024 * 10) -> dict:
     logger_config: dict = {
         'version': 1,
         'disable_existing_loggers': False,
@@ -118,7 +118,7 @@ def generate_log_config(log_path: str | None = None) -> dict:
         'handlers': {
             'stdout': {
                 'class': logging.StreamHandler,
-                'level': 'INFO',
+                'level': 'DEBUG',
                 'filters': ['no_errors'],
                 'formatter': 'simple',
                 'stream': 'ext://sys.stdout'
@@ -134,8 +134,8 @@ def generate_log_config(log_path: str | None = None) -> dict:
                 'level': 'DEBUG',
                 'formatter': 'json',
                 'filename': log_path,
-                'maxBytes': 1024 * 1024 * 10,  # 10 MiB
-                'backupCount': 3
+                'maxBytes': max_bytes,
+                'backupCount': backup_count
         }} if log_path is not None else {}),
         'loggers': {
             'root': {
@@ -163,8 +163,9 @@ def generate_log_config(log_path: str | None = None) -> dict:
     return logger_config
 
 
-def setup_logging(log_path: str | None = None) -> None:
-    log_config = generate_log_config(log_path if log_path != '-' else None)
+def setup_logging(log_path: str | None = None, backup_count: int = 3, max_bytes: int = 1024 * 1024 * 10) -> None:
+    log_config = generate_log_config(
+        log_path if log_path != '-' else None, backup_count, max_bytes)
     logging.config.dictConfig(log_config)
 
     if sys.version_info >= (3, 12):  # Python 3.12+
