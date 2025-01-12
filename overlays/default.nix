@@ -9,8 +9,16 @@
     writeAmberApplication = inputs.self.pkgs-lib.${final.system}.writeAmberApplication;
   };
 
+  pdf-threshold = final: prev: {
+    pdf-threshold = inputs.self.pkgs.${final.system}.pdf-threshold;
+  };
+
   # Explose all package overlays as one overlay
-  pkgs = inputs.nixpkgs.lib.composeManyExtensions [mkAutostart];
+  pkgs = inputs.nixpkgs.lib.composeManyExtensions [
+    mkAutostart
+    writeAmberApplication
+    pdf-threshold
+  ];
 
   unstable = final: prev: {
     # https://github.com/nix-community/home-manager/issues/1538#issuecomment-706627100
