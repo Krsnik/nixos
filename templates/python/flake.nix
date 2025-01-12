@@ -1,5 +1,5 @@
 {
-  description = "A webserver to create files for testing purposes";
+  description = "A Python Project Template.";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?rev=a73246e2eef4c6ed172979932bc80e1404ba2d56";
@@ -71,9 +71,9 @@
             }
           '';
         };
-    in rec {
-      default = my-project;
-      my-project = buildProject {skipCheck = false;};
+    in {
+      default = self.packages.${system}."${pyproject.project.name}";
+      "${pyproject.project.name}" = buildProject {skipCheck = false;};
       quick = buildProject {skipCheck = true;};
     });
 
