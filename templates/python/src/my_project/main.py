@@ -1,4 +1,4 @@
-import os  # pylint: disable=unused-import
+import os
 import sys
 import argparse
 import shutil
