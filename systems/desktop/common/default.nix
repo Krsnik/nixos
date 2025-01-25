@@ -36,11 +36,20 @@
   };
 
   # Allow Flakes
-  nix.settings = {
-    experimental-features = ["nix-command" "flakes"];
+  nix = {
+    settings = {
+      experimental-features = ["nix-command" "flakes"];
 
-    # Reduce the space nix takes
-    auto-optimise-store = true;
+      # Reduce the space nix takes
+      auto-optimise-store = true;
+    };
+
+    # automatic garbage collection
+    gc = {
+      automatic = true;
+      dates = "weekly";
+      options = "--delete-older-than 30d";
+    };
   };
 
   # Set your time zone.
