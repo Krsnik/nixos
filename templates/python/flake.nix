@@ -2,7 +2,7 @@
   description = "A Python Project Template.";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs?rev=a73246e2eef4c6ed172979932bc80e1404ba2d56";
+    nixpkgs.url = "github:nixos/nixpkgs";
   };
 
   outputs = {
