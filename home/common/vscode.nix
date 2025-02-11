@@ -38,6 +38,7 @@
       slevesque.shader
       ph0enixkm.amber-language
       ms-vscode.hexeditor
+      rust-lang.rust-analyzer
 
       # Config/Data Format #
       mechatroner.rainbow-csv
