@@ -10,6 +10,7 @@
       {
         bindings = {
           "alt-a" = ["editor::ToggleComments" {"advance_downwards" = false;}];
+          "ctrl-#" = "editor::ToggleInlayHints";
         };
       }
     ];
@@ -27,6 +28,8 @@
         diagnostics = false;
         metrics = false;
       };
+
+      inlay_hints.enabled = true;
 
       # Lanfuage Support #
       lsp = {
