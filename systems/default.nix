@@ -11,6 +11,11 @@
         # Nvidia #
         "nvidia-x11"
         "nvidia-settings"
+        # Cuda
+        "cuda_cudart"
+        "libcublas"
+        "cuda_cccl"
+        "cuda_nvcc"
 
         # Steam #
         "steam"

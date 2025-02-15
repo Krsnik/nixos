@@ -30,6 +30,8 @@
     folders."Game Saves".devices = ["X1" "C13"];
   };
 
+  services.ollama.acceleration = "cuda";
+
   # services.displayManager.defaultSession = lib.mkForce "gnome-xorg";
 
   # This value determines the NixOS release from which the default

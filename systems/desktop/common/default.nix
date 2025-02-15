@@ -6,6 +6,7 @@
     ./audio.nix
     ./desktop.nix
     ./impermanence.nix
+    ./llm.nix
     ./packages.nix
     ./printing.nix
     ./syncthing.nix
