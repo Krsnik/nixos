@@ -25,6 +25,7 @@
     ./thunderbird.nix
     ./vscode.nix
     ./mpv.nix
+    ./zed.nix
   ];
 
   # Programs

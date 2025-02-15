@@ -163,6 +163,9 @@
         # VSCode #
         ".config/Code/User"
 
+        # Zed #
+        ".local/share/zed"
+
         #################
         # Entertainment #
         #################
