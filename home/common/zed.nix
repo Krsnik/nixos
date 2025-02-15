@@ -4,7 +4,7 @@
 
     package = pkgs.unstable.zed-editor;
 
-    extensions = ["nix" "toml" "git-firefly" "zig" "vscode-dark-modern"];
+    extensions = ["nix" "toml" "git-firefly" "zig" "vscode-dark-modern" "material-icon-theme"];
 
     userKeymaps = [
       {
@@ -15,11 +15,20 @@
     ];
 
     userSettings = {
+      # For information on how to configure Zed, see the Zed
+      # documentation: https://zed.dev/docs/configuring-zed
+
+      # To see all of Zed's default settings without changing your
+      # custom settings, run `zed: open default settings` from the
+      # command palette (cmd-shift-p / ctrl-shift-p)
+
+      # Editor Behaviour #
       telemetry = {
         diagnostics = false;
         metrics = false;
       };
 
+      # Lanfuage Support #
       lsp = {
         "rust-analyzer".binary.path = "${pkgs.rust-analyzer}/bin/rust-analyzer";
         "nixd".binary.path = "${pkgs.nixd}/bin/nixd";
@@ -28,6 +37,8 @@
           settings = {
             # Automatically run `nix flake archive` when necessary.
             nix.flake.autoArchive = true;
+
+            formatting.command = ["${pkgs.alejandra}/bin/alejandra"];
           };
         };
         "taplo".binary = {
@@ -44,11 +55,18 @@
 
       load_direnv = "shell_hook"; # tell zed to use direnv and direnv can use a flake.nix enviroment.
 
+      # Theming #
+      # TODO
+      # https://github.com/zed-industries/zed/issues/18982
+      # buffer_font_family = "FiraCode Nerd Font Mono";
+
       theme = {
         mode = "system";
         light = "One Light";
         dark = "VSCode Dark Modern";
       };
+
+      icon_theme = "Material Icon Theme";
     };
   };
 }
