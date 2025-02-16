@@ -4,7 +4,23 @@
 
     package = pkgs.unstable.zed-editor;
 
-    extensions = ["nix" "toml" "git-firefly" "zig" "material-icon-theme"];
+    extensions = [
+      "docker-compose"
+      "dockerfile"
+      "git-firefly"
+      "html"
+      "latex"
+      "material-icon-theme"
+      "nix"
+      "rainbow-csv"
+      "sql"
+      "toml"
+      "typos"
+      "typst"
+      "wgsl"
+      "yaml"
+      "zig"
+    ];
 
     userKeymaps = [
       {
@@ -62,6 +78,33 @@
         };
         "zls".binary.path = "${pkgs.zls}/bin/zls";
         "pylsp".binary.path = "${pkgs.python312Packages.python-lsp-server}/bin/pylsp";
+        "yaml-language-server".binary = {
+          path = "${pkgs.yaml-language-server}/bin/yaml-language-server";
+          arguments = ["--stdio"];
+        };
+        "tinymist" = {
+          binary.path = "${pkgs.tinymist}/bin/tinymist";
+          initialization_options = {
+            exportPdf = "onSave";
+            outputPath = "$root/$name";
+          };
+        };
+        "typos" = {
+          binary.path = "${pkgs.typos-lsp}/bin/typos-lsp";
+          initialization_options = {
+            # Path to your typos config file, .typos.toml by default.
+            config = ".typos.toml";
+            # Diagnostic severity within Zed. "Error" by default, can be:
+            # "Error", "Hint", "Information", "Warning"
+            diagnosticSeverity = "Error";
+            # Minimum logging level for the LSP, displayed in Zed's logs. "info" by default, can be:
+            # "debug", "error", "info", "off", "trace", "warn"
+            logLevel = "info";
+            # Traces the communication between ZED and the language server. Recommended for debugging only. "off" by default, can be:
+            # "messages", "off", "verbose"
+            trace.server = "off";
+          };
+        };
       };
 
       load_direnv = "shell_hook"; # tell zed to use direnv and direnv can use a flake.nix enviroment.
