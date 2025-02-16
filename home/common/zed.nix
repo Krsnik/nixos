@@ -4,7 +4,7 @@
 
     package = pkgs.unstable.zed-editor;
 
-    extensions = ["nix" "toml" "git-firefly" "zig" "vscode-dark-modern" "material-icon-theme"];
+    extensions = ["nix" "toml" "git-firefly" "zig" "material-icon-theme"];
 
     userKeymaps = [
       {
@@ -71,10 +71,13 @@
       # https://github.com/zed-industries/zed/issues/18982
       # buffer_font_family = "FiraCode Nerd Font Mono";
 
+      ui_font_size = 18;
+      buffer_font_size = 18;
+
       theme = {
         mode = "system";
         light = "One Light";
-        dark = "VSCode Dark Modern";
+        dark = "Andromeda";
       };
 
       icon_theme = "Material Icon Theme";
