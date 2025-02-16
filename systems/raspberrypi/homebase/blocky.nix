@@ -66,7 +66,7 @@
         filterUnmappedTypes = true;
       };
 
-      #Enable Blocking of certian domains.
+      # Enable Blocking of certain domains.
       blocking = rec {
         loading = {
           strategy = "fast"; # DNS resolution starts immediately without blocking which will be enabled after list load is completed

@@ -2,7 +2,7 @@
   python = {
     path = ./python;
 
-    description = "A flake template for a Python program unsing poetry.";
+    description = "A flake template for a Python program using poetry.";
 
     welcomeText = ''
       Created a Python project.

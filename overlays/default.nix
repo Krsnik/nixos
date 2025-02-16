@@ -13,7 +13,7 @@
     pdf-threshold = inputs.self.pkgs.${final.system}.pdf-threshold;
   };
 
-  # Explose all package overlays as one overlay
+  # Expose all package overlays as one overlay
   pkgs = inputs.nixpkgs.lib.composeManyExtensions [
     mkAutostart
     writeAmberApplication

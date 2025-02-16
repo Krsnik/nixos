@@ -1,6 +1,6 @@
 {pkgs, ...}: {
   programs.vscode = let
-    # Use official VSCode for Pylance compatability.
+    # Use official VSCode for Pylance compatibility.
     # See: https://github.com/VSCodium/vscodium/discussions/1641
     package = pkgs.vscode; # pkgs.vscodium;
   in {

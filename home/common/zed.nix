@@ -107,7 +107,7 @@
         };
       };
 
-      load_direnv = "shell_hook"; # tell zed to use direnv and direnv can use a flake.nix enviroment.
+      load_direnv = "shell_hook"; # tell zed to use direnv and direnv can use a flake.nix environment.
 
       # Theming #
       # TODO

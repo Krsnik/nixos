@@ -40,9 +40,9 @@ sudo headscale users create <USER>
 
 #### Add a machine with a preauthkey (Server and Client)
 
-* Generate the preauthkey on the server:  
+* Generate the preauthkey on the server:
   `sudo headscale preauthkeys create -e 1h -u <USER>`
-* Use the key to connect a client  
+* Use the key to connect a client
   `sudo tailscale up --login-server <SERVER_URL> --authkey <KEY> --accept-routes`
 
 #### Add an Android Phone
@@ -51,8 +51,8 @@ sudo headscale users create <USER>
 * Click on the upper-right 3-dots menu several time until the option `Change server` appears.
 * Click on `Change server` and enter the full url.
 * Click `Save`.
-* Click `Sign in`.  
-  This will open a browser and give a command like this:  
+* Click `Sign in`.
+  This will open a browser and give a command like this:
   `sudo headscale nodes register --user USERNAME --key nodekey:<KEY>`
 * Replace `USERNAME` with the right username and enter it on the server.
 
@@ -79,11 +79,11 @@ to the nodes that want to use the subnet routes.
 On the node offering the subnet routes do
 
 * `sudo tailscale set --advertise-routes 10.0.0.0/24`
-* Check that the route exists with  
+* Check that the route exists with
   `sudo headscale routes list`
-* Then do  
+* Then do
   `sudo headscale routes enable -r <ID>`
-* On the other nodes enable the routes with  
+* On the other nodes enable the routes with
   `sudo tailscale set --accept-routes`
 
 On the Tailscale Android app the routing should work automatically.
@@ -107,7 +107,7 @@ Build with
 sudo nixos-rebuild switch --flake .#[configuration]
 ```
 
-After first deployment it suffices to do `nrs` for `sudo nixos-rebuid switch ...` or `nrb` for `sudo nixos-rebuild boot ...`.
+After first deployment it suffices to do `nrs` for `sudo nixos-rebuild switch ...` or `nrb` for `sudo nixos-rebuild boot ...`.
 This relies on the flake being saved to `/etc/nixos`.
 
 ## Laptop
@@ -117,7 +117,7 @@ The rest is similar to my desktop:
 
 Build with `sudo nixos-rebuild switch --flake .#laptop`
 
-After first deployment it suffices to do `nrs` for `sudo nixos-rebuid switch ...` or `nrb` for `sudo nixos-rebuild boot ...`.
+After first deployment it suffices to do `nrs` for `sudo nixos-rebuild switch ...` or `nrb` for `sudo nixos-rebuild boot ...`.
 
 ### Fingerprint
 
@@ -133,7 +133,7 @@ These are my configuration for my VPSs hosted on [GandiCloud](https://www.gandi.
 
 #### DNS
 
-set the folowwing DNS record:
+set the following DNS record:
 
 ```txt
 mail 10800 IN A 1.2.3.4
@@ -234,9 +234,9 @@ To build an image run:
 
 Available images are:
 
-* `homebase-minimal`  
+* `homebase-minimal`
   A minimal working system that has only a ssh connection configured.
-* `homebase-full`  
+* `homebase-full`
    A fully configured reverse proxy, add blocker, vpn, uptime checker and dyn-dns for my home system.
 
 An image can be built by doing:
@@ -298,7 +298,7 @@ to remove the image and its dependencies from the nix store.
 On the old machine
 
 ```txt
-gpg --export-secret-keys <KEY> > key.gpg 
+gpg --export-secret-keys <KEY> > key.gpg
 ```
 
 On new machine
