@@ -27,6 +27,7 @@
         bindings = {
           "alt-a" = ["editor::ToggleComments" {"advance_downwards" = false;}];
           "ctrl-#" = "editor::ToggleInlayHints";
+          "alt-q" = "terminal_panel::ToggleFocus";
         };
       }
     ];
