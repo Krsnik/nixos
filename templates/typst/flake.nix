@@ -20,25 +20,24 @@
     pkgs = forAllSystems (system: inputs.nixpkgs.legacyPackages.${system});
     typst = forAllSystems (system: typst-nix.lib.${system});
 
-    projects = {
-      default = forAllSystems (system:
-        typst.${system}.mkProject {
-          src = ./src;
-          watchPath = "./src";
-          name = "main";
-        });
-    };
+    projects = forAllSystems (system: {
+      default = typst.${system}.mkProject {
+        src = ./src;
+        watchPath = "./src";
+        name = "main";
+      };
+    });
   in {
     packages = forAllSystems (system: {
-      default = projects.default.${system}.build;
+      default = projects.${system}.default.build;
     });
 
     apps = forAllSystems (system: {
-      default = projects.example1.${system}.watch {open = true;};
+      default = projects.${system}.default.watch {open = true;};
     });
 
     devShells = forAllSystems (system: {
-      default = projects.example1.${system}.shell;
+      default = projects.${system}.default.shell;
     });
   };
 }
