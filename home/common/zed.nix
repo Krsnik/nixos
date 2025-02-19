@@ -49,7 +49,7 @@
       assistant = {
         version = "2";
         default_model = {
-          provider = "zed.dev";
+          provider = "anthropic";
           model = "claude-3-5-sonnet-latest";
         };
       };
