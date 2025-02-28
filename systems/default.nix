@@ -5,7 +5,7 @@
     allowUnfreePredicate = pkg:
       builtins.elem (inputs.nixpkgs.lib.getName pkg) [
         ##########
-        # Sytsem #
+        # System #
         ##########
 
         # Nvidia #
