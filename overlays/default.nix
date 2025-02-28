@@ -2,15 +2,15 @@
   lib = final: prev: inputs.self.lib;
 
   mkAutostart = final: prev: {
-    mkAutostart = inputs.self.pkgs-lib.${final.system}.mkAutostart;
+    mkAutostart = inputs.self.pkgs-lib.${prev.system}.mkAutostart;
   };
 
   writeAmberApplication = final: prev: {
-    writeAmberApplication = inputs.self.pkgs-lib.${final.system}.writeAmberApplication;
+    writeAmberApplication = inputs.self.pkgs-lib.${prev.system}.writeAmberApplication;
   };
 
   pdf-threshold = final: prev: {
-    pdf-threshold = inputs.self.pkgs.${final.system}.pdf-threshold;
+    pdf-threshold = inputs.self.pkgs.${prev.system}.pdf-threshold;
   };
 
   # Expose all package overlays as one overlay
@@ -23,16 +23,16 @@
   unstable = final: prev: {
     # https://github.com/nix-community/home-manager/issues/1538#issuecomment-706627100
     unstable = import inputs.nixpkgs-unstable {
-      inherit (final) system config;
+      inherit (prev) system config;
     };
   };
 
   citrix_workspace = final: prev: {
     citrix_workspace = prev.citrix_workspace.overrideAttrs {
       src =
-        if final.system == "x86_64-linux"
+        if prev.system == "x86_64-linux"
         then ./citrix_workspace/linuxx64-24.5.0.76.tar.gz
-        else throw "No matching file for '${final.system}'";
+        else throw "No matching file for '${prev.system}'";
     };
   };
 }
