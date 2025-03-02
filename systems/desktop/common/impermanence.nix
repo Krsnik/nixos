@@ -112,6 +112,10 @@
         ".mozilla"
         ".cache/mozilla"
 
+        # LibreWolf #
+        ".librewolf"
+        ".cache/librewolf"
+
         # Thunderbird #
         ".thunderbird"
         ".cache/thunderbird"

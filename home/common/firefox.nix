@@ -1,5 +1,5 @@
 {pkgs, ...}: {
-  programs.firefox = {
+  programs.librewolf = {
     enable = true;
 
     profiles."kristian" = {
@@ -18,6 +18,7 @@
 
       settings = {
         "extensions.pocket.enabled" = false;
+        "services.sync.engine.addresses.available" = true;
       };
     };
   };
