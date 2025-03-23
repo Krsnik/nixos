@@ -54,11 +54,6 @@
         port = 9456;
         public = true;
       };
-      "manga.nadja.krsnik.at" = import ./manga.nadja.krsnik.at.nix {
-        inherit host allowedIPs;
-        port = 9457;
-        public = true;
-      };
       "syncthing.krsnik.at" = import ./base.nix {
         inherit host allowedIPs;
         port = 20910;
