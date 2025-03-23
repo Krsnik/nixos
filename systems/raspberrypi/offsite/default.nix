@@ -1,6 +1,6 @@
 {...}: {
   imports = [
-    ./dyn-gandi.nix
+    ./cloudns.nix
     ./outage-detector.nix
     ./desktop.nix
   ];

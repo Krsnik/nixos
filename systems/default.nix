@@ -163,7 +163,7 @@ in rec {
   homebase-full = homebase-minimal.extendModules {
     modules = [
       ./raspberrypi/homebase
-      inputs.dyn-gandi.nixosModules.default
+      inputs.cloudns.nixosModules.default
       inputs.outage-detector.nixosModules.default
     ];
   };
@@ -180,7 +180,7 @@ in rec {
   offsite-full = offsite-minimal.extendModules {
     modules = [
       ./raspberrypi/offsite
-      inputs.dyn-gandi.nixosModules.default
+      inputs.cloudns.nixosModules.default
       inputs.outage-detector.nixosModules.default
     ];
   };

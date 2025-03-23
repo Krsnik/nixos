@@ -69,9 +69,9 @@
     # Raspberry PIs
     deploy-rs.url = "github:serokell/deploy-rs";
 
-    dyn-gandi = {
-      url = "git+http://git.krsnik.at/Kristian/dyn-gandi";
-      inputs.nixpkgs.follows = "nixpkgs";
+    cloudns = {
+      url = "git+http://git.krsnik.at/Kristian/cloudns";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
     outage-detector = {

@@ -1,7 +1,7 @@
 {...}: {
   imports = [
     ./nginx
-    ./dyn-gandi.nix
+    ./cloudns.nix
     ./outage-detector.nix
     ./blocky.nix
     ./vpn
