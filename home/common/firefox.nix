@@ -14,6 +14,7 @@
         sponsorblock
         dearrow
         yomitan
+        user-agent-string-switcher
       ];
 
       settings = {
