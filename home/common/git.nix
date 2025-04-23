@@ -7,6 +7,8 @@
 
     inherit userName userEmail;
 
+    lfs.enable = true;
+
     signing = {
       key = userEmail;
       signByDefault = true;
