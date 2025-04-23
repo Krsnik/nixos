@@ -34,6 +34,7 @@
         ###############################
         "spotify"
         "vscode"
+        "davinci-resolve"
 
         # Work #
         "citrix-workspace"

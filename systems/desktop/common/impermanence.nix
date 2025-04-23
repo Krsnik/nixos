@@ -136,6 +136,10 @@
         # Work #
         ".ICAClient" # Citrix
 
+        # DaVinci Resolve #
+        ".local/share/DaVinciResolve"
+        ".cache/DaVinci_Resolve_Welcome"
+
         ##########
         # System #
         ##########
