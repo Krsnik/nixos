@@ -13,8 +13,8 @@
 
   boot.initrd.availableKernelModules = ["ahci" "xhci_pci" "ehci_pci" "nvme" "usbhid" "usb_storage" "sd_mod" "sr_mod"];
   boot.initrd.kernelModules = [];
-  boot.kernelModules = ["kvm-intel"];
-  boot.extraModulePackages = [];
+  boot.kernelModules = ["kvm-intel" "v4l2loopback-dkms"];
+  boot.extraModulePackages = with config.boot.kernelPackages; [v4l2loopback];
   boot.supportedFilesystems = ["ntfs"];
 
   # Enables DHCP on each ethernet and wireless interface. In case of scripted networking
