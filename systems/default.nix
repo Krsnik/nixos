@@ -35,6 +35,7 @@
         "spotify"
         "vscode"
         "davinci-resolve"
+        "vscode-extension-ms-python-vscode-pylance"
 
         # Work #
         "citrix-workspace"
