@@ -1,8 +1,8 @@
 {...}: {
-  services.ollama.enable = true;
+  services.ollama.enable = false;
 
   services.open-webui = {
-    enable = true;
+    enable = false;
 
     environment = {
       ANONYMIZED_TELEMETRY = "False";
