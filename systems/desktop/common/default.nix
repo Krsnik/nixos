@@ -1,7 +1,8 @@
 # Edit this configuration file to define what should be installed on
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running `nixos-help`).
-{pkgs, ...}: {
+{ pkgs, ... }:
+{
   imports = [
     ./audio.nix
     ./desktop.nix
@@ -39,7 +40,10 @@
   # Allow Flakes
   nix = {
     settings = {
-      experimental-features = ["nix-command" "flakes"];
+      experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
 
       # Reduce the space nix takes
       auto-optimise-store = true;
@@ -120,8 +124,11 @@
     isNormalUser = true;
     description = "Kristian";
     hashedPassword = "$y$j9T$3iFGtNa/RdsK5p4r7UEJj.$DdNnW/Ol6RXYpHMuPQ2Z/hjyneGpHW5E7HniV.LXOc7";
-    extraGroups = ["networkmanager" "wheel"];
-    packages = [pkgs.home-manager];
+    extraGroups = [
+      "networkmanager"
+      "wheel"
+    ];
+    packages = [ pkgs.home-manager ];
   };
 
   # Enable automatic login for the user.

@@ -2,9 +2,11 @@
   pkgs,
   spicetify,
   ...
-}: let
+}:
+let
   spicePkgs = spicetify.legacyPackages.${pkgs.system};
-in {
+in
+{
   programs.spicetify = {
     enable = true;
 

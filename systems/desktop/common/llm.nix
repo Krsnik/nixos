@@ -1,4 +1,5 @@
-{...}: {
+{ ... }:
+{
   services.ollama.enable = false;
 
   services.open-webui = {

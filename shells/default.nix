@@ -1,9 +1,11 @@
 {
   inputs,
   pkgs,
-}: let
+}:
+let
   mkShellNoCC = pkgs.mkShellNoCC;
-in {
+in
+{
   default = mkShellNoCC {
     packages = with pkgs; [
       deploy-rs

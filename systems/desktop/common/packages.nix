@@ -1,4 +1,5 @@
-{pkgs, ...}: {
+{ pkgs, ... }:
+{
   services = {
     mullvad-vpn.enable = true;
   };
@@ -19,5 +20,8 @@
 
   # Android
   programs.adb.enable = true;
-  users.users."kristian".extraGroups = ["adbusers" "kvm"];
+  users.users."kristian".extraGroups = [
+    "adbusers"
+    "kvm"
+  ];
 }

@@ -1,4 +1,5 @@
-{inputs}: rec {
+{ inputs }:
+rec {
   lib = final: prev: inputs.self.lib;
 
   mkAutostart = final: prev: {
@@ -30,9 +31,10 @@
   citrix_workspace = final: prev: {
     citrix_workspace = prev.citrix_workspace.overrideAttrs {
       src =
-        if prev.system == "x86_64-linux"
-        then ./citrix_workspace/linuxx64-24.5.0.76.tar.gz
-        else throw "No matching file for '${prev.system}'";
+        if prev.system == "x86_64-linux" then
+          ./citrix_workspace/linuxx64-24.5.0.76.tar.gz
+        else
+          throw "No matching file for '${prev.system}'";
     };
   };
 }

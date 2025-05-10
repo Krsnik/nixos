@@ -1,4 +1,5 @@
-{pkgs, ...}: {
+{ pkgs, ... }:
+{
   # Printing
   # https://nixos.wiki/wiki/Printing
   services.printing.enable = true;
@@ -10,6 +11,9 @@
   # Scanning
   # https://nixos.wiki/wiki/Scanners
   hardware.sane.enable = true;
-  users.users."kristian".extraGroups = ["scanner" "lp"];
-  hardware.sane.extraBackends = [pkgs.sane-airscan];
+  users.users."kristian".extraGroups = [
+    "scanner"
+    "lp"
+  ];
+  hardware.sane.extraBackends = [ pkgs.sane-airscan ];
 }

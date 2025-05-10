@@ -1,7 +1,9 @@
-{...}: let
+{ ... }:
+let
   # This port is used to not have to rely on a relay server.
   port = 41641;
-in {
+in
+{
   services.tailscale = {
     enable = true;
 
@@ -12,6 +14,6 @@ in {
   };
 
   networking.firewall = {
-    allowedUDPPorts = [port];
+    allowedUDPPorts = [ port ];
   };
 }

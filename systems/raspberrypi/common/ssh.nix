@@ -1,4 +1,5 @@
-{lib, ...}: {
+{ lib, ... }:
+{
   services.openssh = {
     enable = true;
     settings.PasswordAuthentication = false; # require public key authentication for better security
@@ -11,7 +12,7 @@
 
   # Open ports for SSH
   networking.firewall = {
-    allowedTCPPorts = [22];
-    allowedUDPPorts = [22];
+    allowedTCPPorts = [ 22 ];
+    allowedUDPPorts = [ 22 ];
   };
 }

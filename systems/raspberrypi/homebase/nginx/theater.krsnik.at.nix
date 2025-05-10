@@ -2,7 +2,7 @@
   host,
   port,
   public ? false,
-  allowedIPs ? [],
+  allowedIPs ? [ ],
   listen ?
     [
       {
@@ -11,17 +11,19 @@
       }
     ]
     ++ (
-      if public
-      then [
-        {
-          addr = "0.0.0.0";
-          port = 443;
-          ssl = true;
-        }
-      ]
-      else []
+      if public then
+        [
+          {
+            addr = "0.0.0.0";
+            port = 443;
+            ssl = true;
+          }
+        ]
+      else
+        [ ]
     ),
-}: {
+}:
+{
   inherit listen;
 
   forceSSL = public;
@@ -78,10 +80,6 @@
     add_header X-XSS-Protection "1; mode=block";
     add_header X-Content-Type-Options "nosniff";
     ${builtins.foldl' (x: y: x + y + ";\n") "" (builtins.map (x: "allow " + x) allowedIPs)}
-    ${
-      if !public
-      then "deny all;"
-      else ""
-    }
+    ${if !public then "deny all;" else ""}
   '';
 }

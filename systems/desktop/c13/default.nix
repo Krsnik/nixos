@@ -1,7 +1,8 @@
-{...}: {
+{ ... }:
+{
   imports = [
     ./hardware-configuration.nix
-    (import ./disko.nix {})
+    (import ./disko.nix { })
   ];
 
   services.fprintd.enable = true; # use `fprintd-enroll` to add a fingerprint
@@ -12,11 +13,21 @@
   };
 
   services.syncthing.settings = {
-    devices."PC" = {id = "OXCHLTT-XEVKEHX-K22NZIN-XAVFAYA-BNGPXCX-DPZ6UAA-GY6D3Z7-ZMJFQQR";};
-    devices."X1" = {id = "NQ3ILWR-IVXDJMJ-6UJ35ZW-RCIDFIJ-6OLVR7Z-5AFP4KQ-5GKIRYR-P3DFIQG";};
+    devices."PC" = {
+      id = "OXCHLTT-XEVKEHX-K22NZIN-XAVFAYA-BNGPXCX-DPZ6UAA-GY6D3Z7-ZMJFQQR";
+    };
+    devices."X1" = {
+      id = "NQ3ILWR-IVXDJMJ-6UJ35ZW-RCIDFIJ-6OLVR7Z-5AFP4KQ-5GKIRYR-P3DFIQG";
+    };
 
-    folders."Sync".devices = ["PC" "X1"];
-    folders."Game Saves".devices = ["PC" "X1"];
+    folders."Sync".devices = [
+      "PC"
+      "X1"
+    ];
+    folders."Game Saves".devices = [
+      "PC"
+      "X1"
+    ];
   };
 
   # This value determines the NixOS release from which the default

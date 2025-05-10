@@ -1,4 +1,5 @@
-{...}: {
+{ ... }:
+{
   outage-detector = {
     enable = true;
     timer = 15;

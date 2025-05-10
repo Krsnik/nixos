@@ -2,7 +2,8 @@
   pkgs,
   wallpaper,
   ...
-}: {
+}:
+{
   home.packages = with pkgs.gnomeExtensions; [
     quick-settings-audio-panel
     tray-icons-reloaded
@@ -31,30 +32,36 @@
       gtk-theme = "Adwaita-dark";
     };
 
-    "org/gnome/desktop/background" = let
-      width = 3840;
-      height = 2160;
-    in {
-      picture-uri = "file://${wallpaper.override {
-        preset = "nord-snow-aurora";
-        inherit width height;
-      }}/share/wallpapers/nixos-wallpaper.png";
+    "org/gnome/desktop/background" =
+      let
+        width = 3840;
+        height = 2160;
+      in
+      {
+        picture-uri = "file://${
+          wallpaper.override {
+            preset = "nord-snow-aurora";
+            inherit width height;
+          }
+        }/share/wallpapers/nixos-wallpaper.png";
 
-      picture-uri-dark = "file://${wallpaper.override {
-        preset = "nord-night-aurora";
-        inherit width height;
-      }}/share/wallpapers/nixos-wallpaper.png";
-    };
+        picture-uri-dark = "file://${
+          wallpaper.override {
+            preset = "nord-night-aurora";
+            inherit width height;
+          }
+        }/share/wallpapers/nixos-wallpaper.png";
+      };
 
     "org/gnome/desktop/wm/keybindings" = {
-      switch-to-workspace-left = ["<Alt>1"];
-      switch-to-workspace-right = ["<Alt>2"];
-      move-to-workspace-left = ["<Shift><Alt>1"];
-      move-to-workspace-right = ["<Shift><Alt>2"];
+      switch-to-workspace-left = [ "<Alt>1" ];
+      switch-to-workspace-right = [ "<Alt>2" ];
+      move-to-workspace-left = [ "<Shift><Alt>1" ];
+      move-to-workspace-right = [ "<Shift><Alt>2" ];
     };
 
     "org/gnome/settings-daemon/plugins/media-keys" = {
-      mic-mute = ["<Shift>AudioMute"];
+      mic-mute = [ "<Shift>AudioMute" ];
     };
 
     "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0" = {

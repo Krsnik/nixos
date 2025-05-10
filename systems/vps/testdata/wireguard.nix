@@ -2,16 +2,17 @@
   config,
   pkgs,
   ...
-}: {
+}:
+{
   # enable NAT
   networking.nat.enable = true;
   networking.nat.externalInterface = "enX0";
-  networking.nat.internalInterfaces = ["wg0"];
-  networking.firewall.allowedUDPPorts = [51820];
+  networking.nat.internalInterfaces = [ "wg0" ];
+  networking.firewall.allowedUDPPorts = [ 51820 ];
 
   networking.wireguard.interfaces."wg0" = {
     # Determines the IP address and subnet of the server's end of the tunnel interface.
-    ips = ["10.100.0.1/24"];
+    ips = [ "10.100.0.1/24" ];
 
     # The port that WireGuard listens to. Must be accessible by the client.
     listenPort = 51820;
@@ -40,12 +41,12 @@
         # Public key of the peer (not a file path).
         publicKey = "341bQm7lwWMhebMck00RDrT02d6JPsyf/LmeYjekMRo=";
         # List of IPs assigned to this peer within the tunnel subnet. Used to configure routing.
-        allowedIPs = ["10.100.0.2/32"];
+        allowedIPs = [ "10.100.0.2/32" ];
       }
       # n.eko
       {
         publicKey = "4nyvJ+EfJE1ZRFVg2hKUvx0OBoc7jYiEW79Zp6CZGXc=";
-        allowedIPs = ["10.100.0.3/32"];
+        allowedIPs = [ "10.100.0.3/32" ];
       }
     ];
   };

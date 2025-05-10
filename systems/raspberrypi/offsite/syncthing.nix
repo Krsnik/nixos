@@ -1,4 +1,5 @@
-{...}: {
+{ ... }:
+{
   # https://nixos.wiki/wiki/Syncthing
   config.services.syncthing = {
     enable = true;
@@ -14,14 +15,20 @@
         id = "ezcdg-hfxys";
         ignorePerms = false;
         path = "/home/gabriele/Fotos";
-        devices = ["Server" "Phone"];
+        devices = [
+          "Server"
+          "Phone"
+        ];
       };
       WhatApp = {
         enable = true;
         id = "hvv1t-wyatr";
         ignorePerms = false;
         path = "/home/gabriele/WhatsApp";
-        devices = ["Server" "Phone"];
+        devices = [
+          "Server"
+          "Phone"
+        ];
       };
     };
 
@@ -31,7 +38,9 @@
         introducer = true;
         autoAcceptFolders = true;
       };
-      Phone = {id = throw "Please Implement";};
+      Phone = {
+        id = throw "Please Implement";
+      };
     };
   };
 }

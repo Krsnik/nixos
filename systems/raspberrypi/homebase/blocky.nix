@@ -1,6 +1,7 @@
-{pkgs, ...}: {
-  networking.firewall.allowedTCPPorts = [53];
-  networking.firewall.allowedUDPPorts = [53];
+{ pkgs, ... }:
+{
+  networking.firewall.allowedTCPPorts = [ 53 ];
+  networking.firewall.allowedUDPPorts = [ 53 ];
 
   services.blocky = {
     enable = true;
@@ -32,37 +33,39 @@
       };
 
       customDNS = {
-        mapping = let
-          proxy = "10.0.0.100";
-          nas = "10.0.0.101";
-          mailserver = "46.226.105.234";
-          testdataIPv4 = "46.226.104.114";
-          testdataIPv6 = "2001:4b98:dc0:43:f816:3eff:fea8:3484";
-          blog = "185.199.108.153"; # GitHub Pages
-          smartOutlet = "10.0.0.111";
-        in {
-          "krsnik.at" = nas;
-          "vpn.krsnik.at" = proxy;
-          "mail.krsnik.at" = mailserver;
-          "cal.krsnik.at" = mailserver;
-          "testdata.krsnik.at" = testdataIPv4;
-          "ipv4.testdata.krsnik.at" = testdataIPv4;
-          "ipv6.testdata.krsnik.at" = testdataIPv6;
-          "blog.krsnik.at" = blog;
-          "theater.krsnik.at" = proxy;
-          "git.krsnik.at" = proxy;
-          "plex.krsnik.at" = proxy;
-          "neko.krsnik.at" = proxy;
-          "manga.krsnik.at" = proxy;
-          "syncthing.krsnik.at" = proxy;
-          "qbittorrent.krsnik.at" = proxy;
-          "sonarr.krsnik.at" = proxy;
-          "radarr.krsnik.at" = proxy;
-          "prowlarr.krsnik.at" = proxy;
-          "flaresolverr.krsnik.at" = proxy;
-          "homebase.krsnik.at" = proxy;
-          "mystrom.krsnik.at" = smartOutlet;
-        };
+        mapping =
+          let
+            proxy = "10.0.0.100";
+            nas = "10.0.0.101";
+            mailserver = "46.226.105.234";
+            testdataIPv4 = "46.226.104.114";
+            testdataIPv6 = "2001:4b98:dc0:43:f816:3eff:fea8:3484";
+            blog = "185.199.108.153"; # GitHub Pages
+            smartOutlet = "10.0.0.111";
+          in
+          {
+            "krsnik.at" = nas;
+            "vpn.krsnik.at" = proxy;
+            "mail.krsnik.at" = mailserver;
+            "cal.krsnik.at" = mailserver;
+            "testdata.krsnik.at" = testdataIPv4;
+            "ipv4.testdata.krsnik.at" = testdataIPv4;
+            "ipv6.testdata.krsnik.at" = testdataIPv6;
+            "blog.krsnik.at" = blog;
+            "theater.krsnik.at" = proxy;
+            "git.krsnik.at" = proxy;
+            "plex.krsnik.at" = proxy;
+            "neko.krsnik.at" = proxy;
+            "manga.krsnik.at" = proxy;
+            "syncthing.krsnik.at" = proxy;
+            "qbittorrent.krsnik.at" = proxy;
+            "sonarr.krsnik.at" = proxy;
+            "radarr.krsnik.at" = proxy;
+            "prowlarr.krsnik.at" = proxy;
+            "flaresolverr.krsnik.at" = proxy;
+            "homebase.krsnik.at" = proxy;
+            "mystrom.krsnik.at" = smartOutlet;
+          };
         filterUnmappedTypes = true;
       };
 
@@ -83,12 +86,12 @@
                 *.whatsapp.net
               ''
               +
-              # Instagram #
-              ''
-                *.instagram.com
-                *.cdninstagram.com
-                instagram.*.fbcdn.net
-              ''
+                # Instagram #
+                ''
+                  *.instagram.com
+                  *.cdninstagram.com
+                  instagram.*.fbcdn.net
+                ''
             )
           ];
         };
@@ -154,61 +157,61 @@
           # Lists from https://github.com/blocklistproject/Lists
           {
             # Lists of sites created to deceive
-            abuse = ["https://blocklistproject.github.io/Lists/abuse.txt"];
+            abuse = [ "https://blocklistproject.github.io/Lists/abuse.txt" ];
 
             # Ad servers / sites
-            advertising = ["https://blocklistproject.github.io/Lists/ads.txt"];
+            advertising = [ "https://blocklistproject.github.io/Lists/ads.txt" ];
 
             # Crypto / cryptojacking based sites.
             # Can break normal "good" crypto sites
-            crypto = ["https://blocklistproject.github.io/Lists/crypto.txt"];
+            crypto = [ "https://blocklistproject.github.io/Lists/crypto.txt" ];
 
             # RE sites that deal with illegal drugs
             # Including RX drugs illegal to posses in the US
-            drugs = ["https://blocklistproject.github.io/Lists/drugs.txt"];
+            drugs = [ "https://blocklistproject.github.io/Lists/drugs.txt" ];
 
             # List including all non beta list domains
             # everything = ["https://blocklistproject.github.io/Lists/everything.txt"];
 
             # Block FB and FB related / owned services
-            facebook = ["https://blocklistproject.github.io/Lists/facebook.txt"];
+            facebook = [ "https://blocklistproject.github.io/Lists/facebook.txt" ];
 
             # Sites created to defraud
-            fraud = ["https://blocklistproject.github.io/Lists/fraud.txt"];
+            fraud = [ "https://blocklistproject.github.io/Lists/fraud.txt" ];
 
             # All gambling based site legit and illegal
-            gambling = ["https://blocklistproject.github.io/Lists/gambling.txt"];
+            gambling = [ "https://blocklistproject.github.io/Lists/gambling.txt" ];
 
             # Known sites that host malware
-            malware = ["https://blocklistproject.github.io/Lists/malware.txt"];
+            malware = [ "https://blocklistproject.github.io/Lists/malware.txt" ];
 
             # Sites created to phish info
-            phishing = ["https://blocklistproject.github.io/Lists/phishing.txt"];
+            phishing = [ "https://blocklistproject.github.io/Lists/phishing.txt" ];
 
             # Known sites that allow for illegal downloads
             # piracy = ["https://blocklistproject.github.io/Lists/piracy.txt"];
 
             # Porn or sites that promote porn
-            porn = ["https://blocklistproject.github.io/Lists/porn.txt"];
+            porn = [ "https://blocklistproject.github.io/Lists/porn.txt" ];
 
             # Known sites that host or contain ransomware
-            ransomware = ["https://blocklistproject.github.io/Lists/ransomware.txt"];
+            ransomware = [ "https://blocklistproject.github.io/Lists/ransomware.txt" ];
 
             # Sites that redirect you from your intended site
-            redirect = ["https://blocklistproject.github.io/Lists/redirect.txt"];
+            redirect = [ "https://blocklistproject.github.io/Lists/redirect.txt" ];
 
             # Sites that intend to scam
-            scam = ["https://blocklistproject.github.io/Lists/scam.txt"];
+            scam = [ "https://blocklistproject.github.io/Lists/scam.txt" ];
 
             # Copy and pasted into your device
-            tiktok = ["https://blocklistproject.github.io/Lists/tiktok.txt"];
+            tiktok = [ "https://blocklistproject.github.io/Lists/tiktok.txt" ];
 
             # Torrent directory
             # Will likely block legit torrent sites used for legal software download
             # torrent = ["https://blocklistproject.github.io/Lists/torrent.txt"];
 
             # Sites dedicated to tracking and gathering visitor info
-            tracking = ["https://blocklistproject.github.io/Lists/tracking.txt"];
+            tracking = [ "https://blocklistproject.github.io/Lists/tracking.txt" ];
           };
 
         clientGroupsBlock = {

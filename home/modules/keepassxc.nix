@@ -3,13 +3,15 @@
   lib,
   config,
   ...
-}: let
+}:
+let
   cfg = config.programs.keepassxc;
-in {
+in
+{
   options.programs.keepassxc = {
     enable = lib.mkEnableOption "Offline password manager with many features";
 
-    package = lib.mkPackageOption pkgs "keepassxc" {example = "keepassxc";};
+    package = lib.mkPackageOption pkgs "keepassxc" { example = "keepassxc"; };
 
     autostart = pkgs.lib.mkOption {
       type = pkgs.lib.types.bool;
@@ -18,7 +20,7 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    home.packages = [cfg.package];
+    home.packages = [ cfg.package ];
 
     xdg.configFile = pkgs.lib.mkIf cfg.autostart {
       "autostart/keepassxc.desktop" = pkgs.mkAutostart {

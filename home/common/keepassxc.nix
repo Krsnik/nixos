@@ -1,4 +1,5 @@
-{...}: {
+{ ... }:
+{
   programs.keepassxc = {
     enable = true;
 

@@ -1,4 +1,5 @@
-{...}: {
+{ ... }:
+{
   home.username = "kristian";
   home.homeDirectory = "/home/kristian";
 
@@ -34,42 +35,44 @@
     yt-dlp.enable = true;
   };
 
-  xdg.mimeApps = let
-    imageViewer = ["org.gnome.Loupe.desktop"];
-    videoViewer = ["mpv.desktop"];
-    documentViewer = ["org.gnome.Evince.desktop"];
-    browser = ["firefox.desktop"];
-  in {
-    enable = true;
+  xdg.mimeApps =
+    let
+      imageViewer = [ "org.gnome.Loupe.desktop" ];
+      videoViewer = [ "mpv.desktop" ];
+      documentViewer = [ "org.gnome.Evince.desktop" ];
+      browser = [ "firefox.desktop" ];
+    in
+    {
+      enable = true;
 
-    associations.added = {
-      "x-scheme-handler/http" = browser;
-      "x-scheme-handler/https" = browser;
-      "x-scheme-handler/chrome" = browser;
-      "text/html" = browser;
-      "application/x-extension-htm" = browser;
-      "application/x-extension-html" = browser;
-      "application/x-extension-shtml" = browser;
-      "application/xhtml+xml" = browser;
-      "application/x-extension-xhtml" = browser;
-      "application/x-extension-xht" = browser;
-    };
+      associations.added = {
+        "x-scheme-handler/http" = browser;
+        "x-scheme-handler/https" = browser;
+        "x-scheme-handler/chrome" = browser;
+        "text/html" = browser;
+        "application/x-extension-htm" = browser;
+        "application/x-extension-html" = browser;
+        "application/x-extension-shtml" = browser;
+        "application/xhtml+xml" = browser;
+        "application/x-extension-xhtml" = browser;
+        "application/x-extension-xht" = browser;
+      };
 
-    defaultApplications = {
-      "image/png" = imageViewer;
-      "image/jpeg" = imageViewer;
-      "video/webm" = videoViewer;
-      "application/pdf" = documentViewer;
-      "x-scheme-handler/http" = browser;
-      "x-scheme-handler/https" = browser;
-      "x-scheme-handler/chrome" = browser;
-      "text/html" = browser;
-      "application/x-extension-htm" = browser;
-      "application/x-extension-html" = browser;
-      "application/x-extension-shtml" = browser;
-      "application/xhtml+xml" = browser;
-      "application/x-extension-xhtml" = browser;
-      "application/x-extension-xht" = browser;
+      defaultApplications = {
+        "image/png" = imageViewer;
+        "image/jpeg" = imageViewer;
+        "video/webm" = videoViewer;
+        "application/pdf" = documentViewer;
+        "x-scheme-handler/http" = browser;
+        "x-scheme-handler/https" = browser;
+        "x-scheme-handler/chrome" = browser;
+        "text/html" = browser;
+        "application/x-extension-htm" = browser;
+        "application/x-extension-html" = browser;
+        "application/x-extension-shtml" = browser;
+        "application/xhtml+xml" = browser;
+        "application/x-extension-xhtml" = browser;
+        "application/x-extension-xht" = browser;
+      };
     };
-  };
 }

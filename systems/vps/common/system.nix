@@ -2,7 +2,8 @@
   pkgs,
   lib,
   ...
-}: {
+}:
+{
   networking.hostName = "vps";
   networking.firewall.enable = true;
   networking.firewall.allowPing = false;
@@ -15,7 +16,10 @@
   nix.settings = {
     experimental-features = lib.mkDefault "nix-command flakes";
     auto-optimise-store = true;
-    trusted-users = ["root" "@wheel"];
+    trusted-users = [
+      "root"
+      "@wheel"
+    ];
   };
 
   security.sudo = {
@@ -29,7 +33,7 @@
 
     users."kristian" = {
       isNormalUser = true;
-      extraGroups = ["wheel"];
+      extraGroups = [ "wheel" ];
       openssh.authorizedKeys.keys = [
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOOJdNsrWZBhwsDBNUwUlMy+po/TzaKYIGHdYagRajK2"
       ];
@@ -62,6 +66,6 @@
   };
 
   # Open ports for SSH
-  networking.firewall.allowedTCPPorts = [22];
-  networking.firewall.allowedUDPPorts = [22];
+  networking.firewall.allowedTCPPorts = [ 22 ];
+  networking.firewall.allowedUDPPorts = [ 22 ];
 }

@@ -1,4 +1,5 @@
-{pkgs, ...}: {
+{ pkgs, ... }:
+{
   config.programs.neovim = {
     enable = true;
 
@@ -7,7 +8,8 @@
     vimAlias = true;
     vimdiffAlias = true;
 
-    plugins = with pkgs.vimPlugins;
+    plugins =
+      with pkgs.vimPlugins;
       [
         telescope-nvim # fuzzy finder
         tokyonight-nvim # theme
@@ -39,7 +41,7 @@
         bash
       ]);
 
-    extraPackages = [pkgs.pyright];
+    extraPackages = [ pkgs.pyright ];
     extraLuaConfig =
       builtins.readFile ./keybinds.lua
       + builtins.readFile ./colors.lua

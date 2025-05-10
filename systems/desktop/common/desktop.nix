@@ -1,4 +1,5 @@
-{pkgs, ...}: {
+{ pkgs, ... }:
+{
   hardware.graphics.enable = true;
 
   # Remove unwanted gnome applications

@@ -1,46 +1,50 @@
-{inputs}: let
+{ inputs }:
+let
   nixosSystem = inputs.nixpkgs.lib.nixosSystem;
 
-  nixpkgs = system: let
-    allowUnfreePredicate = pkg:
-      builtins.elem (inputs.nixpkgs.lib.getName pkg) [
-        ##########
-        # System #
-        ##########
+  nixpkgs =
+    system:
+    let
+      allowUnfreePredicate =
+        pkg:
+        builtins.elem (inputs.nixpkgs.lib.getName pkg) [
+          ##########
+          # System #
+          ##########
 
-        # Nvidia #
-        "nvidia-x11"
-        "nvidia-settings"
-        # Cuda
-        "cuda_cudart"
-        "libcublas"
-        "cuda_cccl"
-        "cuda_nvcc"
+          # Nvidia #
+          "nvidia-x11"
+          "nvidia-settings"
+          # Cuda
+          "cuda_cudart"
+          "libcublas"
+          "cuda_cccl"
+          "cuda_nvcc"
 
-        # Steam #
-        "steam"
-        "steam-original"
-        "steam-run"
-        "steam-unwrapped"
+          # Steam #
+          "steam"
+          "steam-original"
+          "steam-run"
+          "steam-unwrapped"
 
-        # osu #
-        "osu-lazer-bin"
+          # osu #
+          "osu-lazer-bin"
 
-        # VirtualBox #
-        "Oracle_VM_VirtualBox_Extension_Pack"
+          # VirtualBox #
+          "Oracle_VM_VirtualBox_Extension_Pack"
 
-        ###############################
-        # Installed with Home Manager #
-        ###############################
-        "spotify"
-        "vscode"
-        "davinci-resolve"
-        "vscode-extension-ms-python-vscode-pylance"
+          ###############################
+          # Installed with Home Manager #
+          ###############################
+          "spotify"
+          "vscode"
+          "davinci-resolve"
+          "vscode-extension-ms-python-vscode-pylance"
 
-        # Work #
-        "citrix-workspace"
-      ];
-  in
+          # Work #
+          "citrix-workspace"
+        ];
+    in
     import inputs.nixpkgs {
       inherit system;
 
@@ -80,58 +84,53 @@
     inputs.disko.nixosModules.default
     inputs.impermanence.nixosModules.impermanence
   ];
-in rec {
+in
+rec {
   pc = nixosSystem rec {
     system = "x86_64-linux";
     pkgs = nixpkgs system;
 
-    modules =
-      [
-        ./desktop/pc
-        inputs.home-manager.nixosModules.home-manager
-        {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-          home-manager.users."kristian" = import ../home/pc {inherit inputs system;};
-        }
-      ]
-      ++ commonModules;
+    modules = [
+      ./desktop/pc
+      inputs.home-manager.nixosModules.home-manager
+      {
+        home-manager.useGlobalPkgs = true;
+        home-manager.useUserPackages = true;
+        home-manager.users."kristian" = import ../home/pc { inherit inputs system; };
+      }
+    ] ++ commonModules;
   };
 
   x1 = nixosSystem rec {
     system = "x86_64-linux";
     pkgs = nixpkgs system;
 
-    modules =
-      [
-        ./desktop/x1
-        inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x1-7th-gen
-        inputs.home-manager.nixosModules.home-manager
-        {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-          home-manager.users."kristian" = import ../home/x1 {inherit inputs system;};
-        }
-      ]
-      ++ commonModules;
+    modules = [
+      ./desktop/x1
+      inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x1-7th-gen
+      inputs.home-manager.nixosModules.home-manager
+      {
+        home-manager.useGlobalPkgs = true;
+        home-manager.useUserPackages = true;
+        home-manager.users."kristian" = import ../home/x1 { inherit inputs system; };
+      }
+    ] ++ commonModules;
   };
 
   c13 = nixosSystem rec {
     system = "x86_64-linux";
     pkgs = nixpkgs system;
 
-    modules =
-      [
-        ./desktop/c13
-        inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x13-amd
-        inputs.home-manager.nixosModules.home-manager
-        {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-          home-manager.users."kristian" = import ../home/c13 {inherit inputs system;};
-        }
-      ]
-      ++ commonModules;
+    modules = [
+      ./desktop/c13
+      inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x13-amd
+      inputs.home-manager.nixosModules.home-manager
+      {
+        home-manager.useGlobalPkgs = true;
+        home-manager.useUserPackages = true;
+        home-manager.users."kristian" = import ../home/c13 { inherit inputs system; };
+      }
+    ] ++ commonModules;
   };
 
   mailserver = nixosSystem {

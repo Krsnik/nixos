@@ -2,7 +2,8 @@
   inputs,
   system,
   ...
-}: {
+}:
+{
   imports = [
     ../common
     {

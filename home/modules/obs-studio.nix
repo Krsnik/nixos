@@ -3,9 +3,11 @@
   lib,
   config,
   ...
-}: let
+}:
+let
   cfg = config.programs.obs-studio;
-in {
+in
+{
   # extend already existing options
   options.programs.obs-studio = {
     autostartReplayBuffer = lib.mkOption {

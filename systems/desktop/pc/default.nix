@@ -1,7 +1,8 @@
-{config, ...}: {
+{ config, ... }:
+{
   imports = [
     ./hardware-configuration.nix
-    (import ./disko.nix {})
+    (import ./disko.nix { })
   ];
 
   # Most wayland compositors need this
@@ -15,7 +16,7 @@
     package = config.boot.kernelPackages.nvidiaPackages.stable;
   };
 
-  services.xserver.videoDrivers = ["nvidia"];
+  services.xserver.videoDrivers = [ "nvidia" ];
 
   programs.bash.shellAliases = {
     nrs = "sudo nixos-rebuild switch --flake /etc/nixos#${builtins.baseNameOf (builtins.toString ./.)}";
@@ -23,11 +24,21 @@
   };
 
   services.syncthing.settings = {
-    devices."X1" = {id = "NQ3ILWR-IVXDJMJ-6UJ35ZW-RCIDFIJ-6OLVR7Z-5AFP4KQ-5GKIRYR-P3DFIQG";};
-    devices."C13" = {id = "Z772XKE-BMVCH4A-EAEK7BB-OWAKU4B-PZXVOTD-X2GNNK6-3FHLOBA-2Z23MQI";};
+    devices."X1" = {
+      id = "NQ3ILWR-IVXDJMJ-6UJ35ZW-RCIDFIJ-6OLVR7Z-5AFP4KQ-5GKIRYR-P3DFIQG";
+    };
+    devices."C13" = {
+      id = "Z772XKE-BMVCH4A-EAEK7BB-OWAKU4B-PZXVOTD-X2GNNK6-3FHLOBA-2Z23MQI";
+    };
 
-    folders."Sync".devices = ["X1" "C13"];
-    folders."Game Saves".devices = ["X1" "C13"];
+    folders."Sync".devices = [
+      "X1"
+      "C13"
+    ];
+    folders."Game Saves".devices = [
+      "X1"
+      "C13"
+    ];
   };
 
   services.ollama.acceleration = "cuda";

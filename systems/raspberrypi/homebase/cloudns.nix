@@ -1,4 +1,5 @@
-{...}: {
+{ ... }:
+{
   cloudns = {
     enable = true;
     timer = 300;
@@ -6,7 +7,15 @@
     settings = {
       api = {
         "/home/kristian/.keys/cloudflare" = {
-          "krsnik.at" = ["@" "vpn" "git" "theater" "plex" "neko" "manga"];
+          "krsnik.at" = [
+            "@"
+            "vpn"
+            "git"
+            "theater"
+            "plex"
+            "neko"
+            "manga"
+          ];
         };
       };
       resolvers = [

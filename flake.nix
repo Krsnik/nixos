@@ -80,57 +80,68 @@
     };
   };
 
-  outputs = {
-    self,
-    nixpkgs,
-    ...
-  } @ inputs: let
-    supportedSystems = ["x86_64-linux"];
-    forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
-    pkgs = forAllSystems (system: nixpkgs.legacyPackages.${system});
-  in {
-    # System configurations `sudo nixos-rebuild --flake .#<system>`
-    nixosConfigurations = import ./systems {inherit inputs;};
+  outputs =
+    {
+      self,
+      nixpkgs,
+      ...
+    }@inputs:
+    let
+      supportedSystems = [ "x86_64-linux" ];
+      forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
+      pkgs = forAllSystems (system: nixpkgs.legacyPackages.${system});
+    in
+    {
+      # System configurations `sudo nixos-rebuild --flake .#<system>`
+      nixosConfigurations = import ./systems { inherit inputs; };
 
-    # Library functions written in pure nix
-    lib = import ./lib;
+      # Library functions written in pure nix
+      lib = import ./lib;
 
-    # Packages
-    packages = forAllSystems (system:
-      import ./packages {
-        pkgs = pkgs.${system};
-      });
+      # Packages
+      packages = forAllSystems (
+        system:
+        import ./packages {
+          pkgs = pkgs.${system};
+        }
+      );
 
-    # Packages
-    pkgs-lib = forAllSystems (system:
-      import ./pkgs-lib {
-        pkgs = pkgs.${system};
-      });
+      # Packages
+      pkgs-lib = forAllSystems (
+        system:
+        import ./pkgs-lib {
+          pkgs = pkgs.${system};
+        }
+      );
 
-    # For package overlays
-    overlays = import ./overlays {inherit inputs;};
+      # For package overlays
+      overlays = import ./overlays { inherit inputs; };
 
-    # RaspberryPi images. Build with `nix build .#images.<rpi-system>`
-    images = import ./images {inherit inputs;};
+      # RaspberryPi images. Build with `nix build .#images.<rpi-system>`
+      images = import ./images { inherit inputs; };
 
-    # For local build and remeote deplyment via `deploy .#<system>`
-    deploy = import ./deploy {inherit inputs;};
+      # For local build and remeote deplyment via `deploy .#<system>`
+      deploy = import ./deploy { inherit inputs; };
 
-    # This is highly advised, and will prevent many possible mistakes
-    checks = builtins.mapAttrs (system: deployLib: deployLib.deployChecks self.deploy) inputs.deploy-rs.lib;
+      # This is highly advised, and will prevent many possible mistakes
+      checks = builtins.mapAttrs (
+        system: deployLib: deployLib.deployChecks self.deploy
+      ) inputs.deploy-rs.lib;
 
-    # For formatting with `nix fmt`
-    formatter = forAllSystems (system: pkgs.${system}.alejandra);
+      # For formatting with `nix fmt`
+      formatter = forAllSystems (system: pkgs.${system}.alejandra);
 
-    # For build tools like `deploy-rs`
-    devShells = forAllSystems (system:
-      import ./shells {
-        inherit inputs;
-        pkgs = pkgs.${system};
-      });
+      # For build tools like `deploy-rs`
+      devShells = forAllSystems (
+        system:
+        import ./shells {
+          inherit inputs;
+          pkgs = pkgs.${system};
+        }
+      );
 
-    # For use with `nix flake init --template </path/to/this/flake>#<template>` or
-    # `nix flake new --template .#<template> /path/to/project`
-    templates = import ./templates {};
-  };
+      # For use with `nix flake init --template </path/to/this/flake>#<template>` or
+      # `nix flake new --template .#<template> /path/to/project`
+      templates = import ./templates { };
+    };
 }

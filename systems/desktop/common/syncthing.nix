@@ -1,4 +1,5 @@
-{...}: {
+{ ... }:
+{
   # https://nixos.wiki/wiki/Syncthing
   services.syncthing = {
     enable = true;
@@ -15,7 +16,10 @@
           id = "l3rel-ouprr";
           ignorePerms = false;
           path = "/home/kristian/Sync";
-          devices = ["Server" "Phone"];
+          devices = [
+            "Server"
+            "Phone"
+          ];
           versioning = {
             type = "simple";
             params.keep = "10";
@@ -26,7 +30,7 @@
           id = "unfmg-ggqi7";
           ignorePerms = false;
           path = "/home/kristian/Games/Saves";
-          devices = ["Server"];
+          devices = [ "Server" ];
           versioning = {
             type = "simple";
             params.keep = "10";
@@ -40,7 +44,9 @@
           introducer = true;
           autoAcceptFolders = true;
         };
-        "Phone" = {id = "PUMK5IS-ZEKVCQV-34G3KBU-Y3PV6DQ-7ZPTPSM-SC7RSLR-YP3E477-VDXEIA4";};
+        "Phone" = {
+          id = "PUMK5IS-ZEKVCQV-34G3KBU-Y3PV6DQ-7ZPTPSM-SC7RSLR-YP3E477-VDXEIA4";
+        };
       };
     };
   };

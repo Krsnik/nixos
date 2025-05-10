@@ -1,8 +1,12 @@
-{...}: {
+{ ... }:
+{
   mailserver = {
     enable = true;
     fqdn = "mail.krsnik.at";
-    domains = ["krsnik.at" "krezzlu.com"];
+    domains = [
+      "krsnik.at"
+      "krezzlu.com"
+    ];
 
     # A list of all login accounts. To create the password hashes, use
     # nix shell nixpkgs#mkpasswd -c mkpasswd -m bcrypt

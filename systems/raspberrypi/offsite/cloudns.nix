@@ -1,4 +1,5 @@
-{...}: {
+{ ... }:
+{
   cloudns = {
     enable = true;
     timer = 300;
@@ -6,7 +7,7 @@
     settings = {
       api = {
         "/run/keys/cloudflare" = {
-          "krsnik.at" = ["offsite"];
+          "krsnik.at" = [ "offsite" ];
         };
       };
       resolvers = [

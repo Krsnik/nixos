@@ -1,8 +1,9 @@
 {
   pkgs,
   lib ? pkgs.lib,
-  pkgs-lib ? import ../pkgs-lib {inherit pkgs;},
-}: {
+  pkgs-lib ? import ../pkgs-lib { inherit pkgs; },
+}:
+{
   pdf-threshold = pkgs-lib.writeAmberApplication {
     name = "pdf-threshold";
     runtimeInputs = with pkgs; [

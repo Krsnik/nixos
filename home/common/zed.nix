@@ -1,4 +1,5 @@
-{pkgs, ...}: {
+{ pkgs, ... }:
+{
   programs.zed-editor = {
     enable = true;
 
@@ -25,7 +26,10 @@
     userKeymaps = [
       {
         bindings = {
-          "alt-a" = ["editor::ToggleComments" {"advance_downwards" = false;}];
+          "alt-a" = [
+            "editor::ToggleComments"
+            { "advance_downwards" = false; }
+          ];
           "ctrl-#" = "editor::ToggleInlayHints";
           "alt-q" = "terminal_panel::ToggleFocus";
         };
@@ -66,22 +70,25 @@
             # Automatically run `nix flake archive` when necessary.
             nix.flake.autoArchive = true;
 
-            formatting.command = ["${pkgs.nixfmt-rfc-style}/bin/nixfmt"];
+            formatting.command = [ "${pkgs.nixfmt-rfc-style}/bin/nixfmt" ];
           };
         };
         "taplo".binary = {
           path = "${pkgs.taplo}/bin/taplo";
-          arguments = ["lsp" "stdio"];
+          arguments = [
+            "lsp"
+            "stdio"
+          ];
         };
         "pyright".binary = {
           path = "${pkgs.pyright}/bin/pyright-langserver";
-          arguments = ["--stdio"];
+          arguments = [ "--stdio" ];
         };
         "zls".binary.path = "${pkgs.zls}/bin/zls";
         "pylsp".binary.path = "${pkgs.python312Packages.python-lsp-server}/bin/pylsp";
         "yaml-language-server".binary = {
           path = "${pkgs.yaml-language-server}/bin/yaml-language-server";
-          arguments = ["--stdio"];
+          arguments = [ "--stdio" ];
         };
         "tinymist" = {
           binary.path = "${pkgs.tinymist}/bin/tinymist";

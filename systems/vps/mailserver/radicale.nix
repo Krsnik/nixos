@@ -4,17 +4,17 @@
   lib,
   ...
 }:
-with lib; let
+with lib;
+let
   mailAccounts = config.mailserver.loginAccounts;
   htpasswd = pkgs.writeText "radicale.users" (
-    concatStrings
-    (flip mapAttrsToList mailAccounts (
-        mail: user:
-          mail + ":" + user.hashedPassword + "\n"
-      )
-      ++ ["gabriele@krsnik.at:$2b$05$b25WAQMuaF1NDgTFLl9f4uEuCofSQq1Yih5YY8GmbgqG5zGSZup0G\n"])
+    concatStrings (
+      flip mapAttrsToList mailAccounts (mail: user: mail + ":" + user.hashedPassword + "\n")
+      ++ [ "gabriele@krsnik.at:$2b$05$b25WAQMuaF1NDgTFLl9f4uEuCofSQq1Yih5YY8GmbgqG5zGSZup0G\n" ]
+    )
   );
-in {
+in
+{
   services = {
     radicale = {
       enable = true;
@@ -49,5 +49,8 @@ in {
     };
   };
 
-  networking.firewall.allowedTCPPorts = [80 443];
+  networking.firewall.allowedTCPPorts = [
+    80
+    443
+  ];
 }

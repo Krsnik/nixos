@@ -1,4 +1,5 @@
-{pkgs, ...}: {
+{ pkgs, ... }:
+{
   programs.gpg.enable = true;
 
   services.gpg-agent = {
@@ -7,7 +8,7 @@
     pinentryPackage = pkgs.pinentry-gnome3;
 
     enableSshSupport = true;
-    sshKeys = ["A0B5D579ECACC45C51B2B38E317D346182083CD8"];
+    sshKeys = [ "A0B5D579ECACC45C51B2B38E317D346182083CD8" ];
 
     # The amount of time a key is kept in the cache before it is removed.
     # The timer is reset after each use within that window.
