@@ -142,7 +142,7 @@
       "nix.enableLanguageServer" = true;
       "nix.serverPath" = "${pkgs.nil}/bin/nil";
       "nix.serverSettings" = {
-        nil.formatting.command = ["${pkgs.alejandra}/bin/alejandra"];
+        nil.formatting.command = ["${pkgs.nixfmt-rfc-style}/bin/nixfmt"];
       };
 
       # Zig #

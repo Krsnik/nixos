@@ -66,7 +66,7 @@
             # Automatically run `nix flake archive` when necessary.
             nix.flake.autoArchive = true;
 
-            formatting.command = ["${pkgs.alejandra}/bin/alejandra"];
+            formatting.command = ["${pkgs.nixfmt-rfc-style}/bin/nixfmt"];
           };
         };
         "taplo".binary = {
