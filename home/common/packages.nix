@@ -17,7 +17,7 @@
     #################
     # Communication #
     #################
-    unstable.vesktop
+    vesktop
     telegram-desktop
     signal-desktop
     element-desktop
