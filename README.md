@@ -8,7 +8,7 @@ This flake contains the system topology of my main desktops and RaspberryPIs.
 
 ```txt
 nix develop .#first-install --extra-experimental-features "nix-command flakes"
-sudo disko --mode disko ./systems/desktop/<system>/disko.nix
+sudo disko --mode destroy,format,mount --flake .#<system>
 ```
 
 While formatting you will be asked for a password which is used for disk encryption with LUKS.
