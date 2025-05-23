@@ -71,7 +71,7 @@
 
     cloudns = {
       url = "git+http://git.krsnik.at/Kristian/cloudns";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      # inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
     outage-detector = {
