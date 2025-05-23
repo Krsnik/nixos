@@ -15,6 +15,7 @@
             "plex"
             "neko"
             "manga"
+            "manga.nadja"
           ];
         };
       };
