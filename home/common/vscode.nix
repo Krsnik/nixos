@@ -11,161 +11,153 @@
 
       inherit package;
 
-      enableUpdateCheck = false;
-      enableExtensionUpdateCheck = false;
+      profiles.default = {
 
-      keybindings = [
-        {
-          key = "alt+a";
-          command = "editor.action.commentLine";
-          when = "editorTextFocus && !editorReadonly";
-        }
-      ];
+        enableUpdateCheck = false;
+        enableExtensionUpdateCheck = false;
 
-      # This will only yield extensions that are compatible with the installed version of vscode
-      extensions = with (pkgs.forVSCodeVersion package.version).vscode-marketplace; [
-        # Meta Development #
-        mkhl.direnv
+        keybindings = [
+          {
+            key = "alt+a";
+            command = "editor.action.commentLine";
+            when = "editorTextFocus && !editorReadonly";
+          }
+        ];
 
-        # Python #
-        ms-python.python
-        ms-python.debugpy
-        ms-python.vscode-pylance
-        ms-python.pylint
-        ms-python.autopep8
+        # This will only yield extensions that are compatible with the installed version of vscode
+        extensions = with (pkgs.forVSCodeVersion package.version).vscode-marketplace; [
+          # Meta Development #
+          mkhl.direnv
 
-        # Other Languages #
-        jnoortheen.nix-ide
-        ziglang.vscode-zig
-        redhat.java
-        slevesque.shader
-        ph0enixkm.amber-language
-        ms-vscode.hexeditor
-        rust-lang.rust-analyzer
+          # Python #
+          ms-python.python
+          ms-python.debugpy
+          ms-python.vscode-pylance
+          ms-python.pylint
+          ms-python.autopep8
 
-        # Config/Data Format #
-        mechatroner.rainbow-csv
-        tamasfe.even-better-toml
+          # Other Languages #
+          jnoortheen.nix-ide
+          ziglang.vscode-zig
+          redhat.java
+          slevesque.shader
+          ph0enixkm.amber-language
+          ms-vscode.hexeditor
+          rust-lang.rust-analyzer
 
-        # Markup #
-        davidanson.vscode-markdownlint
-        asciidoctor.asciidoctor-vscode
-        myriad-dreamin.tinymist
-        james-yu.latex-workshop
+          # Config/Data Format #
+          mechatroner.rainbow-csv
+          tamasfe.even-better-toml
 
-        # Spell Checker #
-        streetsidesoftware.code-spell-checker
-        streetsidesoftware.code-spell-checker-german
+          # Markup #
+          davidanson.vscode-markdownlint
+          asciidoctor.asciidoctor-vscode
+          myriad-dreamin.tinymist
+          james-yu.latex-workshop
 
-        # JSON Formatter #
-        clemenspeters.format-json
-      ];
+          # Spell Checker #
+          streetsidesoftware.code-spell-checker
+          streetsidesoftware.code-spell-checker-german
 
-      userSettings = {
-        ###################
-        # VSCode Settings #
-        ###################
+          # JSON Formatter #
+          clemenspeters.format-json
+        ];
 
-        "git.enableCommitSigning" = true;
+        userSettings = {
+          ###################
+          # VSCode Settings #
+          ###################
 
-        "window.menuBarVisibility" = "toggle";
-        "extensions.ignoreRecommendations" = true;
+          "git.enableCommitSigning" = true;
 
-        "editor.fontFamily" = "'FiraCode Nerd Font'";
-        "editor.fontLigatures" = true;
-        "editor.minimap.enabled" = false;
+          "window.menuBarVisibility" = "toggle";
+          "extensions.ignoreRecommendations" = true;
 
-        "terminal.integrated.profiles.linux" = {
-          "bash" = {
-            "path" = "${pkgs.bashInteractive}/bin/bash";
-            "args" = [ ];
+          "editor.fontFamily" = "'FiraCode Nerd Font'";
+          "editor.fontLigatures" = true;
+          "editor.minimap.enabled" = false;
+
+          "terminal.integrated.profiles.linux" = {
+            "bash" = {
+              "path" = "${pkgs.bashInteractive}/bin/bash";
+              "args" = [ ];
+            };
           };
+          "terminal.integrated.defaultProfile.linux" = "bash";
+
+          #####################
+          # Language Settings #
+          #####################
+
+          "[nix]" = {
+            "editor.formatOnSave" = true;
+            "editor.formatOnSaveMode" = "file"; # modificationsIfAvailable does not work
+          };
+
+          "[python]" = {
+            "editor.formatOnSave" = true;
+            "editor.formatOnSaveMode" = "modificationsIfAvailable";
+            "editor.defaultFormatter" = "ms-python.autopep8";
+          };
+
+          "[javascript]" = {
+            "editor.formatOnSave" = true;
+            "editor.formatOnSaveMode" = "modificationsIfAvailable";
+          };
+
+          "[typescript]" = {
+            "editor.formatOnSave" = true;
+            "editor.formatOnSaveMode" = "modificationsIfAvailable";
+          };
+
+          "[latex]" = {
+            "editor.formatOnSave" = true;
+            "editor.formatOnSaveMode" = "file"; # modificationsIfAvailable does not work
+          };
+
+          "[toml]" = {
+            "editor.formatOnSave" = true;
+            "editor.formatOnSaveMode" = "modificationsIfAvailable";
+          };
+
+          "[c]" = {
+            "editor.formatOnSave" = true;
+            "editor.formatOnSaveMode" = "modificationsIfAvailable";
+          };
+
+          "[cpp]" = {
+            "editor.formatOnSave" = true;
+            "editor.formatOnSaveMode" = "modificationsIfAvailable";
+          };
+
+          ######################
+          # Extension Settings #
+          ######################
+
+          # Direnv #
+          "direnv.path.executable" = "${pkgs.direnv}/bin/direnv";
+
+          # Nix #
+          "nix.enableLanguageServer" = true;
+          "nix.serverPath" = "${pkgs.nil}/bin/nil";
+          "nix.serverSettings" = {
+            nil.formatting.command = [ "${pkgs.nixfmt-rfc-style}/bin/nixfmt" ];
+          };
+
+          # Zig #
+          "zig.path" = "zig";
+          "zig.zls.path" = "zls";
+
+          # Java #
+          "redhat.telemetry.enabled" = false;
+          "java.jdt.ls.java.home" = "${pkgs.jdk21_headless}";
+
+          # LaTeX #
+          "latex-workshop.latex.outDir" = "%DIR%/out";
+
+          # Spell Checker #
+          "cSpell.language" = "en,de-de";
         };
-        "terminal.integrated.defaultProfile.linux" = "bash";
-
-        #####################
-        # Language Settings #
-        #####################
-
-        "[nix]" = {
-          "editor.formatOnSave" = true;
-          "editor.formatOnSaveMode" = "file"; # modificationsIfAvailable does not work
-        };
-
-        "[python]" = {
-          "editor.formatOnSave" = true;
-          "editor.formatOnSaveMode" = "modificationsIfAvailable";
-          "editor.defaultFormatter" = "ms-python.autopep8";
-        };
-
-        "[javascript]" = {
-          "editor.formatOnSave" = true;
-          "editor.formatOnSaveMode" = "modificationsIfAvailable";
-        };
-
-        "[typescript]" = {
-          "editor.formatOnSave" = true;
-          "editor.formatOnSaveMode" = "modificationsIfAvailable";
-        };
-
-        "[latex]" = {
-          "editor.formatOnSave" = true;
-          "editor.formatOnSaveMode" = "file"; # modificationsIfAvailable does not work
-        };
-
-        "[toml]" = {
-          "editor.formatOnSave" = true;
-          "editor.formatOnSaveMode" = "modificationsIfAvailable";
-        };
-
-        "[c]" = {
-          "editor.formatOnSave" = true;
-          "editor.formatOnSaveMode" = "modificationsIfAvailable";
-        };
-
-        "[cpp]" = {
-          "editor.formatOnSave" = true;
-          "editor.formatOnSaveMode" = "modificationsIfAvailable";
-        };
-
-        "[typst]" = {
-          "editor.formatOnSave" = true;
-          "editor.formatOnSaveMode" = "modificationsIfAvailable";
-          "editor.defaultFormatter" = "nvarner.typst-lsp";
-        };
-
-        ######################
-        # Extension Settings #
-        ######################
-
-        # Direnv #
-        "direnv.path.executable" = "${pkgs.direnv}/bin/direnv";
-
-        # Nix #
-        "nix.enableLanguageServer" = true;
-        "nix.serverPath" = "${pkgs.nil}/bin/nil";
-        "nix.serverSettings" = {
-          nil.formatting.command = [ "${pkgs.nixfmt-rfc-style}/bin/nixfmt" ];
-        };
-
-        # Zig #
-        "zig.path" = "zig";
-        "zig.zls.path" = "zls";
-
-        # Java #
-        "redhat.telemetry.enabled" = false;
-        "java.jdt.ls.java.home" = "${pkgs.jdk21_headless}";
-
-        # LaTeX #
-        "latex-workshop.latex.outDir" = "%DIR%/out";
-
-        # Typst #
-        "typst-lsp.serverPath" = "${pkgs.typst-lsp}/bin/typst-lsp";
-        "typst-lsp.experimentalFormatterMode" = "on";
-        "typst-lsp.exportPdf" = "never";
-
-        # Spell Checker #
-        "cSpell.language" = "en,de-de";
       };
     };
 }

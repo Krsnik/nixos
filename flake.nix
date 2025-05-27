@@ -3,7 +3,7 @@
 
   inputs = {
     # Core System
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.11";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.05";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
 
@@ -18,7 +18,7 @@
 
     # Mailserver
     # Don't overwrite nixpkgs to ensure stability
-    mailserver.url = "gitlab:simple-nixos-mailserver/nixos-mailserver/nixos-24.05";
+    mailserver.url = "gitlab:simple-nixos-mailserver/nixos-mailserver/nixos-25.05";
 
     # Testdata
     testdata = {
@@ -28,7 +28,7 @@
 
     # Home Manager
     home-manager = {
-      url = "github:nix-community/home-manager/release-24.11";
+      url = "github:nix-community/home-manager/release-25.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -38,7 +38,7 @@
 
     wallpaper = {
       url = "github:lunik1/nix-wallpaper";
-      # inputs.nixpkgs.follows = "nixpkgs"; # had to comment out because of a conflict # TODO: uncomment
+      inputs.nixpkgs.follows = "nixpkgs"; # had to comment out because of a conflict # TODO: uncomment
     };
 
     nix-index-database = {
@@ -53,16 +53,6 @@
 
     spicetify = {
       url = "github:Gerg-L/spicetify-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    starc = {
-      url = "git+https://git.krsnik.at/Kristian/starc-flake.git";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    scanned-image-extractor = {
-      url = "git+https://git.krsnik.at/Kristian/scanned-image-extractor.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

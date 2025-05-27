@@ -65,8 +65,6 @@ let
 
         inputs.nur.overlays.default
         inputs.vscode-extensions.overlays.default
-        inputs.starc.overlays.default
-        inputs.scanned-image-extractor.overlays.default
       ];
     };
 

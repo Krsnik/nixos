@@ -28,7 +28,6 @@
     #####################
     gimp
     libsForQt5.kdenlive
-    starc
     davinci-resolve
 
     ###############

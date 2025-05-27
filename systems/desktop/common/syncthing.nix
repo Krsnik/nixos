@@ -42,7 +42,6 @@
         "Server" = {
           id = "JDHNKTX-VMKTMRB-YHN5Y2G-FXHRY5R-GTVGTJK-A2Q3OQB-I4A3KHG-V3UG4A4";
           introducer = true;
-          autoAcceptFolders = true;
         };
         "Phone" = {
           id = "PUMK5IS-ZEKVCQV-34G3KBU-Y3PV6DQ-7ZPTPSM-SC7RSLR-YP3E477-VDXEIA4";

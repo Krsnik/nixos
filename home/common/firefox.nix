@@ -5,10 +5,10 @@
 
     profiles."kristian" = {
       isDefault = true;
-      search.default = "DuckDuckGo";
+      search.default = "ddg";
       search.force = true;
 
-      extensions = with pkgs.nur.repos.rycee.firefox-addons; [
+      extensions.packages = with pkgs.nur.repos.rycee.firefox-addons; [
         keepassxc-browser
         ublock-origin
         umatrix
