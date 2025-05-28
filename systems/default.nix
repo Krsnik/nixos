@@ -95,6 +95,7 @@ rec {
         home-manager.useGlobalPkgs = true;
         home-manager.useUserPackages = true;
         home-manager.users."kristian" = import ../home/pc { inherit inputs system; };
+        home-manager.backupFileExtension = "bak";
       }
     ] ++ commonModules;
   };
@@ -111,6 +112,7 @@ rec {
         home-manager.useGlobalPkgs = true;
         home-manager.useUserPackages = true;
         home-manager.users."kristian" = import ../home/x1 { inherit inputs system; };
+        home-manager.backupFileExtension = "bak";
       }
     ] ++ commonModules;
   };
@@ -127,6 +129,7 @@ rec {
         home-manager.useGlobalPkgs = true;
         home-manager.useUserPackages = true;
         home-manager.users."kristian" = import ../home/c13 { inherit inputs system; };
+        home-manager.backupFileExtension = "bak";
       }
     ] ++ commonModules;
   };
