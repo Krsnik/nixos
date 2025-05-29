@@ -12,9 +12,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    impermanence = {
-      url = "github:nix-community/impermanence";
-    };
+    impermanence.url = "github:nix-community/impermanence";
+
+    # For deployment on remove machines
+    deploy-rs.url = "github:serokell/deploy-rs";
 
     # Mailserver
     # Don't overwrite nixpkgs to ensure stability
@@ -34,11 +35,12 @@
 
     nur = {
       url = "github:nix-community/NUR";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     wallpaper = {
       url = "github:lunik1/nix-wallpaper";
-      inputs.nixpkgs.follows = "nixpkgs"; # had to comment out because of a conflict # TODO: uncomment
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     nix-index-database = {
@@ -56,12 +58,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Raspberry PIs
-    deploy-rs.url = "github:serokell/deploy-rs";
-
     cloudns = {
       url = "git+http://git.krsnik.at/Kristian/cloudns";
-      # inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     outage-detector = {
