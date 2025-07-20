@@ -42,7 +42,7 @@
         };
         "git.krsnik.at" = import ./git.krsnik.at.nix {
           inherit host allowedIPs;
-          port = 13000;
+          port = 50080;
           public = true;
         };
         "plex.krsnik.at" = import ./plex.krsnik.at.nix {
