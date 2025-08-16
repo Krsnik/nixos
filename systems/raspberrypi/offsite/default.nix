@@ -1,10 +1,12 @@
 { ... }:
+let
+  inherit (import ../../lib) getModulesinDir;
+in
 {
-  imports = [
-    ./cloudns.nix
-    ./outage-detector.nix
-    ./desktop.nix
-  ];
+  imports = getModulesinDir {
+    dir = ./.;
+    excludeFilePaths = [ ./syncthing.nix ];
+  };
 
   users.users.gabriele = {
     isNormalUser = true;

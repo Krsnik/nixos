@@ -1,4 +1,7 @@
 { ... }:
+let
+  inherit (import ../../lib) getModulesinDir;
+in
 {
   home.username = "kristian";
   home.homeDirectory = "/home/kristian";
@@ -9,25 +12,8 @@
 
   imports = [
     ../modules
-
-    ./bash.nix
-    ./direnv.nix
-    ./firefox.nix
-    ./fonts.nix
-    ./git.nix
-    ./gnome.nix
-    ./gpg.nix
-    ./keepassxc.nix
-    ./nvim
-    ./obs-studio.nix
-    ./packages.nix
-    ./starship.nix
-    ./spicetify.nix
-    ./thunderbird.nix
-    ./vscode.nix
-    ./mpv.nix
-    ./zed.nix
-  ];
+  ]
+  ++ (getModulesinDir { dir = ./.; });
 
   # Programs
   programs = {

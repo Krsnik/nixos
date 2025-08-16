@@ -1,7 +1,9 @@
-{ ... }:
 {
-  imports = [
-    ./keepassxc.nix
-    ./obs-studio.nix
-  ];
+  ...
+}:
+let
+  inherit (import ../../lib) getModulesinDir;
+in
+{
+  imports = getModulesinDir { dir = ./.; };
 }

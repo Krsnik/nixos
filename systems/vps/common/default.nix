@@ -1,6 +1,6 @@
+let
+  inherit (import ../../lib) getModulesinDir;
+in
 {
-  imports = [
-    ./gandicloud.nix
-    ./system.nix
-  ];
+  imports = getModulesinDir { dir = ./.; };
 }

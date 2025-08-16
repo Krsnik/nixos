@@ -1,11 +1,12 @@
 { ... }:
+let
+  inherit (import ../../lib) getModulesinDir;
+in
 {
   imports = [
-    ../common
-
-    ./mailserver.nix
-    ./radicale.nix # needs mailserver
-  ];
+    ../common # needs mailserver
+  ]
+  ++ (getModulesinDir { dir = ./.; });
 
   system.stateVersion = "23.05";
 }

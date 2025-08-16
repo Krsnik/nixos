@@ -3,11 +3,11 @@
   pkgs,
   ...
 }:
+let
+  inherit (import ../../../lib) getModulesinDir;
+in
 {
-  imports = [
-    ./base.nix
-    ./ssh.nix
-  ];
+  imports = getModulesinDir { dir = ./.; };
 
   system.stateVersion = "23.05";
 

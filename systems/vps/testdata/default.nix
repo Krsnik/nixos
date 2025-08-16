@@ -1,11 +1,12 @@
 { ... }:
+let
+  inherit (import ../../lib) getModulesinDir;
+in
 {
   imports = [
     ../common
-
-    ./testdata.krsnik.at.nix
-    ./wireguard.nix
-  ];
+  ]
+  ++ (getModulesinDir { dir = ./.; });
 
   system.stateVersion = "23.11";
 }

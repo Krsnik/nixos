@@ -1,6 +1,7 @@
 { ... }:
+let
+  inherit (import ../../../../lib) getModulesinDir;
+in
 {
-  imports = [
-    ./tailscale.nix
-  ];
+  imports = getModulesinDir { dir = ./.; };
 }

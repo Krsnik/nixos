@@ -2,18 +2,11 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running `nixos-help`).
 { pkgs, ... }:
+let
+  inherit (import ../../../lib) getModulesinDir;
+in
 {
-  imports = [
-    ./audio.nix
-    ./desktop.nix
-    ./impermanence.nix
-    ./llm.nix
-    ./packages.nix
-    ./printing.nix
-    ./syncthing.nix
-    ./virtualisation.nix
-    ./vpn
-  ];
+  imports = getModulesinDir { dir = ./.; };
 
   boot.loader = {
     efi.canTouchEfiVariables = true;

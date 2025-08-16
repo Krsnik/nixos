@@ -1,10 +1,7 @@
 { ... }:
+let
+  inherit (import ../../../lib) getModulesinDir;
+in
 {
-  imports = [
-    ./nginx
-    ./cloudns.nix
-    ./outage-detector.nix
-    ./blocky.nix
-    ./vpn
-  ];
+  imports = getModulesinDir { dir = ./.; };
 }
