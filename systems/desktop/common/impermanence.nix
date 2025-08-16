@@ -129,6 +129,9 @@
         # Mullvad VPN #
         ".config/Mullvad VPN"
 
+        # Doom Emacs #
+        ".local/share/doomemacs"
+
         # Lutris #
         "Games"
         ".local/share/lutris"
