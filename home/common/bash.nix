@@ -41,39 +41,38 @@
         PS1="[\t \[${cwdColor}\]\w\[${endColor}\]\[\$(ps1_git_color)\]\$(ps1_git_ref)\[${endColor}\]]\$ "
       '';
 
-    shellAliases =
-      {
-        # List Files #
-        ll = "ls -lh";
-        la = "ls -lah";
-        ".." = "cd ..";
+    shellAliases = {
+      # List Files #
+      ll = "ls -lh";
+      la = "ls -lah";
+      ".." = "cd ..";
 
-        # Nix #
-        nd = "nix develop";
-        nb = "nix build";
-        nr = "nix run";
-        ns = "nix shell";
-      }
-      // (
-        if config.programs.vscode.enable then
-          {
-            code = config.programs.vscode.package.meta.mainProgram; # Alias to dynamically work with VSCode and VSCodium
-          }
-        else
-          { }
-      )
-      // (
-        if config.programs.git.enable then
-          {
-            gs = "git status";
-            ga = "git add";
-            gc = "git commit";
-            gca = "git add --all && git commit -m ";
-            gpp = "git pull && git push";
-            gl = "git log";
-          }
-        else
-          { }
-      );
+      # Nix #
+      nd = "nix develop";
+      nb = "nix build";
+      nr = "nix run";
+      ns = "nix shell";
+    }
+    // (
+      if config.programs.vscode.enable then
+        {
+          code = config.programs.vscode.package.meta.mainProgram; # Alias to dynamically work with VSCode and VSCodium
+        }
+      else
+        { }
+    )
+    // (
+      if config.programs.git.enable then
+        {
+          gs = "git status";
+          ga = "git add";
+          gc = "git commit";
+          gca = "git add --all && git commit -m ";
+          gpp = "git pull && git push";
+          gl = "git log";
+        }
+      else
+        { }
+    );
   };
 }
