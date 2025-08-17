@@ -11,7 +11,11 @@ rec {
   };
 
   pdf-threshold = final: prev: {
-    pdf-threshold = inputs.self.pkgs.${prev.system}.pdf-threshold;
+    pdf-threshold = inputs.self.packages.${prev.system}.pdf-threshold;
+  };
+
+  marked = final: prev: {
+    marked = inputs.self.packages.${prev.system}.marked;
   };
 
   # Expose all package overlays as one overlay
@@ -19,6 +23,7 @@ rec {
     mkAutostart
     writeAmberApplication
     pdf-threshold
+    marked
   ];
 
   unstable = final: prev: {

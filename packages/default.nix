@@ -90,4 +90,5 @@
       }
     '';
   };
+  marked = (pkgs.callPackage ./marked { })."marked-16.1.2";
 }
