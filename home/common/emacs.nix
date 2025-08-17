@@ -1,24 +1,35 @@
-{ pkgs, lib, ... }:
-let
-  inherit (lib) getExe;
-in
+{
+  pkgs,
+  ...
+}:
 rec {
   programs.emacs = {
     enable = true;
   };
 
+  home.packages = with pkgs; [
+    # Needed by Doom Emacs (see: `doom doctor`)
+    ripgrep
+    fd
+    nerd-fonts.symbols-only
+  ];
+
   services.emacs = {
     enable = programs.emacs.enable;
 
-    # client.arguments = [
-    #   # Create a new frame instead of trying to use the current Emacs frame
-    #   "--create-frame"
+    client = {
+      enable = programs.emacs.enable;
 
-    #   # Editor to fallback to if the server is not running
-    #   # If EDITOR is the empty string, start Emacs in daemon
-    #   # mode and try connecting again
-    #   "--alternate-editor ${getExe programs.emacs.package}"
-    # ];
+      arguments = [
+        # Create a new frame instead of trying to use the current Emacs frame
+        "--create-frame"
+
+        # Editor to fallback to if the server is not running
+        # If EDITOR is the empty string, start Emacs in daemon
+        # mode and try connecting again
+        "--alternate-editor="
+      ];
+    };
   };
 
   # Doom Emacs: https://tech.j4m3s.eu/posts/emacs-nix-setup/
