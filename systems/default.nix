@@ -1,6 +1,6 @@
 { inputs }:
 let
-  nixosSystem = inputs.nixpkgs.lib.nixosSystem;
+  inherit (inputs.nixpkgs.lib) nixosSystem;
 
   nixpkgs =
     system:
@@ -68,70 +68,55 @@ let
       ];
     };
 
-  commonModules = [
-    ./desktop/common
-
+  makeDesktopNixosSystem =
     {
-      nix.registry = {
-        "self".flake = inputs.self;
-        "stable".flake = inputs.nixpkgs;
-        "unstable".flake = inputs.nixpkgs-unstable;
-      };
-    }
+      systemConfiguration,
+      homeConfiguration,
+      system ? "x86_64-linux",
+      extraModules ? [ ],
+    }:
+    nixosSystem {
+      inherit system;
+      pkgs = nixpkgs system;
 
-    inputs.disko.nixosModules.default
-    inputs.impermanence.nixosModules.impermanence
-  ];
+      modules = [
+        ./desktop/common
+        systemConfiguration
+        {
+          nix.registry = {
+            "self".flake = inputs.self;
+            "stable".flake = inputs.nixpkgs;
+            "unstable".flake = inputs.nixpkgs-unstable;
+          };
+        }
+        inputs.disko.nixosModules.default
+        inputs.impermanence.nixosModules.impermanence
+        inputs.home-manager.nixosModules.home-manager
+        {
+          home-manager.useGlobalPkgs = true;
+          home-manager.useUserPackages = true;
+          home-manager.users."kristian" = import homeConfiguration { inherit inputs system; };
+          home-manager.backupFileExtension = "bak";
+        }
+      ]
+      ++ extraModules;
+    };
 in
 rec {
-  pc = nixosSystem rec {
-    system = "x86_64-linux";
-    pkgs = nixpkgs system;
-
-    modules = [
-      ./desktop/pc
-      inputs.home-manager.nixosModules.home-manager
-      {
-        home-manager.useGlobalPkgs = true;
-        home-manager.useUserPackages = true;
-        home-manager.users."kristian" = import ../home/pc { inherit inputs system; };
-        home-manager.backupFileExtension = "bak";
-      }
-    ] ++ commonModules;
+  pc = makeDesktopNixosSystem {
+    systemConfiguration = ./desktop/pc;
+    homeConfiguration = ../home/pc;
   };
 
-  x1 = nixosSystem rec {
-    system = "x86_64-linux";
-    pkgs = nixpkgs system;
-
-    modules = [
-      ./desktop/x1
-      inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x1-7th-gen
-      inputs.home-manager.nixosModules.home-manager
-      {
-        home-manager.useGlobalPkgs = true;
-        home-manager.useUserPackages = true;
-        home-manager.users."kristian" = import ../home/x1 { inherit inputs system; };
-        home-manager.backupFileExtension = "bak";
-      }
-    ] ++ commonModules;
+  x1 = makeDesktopNixosSystem {
+    systemConfiguration = ./desktop/x1;
+    homeConfiguration = ../home/x1;
   };
 
-  c13 = nixosSystem rec {
-    system = "x86_64-linux";
-    pkgs = nixpkgs system;
-
-    modules = [
-      ./desktop/c13
-      inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x13-amd
-      inputs.home-manager.nixosModules.home-manager
-      {
-        home-manager.useGlobalPkgs = true;
-        home-manager.useUserPackages = true;
-        home-manager.users."kristian" = import ../home/c13 { inherit inputs system; };
-        home-manager.backupFileExtension = "bak";
-      }
-    ] ++ commonModules;
+  c13 = makeDesktopNixosSystem {
+    systemConfiguration = ./desktop/c13;
+    homeConfiguration = ../home/c13;
+    extraModules = [ inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x13-amd ];
   };
 
   mailserver = nixosSystem {

@@ -5,20 +5,7 @@
 }:
 {
   imports = [
-    ../common
-    {
-      _module.args = {
-        spicetify = inputs.spicetify;
-        wallpaper = inputs.wallpaper.packages.${system}.default;
-        doomemacsSource = inputs.doomemacsSource;
-      };
-    }
-
-    inputs.spicetify.homeManagerModules.default
-    inputs.nix-index-database.homeModules.nix-index
-    {
-      programs.nix-index-database.comma.enable = true;
-    }
+    (import ../common { inherit inputs system; })
   ];
 
   targets.genericLinux.enable = false;

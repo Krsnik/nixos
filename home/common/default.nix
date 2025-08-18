@@ -1,3 +1,4 @@
+{ inputs, system }:
 { ... }:
 let
   inherit (import ../../lib) getModulesinDir;
@@ -12,8 +13,12 @@ in
 
   imports = [
     ../modules
+    (import ./inputsDependentImports { inherit inputs system; })
   ]
-  ++ (getModulesinDir { dir = ./.; });
+  ++ (getModulesinDir {
+    dir = ./.;
+    excludeFilePaths = [ ./inputsDependentImports ];
+  });
 
   # Programs
   programs = {
