@@ -2,7 +2,7 @@
   ...
 }:
 let
-  inherit (import ../../lib) getModulesinDir;
+  inherit (import ../../../lib) getModulesinDir;
 in
 {
   imports = getModulesinDir { dir = ./.; };

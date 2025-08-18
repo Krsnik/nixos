@@ -12,7 +12,6 @@ in
   xsession.numlock.enable = true;
 
   imports = [
-    ../modules
     (import ./inputsDependentImports { inherit inputs system; })
   ]
   ++ (getModulesinDir {
