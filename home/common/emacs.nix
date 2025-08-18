@@ -98,7 +98,7 @@ rec {
         onChange = "${writeShellScript "doom-change" ''
           export DOOMDIR="${sessionVariables."DOOMDIR"}"
           export DOOMLOCALDIR="${sessionVariables."DOOMLOCALDIR"}"
-          export PATH=$PATH:"${concatStringsSep ":" config.home.sessionPath}";
+          export PATH=$PATH:${concatStringsSep ":" config.home.sessionPath};
 
           if [ ! -d "$DOOMLOCALDIR" ]; then
             doom install --no-env
