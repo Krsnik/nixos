@@ -5,45 +5,46 @@
   doomemacsSource,
   ...
 }:
+let
+  inherit (builtins) concatStringsSep;
+  inherit (lib) makeBinPath;
+  inherit (pkgs) symlinkJoin makeBinaryWrapper writeShellScript;
+
+  makeSharePath = lib.makeSearchPathOutput "share" "share";
+
+  doomPackageDependencies = with pkgs; [
+    git
+    fontconfig
+    less
+    ripgrep
+    fd
+    shellcheck
+    marked
+  ];
+
+  doomDataDependencies = with pkgs; [
+    nerd-fonts.symbols-only
+  ];
+in
 rec {
   programs.emacs = {
     enable = true;
 
     # Wrap Emacs to have the necessary dependencies for Doom Emacs
-    overrides =
-      let
-        inherit (lib) makeBinPath;
-        inherit (pkgs) symlinkJoin makeBinaryWrapper;
-
-        makeSharePath = lib.makeSearchPathOutput "share" "share";
-
-        doomPackageDependencies = with pkgs; [
-          git
-          fontconfig
-          less
-          ripgrep
-          fd
-          shellcheck
-          marked
-        ];
-        doomDataDependencies = with pkgs; [
-          nerd-fonts.symbols-only
-        ];
-      in
-      self: super: {
-        emacs = symlinkJoin {
-          name = super.emacs.name;
-          paths = [ super.emacs ];
-          nativeBuildInputs = [ makeBinaryWrapper ];
-          postBuild = ''
-            for program in "$out/bin/emacs" "$out/bin/emacsclient"; do
-              wrapProgram $program \
-                --prefix PATH : "${makeBinPath doomPackageDependencies}" \
-                --prefix XDG_DATA_DIRS : "${makeSharePath doomDataDependencies}"
-            done
-          '';
-        };
+    overrides = self: super: {
+      emacs = symlinkJoin {
+        name = super.emacs.name;
+        paths = [ super.emacs ];
+        nativeBuildInputs = [ makeBinaryWrapper ];
+        postBuild = ''
+          for program in "$out/bin/emacs" "$out/bin/emacsclient"; do
+            wrapProgram $program \
+              --prefix PATH : "${makeBinPath doomPackageDependencies}" \
+              --prefix XDG_DATA_DIRS : "${makeSharePath doomDataDependencies}"
+          done
+        '';
       };
+    };
   };
 
   services.emacs = {
@@ -68,39 +69,34 @@ rec {
   # Doom Emacs Resources
   # * https://tech.j4m3s.eu/posts/emacs-nix-setup/
   # * https://discourse.nixos.org/t/advice-needed-installing-doom-emacs/8806/9
-  home =
-    let
-      inherit (builtins) concatStringsSep;
-      inherit (pkgs) writeShellScript;
+  home = rec {
+    # Add doom binaries to PATH
+    sessionPath = [
+      "${doomemacsSource}/bin"
+    ];
 
-      doomemacsSourcePath = "${config.xdg.configHome}/emacs";
-    in
-    rec {
-      # Add doom binaries to PATH
-      sessionPath = [
-        "${doomemacsSource}/bin"
-      ];
-
-      # Give Doom Emacs a writable directory to write its settings to.
-      sessionVariables = {
-        "DOOMDIR" = "${config.xdg.configHome}/doom";
-        "DOOMLOCALDIR" = "${config.xdg.dataHome}/doom";
-      };
-
-      file."${doomemacsSourcePath}" = {
-        source = doomemacsSource;
-        # https://github.com/zeorin/dotfiles/blob/de83d7831933b85e8bc2cbd8e8d342668d07e239/home-manager/home.nix#L24-L114
-        onChange = "${writeShellScript "doom-change" ''
-          export DOOMDIR="${sessionVariables."DOOMDIR"}"
-          export DOOMLOCALDIR="${sessionVariables."DOOMLOCALDIR"}"
-          export PATH=$PATH:${concatStringsSep ":" config.home.sessionPath};
-
-          if [ ! -d "$DOOMLOCALDIR" ]; then
-            doom install --no-env
-          else
-            doom sync -u
-          fi
-        ''}";
-      };
+    # Give Doom Emacs a writable directory to write its settings to.
+    sessionVariables = {
+      "DOOMDIR" = "${config.xdg.configHome}/doom";
+      "DOOMLOCALDIR" = "${config.xdg.dataHome}/doom";
     };
+
+    file."${config.xdg.configHome}/emacs" = {
+      source = doomemacsSource;
+      # https://github.com/zeorin/dotfiles/blob/de83d7831933b85e8bc2cbd8e8d342668d07e239/home-manager/home.nix#L24-L114
+      onChange = "${writeShellScript "doom-change" ''
+        export DOOMDIR="${sessionVariables."DOOMDIR"}"
+        export DOOMLOCALDIR="${sessionVariables."DOOMLOCALDIR"}"
+        export PATH=$PATH:${concatStringsSep ":" config.home.sessionPath}:${
+          makeBinPath [ config.programs.emacs.finalPackage ]
+        };
+
+        if [ ! -d "$DOOMLOCALDIR" ]; then
+          doom install --no-env
+        fi
+
+        doom sync -u
+      ''}";
+    };
+  };
 }
