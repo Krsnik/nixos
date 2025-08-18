@@ -76,6 +76,22 @@
         "type": "github"
       }
     },
+    "doomemacsSource": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1754872058,
+        "narHash": "sha256-9YmWw/AzUtKFvLlfO30eNfZDxBRnJvRwANojjd7YJjg=",
+        "owner": "doomemacs",
+        "repo": "doomemacs",
+        "rev": "751ac6134b6abe204d9c514d300343b07b26da3c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "doomemacs",
+        "repo": "doomemacs",
+        "type": "github"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -602,6 +618,7 @@
         "cloudns": "cloudns",
         "deploy-rs": "deploy-rs",
         "disko": "disko",
+        "doomemacsSource": "doomemacsSource",
         "home-manager": "home-manager",
         "impermanence": "impermanence",
         "mailserver": "mailserver",

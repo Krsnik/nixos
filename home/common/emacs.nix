@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  doomemacsSource,
   ...
 }:
 rec {
@@ -73,12 +74,6 @@ rec {
       inherit (pkgs) writeShellScript;
 
       doomemacsSourcePath = "${config.xdg.configHome}/emacs";
-      doomemacsSource = pkgs.fetchFromGitHub {
-        owner = "doomemacs";
-        repo = "doomemacs";
-        rev = "751ac6134b6abe204d9c514d300343b07b26da3c";
-        hash = "sha256-9YmWw/AzUtKFvLlfO30eNfZDxBRnJvRwANojjd7YJjg=";
-      };
     in
     rec {
       # Add doom binaries to PATH

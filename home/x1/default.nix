@@ -10,9 +10,9 @@
       _module.args = {
         spicetify = inputs.spicetify;
         wallpaper = inputs.wallpaper.packages.${system}.default;
+        doomemacsSource = inputs.doomemacsSource;
       };
     }
-
     inputs.impermanence.nixosModules.home-manager.impermanence
     inputs.spicetify.homeManagerModules.default
     inputs.nix-index-database.homeModules.nix-index

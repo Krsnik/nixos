@@ -67,6 +67,11 @@
       url = "git+http://git.krsnik.at/Kristian/outage-detector";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    doomemacsSource = {
+      url = "github:doomemacs/doomemacs";
+      flake = false;
+    };
   };
 
   outputs =
