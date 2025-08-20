@@ -1,25 +1,29 @@
-{ inputs }:
+{
+  self,
+  nixpkgs,
+  nixpkgs-unstable,
+}:
 rec {
-  lib = final: prev: inputs.self.lib;
+  lib = final: prev: self.lib;
 
   mkAutostart = final: prev: {
-    mkAutostart = inputs.self.pkgs-lib.${prev.system}.mkAutostart;
+    mkAutostart = self.pkgs-lib.${prev.system}.mkAutostart;
   };
 
   writeAmberApplication = final: prev: {
-    writeAmberApplication = inputs.self.pkgs-lib.${prev.system}.writeAmberApplication;
+    writeAmberApplication = self.pkgs-lib.${prev.system}.writeAmberApplication;
   };
 
   pdf-threshold = final: prev: {
-    pdf-threshold = inputs.self.packages.${prev.system}.pdf-threshold;
+    pdf-threshold = self.packages.${prev.system}.pdf-threshold;
   };
 
   marked = final: prev: {
-    marked = inputs.self.packages.${prev.system}.marked;
+    marked = self.packages.${prev.system}.marked;
   };
 
   # Expose all package overlays as one overlay
-  pkgs = inputs.nixpkgs.lib.composeManyExtensions [
+  pkgs = nixpkgs.lib.composeManyExtensions [
     mkAutostart
     writeAmberApplication
     pdf-threshold
@@ -28,7 +32,7 @@ rec {
 
   unstable = final: prev: {
     # https://github.com/nix-community/home-manager/issues/1538#issuecomment-706627100
-    unstable = import inputs.nixpkgs-unstable {
+    unstable = import nixpkgs-unstable {
       inherit (prev) system config;
     };
   };

@@ -1,5 +1,11 @@
-{ inputs, system }:
-{ ... }:
+{
+  inputs,
+  impermanence,
+  spicetify,
+  nix-index-database,
+  doomemacsSource,
+}:
+{ pkgs, ... }:
 let
   inherit (import ../../lib) getModulesinDir;
 in
@@ -11,13 +17,17 @@ in
   home.keyboard.layout = "at";
   xsession.numlock.enable = true;
 
-  imports = [
-    (import ./inputsDependentImports { inherit inputs system; })
-  ]
-  ++ (getModulesinDir {
-    dir = ./.;
-    excludeFilePaths = [ ./inputsDependentImports ];
-  });
+  imports = (getModulesinDir { dir = ./.; }) ++ [
+    {
+      _module.args = {
+        inherit doomemacsSource spicetify;
+        wallpaper = inputs.wallpaper.packages.${pkgs.system}.default;
+      };
+    }
+    impermanence.nixosModules.home-manager.impermanence
+    spicetify.homeManagerModules.default
+    nix-index-database.homeModules.nix-index
+  ];
 
   # Programs
   programs = {

@@ -1,28 +1,12 @@
 {
-  inputs,
-  pkgs,
+  system,
+  disko,
+  callPackage,
 }:
-let
-  mkShellNoCC = pkgs.mkShellNoCC;
-in
-{
-  default = mkShellNoCC {
-    packages = with pkgs; [
-      deploy-rs
-      wireguard-tools
-      magic-wormhole
-    ];
-  };
+rec {
+  default = deploy;
 
-  first-install = mkShellNoCC {
-    packages = [
-      inputs.disko.packages.${pkgs.system}.default
-    ];
-  };
-
-  dconf = mkShellNoCC {
-    packages = with pkgs; [
-      dconf2nix
-    ];
-  };
+  first-install = callPackage ./first-install.nix { disko = disko.packages.${system}.default; };
+  deploy = callPackage ./deploy.nix { };
+  dconf = callPackage ./dconf.nix { };
 }

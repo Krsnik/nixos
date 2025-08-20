@@ -1,11 +1,10 @@
 {
-  inputs,
-  system,
+  callWithInputs,
   ...
 }:
 {
   imports = [
-    (import ../common { inherit inputs system; })
+    (callWithInputs ../common { })
   ];
 
   targets.genericLinux.enable = false;

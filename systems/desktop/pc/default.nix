@@ -3,6 +3,7 @@
   imports = [
     ./hardware-configuration.nix
     (import ./disko.nix { })
+    ../common
   ];
 
   # Most wayland compositors need this

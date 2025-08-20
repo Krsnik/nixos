@@ -3,6 +3,7 @@
   imports = [
     ./hardware-configuration.nix
     (import ./disko.nix { })
+    ../common
   ];
 
   services.fprintd.enable = true; # use `fprintd-enroll` to add a fingerprint

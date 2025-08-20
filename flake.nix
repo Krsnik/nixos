@@ -81,41 +81,57 @@
       ...
     }@inputs:
     let
+      inherit (builtins) intersectAttrs functionArgs;
+      inherit (nixpkgs.lib) genAttrs;
+
       supportedSystems = [ "x86_64-linux" ];
-      forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
+      forAllSystems = genAttrs supportedSystems;
       pkgs = forAllSystems (system: nixpkgs.legacyPackages.${system});
+
+      # https://github.com/NixOS/nixpkgs/commit/fd268b4852d39c18e604c584dd49a611dc795a9b#diff-b3ee5c3056f3e01075c3051db83fc85f78b5707f3d888e931cd7bc08ce7d0c00R87
+      # NOTE: removed 'makeOverridable' as this adds an extra function 'override' to the atterSet, which messes up other tool's expectations.
+      callPackageWith =
+        autoArgs: fn: args:
+        let
+          f = import fn;
+        in
+        f ((intersectAttrs (functionArgs f) autoArgs) // args);
+      callWithInputs = callPackageWith (inputs // { inherit inputs callWithInputs; });
+      callWithInputsAndPackages =
+        system:
+        callPackageWith (
+          pkgs.${system}
+          // inputs
+          // {
+            inherit
+              inputs
+              callWithInputs
+              callWithInputsAndPackages
+              ;
+          }
+        );
     in
     {
       # System configurations `sudo nixos-rebuild --flake .#<system>`
-      nixosConfigurations = import ./systems { inherit inputs; };
+      nixosConfigurations = callWithInputs ./systems { };
 
       # Library functions written in pure nix
       lib = import ./lib;
 
       # Packages
-      packages = forAllSystems (
-        system:
-        import ./packages {
-          pkgs = pkgs.${system};
-        }
-      );
+      packages = forAllSystems (system: callWithInputsAndPackages system ./packages { });
 
-      # Packages
-      pkgs-lib = forAllSystems (
-        system:
-        import ./pkgs-lib {
-          pkgs = pkgs.${system};
-        }
-      );
+      # Packages Library
+      pkgs-lib = forAllSystems (system: pkgs.${system}.callPackage ./pkgs-lib { });
 
       # For package overlays
-      overlays = import ./overlays { inherit inputs; };
+      overlays = callWithInputs ./overlays { };
 
       # RaspberryPi images. Build with `nix build .#images.<rpi-system>`
-      images = import ./images { inherit inputs; };
+      images = callWithInputs ./images { };
 
       # For local build and remeote deplyment via `deploy .#<system>`
-      deploy = import ./deploy { inherit inputs; };
+      deploy = callWithInputs ./deploy { };
 
       # This is highly advised, and will prevent many possible mistakes
       checks = builtins.mapAttrs (
@@ -126,16 +142,10 @@
       formatter = forAllSystems (system: pkgs.${system}.alejandra);
 
       # For build tools like `deploy-rs`
-      devShells = forAllSystems (
-        system:
-        import ./shells {
-          inherit inputs;
-          pkgs = pkgs.${system};
-        }
-      );
+      devShells = forAllSystems (system: callWithInputsAndPackages system ./shells { });
 
       # For use with `nix flake init --template </path/to/this/flake>#<template>` or
       # `nix flake new --template .#<template> /path/to/project`
-      templates = import ./templates { };
+      templates = import ./templates;
     };
 }

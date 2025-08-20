@@ -1,4 +1,16 @@
-{ inputs }:
+{
+  self,
+  inputs,
+  nixos-hardware,
+  nixpkgs-unstable,
+  disko,
+  impermanence,
+  nur,
+  vscode-extensions,
+  cloudns,
+  outage-detector,
+  callWithInputs,
+}:
 let
   inherit (inputs.nixpkgs.lib) nixosSystem;
 
@@ -58,13 +70,13 @@ let
       };
 
       overlays = [
-        inputs.self.overlays.lib # add own lib
-        inputs.self.overlays.pkgs # add all own packages
-        inputs.self.overlays.unstable # add unstable branch
-        inputs.self.overlays.citrix_workspace
+        self.overlays.lib # add own lib
+        self.overlays.pkgs # add all own packages
+        self.overlays.unstable # add unstable branch
+        self.overlays.citrix_workspace
 
-        inputs.nur.overlays.default
-        inputs.vscode-extensions.overlays.default
+        nur.overlays.default
+        vscode-extensions.overlays.default
       ];
     };
 
@@ -80,24 +92,37 @@ let
       pkgs = nixpkgs system;
 
       modules = [
-        ./desktop/common
         systemConfiguration
         {
           nix.registry = {
-            "self".flake = inputs.self;
+            "self".flake = self;
             "stable".flake = inputs.nixpkgs;
-            "unstable".flake = inputs.nixpkgs-unstable;
+            "unstable".flake = nixpkgs-unstable;
           };
         }
-        inputs.disko.nixosModules.default
-        inputs.impermanence.nixosModules.impermanence
+        disko.nixosModules.default
+        impermanence.nixosModules.impermanence
         inputs.home-manager.nixosModules.home-manager
         {
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
-          home-manager.users."kristian" = import homeConfiguration { inherit inputs system; };
+          home-manager.users."kristian" = callWithInputs homeConfiguration { };
           home-manager.backupFileExtension = "bak";
         }
+      ]
+      ++ extraModules;
+    };
+
+  makeVPSNixosSystem =
+    {
+      systemConfiguration,
+      system ? "x86_64-linux",
+      extraModules ? [ ],
+    }:
+    nixosSystem {
+      inherit system;
+      modules = [
+        systemConfiguration
       ]
       ++ extraModules;
     };
@@ -116,27 +141,17 @@ rec {
   c13 = makeDesktopNixosSystem {
     systemConfiguration = ./desktop/c13;
     homeConfiguration = ../home/c13;
-    extraModules = [ inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x13-amd ];
+    extraModules = [ nixos-hardware.nixosModules.lenovo-thinkpad-x13-amd ];
   };
 
-  mailserver = nixosSystem {
-    system = "x86_64-linux";
-
-    modules = [
-      ./vps/mailserver
-
-      inputs.mailserver.nixosModule
-    ];
+  mailserver = makeVPSNixosSystem {
+    systemConfiguration = ./vps/mailserver;
+    extraModules = [ inputs.mailserver.nixosModule ];
   };
 
-  testdata = nixosSystem {
-    system = "x86_64-linux";
-
-    modules = [
-      ./vps/testdata
-
-      inputs.testdata.nixosModules.default
-    ];
+  testdata = makeVPSNixosSystem {
+    systemConfiguration = ./vps/testdata;
+    extraModules = [ inputs.testdata.nixosModules.default ];
   };
 
   homebase-minimal = nixosSystem {
@@ -150,8 +165,8 @@ rec {
   homebase-full = homebase-minimal.extendModules {
     modules = [
       ./raspberrypi/homebase
-      inputs.cloudns.nixosModules.default
-      inputs.outage-detector.nixosModules.default
+      cloudns.nixosModules.default
+      outage-detector.nixosModules.default
     ];
   };
 
@@ -160,15 +175,15 @@ rec {
 
     modules = [
       ./raspberrypi/common
-      inputs.nixos-hardware.nixosModules.raspberry-pi-4
+      nixos-hardware.nixosModules.raspberry-pi-4
     ];
   };
 
   offsite-full = offsite-minimal.extendModules {
     modules = [
       ./raspberrypi/offsite
-      inputs.cloudns.nixosModules.default
-      inputs.outage-detector.nixosModules.default
+      cloudns.nixosModules.default
+      outage-detector.nixosModules.default
     ];
   };
 }

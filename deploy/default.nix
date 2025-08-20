@@ -1,4 +1,4 @@
-{ inputs }:
+{ self, deploy-rs }:
 {
   nodes =
     let
@@ -49,7 +49,7 @@
               activationTimeout
               confirmTimeout
               ;
-            path = inputs.deploy-rs.lib.${system}.activate.nixos nixosConfiguration;
+            path = deploy-rs.lib.${system}.activate.nixos nixosConfiguration;
           };
         };
     in
@@ -57,25 +57,25 @@
       mailserver = nodeConfiguration {
         hostname = "46.226.105.234";
         system = "x86_64-linux";
-        nixosConfiguration = inputs.self.nixosConfigurations.mailserver;
+        nixosConfiguration = self.nixosConfigurations.mailserver;
       };
 
       testdata = nodeConfiguration {
         hostname = "46.226.104.114";
         system = "x86_64-linux";
-        nixosConfiguration = inputs.self.nixosConfigurations.testdata;
+        nixosConfiguration = self.nixosConfigurations.testdata;
       };
 
       homebase = nodeConfiguration {
         hostname = "10.0.0.100";
         system = "aarch64-linux";
-        nixosConfiguration = inputs.self.nixosConfigurations.homebase-full;
+        nixosConfiguration = self.nixosConfigurations.homebase-full;
       };
 
       offsite = nodeConfiguration {
         hostname = "10.0.0.181";
         system = "aarch64-linux";
-        nixosConfiguration = inputs.self.nixosConfigurations.offsite-full;
+        nixosConfiguration = self.nixosConfigurations.offsite-full;
       };
     };
 }
