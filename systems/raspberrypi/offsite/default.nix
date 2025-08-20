@@ -1,14 +1,17 @@
 { ... }:
 let
-  inherit (import ../../../lib) getModulesinDir;
+  inherit (import ../../../lib) getModulesInDir;
 in
 {
-  imports = getModulesinDir {
+  imports = [
+    ../common
+  ]
+  ++ getModulesInDir {
     dir = ./.;
     excludeFilePaths = [ ./syncthing.nix ];
   };
 
-  users.users.gabriele = {
+  users.users."gabriele" = {
     isNormalUser = true;
     hashedPassword = "$y$j9T$8HeSazoMQCyK420y6CxJF.$MYWyCQzQFh..F9kLlGYNlwvXf3MACUohdL6hSZhjhc1";
   };

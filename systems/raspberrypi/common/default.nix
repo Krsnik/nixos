@@ -4,10 +4,11 @@
   ...
 }:
 let
-  inherit (import ../../../lib) getModulesinDir;
+  inherit (import ../../../lib) getModulesInDir;
+  inherit (lib) mkDefault;
 in
 {
-  imports = getModulesinDir { dir = ./.; };
+  imports = getModulesInDir { dir = ./.; };
 
   system.stateVersion = "23.05";
 
@@ -16,7 +17,7 @@ in
   networking.firewall.allowPing = false;
 
   nix.settings = {
-    experimental-features = lib.mkDefault "nix-command flakes";
+    experimental-features = mkDefault "nix-command flakes";
     auto-optimise-store = true;
     trusted-users = [
       "root"

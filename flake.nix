@@ -81,7 +81,7 @@
       ...
     }@inputs:
     let
-      inherit (builtins) intersectAttrs functionArgs;
+      inherit (builtins) intersectAttrs functionArgs mapAttrs;
       inherit (nixpkgs.lib) genAttrs;
 
       supportedSystems = [ "x86_64-linux" ];
@@ -96,6 +96,7 @@
           f = import fn;
         in
         f ((intersectAttrs (functionArgs f) autoArgs) // args);
+
       callWithInputs = callPackageWith (inputs // { inherit inputs callWithInputs; });
       callWithInputsAndPackages =
         system:
@@ -134,12 +135,10 @@
       deploy = callWithInputs ./deploy { };
 
       # This is highly advised, and will prevent many possible mistakes
-      checks = builtins.mapAttrs (
-        system: deployLib: deployLib.deployChecks self.deploy
-      ) inputs.deploy-rs.lib;
+      checks = mapAttrs (system: deployLib: deployLib.deployChecks self.deploy) inputs.deploy-rs.lib;
 
       # For formatting with `nix fmt`
-      formatter = forAllSystems (system: pkgs.${system}.alejandra);
+      formatter = forAllSystems (system: pkgs.${system}.nixfmt-rfc-style);
 
       # For build tools like `deploy-rs`
       devShells = forAllSystems (system: callWithInputsAndPackages system ./shells { });

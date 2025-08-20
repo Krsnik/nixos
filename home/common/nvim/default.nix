@@ -1,6 +1,6 @@
 { pkgs, ... }:
 {
-  config.programs.neovim = {
+  programs.neovim = {
     enable = true;
 
     defaultEditor = true;
@@ -41,7 +41,7 @@
         bash
       ]);
 
-    extraPackages = [ pkgs.pyright ];
+    extraPackages = with pkgs; [ pyright ];
     extraLuaConfig =
       builtins.readFile ./keybinds.lua
       + builtins.readFile ./colors.lua

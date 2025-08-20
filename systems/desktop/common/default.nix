@@ -3,10 +3,10 @@
 # and in the NixOS manual (accessible by running `nixos-help`).
 { pkgs, ... }:
 let
-  inherit (import ../../../lib) getModulesinDir;
+  inherit (import ../../../lib) getModulesInDir;
 in
 {
-  imports = getModulesinDir { dir = ./.; };
+  imports = getModulesInDir { dir = ./.; };
 
   boot.loader = {
     efi.canTouchEfiVariables = true;

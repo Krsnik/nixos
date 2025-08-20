@@ -1,9 +1,7 @@
-{
-  ...
-}:
+{ ... }:
 let
-  inherit (import ../../../lib) getModulesinDir;
+  inherit (import ../../../lib) getModulesInDir;
 in
 {
-  imports = getModulesinDir { dir = ./.; };
+  imports = getModulesInDir { dir = ./.; };
 }

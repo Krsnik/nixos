@@ -3,25 +3,24 @@
   port,
   public ? false,
   allowedIPs ? [ ],
-  listen ?
-    [
-      {
-        addr = "0.0.0.0";
-        port = 80;
-      }
-    ]
-    ++ (
-      if public then
-        [
-          {
-            addr = "0.0.0.0";
-            port = 443;
-            ssl = true;
-          }
-        ]
-      else
-        [ ]
-    ),
+  listen ? [
+    {
+      addr = "0.0.0.0";
+      port = 80;
+    }
+  ]
+  ++ (
+    if public then
+      [
+        {
+          addr = "0.0.0.0";
+          port = 443;
+          ssl = true;
+        }
+      ]
+    else
+      [ ]
+  ),
 }:
 {
   inherit listen;

@@ -2,6 +2,7 @@
   self,
   inputs,
   nixos-hardware,
+  nixpkgs,
   nixpkgs-unstable,
   disko,
   impermanence,
@@ -12,14 +13,15 @@
   callWithInputs,
 }:
 let
-  inherit (inputs.nixpkgs.lib) nixosSystem;
+  inherit (builtins) elem;
+  inherit (nixpkgs.lib) nixosSystem getName;
 
-  nixpkgs =
+  makeNixpkgs =
     system:
     let
       allowUnfreePredicate =
         pkg:
-        builtins.elem (inputs.nixpkgs.lib.getName pkg) [
+        elem (getName pkg) [
           ##########
           # System #
           ##########
@@ -57,16 +59,13 @@ let
           "citrix-workspace"
         ];
     in
-    import inputs.nixpkgs {
+    import nixpkgs {
       inherit system;
 
       config = {
-        allowUnfree = false;
         inherit allowUnfreePredicate;
 
-        permittedInsecurePackages = [
-          "electron-30.5.1"
-        ];
+        allowUnfree = false;
       };
 
       overlays = [
@@ -82,21 +81,24 @@ let
 
   makeDesktopNixosSystem =
     {
-      systemConfiguration,
-      homeConfiguration,
+      systemConfiguration ? { },
+      homeConfiguration ? { },
       system ? "x86_64-linux",
       extraModules ? [ ],
     }:
     nixosSystem {
       inherit system;
-      pkgs = nixpkgs system;
+
+      pkgs = makeNixpkgs system;
+
+      specialArgs = { inherit self inputs; };
 
       modules = [
         systemConfiguration
         {
           nix.registry = {
             "self".flake = self;
-            "stable".flake = inputs.nixpkgs;
+            "stable".flake = nixpkgs;
             "unstable".flake = nixpkgs-unstable;
           };
         }
@@ -115,54 +117,60 @@ let
 
   makeVPSNixosSystem =
     {
-      systemConfiguration,
+      systemConfiguration ? { },
       system ? "x86_64-linux",
       extraModules ? [ ],
     }:
     nixosSystem {
       inherit system;
-      modules = [
-        systemConfiguration
-      ]
-      ++ extraModules;
+      specialArgs = { inherit self inputs; };
+      modules = [ systemConfiguration ] ++ extraModules;
+    };
+
+  makeRPiNixosSystem =
+    {
+      systemConfiguration ? { },
+      system ? "aarch64-linux",
+      extraModules ? [ ],
+    }:
+    nixosSystem {
+      inherit system;
+      specialArgs = { inherit self inputs; };
+      modules = [ systemConfiguration ] ++ extraModules;
     };
 in
 rec {
-  pc = makeDesktopNixosSystem {
+  "pc" = makeDesktopNixosSystem {
     systemConfiguration = ./desktop/pc;
     homeConfiguration = ../home/pc;
   };
 
-  x1 = makeDesktopNixosSystem {
+  "x1" = makeDesktopNixosSystem {
     systemConfiguration = ./desktop/x1;
     homeConfiguration = ../home/x1;
   };
 
-  c13 = makeDesktopNixosSystem {
+  "c13" = makeDesktopNixosSystem {
     systemConfiguration = ./desktop/c13;
     homeConfiguration = ../home/c13;
     extraModules = [ nixos-hardware.nixosModules.lenovo-thinkpad-x13-amd ];
   };
 
-  mailserver = makeVPSNixosSystem {
+  "mailserver" = makeVPSNixosSystem {
     systemConfiguration = ./vps/mailserver;
     extraModules = [ inputs.mailserver.nixosModule ];
   };
 
-  testdata = makeVPSNixosSystem {
+  "testdata" = makeVPSNixosSystem {
     systemConfiguration = ./vps/testdata;
     extraModules = [ inputs.testdata.nixosModules.default ];
   };
 
-  homebase-minimal = nixosSystem {
-    system = "aarch64-linux";
-
-    modules = [
-      ./raspberrypi/common
-    ];
+  "homebase-minimal" = makeRPiNixosSystem {
+    systemConfiguration = ./raspberrypi/common;
   };
 
-  homebase-full = homebase-minimal.extendModules {
+  "homebase" = homebase-minimal.extendModules {
     modules = [
       ./raspberrypi/homebase
       cloudns.nixosModules.default
@@ -170,16 +178,12 @@ rec {
     ];
   };
 
-  offsite-minimal = nixosSystem {
-    system = "aarch64-linux";
-
-    modules = [
-      ./raspberrypi/common
-      nixos-hardware.nixosModules.raspberry-pi-4
-    ];
+  "offsite-minimal" = makeRPiNixosSystem {
+    systemConfiguration = ./raspberrypi/common;
+    extraModules = [ nixos-hardware.nixosModules.raspberry-pi-4 ];
   };
 
-  offsite-full = offsite-minimal.extendModules {
+  "offsite" = offsite-minimal.extendModules {
     modules = [
       ./raspberrypi/offsite
       cloudns.nixosModules.default

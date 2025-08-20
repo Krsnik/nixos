@@ -1,4 +1,5 @@
 {
+  self,
   inputs,
   impermanence,
   spicetify,
@@ -7,7 +8,7 @@
 }:
 { pkgs, ... }:
 let
-  inherit (import ../../lib) getModulesinDir;
+  inherit (import ../../lib) getModulesInDir;
 in
 {
   home.username = "kristian";
@@ -17,10 +18,15 @@ in
   home.keyboard.layout = "at";
   xsession.numlock.enable = true;
 
-  imports = (getModulesinDir { dir = ./.; }) ++ [
+  imports = (getModulesInDir { dir = ./.; }) ++ [
     {
       _module.args = {
-        inherit doomemacsSource spicetify;
+        inherit
+          self
+          inputs
+          doomemacsSource
+          spicetify
+          ;
         wallpaper = inputs.wallpaper.packages.${pkgs.system}.default;
       };
     }
