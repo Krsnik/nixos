@@ -1,12 +1,15 @@
+{ pkgs, lib, ... }:
+let
+  inherit (lib) mkDefault;
+in
 {
-  pkgs,
-  lib,
-  ...
-}:
-{
-  networking.hostName = "vps";
-  networking.firewall.enable = true;
-  networking.firewall.allowPing = false;
+  networking = {
+    hostName = "vps";
+    firewall = {
+      enable = true;
+      allowPing = false;
+    };
+  };
 
   environment.systemPackages = with pkgs; [
     git
@@ -14,7 +17,7 @@
   ];
 
   nix.settings = {
-    experimental-features = lib.mkDefault "nix-command flakes";
+    experimental-features = mkDefault "nix-command flakes";
     auto-optimise-store = true;
     trusted-users = [
       "root"

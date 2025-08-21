@@ -1,8 +1,4 @@
-{
-  pkgs,
-  wallpaper,
-  ...
-}:
+{ pkgs, wallpaper, ... }:
 {
   home.packages = with pkgs.gnomeExtensions; [
     quick-settings-audio-panel

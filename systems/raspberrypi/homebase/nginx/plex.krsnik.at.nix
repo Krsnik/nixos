@@ -1,26 +1,24 @@
+let
+  httpConfig = [
+    {
+      addr = "0.0.0.0";
+      port = 80;
+    }
+  ];
+  httpsConfig = [
+    {
+      addr = "0.0.0.0";
+      port = 443;
+      ssl = true;
+    }
+  ];
+in
 {
   host,
   port,
   public ? false,
   allowedIPs ? [ ],
-  listen ? [
-    {
-      addr = "0.0.0.0";
-      port = 80;
-    }
-  ]
-  ++ (
-    if public then
-      [
-        {
-          addr = "0.0.0.0";
-          port = 443;
-          ssl = true;
-        }
-      ]
-    else
-      [ ]
-  ),
+  listen ? httpConfig ++ (if public then httpsConfig else [ ]),
 }:
 {
   inherit listen;

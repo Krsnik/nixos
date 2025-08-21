@@ -1,11 +1,9 @@
+{ self, callWithInputs, ... }:
+let
+  inherit (self.lib) getModulesInDir;
+in
 {
-  callWithInputs,
-  ...
-}:
-{
-  imports = [
-    (callWithInputs ../common { })
-  ];
+  imports = (getModulesInDir { dir = ./.; }) ++ [ (callWithInputs ../common { }) ];
 
   targets.genericLinux.enable = false;
 

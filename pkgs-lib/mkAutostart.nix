@@ -1,8 +1,5 @@
 { makeDesktopItem }:
-{
-  name,
-  command,
-}:
+{ name, command }:
 {
   source = "${
     makeDesktopItem {

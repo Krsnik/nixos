@@ -79,19 +79,19 @@ let
       ];
     };
 
+  specialArgs = { inherit self inputs; };
+
   makeDesktopNixosSystem =
     {
+      system ? "x86_64-linux",
       systemConfiguration ? { },
       homeConfiguration ? { },
-      system ? "x86_64-linux",
       extraModules ? [ ],
     }:
-    nixosSystem {
-      inherit system;
+    nixosSystem rec {
+      inherit system specialArgs;
 
       pkgs = makeNixpkgs system;
-
-      specialArgs = { inherit self inputs; };
 
       modules = [
         systemConfiguration
@@ -106,10 +106,13 @@ let
         impermanence.nixosModules.impermanence
         inputs.home-manager.nixosModules.home-manager
         {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-          home-manager.users."kristian" = callWithInputs homeConfiguration { };
-          home-manager.backupFileExtension = "bak";
+          home-manager = {
+            extraSpecialArgs = specialArgs;
+            useGlobalPkgs = true;
+            useUserPackages = true;
+            users."kristian" = callWithInputs homeConfiguration { };
+            backupFileExtension = "bak";
+          };
         }
       ]
       ++ extraModules;
@@ -117,27 +120,22 @@ let
 
   makeVPSNixosSystem =
     {
-      systemConfiguration ? { },
       system ? "x86_64-linux",
+      systemConfiguration ? { },
       extraModules ? [ ],
     }:
     nixosSystem {
-      inherit system;
-      specialArgs = { inherit self inputs; };
+      inherit system specialArgs;
       modules = [ systemConfiguration ] ++ extraModules;
     };
 
   makeRPiNixosSystem =
     {
-      systemConfiguration ? { },
       system ? "aarch64-linux",
+      systemConfiguration ? { },
       extraModules ? [ ],
     }:
-    nixosSystem {
-      inherit system;
-      specialArgs = { inherit self inputs; };
-      modules = [ systemConfiguration ] ++ extraModules;
-    };
+    makeVPSNixosSystem { inherit system systemConfiguration extraModules; };
 in
 rec {
   "pc" = makeDesktopNixosSystem {

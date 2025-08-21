@@ -1,10 +1,9 @@
-{ ... }:
+{ self, ... }:
+let
+  inherit (self.lib) getModulesInDir;
+in
 {
-  imports = [
-    ./hardware-configuration.nix
-    (import ./disko.nix { })
-    ../common
-  ];
+  imports = (getModulesInDir { dir = ./.; }) ++ [ ../common ];
 
   services.fprintd.enable = true; # use `fprintd-enroll` to add a fingerprint
 

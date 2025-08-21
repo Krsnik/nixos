@@ -1,10 +1,11 @@
 {
+  self,
   lib,
   pkgs,
   ...
 }:
 let
-  inherit (import ../../../lib) getModulesInDir;
+  inherit (self.lib) getModulesInDir;
   inherit (lib) mkDefault;
 in
 {

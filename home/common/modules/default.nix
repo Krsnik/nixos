@@ -1,6 +1,6 @@
-{ ... }:
+{ self, ... }:
 let
-  inherit (import ../../../lib) getModulesInDir;
+  inherit (self.lib) getModulesInDir;
 in
 {
   imports = getModulesInDir { dir = ./.; };

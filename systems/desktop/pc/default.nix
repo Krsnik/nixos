@@ -1,10 +1,9 @@
-{ config, ... }:
+{ self, config, ... }:
+let
+  inherit (self.lib) getModulesInDir;
+in
 {
-  imports = [
-    ./hardware-configuration.nix
-    (import ./disko.nix { })
-    ../common
-  ];
+  imports = (getModulesInDir { dir = ./.; }) ++ [ ../common ];
 
   # Most wayland compositors need this
   hardware.nvidia = {

@@ -1,15 +1,14 @@
-{ ... }:
+{ self, ... }:
 let
-  inherit (import ../../../lib) getModulesInDir;
+  inherit (self.lib) getModulesInDir;
 in
 {
-  imports = [
-    ../common
-  ]
-  ++ getModulesInDir {
-    dir = ./.;
-    excludeFilePaths = [ ./syncthing.nix ];
-  };
+  imports =
+    (getModulesInDir {
+      dir = ./.;
+      excludeFilePaths = [ ./syncthing.nix ];
+    })
+    ++ [ ../common ];
 
   users.users."gabriele" = {
     isNormalUser = true;

@@ -1,6 +1,6 @@
-{ ... }:
+{ self, ... }:
 let
-  inherit (import ../../../lib) diskSetup;
+  inherit (self.lib) diskSetup;
 in
 diskSetup {
   device = "/dev/nvme0n1";

@@ -1,12 +1,9 @@
-{ ... }:
+{ self, ... }:
 let
-  inherit (import ../../../lib) getModulesInDir;
+  inherit (self.lib) getModulesInDir;
 in
 {
-  imports = [
-    ../common # needs mailserver
-  ]
-  ++ (getModulesInDir { dir = ./.; });
+  imports = (getModulesInDir { dir = ./.; }) ++ [ ../common ];
 
   system.stateVersion = "23.05";
 }

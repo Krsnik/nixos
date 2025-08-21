@@ -8,7 +8,7 @@
 }:
 { pkgs, ... }:
 let
-  inherit (import ../../lib) getModulesInDir;
+  inherit (self.lib) getModulesInDir;
 in
 {
   home.username = "kristian";
@@ -21,12 +21,7 @@ in
   imports = (getModulesInDir { dir = ./.; }) ++ [
     {
       _module.args = {
-        inherit
-          self
-          inputs
-          doomemacsSource
-          spicetify
-          ;
+        inherit doomemacsSource spicetify;
         wallpaper = inputs.wallpaper.packages.${pkgs.system}.default;
       };
     }

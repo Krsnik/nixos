@@ -1,8 +1,4 @@
-{
-  pkgs,
-  spicetify,
-  ...
-}:
+{ pkgs, spicetify, ... }:
 let
   spicePkgs = spicetify.legacyPackages.${pkgs.system};
 in
