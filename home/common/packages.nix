@@ -53,6 +53,7 @@
     rustdesk-flutter
     wireshark
     mullvad-vpn
+    anki
 
     ########
     # Work #
