@@ -33,10 +33,15 @@
       "delta.kristian@krsnik.at" = {
         hashedPassword = "$2b$05$Mo/jy8I0orHwWIlrg1AfC.kEWkaCRK/GtgyOjo9WsVa0UJZFpTlvW";
       };
+
+      "forgejo@krsnik.at" = {
+        hashedPassword = "$2b$05$0oiFP7xv/UXygu874k3z4eDuuQmRVQ0c4IRH/8DCseDvW5E1tpW7W";
+      };
     };
 
     forwards = {
       "truenas@krsnik.at" = "kristian@krsnik.at";
+      "forgejo@krsnik.at" = "kristian@krsnik.at";
     };
 
     # Use Let's Encrypt certificates. Note that this needs to set up a stripped
