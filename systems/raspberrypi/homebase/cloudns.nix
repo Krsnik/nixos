@@ -16,6 +16,7 @@
             "neko"
             "manga"
             "manga.nadja"
+            "anki"
           ];
         };
       };
