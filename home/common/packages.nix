@@ -49,6 +49,7 @@
     ########
     # Misc #
     ########
+    nix-output-monitor
     tor-browser-bundle-bin
     rustdesk-flutter
     wireshark
