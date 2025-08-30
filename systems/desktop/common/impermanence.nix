@@ -187,6 +187,11 @@
         ".config/spotify"
         ".cache/spotify"
 
+        ############
+        # Learning #
+        ############
+        ".local/share/Anki2"
+
         ##########
         # Gaming #
         ##########
