@@ -17,6 +17,7 @@
             "manga"
             "manga.nadja"
             "anki"
+            "track"
           ];
         };
       };

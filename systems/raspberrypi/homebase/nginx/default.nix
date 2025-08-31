@@ -100,6 +100,11 @@
           port = 50090;
           public = true;
         };
+        "track.krsnik.at" = import ./base.nix {
+          inherit host allowedIPs;
+          port = 50095;
+          public = true;
+        };
       };
   };
 }

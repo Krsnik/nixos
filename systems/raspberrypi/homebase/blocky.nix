@@ -65,6 +65,7 @@
             "prowlarr.krsnik.at" = proxy;
             "flaresolverr.krsnik.at" = proxy;
             "anki.krsnik.at" = proxy;
+            "track.krsnik.at" = proxy;
             "homebase.krsnik.at" = proxy;
             "mystrom.krsnik.at" = smartOutlet;
           };
