@@ -40,7 +40,7 @@
           port = 30013;
           public = true;
         };
-        "git.krsnik.at" = import ./base.nix {
+        "git.krsnik.at" = import ./git.krsnik.at.nix {
           inherit host allowedIPs;
           port = 50080;
           public = true;
