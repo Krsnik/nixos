@@ -71,7 +71,7 @@
           default = release-fast;
         });
 
-      # # Formatter `nix fmt`
+      # Formatter `nix fmt`
       formatter = forAllSystems (system: pkgs.${system}.alejandra);
 
       # Dev Shell `nix develop`
