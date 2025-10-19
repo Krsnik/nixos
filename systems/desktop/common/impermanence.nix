@@ -123,6 +123,9 @@
         ".thunderbird"
         ".cache/thunderbird"
 
+        # Planify #
+        ".local/share/io.github.alainm23.planify"
+
         # OBS Studio #
         ".config/obs-studio"
 
@@ -153,6 +156,9 @@
         # GNOME #
         ".config/gtk-3.0" # Nautilus bookmarks
         ".config/gtk-4.0"
+        ".config/goa-1.0" # Gnome Online Accounts
+        ".config/evolution" # WebDAV data
+        ".cache/evolution" # WebDAV data
 
         # Docker #
         ".docker"

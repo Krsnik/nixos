@@ -42,6 +42,11 @@ in
       videoViewer = [ "mpv.desktop" ];
       documentViewer = [ "org.gnome.Evince.desktop" ];
       browser = [ "firefox.desktop" ];
+      calendar = [
+        "org.gnome.Calendar.desktop"
+        "thunderbird.desktop"
+      ];
+      email = [ "thunderbird.desktop" ];
     in
     {
       enable = true;
@@ -74,6 +79,8 @@ in
         "application/xhtml+xml" = browser;
         "application/x-extension-xhtml" = browser;
         "application/x-extension-xht" = browser;
+        "text/calendar" = calendar;
+        "x-scheme-handler/mailto" = email;
       };
     };
 }

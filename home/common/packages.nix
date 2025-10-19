@@ -6,6 +6,11 @@
     ############################
     magic-wormhole
 
+    ################
+    # Organisation #
+    ################
+    unstable.planify
+
     ############################
     # Office-type Applications #
     ############################

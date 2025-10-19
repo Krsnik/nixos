@@ -6,6 +6,7 @@
     espresso
     pano
     kimpanel
+    task-widget
   ];
 
   dconf.settings = {
@@ -20,6 +21,7 @@
         "espresso@coadmunkee.github.com"
         "pano@elhan.io"
         "kimpanel@kde.org"
+        "task-widget@juozasmiskinis.gitlab.io"
       ];
     };
 
@@ -113,6 +115,10 @@
 
     "org/gnome/nautilus/preferences" = {
       show-image-thumbnails = "always";
+    };
+
+    "org/gnome/shell/extensions/task-widget" = {
+      last-active = "merge";
     };
   };
 }

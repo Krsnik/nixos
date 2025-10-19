@@ -39,7 +39,7 @@
     defaultSession = "gnome";
 
     autoLogin = {
-      enable = true;
+      enable = false;
       user = "kristian";
     };
   };
