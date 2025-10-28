@@ -16,23 +16,24 @@ in
     nrb = "sudo nixos-rebuild boot --flake /etc/nixos#${builtins.baseNameOf (builtins.toString ./.)}";
   };
 
-  # services.syncthing.settings = {
-  #   devices."PC" = {
-  #     id = "CSVMGRE-LEDIB6X-3ME5AAK-SAGLOZT-4V4DLTV-QVENHSF-G3US2MQ-AY42XQ6";
-  #   };
-  #   devices."C13" = {
-  #     id = "Z772XKE-BMVCH4A-EAEK7BB-OWAKU4B-PZXVOTD-X2GNNK6-3FHLOBA-2Z23MQI";
-  #   };
+  services.syncthing.settings = {
+    devices = {
+      "PC".id = "CSVMGRE-LEDIB6X-3ME5AAK-SAGLOZT-4V4DLTV-QVENHSF-G3US2MQ-AY42XQ6";
+      "X1".id = "NQ3ILWR-IVXDJMJ-6UJ35ZW-RCIDFIJ-6OLVR7Z-5AFP4KQ-5GKIRYR-P3DFIQG";
+      "C13".id = "Z772XKE-BMVCH4A-EAEK7BB-OWAKU4B-PZXVOTD-X2GNNK6-3FHLOBA-2Z23MQI";
+    };
 
-  #   folders."Sync".devices = [
-  #     "PC"
-  #     "C13"
-  #   ];
-  #   folders."Game Saves".devices = [
-  #     "PC"
-  #     "C13"
-  #   ];
-  # };
+    folders."Sync".devices = [
+      "PC"
+      "X1"
+      "C13"
+    ];
+    folders."Game Saves".devices = [
+      "PC"
+      "X1"
+      "C13"
+    ];
+  };
 
   # This option defines the first version of NixOS you have installed on this particular machine,
   # and is used to maintain compatibility with application data (e.g. databases) created on older NixOS versions.
