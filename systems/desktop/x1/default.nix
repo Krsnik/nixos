@@ -13,20 +13,21 @@ in
   };
 
   services.syncthing.settings = {
-    devices."PC" = {
-      id = "CSVMGRE-LEDIB6X-3ME5AAK-SAGLOZT-4V4DLTV-QVENHSF-G3US2MQ-AY42XQ6";
-    };
-    devices."C13" = {
-      id = "Z772XKE-BMVCH4A-EAEK7BB-OWAKU4B-PZXVOTD-X2GNNK6-3FHLOBA-2Z23MQI";
+    devices = {
+      "PC".id = "CSVMGRE-LEDIB6X-3ME5AAK-SAGLOZT-4V4DLTV-QVENHSF-G3US2MQ-AY42XQ6";
+      "C13".id = "Z772XKE-BMVCH4A-EAEK7BB-OWAKU4B-PZXVOTD-X2GNNK6-3FHLOBA-2Z23MQI";
+      "T490".id = "NEVWVYV-FVIGVLD-IT6PRCO-KHRUWY3-ADNINYS-3JXKLNR-EFMVMML-YC26XQH";
     };
 
     folders."Sync".devices = [
       "PC"
       "C13"
+      "T490"
     ];
     folders."Game Saves".devices = [
       "PC"
       "C13"
+      "T490"
     ];
   };
 

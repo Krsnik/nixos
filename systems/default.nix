@@ -154,6 +154,12 @@ rec {
     extraModules = [ nixos-hardware.nixosModules.lenovo-thinkpad-x13-amd ];
   };
 
+  "t490" = makeDesktopNixosSystem {
+    systemConfiguration = ./desktop/t490;
+    homeConfiguration = ../home/t490;
+    extraModules = [ nixos-hardware.nixosModules.lenovo-thinkpad-t490 ];
+  };
+
   "mailserver" = makeVPSNixosSystem {
     systemConfiguration = ./vps/mailserver;
     extraModules = [ inputs.mailserver.nixosModule ];
