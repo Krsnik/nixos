@@ -1,10 +1,13 @@
 { ... }:
 {
-  services.xserver = {
-    enable = true;
-    displayManager.lightdm.enable = true;
+  services = {
+    xserver = {
+      enable = true;
+      displayManager.lightdm.enable = true;
+      # videoDrivers = ["fbdev"];
+    };
+
     desktopManager.gnome.enable = true;
-    # videoDrivers = ["fbdev"];
   };
   #   # Display Manager and login
   #   services.xserver = {

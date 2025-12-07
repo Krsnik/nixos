@@ -2,6 +2,9 @@
 {
   mailserver = {
     enable = true;
+
+    stateVersion = 3;
+
     fqdn = "mail.krsnik.at";
     domains = [
       "krsnik.at"

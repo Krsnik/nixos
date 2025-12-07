@@ -19,7 +19,7 @@
 
     # Mailserver
     # Don't overwrite nixpkgs to ensure stability
-    mailserver.url = "gitlab:simple-nixos-mailserver/nixos-mailserver/nixos-25.05";
+    mailserver.url = "gitlab:simple-nixos-mailserver/nixos-mailserver/nixos-25.11";
 
     # Testdata
     testdata = {
