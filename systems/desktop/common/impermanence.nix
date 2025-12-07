@@ -140,7 +140,7 @@
         ".config/rustdesk"
 
         # Work #
-        ".ICAClient" # Citrix
+        # ".ICAClient" # Citrix # TODO: marked as broken
 
         # DaVinci Resolve #
         ".local/share/DaVinciResolve"

@@ -56,7 +56,7 @@ let
           "vscode-extension-ms-python-vscode-pylance"
 
           # Work #
-          "citrix-workspace"
+          # "citrix-workspace" # TODO: marked as broken
         ];
     in
     import nixpkgs {
@@ -72,7 +72,7 @@ let
         self.overlays.lib # add own lib
         self.overlays.pkgs # add all own packages
         self.overlays.unstable # add unstable branch
-        self.overlays.citrix_workspace
+        # self.overlays.citrix_workspace # TODO: marked as broken
 
         nur.overlays.default
         vscode-extensions.overlays.default

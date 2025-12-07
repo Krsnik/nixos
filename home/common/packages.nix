@@ -16,7 +16,7 @@
     ############################
     xournalpp
     rnote
-    onlyoffice-bin
+    onlyoffice-desktopeditors
     gnome-decoder
 
     #################
@@ -32,7 +32,7 @@
     # Creative Software #
     #####################
     gimp
-    libsForQt5.kdenlive
+    kdePackages.kdenlive
     davinci-resolve
 
     ###############
@@ -55,7 +55,7 @@
     # Misc #
     ########
     nix-output-monitor
-    tor-browser-bundle-bin
+    tor-browser
     rustdesk-flutter
     wireshark
     mullvad-vpn
@@ -64,6 +64,6 @@
     ########
     # Work #
     #########
-    citrix_workspace
+    # citrix_workspace # TODO: marked as broken
   ];
 }

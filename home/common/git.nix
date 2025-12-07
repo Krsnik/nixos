@@ -2,23 +2,25 @@
 {
   programs.git =
     let
-      userName = "Kristian Krsnik";
-      userEmail = "git@krsnik.at";
+      user = {
+        name = "Kristian Krsnik";
+        email = "git@krsnik.at";
+      };
     in
     {
       enable = true;
 
-      inherit userName userEmail;
+      settings = {
+        inherit user;
+
+        init.defaultBranch = "main";
+      };
 
       lfs.enable = true;
 
       signing = {
-        key = userEmail;
+        key = user.email;
         signByDefault = true;
-      };
-
-      extraConfig = {
-        init.defaultBranch = "main";
       };
     };
 }

@@ -3,7 +3,6 @@
   home.packages = with pkgs.gnomeExtensions; [
     quick-settings-audio-panel
     tray-icons-reloaded
-    espresso
     pano
     kimpanel
     task-widget
@@ -18,7 +17,6 @@
         "places-menu@gnome-shell-extensions.gcampax.github.com"
         "launch-new-instance@gnome-shell-extensions.gcampax.github.com"
         "trayIconsReloaded@selfmade.pl"
-        "espresso@coadmunkee.github.com"
         "pano@elhan.io"
         "kimpanel@kde.org"
         "task-widget@juozasmiskinis.gitlab.io"
@@ -107,10 +105,6 @@
       # This solves the stuttering issue for me.
       # https://github.com/oae/gnome-shell-pano/issues/79
       send-notification-on-copy = false;
-    };
-
-    "org/gnome/shell/extensions/espresso" = {
-      show-notifications = false;
     };
 
     "org/gnome/nautilus/preferences" = {

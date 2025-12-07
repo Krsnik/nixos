@@ -37,13 +37,14 @@ rec {
     };
   };
 
-  citrix_workspace = final: prev: {
-    citrix_workspace = prev.citrix_workspace.overrideAttrs {
-      src =
-        if prev.system == "x86_64-linux" then
-          ./citrix_workspace/linuxx64-24.5.0.76.tar.gz
-        else
-          throw "No matching file for '${prev.system}'";
-    };
-  };
+  # TODO: marked as broken
+  # citrix_workspace = final: prev: {
+  #   citrix_workspace = prev.citrix_workspace.overrideAttrs {
+  #     src =
+  #       if prev.system == "x86_64-linux" then
+  #         ./citrix_workspace/linuxx64-24.5.0.76.tar.gz
+  #       else
+  #         throw "No matching file for '${prev.system}'";
+  #   };
+  # };
 }
