@@ -22,7 +22,7 @@ in
     {
       _module.args = {
         inherit doomemacsSource spicetify;
-        wallpaper = inputs.wallpaper.packages.${pkgs.system}.default;
+        wallpaper = inputs.wallpaper.packages.${pkgs.stdenv.hostPlatform.system}.default;
       };
     }
     impermanence.nixosModules.home-manager.impermanence
