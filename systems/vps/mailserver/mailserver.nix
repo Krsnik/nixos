@@ -5,11 +5,20 @@
 
     stateVersion = 3;
 
+    systemDomain = "krsnik.at";
     fqdn = "mail.krsnik.at";
+
     domains = [
       "krsnik.at"
       "krezzlu.com"
     ];
+
+    srs = {
+      enable = true;
+      domain = "srs.mail.krsnik.at";
+    };
+
+    dmarcReporting.enable = true;
 
     # A list of all login accounts. To create the password hashes, use
     # nix shell nixpkgs#mkpasswd -c mkpasswd -m bcrypt
