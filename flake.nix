@@ -105,6 +105,7 @@
           // inputs
           // {
             inherit
+              system
               inputs
               callWithInputs
               callWithInputsAndPackages
@@ -131,7 +132,7 @@
       # RaspberryPi images. Build with `nix build .#images.<rpi-system>`
       images = callWithInputs ./images { };
 
-      # For local build and remeote deplyment via `deploy .#<system>`
+      # For local build and remote deployment via `deploy .#<system>`
       deploy = callWithInputs ./deploy { };
 
       # This is highly advised, and will prevent many possible mistakes

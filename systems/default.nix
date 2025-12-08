@@ -89,7 +89,7 @@ let
       extraModules ? [ ],
     }:
     nixosSystem rec {
-      inherit system specialArgs;
+      inherit specialArgs;
 
       pkgs = makeNixpkgs system;
 
@@ -125,8 +125,12 @@ let
       extraModules ? [ ],
     }:
     nixosSystem {
-      inherit system specialArgs;
-      modules = [ systemConfiguration ] ++ extraModules;
+      inherit specialArgs;
+      modules = [
+        { nixpkgs.hostPlatform = system; }
+        systemConfiguration
+      ]
+      ++ extraModules;
     };
 
   makeRPiNixosSystem =
