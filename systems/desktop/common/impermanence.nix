@@ -55,6 +55,7 @@
       "/etc/cups"
       "/var/lib/tailscale"
       "/var/lib/libvirt"
+      "/var/lib/fprint" # Fingerprintsensor data
     ];
     files = [
       "/etc/machine-id"
