@@ -56,6 +56,8 @@
       "forgejo@krsnik.at" = "kristian@krsnik.at";
     };
 
+    enableManageSieve = true;
+
     # Use Let's Encrypt certificates. Note that this needs to set up a stripped
     # down nginx and opens port 80.
     certificateScheme = "acme-nginx";
