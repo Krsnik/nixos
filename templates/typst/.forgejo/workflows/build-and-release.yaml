@@ -1,0 +1,45 @@
+name: Check and Build Release
+
+enable-email-notifications: true
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+jobs:
+  build-and-release:
+    name: Build and Release
+
+    runs-on: docker
+    container:
+      image: nixos/nix
+
+    steps:
+      - name: Symlink /bin/bash to same as /bin/sh
+        # actions/forgejo-release@v2.7.3 extects '/bin/bash' to exist.
+        run: ln -s "$(readlink /bin/sh)" /bin/bash
+
+      - name: Setup Build Environment
+        run: |
+          echo "experimental-features = nix-command flakes" >> /etc/nix/nix.conf
+
+          url=${{ env.FORGEJO_SERVER_URL }}
+          scheme=${url%://*}
+          host=${url#*://}
+
+          flake_url="git+$scheme://:${{ env.FORGEJO_TOKEN }}@$host/${{ env.FORGEJO_REPOSITORY }}"
+
+          nix run $flake_url#workflow --no-write-lock-file -- $flake_url#workflow --no-write-lock-file
+
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+
+      - name: Build
+        run: nix build .#
+
+      - name: Release
+        uses: actions/forgejo-release@v2.7.3
+        with:
+          direction: upload
+          release-dir: result

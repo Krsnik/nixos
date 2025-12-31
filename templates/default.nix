@@ -18,13 +18,13 @@
       Created a minimal Typst project.
 
       * Compile with:
-        * `nix build .#example1`
+        * `nix build .#`
 
       * Watch with:
-        * `nix run .#example1`
+        * `nix run .#`
 
       * Enter an environment with the project's dependencies:
-        * `nix develop .#example`
+        * `nix develop .#`
     '';
   };
 
