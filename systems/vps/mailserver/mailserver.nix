@@ -49,11 +49,16 @@
       "forgejo@krsnik.at" = {
         hashedPassword = "$2b$05$0oiFP7xv/UXygu874k3z4eDuuQmRVQ0c4IRH/8DCseDvW5E1tpW7W";
       };
+
+      "fritzbox@krsnik.at" = {
+        hashedPassword = "$2b$05$Eg9M47A1hQlwI/dJE5cU6.wRyV6JbfZcNngy3rRlvwKTAmBe9JsZu";
+      };
     };
 
     forwards = {
       "truenas@krsnik.at" = "kristian@krsnik.at";
       "forgejo@krsnik.at" = "kristian@krsnik.at";
+      "fritzbox@krsnik.at" = "kristian@krsnik.at";
     };
 
     enableManageSieve = true;
