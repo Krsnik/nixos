@@ -41,7 +41,6 @@
             testdataIPv4 = "46.226.104.114";
             testdataIPv6 = "2001:4b98:dc0:43:f816:3eff:fea8:3484";
             blog = "185.199.108.153"; # GitHub Pages
-            smartOutlet = "10.0.0.111";
           in
           {
             "krsnik.at" = nas;
@@ -67,7 +66,6 @@
             "anki.krsnik.at" = proxy;
             "track.krsnik.at" = proxy;
             "homebase.krsnik.at" = proxy;
-            "mystrom.krsnik.at" = smartOutlet;
           };
         filterUnmappedTypes = true;
       };
