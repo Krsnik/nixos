@@ -105,6 +105,11 @@
           port = 50095;
           public = true;
         };
+        "dmarc.krsnik.at" = import ./base.nix {
+          inherit host allowedIPs;
+          port = 50085;
+          public = false;
+        };
       };
   };
 }

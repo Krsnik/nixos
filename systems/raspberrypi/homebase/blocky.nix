@@ -66,6 +66,7 @@
             "anki.krsnik.at" = proxy;
             "track.krsnik.at" = proxy;
             "homebase.krsnik.at" = proxy;
+            "dmarc.krsnik.at" = proxy;
           };
         filterUnmappedTypes = true;
       };
