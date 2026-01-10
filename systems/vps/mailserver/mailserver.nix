@@ -53,12 +53,17 @@
       "fritzbox@krsnik.at" = {
         hashedPassword = "$2b$05$Eg9M47A1hQlwI/dJE5cU6.wRyV6JbfZcNngy3rRlvwKTAmBe9JsZu";
       };
+
+      "dmarc@krsnik.at" = {
+        hashedPassword = "$2b$05$Ozn6K0tW4tzhJLr0F5w4ee7bY792JCPvuxL84Dul5rP1hrP8MZc7C";
+      };
     };
 
     forwards = {
       "truenas@krsnik.at" = "kristian@krsnik.at";
       "forgejo@krsnik.at" = "kristian@krsnik.at";
       "fritzbox@krsnik.at" = "kristian@krsnik.at";
+      "dmarc@krezzlu.com" = "dmarc@krsnik.at";
     };
 
     enableManageSieve = true;
