@@ -57,6 +57,10 @@
       "dmarc@krsnik.at" = {
         hashedPassword = "$2b$05$Ozn6K0tW4tzhJLr0F5w4ee7bY792JCPvuxL84Dul5rP1hrP8MZc7C";
       };
+
+      "share@krsnik.at" = {
+        hashedPassword = "$2b$05$6PDjYuggMZP4WF9tczJMA.GjKQeUmYZu9H3/EkCw1zhj6DteEhQk.";
+      };
     };
 
     forwards = {
