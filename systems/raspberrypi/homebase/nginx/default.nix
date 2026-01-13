@@ -110,6 +110,11 @@
           port = 50085;
           public = false;
         };
+        "share.krsnik.at" = import ./share.krsnik.at.nix {
+          inherit host allowedIPs;
+          port = 50086;
+          public = true;
+        };
       };
   };
 }

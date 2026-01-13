@@ -50,6 +50,7 @@
             "testdata.krsnik.at" = testdataIPv4;
             "ipv4.testdata.krsnik.at" = testdataIPv4;
             "ipv6.testdata.krsnik.at" = testdataIPv6;
+            "share.krsnik.at" = proxy;
             "blog.krsnik.at" = blog;
             "theater.krsnik.at" = proxy;
             "git.krsnik.at" = proxy;

@@ -18,6 +18,7 @@
             "manga.nadja"
             "anki"
             "track"
+            "share"
           ];
         };
       };
