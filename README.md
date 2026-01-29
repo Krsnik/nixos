@@ -216,26 +216,6 @@ nix develop
 deploy
 ```
 
-### Testdata
-
-#### Example Config
-
-```json
-{
-    "binds": [
-        "127.0.0.1:9250"
-    ],
-    "log": "-",
-    "buffer-size": "4KiB",
-    "max-size": "2GB",
-    "keys": [
-        "TESTKEY"
-    ],
-    "max-data": "10GB",
-    "database": "database.json"
-}
-```
-
 ## Raspberry PI
 
 Due to the limited hardware of the RaspberryPIs it is recommended to build the configurations on your current system by emulating.

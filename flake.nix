@@ -21,12 +21,6 @@
     # Don't overwrite nixpkgs to ensure stability
     mailserver.url = "gitlab:simple-nixos-mailserver/nixos-mailserver/nixos-25.11";
 
-    # Testdata
-    testdata = {
-      url = "git+https://git.krsnik.at/Kristian/testdata";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # Home Manager
     home-manager = {
       url = "github:nix-community/home-manager/release-25.11";

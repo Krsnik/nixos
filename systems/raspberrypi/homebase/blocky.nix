@@ -38,8 +38,6 @@
             proxy = "10.0.0.100";
             nas = "10.0.0.101";
             mailserver = "46.226.105.234";
-            testdataIPv4 = "46.226.104.114";
-            testdataIPv6 = "2001:4b98:dc0:43:f816:3eff:fea8:3484";
             blog = "185.199.108.153"; # GitHub Pages
           in
           {
@@ -47,9 +45,6 @@
             "vpn.krsnik.at" = proxy;
             "mail.krsnik.at" = mailserver;
             "cal.krsnik.at" = mailserver;
-            "testdata.krsnik.at" = testdataIPv4;
-            "ipv4.testdata.krsnik.at" = testdataIPv4;
-            "ipv6.testdata.krsnik.at" = testdataIPv6;
             "share.krsnik.at" = proxy;
             "blog.krsnik.at" = blog;
             "theater.krsnik.at" = proxy;

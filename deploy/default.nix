@@ -60,12 +60,6 @@
         nixosConfiguration = self.nixosConfigurations."mailserver";
       };
 
-      testdata = nodeConfiguration {
-        hostname = "46.226.104.114";
-        system = "x86_64-linux";
-        nixosConfiguration = self.nixosConfigurations."testdata";
-      };
-
       homebase = nodeConfiguration {
         hostname = "10.0.0.100";
         system = "aarch64-linux";

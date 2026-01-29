@@ -169,11 +169,6 @@ rec {
     extraModules = [ inputs.mailserver.nixosModule ];
   };
 
-  "testdata" = makeVPSNixosSystem {
-    systemConfiguration = ./vps/testdata;
-    extraModules = [ inputs.testdata.nixosModules.default ];
-  };
-
   "homebase-minimal" = makeRPiNixosSystem {
     systemConfiguration = ./raspberrypi/common;
   };
