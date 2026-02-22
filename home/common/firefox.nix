@@ -16,6 +16,7 @@
         dearrow
         yomitan
         user-agent-string-switcher
+        dictionary-german
       ];
 
       settings = {
