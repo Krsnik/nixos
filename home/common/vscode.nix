@@ -61,6 +61,9 @@
 
           # JSON Formatter #
           clemenspeters.format-json
+
+          # Svelte #
+          svelte.svelte-vscode
         ];
 
         userSettings = {
