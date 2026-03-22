@@ -84,6 +84,7 @@
             };
           };
           "terminal.integrated.defaultProfile.linux" = "bash";
+          "terminal.integrated.stickyScroll.enabled" = false;
 
           #####################
           # Language Settings #
