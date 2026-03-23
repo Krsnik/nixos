@@ -26,7 +26,7 @@
     telegram-desktop
     signal-desktop
     element-desktop
-    deltachat-desktop
+    unstable.deltachat-desktop
 
     #####################
     # Creative Software #
