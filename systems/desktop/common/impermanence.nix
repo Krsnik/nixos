@@ -52,7 +52,6 @@
       "/var/lib/nixos"
       "/var/lib/systemd/coredump"
       "/etc/NetworkManager/system-connections"
-      "/etc/cups"
       "/var/lib/tailscale"
       "/var/lib/libvirt"
       "/var/lib/fprint" # Fingerprintsensor data

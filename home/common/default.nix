@@ -1,7 +1,6 @@
 {
   self,
   inputs,
-  impermanence,
   spicetify,
   nix-index-database,
   doomemacsSource,
@@ -25,7 +24,6 @@ in
         wallpaper = inputs.wallpaper.packages.${pkgs.stdenv.hostPlatform.system}.default;
       };
     }
-    impermanence.nixosModules.home-manager.impermanence
     spicetify.homeManagerModules.default
     nix-index-database.homeModules.nix-index
   ];

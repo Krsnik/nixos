@@ -133,7 +133,7 @@
       checks = mapAttrs (system: deployLib: deployLib.deployChecks self.deploy) inputs.deploy-rs.lib;
 
       # For formatting with `nix fmt`
-      formatter = forAllSystems (system: pkgs.${system}.nixfmt-rfc-style);
+      formatter = forAllSystems (system: pkgs.${system}.nixfmt);
 
       # For build tools like `deploy-rs`
       devShells = forAllSystems (system: callWithInputsAndPackages system ./shells { });
