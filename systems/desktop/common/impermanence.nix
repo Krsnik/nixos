@@ -47,11 +47,11 @@
         user = "kristian";
         mode = "u=rwx,g=rx,o=rx";
       }
+      "/etc/NetworkManager/system-connections"
       "/var/log"
       "/var/lib/bluetooth"
       "/var/lib/nixos"
       "/var/lib/systemd/coredump"
-      "/etc/NetworkManager/system-connections"
       "/var/lib/tailscale"
       "/var/lib/libvirt"
       "/var/lib/fprint" # Fingerprintsensor data
