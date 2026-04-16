@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   programs.vscode = rec {
     enable = true;
@@ -60,6 +60,9 @@
 
         # Svelte #
         svelte.svelte-vscode
+
+        # Godot #
+        geequlim.godot-tools
       ];
 
       userSettings = {
@@ -73,6 +76,8 @@
         "window.menuBarVisibility" = "toggle";
         "extensions.ignoreRecommendations" = true;
 
+        "editor.formatOnSave" = true;
+        "editor.formatOnSaveMode" = "modificationsIfAvailable";
         "editor.fontFamily" = "'FiraCode Nerd Font'";
         "editor.fontLigatures" = true;
         "editor.minimap.enabled" = false;
@@ -158,6 +163,12 @@
 
         # Spell Checker #
         "cSpell.language" = "en,de-de";
+
+        # Svelte #
+        "svelte.enable-ts-plugin" = true;
+
+        # Godot #
+        "godotTools.editorPath.godot4" = "${lib.getExe pkgs.godot}";
       };
     };
   };
