@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   programs.zed-editor = {
     enable = true;
@@ -62,43 +62,43 @@
 
       # Lanfuage Support #
       lsp = {
-        "rust-analyzer".binary.path = "${pkgs.rust-analyzer}/bin/rust-analyzer";
-        "nixd".binary.path = "${pkgs.nixd}/bin/nixd";
+        "rust-analyzer".binary.path = "${lib.getExe pkgs.rust-analyzer}";
+        "nixd".binary.path = "${lib.getExe pkgs.nixd}";
         "nil" = {
-          binary.path = "${pkgs.nil}/bin/nil";
+          binary.path = "${lib.getExe pkgs.nil}";
           settings = {
             # Automatically run `nix flake archive` when necessary.
             nix.flake.autoArchive = true;
 
-            formatting.command = [ "${pkgs.nixfmt-rfc-style}/bin/nixfmt" ];
+            formatting.command = [ "${lib.getExe pkgs.nixfmt-rfc-style}" ];
           };
         };
         "taplo".binary = {
-          path = "${pkgs.taplo}/bin/taplo";
+          path = "${lib.getExe pkgs.taplo}";
           arguments = [
             "lsp"
             "stdio"
           ];
         };
         "pyright".binary = {
-          path = "${pkgs.pyright}/bin/pyright-langserver";
+          path = "${lib.getExe pkgs.pyright}";
           arguments = [ "--stdio" ];
         };
-        "zls".binary.path = "${pkgs.zls}/bin/zls";
-        "pylsp".binary.path = "${pkgs.python312Packages.python-lsp-server}/bin/pylsp";
+        "zls".binary.path = "${lib.getExe pkgs.zls}";
+        "pylsp".binary.path = "${lib.getExe pkgs.python312Packages.python-lsp-server}";
         "yaml-language-server".binary = {
-          path = "${pkgs.yaml-language-server}/bin/yaml-language-server";
+          path = "${lib.getExe pkgs.yaml-language-server}";
           arguments = [ "--stdio" ];
         };
         "tinymist" = {
-          binary.path = "${pkgs.tinymist}/bin/tinymist";
+          binary.path = "${lib.getExe pkgs.tinymist}";
           initialization_options = {
             exportPdf = "onSave";
             outputPath = "$root/$name";
           };
         };
         "typos" = {
-          binary.path = "${pkgs.typos-lsp}/bin/typos-lsp";
+          binary.path = "${lib.getExe pkgs.typos-lsp}";
           initialization_options = {
             # Path to your typos config file, .typos.toml by default.
             config = ".typos.toml";

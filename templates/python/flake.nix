@@ -107,7 +107,7 @@
           shellHook = ''
             if [ ! -d .venv/ ]; then
               echo "Creating Virtual Environment..."
-              ${pkgs.${system}.python3}/bin/python3 -m venv .venv
+              ${nixpkgs.lib.getExe pkgs.${system}.python3} -m venv .venv
             fi
 
             alias activate='source .venv/bin/activate'

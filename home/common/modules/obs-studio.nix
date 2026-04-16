@@ -20,7 +20,7 @@ in
     xdg.configFile = lib.mkIf cfg.autostartReplayBuffer {
       "autostart/obs-replay-buffer.desktop" = pkgs.mkAutostart {
         name = "obs";
-        command = "${cfg.package}/bin/obs --disable-shutdown-check --startreplaybuffer --minimize-to-tray";
+        command = "${lib.getExe cfg.package} --disable-shutdown-check --startreplaybuffer --minimize-to-tray";
       };
     };
   };

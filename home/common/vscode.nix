@@ -84,7 +84,7 @@
 
         "terminal.integrated.profiles.linux" = {
           "bash" = {
-            "path" = "${pkgs.bashInteractive}/bin/bash";
+            "path" = "${lib.getExe pkgs.bashInteractive}";
             "args" = [ ];
           };
         };
@@ -141,13 +141,13 @@
         ######################
 
         # Direnv #
-        "direnv.path.executable" = "${pkgs.direnv}/bin/direnv";
+        "direnv.path.executable" = "${lib.getExe pkgs.direnv}";
 
         # Nix #
         "nix.enableLanguageServer" = true;
-        "nix.serverPath" = "${pkgs.nil}/bin/nil";
+        "nix.serverPath" = "${lib.getExe pkgs.nil}";
         "nix.serverSettings" = {
-          nil.formatting.command = [ "${pkgs.nixfmt-rfc-style}/bin/nixfmt" ];
+          nil.formatting.command = [ "${lib.getExe pkgs.nixfmt-rfc-style}" ];
         };
 
         # Zig #
