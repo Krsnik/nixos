@@ -55,6 +55,7 @@ let
           "vscode"
           "davinci-resolve"
           "vscode-extension-ms-python-vscode-pylance"
+          "vscode-extension-github-copilot"
 
           # Work #
           # "citrix-workspace" # TODO: marked as broken

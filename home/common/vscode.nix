@@ -21,7 +21,10 @@
       ];
 
       # This will only yield extensions that are compatible with the installed version of vscode
-      extensions = with (pkgs.forVSCodeVersion package.version).vscode-marketplace; [
+      extensions = with (pkgs.forVSCodeVersion package.version).vscode-marketplace-release; [
+        github.copilot
+        github.copilot-chat
+
         # Meta Development #
         mkhl.direnv
 
@@ -47,7 +50,6 @@
 
         # Markup #
         davidanson.vscode-markdownlint
-        asciidoctor.asciidoctor-vscode
         myriad-dreamin.tinymist
         james-yu.latex-workshop
 

@@ -43,7 +43,9 @@
     };
 
     vscode-extensions = {
-      url = "github:nix-community/nix-vscode-extensions";
+      # TODO: switch to master
+      # NOTE: Specific commit for copilot-chat extension
+      url = "github:nix-community/nix-vscode-extensions?rev=517e9639fc0830315bb88af02d5dcacfb96aa342";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
