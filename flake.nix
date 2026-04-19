@@ -66,8 +66,12 @@
       url = "github:doomemacs/doomemacs";
       flake = false;
     };
-  };
 
+    rhythia = {
+      url = "git+http://git.krsnik.at/Kristian/rhythia?ref=flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
   outputs =
     {
       self,

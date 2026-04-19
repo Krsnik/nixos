@@ -65,5 +65,7 @@
     # Work #
     #########
     # citrix_workspace # TODO: marked as broken
+
+    rhythia
   ];
 }

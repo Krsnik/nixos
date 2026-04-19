@@ -10,6 +10,7 @@
   vscode-extensions,
   cloudns,
   outage-detector,
+  rhythia,
   callWithInputs,
 }:
 let
@@ -76,6 +77,7 @@ let
 
         nur.overlays.default
         vscode-extensions.overlays.default
+        rhythia.overlays.default
       ];
     };
 
