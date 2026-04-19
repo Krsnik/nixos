@@ -128,6 +128,7 @@
 
         # OBS Studio #
         ".config/obs-studio"
+        ".local/share/flatpak/db" # xdg-desktop-portal permission store (e.g. screencast "Remember this selection")
 
         # Mullvad VPN #
         ".config/Mullvad VPN"
