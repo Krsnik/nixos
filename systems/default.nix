@@ -18,9 +18,13 @@ let
   inherit (nixpkgs.lib) nixosSystem getName;
 
   makeNixpkgs =
-    system:
+    {
+      system,
+      extraOverlays ? [ ],
+      extraAllowUnfreePredicate ? (_: false),
+    }:
     let
-      allowUnfreePredicate =
+      defaultAllowUnfreePredicate =
         pkg:
         elem (getName pkg) [
           ##########
@@ -60,13 +64,13 @@ let
           # Work #
           # "citrix-workspace" # TODO: marked as broken
         ];
+      allowUnfreePredicate = pkg: defaultAllowUnfreePredicate pkg || extraAllowUnfreePredicate pkg;
     in
     import nixpkgs {
       inherit system;
 
       config = {
         inherit allowUnfreePredicate;
-
         allowUnfree = false;
       };
 
@@ -79,7 +83,8 @@ let
         nur.overlays.default
         vscode-extensions.overlays.default
         rhythia.overlays.default
-      ];
+      ]
+      ++ extraOverlays;
     };
 
   specialArgs = { inherit self inputs; };
@@ -90,11 +95,13 @@ let
       systemConfiguration ? { },
       homeConfiguration ? { },
       extraModules ? [ ],
+      extraOverlays ? [ ],
+      extraAllowUnfreePredicate ? (_: false),
     }:
     nixosSystem rec {
       inherit specialArgs;
 
-      pkgs = makeNixpkgs system;
+      pkgs = makeNixpkgs { inherit system extraOverlays extraAllowUnfreePredicate; };
 
       modules = [
         systemConfiguration
@@ -148,6 +155,11 @@ rec {
   "pc" = makeDesktopNixosSystem {
     systemConfiguration = ./desktop/pc;
     homeConfiguration = ../home/pc;
+    extraOverlays = [
+      (final: prev: {
+        obs-studio = prev.obs-studio.override { cudaSupport = true; };
+      })
+    ];
   };
 
   "x1" = makeDesktopNixosSystem {
