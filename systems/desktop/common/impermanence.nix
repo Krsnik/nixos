@@ -188,6 +188,9 @@
         ".config/doom"
         ".local/share/doom"
 
+        # GitHub Copilot CLI #
+        ".copilot"
+
         #################
         # Entertainment #
         #################

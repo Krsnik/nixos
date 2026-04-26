@@ -11,6 +11,11 @@
     ################
     unstable.planify
 
+    ###############
+    # Programming #
+    ###############
+    unstable.github-copilot-cli
+
     ############################
     # Office-type Applications #
     ############################
