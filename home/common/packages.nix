@@ -45,6 +45,7 @@
     #########
     lutris
     osu-lazer-bin
+    rhythia
 
     ############################
     # Android (Flash Firmware) #
@@ -65,7 +66,5 @@
     # Work #
     #########
     # citrix_workspace # TODO: marked as broken
-
-    rhythia
   ];
 }
