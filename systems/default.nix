@@ -209,4 +209,22 @@ rec {
       outage-detector.nixosModules.default
     ];
   };
+
+  "nixos-installer" = nixpkgs.lib.nixosSystem {
+    system = "x86_64-linux";
+    inherit specialArgs;
+    modules = [
+      ./nixos-installer/default.nix
+    ];
+  };
+
+  "server" = nixpkgs.lib.nixosSystem {
+    system = "x86_64-linux";
+    inherit specialArgs;
+    modules = [
+      ./server/default.nix
+      disko.nixosModules.default
+      impermanence.nixosModules.impermanence
+    ];
+  };
 }

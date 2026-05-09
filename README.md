@@ -2,13 +2,54 @@
 
 This flake contains the system topology of my main desktops and RaspberryPIs.
 
+## Installer
+
+This flake ships a general installer which comes with ssh enabled and also ships further installation utilities and this flake (so it does not need to be pulled from the web).
+
+Build it with:
+
+```sh
+nix build .#nixosConfigurations.server-minimal.config.system.build.isoImage
+```
+
+The resulting iso will be at `result/iso/<nixos-installer-name>.iso`.
+
+### Getting Hardware configuration (on new systems)
+
+Run
+
+```sh
+nixos-generate-config --root /tmp/config --no-filesystems
+```
+
+and take note of of `hardware-configuration.nix`.
+
+### Install
+
+```sh
+sudo su -
+cd /etc/nixos
+nix develop .#first-install
+disko-install --flake .#<system> --disk <disk-name> <disk-device>
+```
+
 ## Installation (Desktop)
 
 ### Disk Partitioning
 
-```txt
+```sh
+cd /etc/nixos
+nix develop .#first-install
+disko-install --flake .#<system> --disk <disk-name> <disk-device>
+
 nix develop .#first-install --extra-experimental-features "nix-command flakes"
 sudo disko --mode destroy,format,mount --flake .#<system>
+```
+
+Example:
+
+```sh
+disko-install .#server --disk main /dev/vda
 ```
 
 While formatting you will be asked for a password which is used for disk encryption with LUKS.

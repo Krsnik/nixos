@@ -71,5 +71,12 @@
         system = "aarch64-linux";
         nixosConfiguration = self.nixosConfigurations."offsite";
       };
+
+      server = nodeConfiguration {
+        hostname = "10.0.0.229";
+        system = "aarch64-linux";
+        nixosConfiguration = self.nixosConfigurations."server";
+        sshUser = "nixos";
+      };
     };
 }

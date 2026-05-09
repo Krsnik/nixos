@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ ... }:
 {
   # For cross-compilations with other machine architectures
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
@@ -20,7 +20,4 @@
     enable = true;
     setSocketVariable = true;
   };
-  environment.systemPackages = with pkgs; [
-    docker-compose
-  ];
 }
