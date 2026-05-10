@@ -65,6 +65,9 @@
 
         # Godot #
         geequlim.godot-tools
+
+        # Misc #
+        hediet.vscode-drawio
       ];
 
       userSettings = {

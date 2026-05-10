@@ -11,11 +11,14 @@
           user ? "root",
           # This is the user that deploy-rs will use when connecting.
           sshUser ? "kristian",
+          # This is an optional list of arguments that will be passed to SSH.
+          sshOpts ? [ ],
           # Which sudo command to use. Must accept at least two arguments:
           # the user name to execute commands as and the rest is the command to execute
           sudo ? "sudo -u",
-          # This is an optional list of arguments that will be passed to SSH.
-          sshOpts ? [ ],
+          # Whether to enable interactive sudo (password based sudo). Useful when using non-root sshUsers.
+          # This defaults to `false`
+          interactiveSudo ? false,
           # Fast connection to the node. If this is true, copy the whole closure instead of letting the node substitute.
           fastConnection ? false,
           # If the previous profile should be re-activated if activation fails.
@@ -39,8 +42,9 @@
             inherit
               user
               sshUser
-              sudo
               sshOpts
+              sudo
+              interactiveSudo
               fastConnection
               autoRollback
               magicRollback
@@ -73,10 +77,9 @@
       };
 
       server = nodeConfiguration {
-        hostname = "10.0.0.229";
-        system = "aarch64-linux";
+        hostname = "10.0.0.113";
+        system = "x86_64-linux";
         nixosConfiguration = self.nixosConfigurations."server";
-        sshUser = "nixos";
       };
     };
 }

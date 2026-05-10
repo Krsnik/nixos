@@ -20,11 +20,24 @@ in
     ];
   };
 
+  security.sudo = {
+    enable = true;
+    execWheelOnly = true;
+    wheelNeedsPassword = false; # So we don't have to set a password for our user
+  };
+
   # Extra configuration
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
+  nix.settings = {
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
+    auto-optimise-store = true;
+    trusted-users = [
+      "root"
+      "@wheel"
+    ];
+  };
 
   boot.loader = {
     # TrueNAS/bhyve VMs can lose EFI NVRAM entries; avoid depending on them.

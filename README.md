@@ -2,6 +2,10 @@
 
 This flake contains the system topology of my main desktops and RaspberryPIs.
 
+## Topology
+
+![Topology of the current home-lab setup](./docs/topology.drawio.svg)
+
 ## Installer
 
 This flake ships a general installer which comes with ssh enabled and also ships further installation utilities and this flake (so it does not need to be pulled from the web).
@@ -9,12 +13,12 @@ This flake ships a general installer which comes with ssh enabled and also ships
 Build it with:
 
 ```sh
-nix build .#nixosConfigurations.server-minimal.config.system.build.isoImage
+nix build .#nixos-installer
 ```
 
 The resulting iso will be at `result/iso/<nixos-installer-name>.iso`.
 
-### Getting Hardware configuration (on new systems)
+### Getting Hardware configuration (on new hardware)
 
 Run
 
@@ -22,15 +26,12 @@ Run
 nixos-generate-config --root /tmp/config --no-filesystems
 ```
 
-and take note of of `hardware-configuration.nix`.
+and take note of of `/tmp/config/etc/nixos/hardware-configuration.nix`.
 
 ### Install
 
 ```sh
-sudo su -
-cd /etc/nixos
-nix develop .#first-install
-disko-install --flake .#<system> --disk <disk-name> <disk-device>
+sudo disko-install --flake /etc/nixos#<system> --disk <disk-name> <disk-device>
 ```
 
 ## Installation (Desktop)

@@ -218,9 +218,23 @@ rec {
     ];
   };
 
-  "server" = nixpkgs.lib.nixosSystem {
+  "server" = nixpkgs.lib.nixosSystem rec {
     system = "x86_64-linux";
     inherit specialArgs;
+
+    pkgs = import nixpkgs {
+      inherit system;
+
+      config = {
+        allowUnfreePredicate =
+          pkg:
+          elem (getName pkg) [
+            "nvidia-x11"
+            "nvidia-settings"
+          ];
+      };
+    };
+
     modules = [
       ./server/default.nix
       disko.nixosModules.default

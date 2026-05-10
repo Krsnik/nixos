@@ -1,5 +1,6 @@
 {
   self,
+  inputs,
   pkgs,
   modulesPath,
   ...
@@ -34,4 +35,8 @@
 
   # Mount this flake
   environment.etc."nixos".source = self;
+
+  environment.systemPackages = [
+    inputs.disko.packages.${pkgs.system}.default # add disko-install program
+  ];
 }

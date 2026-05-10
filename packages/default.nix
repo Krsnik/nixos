@@ -9,4 +9,6 @@
   pdf-threshold = callPackage ./pdf-threshold/package.nix {
     inherit (self.pkgs-lib.${system}) writeAmberApplication;
   };
+
+  nixos-installer = self.nixosConfigurations.nixos-installer.config.system.build.isoImage;
 }
