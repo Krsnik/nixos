@@ -6,6 +6,7 @@
   nixpkgs-unstable,
   disko,
   impermanence,
+  microvm,
   nur,
   vscode-extensions,
   cloudns,
@@ -214,7 +215,7 @@ rec {
     system = "x86_64-linux";
     inherit specialArgs;
     modules = [
-      ./nixos-installer/default.nix
+      ./nixos-installer
     ];
   };
 
@@ -236,9 +237,10 @@ rec {
     };
 
     modules = [
-      ./server/default.nix
+      ./server
       disko.nixosModules.default
-      impermanence.nixosModules.impermanence
+      microvm.nixosModules.host
+      # impermanence.nixosModules.impermanence # TODO
     ];
   };
 }

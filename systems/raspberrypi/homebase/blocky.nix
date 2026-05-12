@@ -48,6 +48,7 @@
             "share.krsnik.at" = proxy;
             "blog.krsnik.at" = blog;
             "theater.krsnik.at" = proxy;
+            "ci.krsnik.at" = proxy;
             "git.krsnik.at" = proxy;
             "plex.krsnik.at" = proxy;
             "neko.krsnik.at" = proxy;

@@ -33,16 +33,24 @@
           "100.64.0.0/10"
         ];
         host = "10.0.0.101";
+        nixosVMHost = "10.0.0.113";
       in
       {
         "theater.krsnik.at" = import ./theater.krsnik.at.nix {
-          inherit host allowedIPs;
-          port = 30013;
+          inherit allowedIPs;
+          host = nixosVMHost;
+          port = 8096;
           public = true;
         };
         "git.krsnik.at" = import ./git.krsnik.at.nix {
           inherit host allowedIPs;
           port = 50080;
+          public = true;
+        };
+        "ci.krsnik.at" = import ./ci.krsnik.at.nix {
+          inherit allowedIPs;
+          host = nixosVMHost;
+          port = 8000;
           public = true;
         };
         "plex.krsnik.at" = import ./plex.krsnik.at.nix {

@@ -10,6 +10,7 @@
           "krsnik.at" = [
             "@"
             "vpn"
+            "ci"
             "git"
             "theater"
             "plex"
