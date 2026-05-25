@@ -1,4 +1,4 @@
-{ ... }:
+{ config, ... }:
 {
   cloudns = {
     enable = true;
@@ -6,7 +6,7 @@
 
     settings = {
       api = {
-        "/home/kristian/.keys/cloudflare" = {
+        "${config.sops.secrets.cloudflare.path}" = {
           "krsnik.at" = [
             "@"
             "vpn"

@@ -358,9 +358,25 @@ gpg --edit-key <KEY> trust
   # enter y<RETURN> (Really set this key to ultimate trust - Yes)
 ```
 
+## Secrets
+
+Secrets are managed with sops and sops-nix.
+
+Dev Key:
+
+```sh
+mkdir -p ~/.config/sops/age
+age-keygen -o ~/.config/sops/age/keys.txt
+```
+
+the file contains a private key. back it up
+
 ## References
 
 This repo has be inspired by and used code from:
 
 * [Matthew Croughan's Example](https://github.com/MatthewCroughan/raspberrypi-nixos-example)
 * [NixOS: On Raspberry Pi 3B](https://myme.no/posts/2022-12-01-nixos-on-raspberrypi.html)
+* Secrets
+  * [NixOS Secrets Management](https://youtu.be/6EMNHDOY-wo) by [EmergentMind](https://www.youtube.com/@Emergent_Mind)
+  * [NixOS Secrets Management | Sops-Nix](https://youtu.be/G5f6GC7SnhU) by [Vimjoyer](https://www.youtube.com/@vimjoyer)

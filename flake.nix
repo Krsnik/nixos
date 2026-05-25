@@ -14,8 +14,16 @@
 
     impermanence.url = "github:nix-community/impermanence";
 
+    preservation.url = "github:nix-community/preservation"; # TODO
+
     # For deployment on remove machines
     deploy-rs.url = "github:serokell/deploy-rs";
+
+    # Secrets Management #
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # Mailserver
     # Don't overwrite nixpkgs to ensure stability
@@ -76,6 +84,11 @@
 
     rhythia = {
       url = "git+http://git.krsnik.at/Kristian/rhythia?ref=flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    nix-topology = {
+      url = "github:oddlama/nix-topology";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -152,5 +165,18 @@
       # For use with `nix flake init --template </path/to/this/flake>#<template>` or
       # `nix flake new --template .#<template> /path/to/project`
       templates = import ./templates;
+
+      topology = forAllSystems (
+        system:
+        import inputs.nix-topology {
+          pkgs = import nixpkgs {
+            inherit system;
+            overlays = [ inputs.nix-topology.overlays.default ];
+          };
+          modules = [
+            { inherit (self) nixosConfigurations; }
+          ];
+        }
+      );
     };
 }

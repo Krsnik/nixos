@@ -68,6 +68,12 @@
 
         # Misc #
         hediet.vscode-drawio
+
+        # SOPS #
+        javierlopez.simple-sops
+
+        # Just #
+        nefrob.vscode-just-syntax
       ];
 
       userSettings = {

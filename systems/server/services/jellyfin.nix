@@ -8,6 +8,26 @@
   # cachePath = "/mnt/.ix-apps/app_mounts/jellyfin/cache"; # TODO: cache directory persist on restart
 }:
 {
+  # systemd.tmpfiles.rules = [
+  #   "z /cache 0750 jellyfin jellyfin -"
+  # ];
+
+  # hardware.graphics.enable = true;
+  # hardware.nvidia-container-toolkit.enable = true;
+  # services.xserver.videoDrivers = [ "nvidia" ];
+
+  # hardware.nvidia = {
+  #   open = false;
+  #   modesetting.enable = true;
+  #   nvidiaSettings = true;
+  #   package = config.boot.kernelPackages.nvidiaPackages.production;
+  # };
+
+  # services.jellyfin = {
+  #   enable = true;
+  #   openFirewall = true;
+  # };
+
   networking.firewall = {
     allowedTCPPorts = [ 8096 ];
   };
@@ -23,7 +43,7 @@
         image = "jellyfin/jellyfin:latest";
         autoStart = true;
 
-        user = "568:568";
+        user = "999:999";
 
         ports = [
           "8096:8096/tcp"

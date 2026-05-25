@@ -6,11 +6,13 @@
   nixpkgs-unstable,
   disko,
   impermanence,
+  sops-nix,
   microvm,
   nur,
   vscode-extensions,
   cloudns,
   outage-detector,
+  nix-topology,
   rhythia,
   callWithInputs,
 }:
@@ -126,6 +128,7 @@ let
             backupFileExtension = "bak";
           };
         }
+        nix-topology.nixosModules.default
       ]
       ++ extraModules;
     };
@@ -141,6 +144,8 @@ let
       modules = [
         { nixpkgs.hostPlatform = system; }
         systemConfiguration
+        nix-topology.nixosModules.default
+
       ]
       ++ extraModules;
     };
@@ -195,6 +200,7 @@ rec {
       ./raspberrypi/homebase
       cloudns.nixosModules.default
       outage-detector.nixosModules.default
+      sops-nix.nixosModules.default
     ];
   };
 
@@ -216,6 +222,7 @@ rec {
     inherit specialArgs;
     modules = [
       ./nixos-installer
+      nix-topology.nixosModules.default
     ];
   };
 
@@ -240,7 +247,8 @@ rec {
       ./server
       disko.nixosModules.default
       microvm.nixosModules.host
-      # impermanence.nixosModules.impermanence # TODO
+      sops-nix.nixosModules.default
+      nix-topology.nixosModules.default
     ];
   };
 }
