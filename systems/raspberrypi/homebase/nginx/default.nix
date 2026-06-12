@@ -105,7 +105,7 @@
         };
         "anki.krsnik.at" = import ./base.nix {
           inherit allowedIPs;
-          host = nixosVMHost;
+          host = "10.0.0.225";
           port = 50090;
           public = true;
         };
@@ -120,7 +120,8 @@
           public = false;
         };
         "share.krsnik.at" = import ./share.krsnik.at.nix {
-          inherit host allowedIPs;
+          inherit allowedIPs;
+          host = "10.0.0.225";
           port = 50086;
           public = true;
         };
