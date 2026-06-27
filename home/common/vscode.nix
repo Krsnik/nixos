@@ -158,7 +158,7 @@
         "nix.enableLanguageServer" = true;
         "nix.serverPath" = "${lib.getExe pkgs.nil}";
         "nix.serverSettings" = {
-          nil.formatting.command = [ "${lib.getExe pkgs.nixfmt-rfc-style}" ];
+          nil.formatting.command = [ "${lib.getExe pkgs.nixfmt}" ];
         };
 
         # Zig #

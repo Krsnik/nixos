@@ -16,11 +16,4 @@
     remotePlay.openFirewall = false; # Open ports in the firewall for Steam Remote Play
     dedicatedServer.openFirewall = false; # Open ports in the firewall for Source Dedicated Server
   };
-
-  # Android
-  programs.adb.enable = true;
-  users.users."kristian".extraGroups = [
-    "adbusers"
-    "kvm"
-  ];
 }

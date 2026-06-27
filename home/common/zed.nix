@@ -70,7 +70,7 @@
             # Automatically run `nix flake archive` when necessary.
             nix.flake.autoArchive = true;
 
-            formatting.command = [ "${lib.getExe pkgs.nixfmt-rfc-style}" ];
+            formatting.command = [ "${lib.getExe pkgs.nixfmt}" ];
           };
         };
         "taplo".binary = {
