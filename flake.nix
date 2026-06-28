@@ -2,9 +2,21 @@
   description = "Kris' NixOS Configurations";
 
   inputs = {
+
+    import-tree.url = "github:denful/import-tree";
+
+    flake-parts.url = "github:hercules-ci/flake-parts";
+
+    flake-parts-lib-module = {
+      url = "github:meallia/flake-parts-lib-module";
+      inputs.flake-parts.follows = "flake-parts";
+    };
+
     # Core System
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
 
     disko = {
@@ -92,91 +104,93 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
-  outputs =
-    {
-      self,
-      nixpkgs,
-      ...
-    }@inputs:
-    let
-      inherit (builtins) intersectAttrs functionArgs mapAttrs;
-      inherit (nixpkgs.lib) genAttrs;
 
-      supportedSystems = [ "x86_64-linux" ];
-      forAllSystems = genAttrs supportedSystems;
-      pkgs = forAllSystems (system: nixpkgs.legacyPackages.${system});
+  outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
+  # outputs =
+  #   {
+  #     self,
+  #     nixpkgs,
+  #     ...
+  #   }@inputs:
+  #   let
+  #     inherit (builtins) intersectAttrs functionArgs mapAttrs;
+  #     inherit (nixpkgs.lib) genAttrs;
 
-      # https://github.com/NixOS/nixpkgs/commit/fd268b4852d39c18e604c584dd49a611dc795a9b#diff-b3ee5c3056f3e01075c3051db83fc85f78b5707f3d888e931cd7bc08ce7d0c00R87
-      # NOTE: removed 'makeOverridable' as this adds an extra function 'override' to the atterSet, which messes up other tool's expectations.
-      callPackageWith =
-        autoArgs: fn: args:
-        let
-          f = import fn;
-        in
-        f ((intersectAttrs (functionArgs f) autoArgs) // args);
+  #     supportedSystems = [ "x86_64-linux" ];
+  #     forAllSystems = genAttrs supportedSystems;
+  #     pkgs = forAllSystems (system: nixpkgs.legacyPackages.${system});
 
-      callWithInputs = callPackageWith (inputs // { inherit inputs callWithInputs; });
-      callWithInputsAndPackages =
-        system:
-        callPackageWith (
-          pkgs.${system}
-          // inputs
-          // {
-            inherit
-              system
-              inputs
-              callWithInputs
-              callWithInputsAndPackages
-              ;
-          }
-        );
-    in
-    {
-      # System configurations `sudo nixos-rebuild --flake .#<system>`
-      nixosConfigurations = callWithInputs ./systems { };
+  #     # https://github.com/NixOS/nixpkgs/commit/fd268b4852d39c18e604c584dd49a611dc795a9b#diff-b3ee5c3056f3e01075c3051db83fc85f78b5707f3d888e931cd7bc08ce7d0c00R87
+  #     # NOTE: removed 'makeOverridable' as this adds an extra function 'override' to the atterSet, which messes up other tool's expectations.
+  #     callPackageWith =
+  #       autoArgs: fn: args:
+  #       let
+  #         f = import fn;
+  #       in
+  #       f ((intersectAttrs (functionArgs f) autoArgs) // args);
 
-      # Library functions written in pure nix
-      lib = import ./lib;
+  #     callWithInputs = callPackageWith (inputs // { inherit inputs callWithInputs; });
+  #     callWithInputsAndPackages =
+  #       system:
+  #       callPackageWith (
+  #         pkgs.${system}
+  #         // inputs
+  #         // {
+  #           inherit
+  #             system
+  #             inputs
+  #             callWithInputs
+  #             callWithInputsAndPackages
+  #             ;
+  #         }
+  #       );
+  #   in
+  #   {
+  #     # System configurations `sudo nixos-rebuild --flake .#<system>`
+  #     nixosConfigurations = callWithInputs ./systems { };
 
-      # Packages
-      packages = forAllSystems (system: callWithInputsAndPackages system ./packages { });
+  #     # Library functions written in pure nix
+  #     lib = import ./lib;
 
-      # Packages Library
-      pkgs-lib = forAllSystems (system: pkgs.${system}.callPackage ./pkgs-lib { });
+  #     # Packages
+  #     packages = forAllSystems (system: callWithInputsAndPackages system ./packages { });
 
-      # For package overlays
-      overlays = callWithInputs ./overlays { };
+  #     # Packages Library
+  #     pkgs-lib = forAllSystems (system: pkgs.${system}.callPackage ./pkgs-lib { });
 
-      # RaspberryPi images. Build with `nix build .#images.<rpi-system>`
-      images = callWithInputs ./images { };
+  #     # For package overlays
+  #     overlays = callWithInputs ./overlays { };
 
-      # For local build and remote deployment via `deploy .#<system>`
-      deploy = callWithInputs ./deploy { };
+  #     # RaspberryPi images. Build with `nix build .#images.<rpi-system>`
+  #     images = callWithInputs ./images { };
 
-      # This is highly advised, and will prevent many possible mistakes
-      checks = mapAttrs (system: deployLib: deployLib.deployChecks self.deploy) inputs.deploy-rs.lib;
+  #     # For local build and remote deployment via `deploy .#<system>`
+  #     deploy = callWithInputs ./deploy { };
 
-      # For formatting with `nix fmt`
-      formatter = forAllSystems (system: pkgs.${system}.nixfmt);
+  #     # This is highly advised, and will prevent many possible mistakes
+  #     checks = mapAttrs (system: deployLib: deployLib.deployChecks self.deploy) inputs.deploy-rs.lib;
 
-      # For build tools like `deploy-rs`
-      devShells = forAllSystems (system: callWithInputsAndPackages system ./shells { });
+  #     # For formatting with `nix fmt`
+  #     formatter = forAllSystems (system: pkgs.${system}.nixfmt);
 
-      # For use with `nix flake init --template </path/to/this/flake>#<template>` or
-      # `nix flake new --template .#<template> /path/to/project`
-      templates = import ./templates;
+  #     # For build tools like `deploy-rs`
+  #     devShells = forAllSystems (system: callWithInputsAndPackages system ./shells { });
 
-      topology = forAllSystems (
-        system:
-        import inputs.nix-topology {
-          pkgs = import nixpkgs {
-            inherit system;
-            overlays = [ inputs.nix-topology.overlays.default ];
-          };
-          modules = [
-            { inherit (self) nixosConfigurations; }
-          ];
-        }
-      );
-    };
+  #     # For use with `nix flake init --template </path/to/this/flake>#<template>` or
+  #     # `nix flake new --template .#<template> /path/to/project`
+  #     templates = import ./templates;
+
+  #     topology = forAllSystems (
+  #       system:
+  #       import inputs.nix-topology {
+  #         pkgs = import nixpkgs {
+  #           inherit system;
+  #           overlays = [ inputs.nix-topology.overlays.default ];
+  #         };
+  #         modules = [
+  #           { inherit (self) nixosConfigurations; }
+  #         ];
+  #       }
+  #     );
+  #   };
 }

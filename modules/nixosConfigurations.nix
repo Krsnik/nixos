@@ -1,0 +1,210 @@
+{
+  inputs,
+  self,
+  config,
+  ...
+}:
+{
+  flake = {
+    nixosConfigurations =
+      let
+        makeDesktopNixosSystem =
+          {
+            system, # str
+            hardwareConfiguration, # list[attrSet]
+            extraSystemConfiguration ? [ ],
+            extraHomeConfiguration ? [ ],
+            extraOverlays ? [ ],
+            extraAllowUnfreePredicate ? (_: false),
+          }:
+          inputs.nixpkgs.lib.nixosSystem {
+
+            pkgs = import inputs.nixpkgs {
+              inherit system;
+
+              overlays = [
+                inputs.nur.overlays.default
+                inputs.vscode-extensions.overlays.default
+
+                self.overlays.unstable
+              ]
+              ++ extraOverlays;
+
+              config = {
+                allowUnfree = true;
+              };
+            };
+
+            modules =
+              hardwareConfiguration
+              ++ extraSystemConfiguration
+              ++ [
+                # Common Desktop System Configuration Modules #
+                config.flake.nixosModules.audio
+                config.flake.nixosModules.common
+                config.flake.nixosModules.desktop
+                config.flake.nixosModules.impermanence
+                config.flake.nixosModules.nix
+                config.flake.nixosModules.packages
+                config.flake.nixosModules.printing
+                config.flake.nixosModules.syncthing
+                config.flake.nixosModules.virtualisation
+                config.flake.nixosModules.vpn
+
+                # Home Manager
+                {
+                  imports = [
+                    inputs.home-manager.nixosModules.home-manager
+                  ];
+
+                  home-manager = {
+                    useGlobalPkgs = true;
+                    useUserPackages = true;
+                    users.kristian.imports = extraHomeConfiguration ++ [
+                      # Common Desktop Home Configuration Modules #
+                      config.flake.homeModules.nvim
+                      config.flake.homeModules.default
+                      config.flake.homeModules.direnv
+                      config.flake.homeModules.emacs
+                      config.flake.homeModules.firefox
+                      config.flake.homeModules.fonts
+                      config.flake.homeModules.git
+                      config.flake.homeModules.gnome
+                      config.flake.homeModules.gpg
+                      config.flake.homeModules.jj
+                      config.flake.homeModules.keepassxc
+                      config.flake.homeModules.mpv
+                      config.flake.homeModules.nix-index-database
+                      config.flake.homeModules.obs-studio
+                      config.flake.homeModules.opencode
+                      config.flake.homeModules.packages
+                      config.flake.homeModules.spicetify
+                      config.flake.homeModules.starship
+                      config.flake.homeModules.thunderbird
+                      config.flake.homeModules.vscode
+                      config.flake.homeModules.zed
+                    ];
+                    backupFileExtension = "bak";
+                  };
+                }
+              ];
+          };
+      in
+      {
+        pc = makeDesktopNixosSystem {
+          system = "x86_64-linux";
+          hardwareConfiguration = [
+            config.flake.nixosModules.pc-hardware-configuration
+            config.flake.nixosModules.pc-disko
+          ];
+          extraSystemConfiguration = [
+            config.flake.nixosModules.gpu-fan-control
+            (
+              { config, ... }:
+              {
+                # Most wayland compositors need this
+                hardware.nvidia = {
+                  open = false;
+                  branch = "legacy_580";
+                  modesetting.enable = true;
+
+                  # Fix graphical corruption on suspend/resume
+                  # https://nixos.wiki/wiki/Nvidia#Fix_graphical_corruption_on_suspend.2Fresume
+                  powerManagement.enable = true;
+                };
+
+                services.xserver.videoDrivers = [ "nvidia" ];
+
+                programs.bash.shellAliases = {
+                  nrs = "sudo nixos-rebuild switch --flake /etc/nixos#pc";
+                  nrb = "sudo nixos-rebuild boot --flake /etc/nixos#pc";
+                };
+
+                services.syncthing.settings = {
+                  devices = {
+                    "X1".id = "NQ3ILWR-IVXDJMJ-6UJ35ZW-RCIDFIJ-6OLVR7Z-5AFP4KQ-5GKIRYR-P3DFIQG";
+                    "C13".id = "Z772XKE-BMVCH4A-EAEK7BB-OWAKU4B-PZXVOTD-X2GNNK6-3FHLOBA-2Z23MQI";
+                    "T490".id = "NEVWVYV-FVIGVLD-IT6PRCO-KHRUWY3-ADNINYS-3JXKLNR-EFMVMML-YC26XQH";
+                  };
+
+                  folders."Sync".devices = [
+                    "X1"
+                    "C13"
+                    "T490"
+                  ];
+                  folders."Game Saves".devices = [
+                    "X1"
+                    "C13"
+                    "T490"
+                  ];
+                };
+
+                # This value determines the NixOS release from which the default
+                # settings for stateful data, like file locations and database versions
+                # on your system were taken. It`s perfectly fine and recommended to leave
+                # this value at the release version of the first install of this system.
+                # Before changing this value read the documentation for this option
+                # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
+                system.stateVersion = "24.11"; # Did you read the comment?
+              }
+            )
+          ];
+          extraHomeConfiguration = [
+            config.flake.homeModules.pc
+          ];
+          extraOverlays = [
+            self.overlays.obs-studio-with-cuda
+          ];
+        };
+
+        x1 = config.flake.lib.makeDesktopNixosSystem {
+          system = "x86_64-linux";
+          hardwareConfiguration = [
+            config.flake.nixosModules.x1-hardware-configuration
+            config.flake.nixosModules.x1-disko
+          ];
+          extraSystemConfiguration = [
+            {
+              services.fprintd.enable = true; # use `fprintd-enroll` to add a fingerprint
+
+              programs.bash.shellAliases = {
+                nrs = "sudo nixos-rebuild switch --flake /etc/nixos#x1";
+                nrb = "sudo nixos-rebuild boot --flake /etc/nixos#x1";
+              };
+
+              services.syncthing.settings = {
+                devices = {
+                  "PC".id = "CSVMGRE-LEDIB6X-3ME5AAK-SAGLOZT-4V4DLTV-QVENHSF-G3US2MQ-AY42XQ6";
+                  "C13".id = "Z772XKE-BMVCH4A-EAEK7BB-OWAKU4B-PZXVOTD-X2GNNK6-3FHLOBA-2Z23MQI";
+                  "T490".id = "NEVWVYV-FVIGVLD-IT6PRCO-KHRUWY3-ADNINYS-3JXKLNR-EFMVMML-YC26XQH";
+                };
+
+                folders."Sync".devices = [
+                  "PC"
+                  "C13"
+                  "T490"
+                ];
+                folders."Game Saves".devices = [
+                  "PC"
+                  "C13"
+                  "T490"
+                ];
+              };
+
+              # This value determines the NixOS release from which the default
+              # settings for stateful data, like file locations and database versions
+              # on your system were taken. It`s perfectly fine and recommended to leave
+              # this value at the release version of the first install of this system.
+              # Before changing this value read the documentation for this option
+              # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
+              system.stateVersion = "23.11"; # Did you read the comment?
+            }
+          ];
+          extraHomeConfiguration = [
+            config.flake.homeModules.x1
+          ];
+        };
+
+      };
+  };
+}
