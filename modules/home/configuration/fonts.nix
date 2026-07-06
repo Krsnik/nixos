@@ -4,15 +4,13 @@
   ];
 
   flake = {
-    homeModules.fonts =
-      { pkgs, ... }:
-      {
-        fonts.fontconfig.enable = true;
+    homeModules.fonts = { pkgs, ... }: {
+      fonts.fontconfig.enable = true;
 
-        home.packages = with pkgs; [
-          nerd-fonts.fira-code
-          noto-fonts-cjk-sans
-        ];
-      };
+      home.packages = with pkgs; [
+        nerd-fonts.fira-code
+        noto-fonts-cjk-sans
+      ];
+    };
   };
 }

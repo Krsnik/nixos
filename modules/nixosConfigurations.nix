@@ -98,6 +98,7 @@
             config.flake.nixosModules.pc-disko
           ];
           extraSystemConfiguration = [
+            config.flake.nixosModules.secrets
             config.flake.nixosModules.gpu-fan-control
             (
               { config, ... }:

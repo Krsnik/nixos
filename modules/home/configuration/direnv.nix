@@ -4,15 +4,13 @@
   ];
 
   flake = {
-    homeModules.direnv =
-      { config, ... }:
-      {
-        programs.direnv = {
-          enable = true;
+    homeModules.direnv = { config, ... }: {
+      programs.direnv = {
+        enable = true;
 
-          nix-direnv.enable = true;
-          enableBashIntegration = config.programs.bash.enable;
-        };
+        nix-direnv.enable = true;
+        enableBashIntegration = config.programs.bash.enable;
       };
+    };
   };
 }

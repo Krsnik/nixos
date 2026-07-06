@@ -5,23 +5,22 @@
   ];
 
   flake = {
-    homeModules.spicetify =
-      { pkgs, ... }:
-      let
-        spicePkgs = inputs.spicetify.legacyPackages.${pkgs.stdenv.hostPlatform.system};
-      in
-      {
-        imports = [
-          inputs.spicetify.homeManagerModules.default
-        ];
+    homeModules.spicetify = { pkgs, ... }: {
+      imports = [
+        inputs.spicetify.homeManagerModules.default
+      ];
 
-        programs.spicetify = {
+      programs.spicetify =
+        let
+          spicetifyPkgs = inputs.spicetify.legacyPackages.${pkgs.system};
+        in
+        {
           enable = true;
 
-          theme = spicePkgs.themes.text;
+          theme = spicetifyPkgs.themes.text;
           colorScheme = "CatppuccinLatte";
 
-          enabledExtensions = with spicePkgs.extensions; [
+          enabledExtensions = with spicetifyPkgs.extensions; [
             shuffle # shuffle+ (special characters are sanitized out of ext names)
             groupSession
             wikify
@@ -29,6 +28,6 @@
             phraseToPlaylist
           ];
         };
-      };
+    };
   };
 }

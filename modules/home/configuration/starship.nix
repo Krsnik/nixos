@@ -4,14 +4,12 @@
   ];
 
   flake = {
-    homeModules.starship =
-      { config, ... }:
-      {
-        programs.starship = {
-          enable = true;
+    homeModules.starship = { config, ... }: {
+      programs.starship = {
+        enable = true;
 
-          enableBashIntegration = config.programs.bash.enable;
-        };
+        enableBashIntegration = config.programs.bash.enable;
       };
+    };
   };
 }

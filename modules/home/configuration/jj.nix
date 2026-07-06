@@ -4,17 +4,15 @@
   ];
 
   flake = {
-    homeModules.jj =
-      { config, ... }:
-      {
-        programs.jujutsu = {
-          enable = true;
+    homeModules.jj = { config, ... }: {
+      programs.jujutsu = {
+        enable = true;
 
-          settings = {
-            inherit (config.programs.git.settings) user;
-            # TODO: commit signing
-          };
+        settings = {
+          inherit (config.programs.git.settings) user;
+          # TODO: commit signing
         };
       };
+    };
   };
 }

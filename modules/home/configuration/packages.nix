@@ -4,81 +4,79 @@
   ];
 
   flake = {
-    homeModules.packages =
-      { pkgs, ... }:
-      {
-        home.packages = with pkgs; [
-          ############################
-          # Basic command-line utils #
-          ############################
-          magic-wormhole
+    homeModules.packages = { pkgs, ... }: {
+      home.packages = with pkgs; [
+        ############################
+        # Basic command-line utils #
+        ############################
+        magic-wormhole
 
-          ################
-          # Organisation #
-          ################
-          planify
+        ################
+        # Organisation #
+        ################
+        planify
 
-          ###############
-          # Programming #
-          ###############
-          github-copilot-cli
+        ###############
+        # Programming #
+        ###############
+        github-copilot-cli
 
-          ############################
-          # Office-type Applications #
-          ############################
-          xournalpp
-          rnote
-          onlyoffice-desktopeditors
-          gnome-decoder
+        ############################
+        # Office-type Applications #
+        ############################
+        xournalpp
+        rnote
+        onlyoffice-desktopeditors
+        gnome-decoder
 
-          #################
-          # Communication #
-          #################
-          vesktop
-          telegram-desktop
-          signal-desktop
-          element-desktop
-          deltachat-desktop
+        #################
+        # Communication #
+        #################
+        vesktop
+        telegram-desktop
+        signal-desktop
+        element-desktop
+        deltachat-desktop
 
-          #####################
-          # Creative Software #
-          #####################
-          gimp
-          kdePackages.kdenlive
-          davinci-resolve
+        #####################
+        # Creative Software #
+        #####################
+        gimp
+        kdePackages.kdenlive
+        davinci-resolve
 
-          ###############
-          # Audio/Music #
-          ###############
-          easyeffects
+        ###############
+        # Audio/Music #
+        ###############
+        easyeffects
 
-          #########
-          # Games #
-          #########
-          lutris
-          osu-lazer-bin
-          # rhythia # TODO
+        #########
+        # Games #
+        #########
+        lutris
+        osu-lazer-bin
+        # rhythia # TODO
 
-          ############################
-          # Android (Flash Firmware) #
-          ############################
-          chromium
+        ############################
+        # Android (Flash Firmware) #
+        ############################
+        chromium
 
-          ########
-          # Misc #
-          ########
-          nix-output-monitor
-          tor-browser
-          rustdesk-flutter
-          wireshark
-          mullvad-vpn
-          anki
+        ########
+        # Misc #
+        ########
+        nix-output-monitor
+        tor-browser
+        rustdesk-flutter
+        wireshark
+        mullvad-vpn
+        anki
 
-          ########
-          # Work #
-          #########
-          # citrix_workspace # TODO: marked as broken
-        ];
-      };
+        ########
+        # Work #
+        #########
+        # citrix_workspace # TODO: marked as broken
+      ];
+    };
   };
 }
