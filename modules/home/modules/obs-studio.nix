@@ -36,13 +36,15 @@
 
         config = mkIf cfg.enable {
           xdg.configFile = mkIf cfg.autostartReplayBuffer {
-            "autostart/obs-replay-buffer.desktop" = self.pkgsLib.${pkgs.system}.mkAutostart {
-              name = "obs";
-              command = pkgs.writeShellScript "obs-autostart" ''
-                rm -f "${cfg.sentinelPath}"/run_*
-                exec ${getExe cfg.package} --startreplaybuffer --minimize-to-tray
-              '';
-            };
+            "autostart/obs-replay-buffer.desktop" =
+              self.pkgsLib.${pkgs.stdenv.hostPlatform.system}.mkAutostart
+                {
+                  name = "obs";
+                  command = pkgs.writeShellScript "obs-autostart" ''
+                    rm -f "${cfg.sentinelPath}"/run_*
+                    exec ${getExe cfg.package} --startreplaybuffer --minimize-to-tray
+                  '';
+                };
           };
         };
       };

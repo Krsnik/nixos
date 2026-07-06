@@ -8,6 +8,42 @@
   flake = {
     nixosConfigurations =
       let
+        makeNixosSystem =
+          {
+            system, # str
+            hardwareConfiguration, # list[attrSet]
+            systemConfiguration ? [ ],
+            overlays ? [ ],
+            allowUnfreePredicate ? (_: false),
+          }:
+          inputs.nixpkgs.lib.nixosSystem {
+            pkgs = import inputs.nixpkgs {
+              inherit system overlays;
+
+              config = {
+                inherit allowUnfreePredicate;
+                allowUnfree = true;
+              };
+            };
+
+            modules = hardwareConfiguration ++ systemConfiguration;
+          };
+
+        makeServerNixosSystem =
+          {
+            system, # str
+            hardwareConfiguration, # list[attrSet]
+            extraSystemConfiguration ? [ ],
+            extraOverlays ? [ ],
+            extraAllowUnfreePredicate ? (_: false),
+          }:
+          makeNixosSystem {
+            inherit system hardwareConfiguration;
+            overlays = extraOverlays ++ [ ];
+            allowUnfreePredicate = extraAllowUnfreePredicate;
+            systemConfiguration = extraSystemConfiguration ++ [ ];
+          };
+
         makeWorkstationNixosSystem =
           {
             system, # str
@@ -17,77 +53,66 @@
             extraOverlays ? [ ],
             extraAllowUnfreePredicate ? (_: false),
           }:
-          inputs.nixpkgs.lib.nixosSystem {
-
-            pkgs = import inputs.nixpkgs {
-              inherit system;
-
-              overlays = [
-                inputs.nur.overlays.default
-                inputs.vscode-extensions.overlays.default
-
-                self.overlays.unstable
-              ]
-              ++ extraOverlays;
-
-              config = {
-                allowUnfree = true;
-              };
-            };
-
-            modules =
-              hardwareConfiguration
-              ++ extraSystemConfiguration
-              ++ [
-                # Common Workstation System Configuration Modules #
-                config.flake.nixosModules.audio
-                config.flake.nixosModules.common
-                config.flake.nixosModules.desktop
-                config.flake.nixosModules.impermanence
-                config.flake.nixosModules.nix
-                config.flake.nixosModules.packages
-                config.flake.nixosModules.printing
-                config.flake.nixosModules.syncthing
-                config.flake.nixosModules.virtualisation
-                config.flake.nixosModules.vpn
-
+          let
+            systemConfiguration = extraSystemConfiguration ++ [
+              config.flake.nixosModules.audio
+              config.flake.nixosModules.common
+              config.flake.nixosModules.desktop
+              config.flake.nixosModules.impermanence
+              config.flake.nixosModules.nix
+              config.flake.nixosModules.packages
+              config.flake.nixosModules.printing
+              config.flake.nixosModules.syncthing
+              config.flake.nixosModules.virtualisation
+              config.flake.nixosModules.vpn-client
+            ];
+            homeConfiguration = extraHomeConfiguration ++ [
+              config.flake.homeModules.nvim
+              config.flake.homeModules.default
+              config.flake.homeModules.direnv
+              config.flake.homeModules.emacs
+              config.flake.homeModules.firefox
+              config.flake.homeModules.fonts
+              config.flake.homeModules.git
+              config.flake.homeModules.gnome
+              config.flake.homeModules.gpg
+              config.flake.homeModules.jj
+              config.flake.homeModules.keepassxc
+              config.flake.homeModules.mpv
+              config.flake.homeModules.nix-index-database
+              config.flake.homeModules.obs-studio
+              config.flake.homeModules.opencode
+              config.flake.homeModules.packages
+              config.flake.homeModules.spicetify
+              config.flake.homeModules.starship
+              config.flake.homeModules.thunderbird
+              config.flake.homeModules.vscode
+              config.flake.homeModules.zed
+            ];
+          in
+          makeNixosSystem {
+            inherit system hardwareConfiguration;
+            overlays = extraOverlays ++ [
+              inputs.nur.overlays.default
+              inputs.vscode-extensions.overlays.default
+              self.overlays.unstable
+            ];
+            allowUnfreePredicate = extraAllowUnfreePredicate;
+            systemConfiguration = systemConfiguration ++ [
+              {
                 # Home Manager
-                {
-                  imports = [
-                    inputs.home-manager.nixosModules.home-manager
-                  ];
+                imports = [
+                  inputs.home-manager.nixosModules.home-manager
+                ];
 
-                  home-manager = {
-                    useGlobalPkgs = true;
-                    useUserPackages = true;
-                    users.kristian.imports = extraHomeConfiguration ++ [
-                      # Common Workstation Home Configuration Modules #
-                      config.flake.homeModules.nvim
-                      config.flake.homeModules.default
-                      config.flake.homeModules.direnv
-                      config.flake.homeModules.emacs
-                      config.flake.homeModules.firefox
-                      config.flake.homeModules.fonts
-                      config.flake.homeModules.git
-                      config.flake.homeModules.gnome
-                      config.flake.homeModules.gpg
-                      config.flake.homeModules.jj
-                      config.flake.homeModules.keepassxc
-                      config.flake.homeModules.mpv
-                      config.flake.homeModules.nix-index-database
-                      config.flake.homeModules.obs-studio
-                      config.flake.homeModules.opencode
-                      config.flake.homeModules.packages
-                      config.flake.homeModules.spicetify
-                      config.flake.homeModules.starship
-                      config.flake.homeModules.thunderbird
-                      config.flake.homeModules.vscode
-                      config.flake.homeModules.zed
-                    ];
-                    backupFileExtension = "bak";
-                  };
-                }
-              ];
+                home-manager = {
+                  useGlobalPkgs = true;
+                  useUserPackages = true;
+                  users.kristian.imports = homeConfiguration;
+                  backupFileExtension = "bak";
+                };
+              }
+            ];
           };
       in
       {
@@ -161,6 +186,7 @@
         x1 = makeWorkstationNixosSystem {
           system = "x86_64-linux";
           hardwareConfiguration = [
+            inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x1-7th-gen
             config.flake.nixosModules.x1-hardware-configuration
             config.flake.nixosModules.x1-disko
           ];
@@ -209,6 +235,7 @@
         c13 = makeWorkstationNixosSystem {
           system = "x86_64-linux";
           hardwareConfiguration = [
+            inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x13-amd
             config.flake.nixosModules.c13-hardware-configuration
             config.flake.nixosModules.c13-disko
           ];
@@ -257,6 +284,7 @@
         t490 = makeWorkstationNixosSystem {
           system = "x86_64-linux";
           hardwareConfiguration = [
+            inputs.nixos-hardware.nixosModules.lenovo-thinkpad-t490
             config.flake.nixosModules.t490-hardware-configuration
             config.flake.nixosModules.t490-disko
           ];
@@ -317,6 +345,17 @@
           ];
         };
 
+        homebase = makeServerNixosSystem {
+          system = "aarch64-linux";
+          hardwareConfiguration = [ ];
+          extraSystemConfiguration = [
+            config.flake.nixosModules.outage-detector
+            config.flake.nixosModules.vpn-server
+            config.flake.nixosModules.blocky
+            config.flake.nixosModules.ssh
+            config.flake.nixosModules.cloudns
+          ];
+        };
       };
   };
 }
