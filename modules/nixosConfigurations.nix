@@ -157,7 +157,7 @@
           ];
         };
 
-        x1 = config.flake.lib.makeDesktopNixosSystem {
+        x1 = makeDesktopNixosSystem {
           system = "x86_64-linux";
           hardwareConfiguration = [
             config.flake.nixosModules.x1-hardware-configuration
