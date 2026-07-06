@@ -8,7 +8,7 @@
   flake = {
     nixosConfigurations =
       let
-        makeDesktopNixosSystem =
+        makeWorkstationNixosSystem =
           {
             system, # str
             hardwareConfiguration, # list[attrSet]
@@ -39,7 +39,7 @@
               hardwareConfiguration
               ++ extraSystemConfiguration
               ++ [
-                # Common Desktop System Configuration Modules #
+                # Common Workstation System Configuration Modules #
                 config.flake.nixosModules.audio
                 config.flake.nixosModules.common
                 config.flake.nixosModules.desktop
@@ -61,7 +61,7 @@
                     useGlobalPkgs = true;
                     useUserPackages = true;
                     users.kristian.imports = extraHomeConfiguration ++ [
-                      # Common Desktop Home Configuration Modules #
+                      # Common Workstation Home Configuration Modules #
                       config.flake.homeModules.nvim
                       config.flake.homeModules.default
                       config.flake.homeModules.direnv
@@ -91,7 +91,7 @@
           };
       in
       {
-        pc = makeDesktopNixosSystem {
+        pc = makeWorkstationNixosSystem {
           system = "x86_64-linux";
           hardwareConfiguration = [
             config.flake.nixosModules.pc-hardware-configuration
@@ -157,7 +157,7 @@
           ];
         };
 
-        x1 = makeDesktopNixosSystem {
+        x1 = makeWorkstationNixosSystem {
           system = "x86_64-linux";
           hardwareConfiguration = [
             config.flake.nixosModules.x1-hardware-configuration
@@ -205,7 +205,7 @@
           ];
         };
 
-        c13 = makeDesktopNixosSystem {
+        c13 = makeWorkstationNixosSystem {
           system = "x86_64-linux";
           hardwareConfiguration = [
             config.flake.nixosModules.c13-hardware-configuration
@@ -253,7 +253,7 @@
           ];
         };
 
-        t490 = makeDesktopNixosSystem {
+        t490 = makeWorkstationNixosSystem {
           system = "x86_64-linux";
           hardwareConfiguration = [
             config.flake.nixosModules.t490-hardware-configuration
