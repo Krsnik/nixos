@@ -1,0 +1,17 @@
+keys:
+  - &users:
+    - &kristian age18e22mefnk3kjnxmn3822k7wgadm7y3jyuq7esatqppwjgcrfw59s7hca54
+  - &hosts:
+    - &homebase age1f4sgwz83p04g7u4h48ljakg76mxk2u793v0ssr3uju2mshxvuguqgnqz2z
+    - &server age1hz7tk9lkyywm9p6ldd89sudvnxjel6xwa82xhps6x2vlm38fgeuqmw4hev
+creation_rules:
+  - path_regex: secrets/homebase.sops.yaml$
+    key_groups:
+    - age:
+      - *kristian
+      - *homebase
+  - path_regex: secrets/server.sops.yaml$
+    key_groups:
+    - age:
+      - *kristian
+      - *server
