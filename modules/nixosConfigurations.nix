@@ -10,48 +10,40 @@
       let
         makeNixosSystem =
           {
-            system, # str
             hardwareConfiguration, # list[attrSet]
             systemConfiguration ? [ ],
             overlays ? [ ],
-            allowUnfreePredicate ? (_: false),
           }:
           inputs.nixpkgs.lib.nixosSystem {
-            pkgs = import inputs.nixpkgs {
-              inherit system overlays;
-
-              config = {
-                inherit allowUnfreePredicate;
-                allowUnfree = true;
-              };
-            };
-
-            modules = hardwareConfiguration ++ systemConfiguration;
+            modules =
+              hardwareConfiguration
+              ++ systemConfiguration
+              ++ [
+                config.flake.nixosModules.nixpkgs
+                {
+                  nixpkgs = { inherit overlays; };
+                }
+              ];
           };
 
         makeServerNixosSystem =
           {
-            system, # str
             hardwareConfiguration, # list[attrSet]
             extraSystemConfiguration ? [ ],
             extraOverlays ? [ ],
-            extraAllowUnfreePredicate ? (_: false),
           }:
           makeNixosSystem {
-            inherit system hardwareConfiguration;
+            inherit hardwareConfiguration;
             overlays = extraOverlays ++ [ ];
-            allowUnfreePredicate = extraAllowUnfreePredicate;
             systemConfiguration = extraSystemConfiguration ++ [ ];
           };
 
         makeWorkstationNixosSystem =
           {
-            system, # str
             hardwareConfiguration, # list[attrSet]
             extraSystemConfiguration ? [ ],
             extraHomeConfiguration ? [ ],
             extraOverlays ? [ ],
-            extraAllowUnfreePredicate ? (_: false),
           }:
           let
             systemConfiguration = extraSystemConfiguration ++ [
@@ -91,13 +83,12 @@
             ];
           in
           makeNixosSystem {
-            inherit system hardwareConfiguration;
+            inherit hardwareConfiguration;
             overlays = extraOverlays ++ [
               inputs.nur.overlays.default
               inputs.vscode-extensions.overlays.default
               self.overlays.unstable
             ];
-            allowUnfreePredicate = extraAllowUnfreePredicate;
             systemConfiguration = systemConfiguration ++ [
               {
                 # Home Manager
@@ -117,7 +108,6 @@
       in
       {
         pc = makeWorkstationNixosSystem {
-          system = "x86_64-linux";
           hardwareConfiguration = [
             config.flake.nixosModules.pc-hardware-configuration
             config.flake.nixosModules.pc-disko
@@ -184,7 +174,6 @@
         };
 
         x1 = makeWorkstationNixosSystem {
-          system = "x86_64-linux";
           hardwareConfiguration = [
             inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x1-7th-gen
             config.flake.nixosModules.x1-hardware-configuration
@@ -233,7 +222,6 @@
         };
 
         c13 = makeWorkstationNixosSystem {
-          system = "x86_64-linux";
           hardwareConfiguration = [
             inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x13-amd
             config.flake.nixosModules.c13-hardware-configuration
@@ -282,7 +270,6 @@
         };
 
         t490 = makeWorkstationNixosSystem {
-          system = "x86_64-linux";
           hardwareConfiguration = [
             inputs.nixos-hardware.nixosModules.lenovo-thinkpad-t490
             config.flake.nixosModules.t490-hardware-configuration
@@ -346,8 +333,9 @@
         };
 
         homebase = makeServerNixosSystem {
-          system = "aarch64-linux";
-          hardwareConfiguration = [ ];
+          hardwareConfiguration = [
+            config.flake.nixosModules.homebase-hardware-configuration
+          ];
           extraSystemConfiguration = [
             config.flake.nixosModules.outage-detector
             config.flake.nixosModules.vpn-server
