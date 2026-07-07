@@ -1,10 +1,19 @@
-{ inputs, ... }: {
+{ inputs, self, ... }: {
   imports = [
     inputs.home-manager.flakeModules.home-manager
   ];
 
   flake = {
     homeModules.packages = { pkgs, ... }: {
+      imports = [
+        self.homeModules.unfree
+      ];
+
+      allowedUnfreePackages = [
+        pkgs.github-copilot-cli
+        pkgs.davinci-resolve
+      ];
+
       home.packages = with pkgs; [
         ############################
         # Basic command-line utils #

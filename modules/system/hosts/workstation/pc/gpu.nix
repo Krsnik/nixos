@@ -1,8 +1,28 @@
-{
+{ self, ... }: {
   flake = {
-    nixosModules.gpu-fan-control = { pkgs, ... }: {
-      # Source: https://github.com/JGtHb/NVFanControl
+    nixosModules.pc-gpu = { config, pkgs, ... }: {
+      # Most wayland compositors need this
+      hardware.nvidia = {
+        open = false;
+        branch = "legacy_580";
+        modesetting.enable = true;
 
+        # Fix graphical corruption on suspend/resume
+        # https://nixos.wiki/wiki/Nvidia#Fix_graphical_corruption_on_suspend.2Fresume
+        powerManagement.enable = true;
+      };
+
+      services.xserver.videoDrivers = [ "nvidia" ];
+      allowedUnfreePackages = [
+        config.boot.kernelPackages.nvidia_x11
+      ];
+
+      nixpkgs.overlays = [
+        self.overlays.obs-studio-with-cuda
+      ];
+
+      # Fan Control #
+      # Source: https://github.com/JGtHb/NVFanControl
       systemd.timers."NVFanControl" = {
         wantedBy = [ "timers.target" ];
         timerConfig = {

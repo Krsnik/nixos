@@ -1,6 +1,13 @@
-{
+{ self, ... }: {
   flake = {
-    nixosModules.packages = { pkgs, ... }: {
+    nixosModules.packages = { config, pkgs, ... }: {
+      imports = [
+        self.nixosModules.unfree
+      ];
+
+      allowedUnfreePackages = [
+        config.programs.steam.package
+      ];
 
       services = {
         mullvad-vpn.enable = true;

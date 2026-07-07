@@ -4,7 +4,7 @@
   ];
 
   flake = {
-    lib.filterBuildableSystem = lib.filterAttrs (
+    lib.filterBuildableSystems = lib.filterAttrs (
       system: pkg: lib.meta.availableOn (lib.systems.elaborate system) pkg
     );
   };

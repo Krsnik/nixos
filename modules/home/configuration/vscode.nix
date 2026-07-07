@@ -1,193 +1,211 @@
-{ inputs, ... }: {
+{ inputs, self, ... }: {
   imports = [
     inputs.home-manager.flakeModules.home-manager
   ];
 
   flake = {
-    homeModules.vscode = { lib, pkgs, ... }: {
-      programs.vscode = rec {
-        enable = true;
+    homeModules.vscode =
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
+      {
+        imports = [
+          self.homeModules.unfree
+        ];
 
-        # Use official VSCode for Pylance compatibility.
-        # See: https://github.com/VSCodium/vscodium/discussions/1641
-        package = pkgs.vscode;
+        allowedUnfreePackages = [
+          config.programs.vscode.package
+          pkgs.vscode-marketplace-release.github.copilot
+        ];
 
-        profiles.default = {
+        nixpkgs.overlays = [
+          inputs.nur.overlays.default
+          inputs.vscode-extensions.overlays.default
+        ];
 
-          enableUpdateCheck = false;
-          enableExtensionUpdateCheck = false;
+        programs.vscode = {
+          enable = true;
 
-          keybindings = [
-            {
-              key = "alt+a";
-              command = "editor.action.commentLine";
-              when = "editorTextFocus && !editorReadonly";
-            }
-          ];
+          profiles.default = {
 
-          # This will only yield extensions that are compatible with the installed version of vscode
-          extensions = with (pkgs.forVSCodeVersion package.version).vscode-marketplace-release; [
-            github.copilot
-            github.copilot-chat
+            enableUpdateCheck = false;
+            enableExtensionUpdateCheck = false;
 
-            # Meta Development #
-            mkhl.direnv
+            keybindings = [
+              {
+                key = "alt+a";
+                command = "editor.action.commentLine";
+                when = "editorTextFocus && !editorReadonly";
+              }
+            ];
 
-            # Python #
-            ms-python.python
-            ms-python.debugpy
-            # ms-python.vscode-pylance
-            ms-python.pylint
-            ms-python.autopep8
+            # This will only yield extensions that are compatible with the installed version of vscode
+            extensions =
+              with (pkgs.forVSCodeVersion config.programs.vscode.package.version).vscode-marketplace-release; [
+                github.copilot
+                github.copilot-chat
 
-            # Other Languages #
-            jnoortheen.nix-ide
-            ziglang.vscode-zig
-            redhat.java
-            slevesque.shader
-            ph0enixkm.amber-language
-            ms-vscode.hexeditor
-            rust-lang.rust-analyzer
+                # Meta Development #
+                mkhl.direnv
 
-            # Config/Data Format #
-            mechatroner.rainbow-csv
-            tamasfe.even-better-toml
+                # Python #
+                ms-python.python
+                ms-python.debugpy
+                # ms-python.vscode-pylance
+                ms-python.pylint
+                ms-python.autopep8
 
-            # Markup #
-            davidanson.vscode-markdownlint
-            myriad-dreamin.tinymist
-            james-yu.latex-workshop
+                # Other Languages #
+                jnoortheen.nix-ide
+                ziglang.vscode-zig
+                redhat.java
+                slevesque.shader
+                ph0enixkm.amber-language
+                ms-vscode.hexeditor
+                rust-lang.rust-analyzer
 
-            # Spell Checker #
-            streetsidesoftware.code-spell-checker
-            streetsidesoftware.code-spell-checker-german
+                # Config/Data Format #
+                mechatroner.rainbow-csv
+                tamasfe.even-better-toml
 
-            # JSON Formatter #
-            clemenspeters.format-json
+                # Markup #
+                davidanson.vscode-markdownlint
+                myriad-dreamin.tinymist
+                james-yu.latex-workshop
 
-            # Svelte #
-            svelte.svelte-vscode
+                # Spell Checker #
+                streetsidesoftware.code-spell-checker
+                streetsidesoftware.code-spell-checker-german
 
-            # Godot #
-            geequlim.godot-tools
+                # JSON Formatter #
+                clemenspeters.format-json
 
-            # Misc #
-            hediet.vscode-drawio
+                # Svelte #
+                svelte.svelte-vscode
 
-            # SOPS #
-            javierlopez.simple-sops
+                # Godot #
+                geequlim.godot-tools
 
-            # Just #
-            nefrob.vscode-just-syntax
-          ];
+                # Misc #
+                hediet.vscode-drawio
 
-          userSettings = {
-            ###################
-            # VSCode Settings #
-            ###################
-            "workbench.colorTheme" = "Experimental Dark";
+                # SOPS #
+                javierlopez.simple-sops
 
-            "git.enableCommitSigning" = true;
+                # Just #
+                nefrob.vscode-just-syntax
+              ];
 
-            "window.menuBarVisibility" = "toggle";
-            "extensions.ignoreRecommendations" = true;
+            userSettings = {
+              ###################
+              # VSCode Settings #
+              ###################
+              "workbench.colorTheme" = "Experimental Dark";
 
-            "editor.formatOnSave" = true;
-            "editor.formatOnSaveMode" = "modificationsIfAvailable";
-            "editor.fontFamily" = "'FiraCode Nerd Font'";
-            "editor.fontLigatures" = true;
-            "editor.minimap.enabled" = false;
+              "git.enableCommitSigning" = true;
 
-            "terminal.integrated.profiles.linux" = {
-              "bash" = {
-                "path" = "${lib.getExe pkgs.bashInteractive}";
-                "args" = [ ];
+              "window.menuBarVisibility" = "toggle";
+              "extensions.ignoreRecommendations" = true;
+
+              "editor.formatOnSave" = true;
+              "editor.formatOnSaveMode" = "modificationsIfAvailable";
+              "editor.fontFamily" = "'FiraCode Nerd Font'";
+              "editor.fontLigatures" = true;
+              "editor.minimap.enabled" = false;
+
+              "terminal.integrated.profiles.linux" = {
+                "bash" = {
+                  "path" = "${lib.getExe pkgs.bashInteractive}";
+                  "args" = [ ];
+                };
               };
+              "terminal.integrated.defaultProfile.linux" = "bash";
+              "terminal.integrated.stickyScroll.enabled" = false;
+
+              #####################
+              # Language Settings #
+              #####################
+
+              "[nix]" = {
+                "editor.formatOnSave" = true;
+                "editor.formatOnSaveMode" = "file"; # modificationsIfAvailable does not work
+              };
+
+              "[python]" = {
+                "editor.formatOnSave" = true;
+                "editor.formatOnSaveMode" = "modificationsIfAvailable";
+                "editor.defaultFormatter" = "ms-python.autopep8";
+              };
+
+              "[javascript]" = {
+                "editor.formatOnSave" = true;
+                "editor.formatOnSaveMode" = "modificationsIfAvailable";
+              };
+
+              "[typescript]" = {
+                "editor.formatOnSave" = true;
+                "editor.formatOnSaveMode" = "modificationsIfAvailable";
+              };
+
+              "[latex]" = {
+                "editor.formatOnSave" = true;
+                "editor.formatOnSaveMode" = "file"; # modificationsIfAvailable does not work
+              };
+
+              "[toml]" = {
+                "editor.formatOnSave" = true;
+                "editor.formatOnSaveMode" = "modificationsIfAvailable";
+              };
+
+              "[c]" = {
+                "editor.formatOnSave" = true;
+                "editor.formatOnSaveMode" = "modificationsIfAvailable";
+              };
+
+              "[cpp]" = {
+                "editor.formatOnSave" = true;
+                "editor.formatOnSaveMode" = "modificationsIfAvailable";
+              };
+
+              ######################
+              # Extension Settings #
+              ######################
+
+              # Direnv #
+              "direnv.path.executable" = "${lib.getExe pkgs.direnv}";
+
+              # Nix #
+              "nix.enableLanguageServer" = true;
+              "nix.serverPath" = "${lib.getExe pkgs.nil}";
+              "nix.serverSettings" = {
+                nil.formatting.command = [ "${lib.getExe pkgs.nixfmt}" ];
+              };
+
+              # Zig #
+              "zig.path" = "zig";
+              "zig.zls.path" = "zls";
+
+              # Java #
+              "redhat.telemetry.enabled" = false;
+              "java.jdt.ls.java.home" = "${pkgs.jdk21_headless}";
+
+              # LaTeX #
+              "latex-workshop.latex.outDir" = "%DIR%/out";
+
+              # Spell Checker #
+              "cSpell.language" = "en,de-de";
+
+              # Svelte #
+              "svelte.enable-ts-plugin" = true;
+
+              # Godot #
+              "godotTools.editorPath.godot4" = "${lib.getExe pkgs.godot}";
             };
-            "terminal.integrated.defaultProfile.linux" = "bash";
-            "terminal.integrated.stickyScroll.enabled" = false;
-
-            #####################
-            # Language Settings #
-            #####################
-
-            "[nix]" = {
-              "editor.formatOnSave" = true;
-              "editor.formatOnSaveMode" = "file"; # modificationsIfAvailable does not work
-            };
-
-            "[python]" = {
-              "editor.formatOnSave" = true;
-              "editor.formatOnSaveMode" = "modificationsIfAvailable";
-              "editor.defaultFormatter" = "ms-python.autopep8";
-            };
-
-            "[javascript]" = {
-              "editor.formatOnSave" = true;
-              "editor.formatOnSaveMode" = "modificationsIfAvailable";
-            };
-
-            "[typescript]" = {
-              "editor.formatOnSave" = true;
-              "editor.formatOnSaveMode" = "modificationsIfAvailable";
-            };
-
-            "[latex]" = {
-              "editor.formatOnSave" = true;
-              "editor.formatOnSaveMode" = "file"; # modificationsIfAvailable does not work
-            };
-
-            "[toml]" = {
-              "editor.formatOnSave" = true;
-              "editor.formatOnSaveMode" = "modificationsIfAvailable";
-            };
-
-            "[c]" = {
-              "editor.formatOnSave" = true;
-              "editor.formatOnSaveMode" = "modificationsIfAvailable";
-            };
-
-            "[cpp]" = {
-              "editor.formatOnSave" = true;
-              "editor.formatOnSaveMode" = "modificationsIfAvailable";
-            };
-
-            ######################
-            # Extension Settings #
-            ######################
-
-            # Direnv #
-            "direnv.path.executable" = "${lib.getExe pkgs.direnv}";
-
-            # Nix #
-            "nix.enableLanguageServer" = true;
-            "nix.serverPath" = "${lib.getExe pkgs.nil}";
-            "nix.serverSettings" = {
-              nil.formatting.command = [ "${lib.getExe pkgs.nixfmt}" ];
-            };
-
-            # Zig #
-            "zig.path" = "zig";
-            "zig.zls.path" = "zls";
-
-            # Java #
-            "redhat.telemetry.enabled" = false;
-            "java.jdt.ls.java.home" = "${pkgs.jdk21_headless}";
-
-            # LaTeX #
-            "latex-workshop.latex.outDir" = "%DIR%/out";
-
-            # Spell Checker #
-            "cSpell.language" = "en,de-de";
-
-            # Svelte #
-            "svelte.enable-ts-plugin" = true;
-
-            # Godot #
-            "godotTools.editorPath.godot4" = "${lib.getExe pkgs.godot}";
           };
         };
       };
-    };
   };
 }

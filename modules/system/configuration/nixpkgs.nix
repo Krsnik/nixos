@@ -3,7 +3,7 @@
     nixosModules.nixpkgs = {
       nixpkgs = {
         config = {
-          allowUnfree = true;
+          allowUnfree = false;
           allowBroken = false;
         };
       };

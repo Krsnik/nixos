@@ -37,6 +37,6 @@
   environment.etc."nixos".source = self;
 
   environment.systemPackages = [
-    inputs.disko.packages.${pkgs.system}.default # add disko-install program
+    inputs.disko.packages.${pkgs.stdenv.hostPlatform}.default # add disko-install program
   ];
 }

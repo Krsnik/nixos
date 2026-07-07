@@ -37,7 +37,7 @@
           let
             width = 3840;
             height = 2160;
-            wallpaper = inputs.wallpaper.packages.${pkgs.system}.default;
+            wallpaper = inputs.wallpaper.packages.${pkgs.stdenv.hostPlatform.system}.default;
           in
           {
             picture-uri = "file://${
