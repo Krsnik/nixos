@@ -5,6 +5,10 @@
   ...
 }:
 {
+  imports = [
+    inputs.flake-parts-lib-module.flakeModule
+  ];
+
   flake = {
     lib.makeDesktopNixosSystem =
       {

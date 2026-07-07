@@ -112,54 +112,13 @@
   #     nixpkgs,
   #     ...
   #   }@inputs:
-  #   let
-  #     inherit (builtins) intersectAttrs functionArgs mapAttrs;
-  #     inherit (nixpkgs.lib) genAttrs;
-
-  #     supportedSystems = [ "x86_64-linux" ];
-  #     forAllSystems = genAttrs supportedSystems;
-  #     pkgs = forAllSystems (system: nixpkgs.legacyPackages.${system});
-
-  #     # https://github.com/NixOS/nixpkgs/commit/fd268b4852d39c18e604c584dd49a611dc795a9b#diff-b3ee5c3056f3e01075c3051db83fc85f78b5707f3d888e931cd7bc08ce7d0c00R87
-  #     # NOTE: removed 'makeOverridable' as this adds an extra function 'override' to the atterSet, which messes up other tool's expectations.
-  #     callPackageWith =
-  #       autoArgs: fn: args:
-  #       let
-  #         f = import fn;
-  #       in
-  #       f ((intersectAttrs (functionArgs f) autoArgs) // args);
-
-  #     callWithInputs = callPackageWith (inputs // { inherit inputs callWithInputs; });
-  #     callWithInputsAndPackages =
-  #       system:
-  #       callPackageWith (
-  #         pkgs.${system}
-  #         // inputs
-  #         // {
-  #           inherit
-  #             system
-  #             inputs
-  #             callWithInputs
-  #             callWithInputsAndPackages
-  #             ;
-  #         }
-  #       );
-  #   in
   #   {
-  #     # System configurations `sudo nixos-rebuild --flake .#<system>`
-  #     nixosConfigurations = callWithInputs ./systems { };
 
   #     # Library functions written in pure nix
   #     lib = import ./lib;
 
   #     # Packages
   #     packages = forAllSystems (system: callWithInputsAndPackages system ./packages { });
-
-  #     # Packages Library
-  #     pkgs-lib = forAllSystems (system: pkgs.${system}.callPackage ./pkgs-lib { });
-
-  #     # For package overlays
-  #     overlays = callWithInputs ./overlays { };
 
   #     # RaspberryPi images. Build with `nix build .#images.<rpi-system>`
   #     images = callWithInputs ./images { };
@@ -169,16 +128,6 @@
 
   #     # This is highly advised, and will prevent many possible mistakes
   #     checks = mapAttrs (system: deployLib: deployLib.deployChecks self.deploy) inputs.deploy-rs.lib;
-
-  #     # For formatting with `nix fmt`
-  #     formatter = forAllSystems (system: pkgs.${system}.nixfmt);
-
-  #     # For build tools like `deploy-rs`
-  #     devShells = forAllSystems (system: callWithInputsAndPackages system ./shells { });
-
-  #     # For use with `nix flake init --template </path/to/this/flake>#<template>` or
-  #     # `nix flake new --template .#<template> /path/to/project`
-  #     templates = import ./templates;
 
   #     topology = forAllSystems (
   #       system:

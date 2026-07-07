@@ -1,5 +1,8 @@
-{ inputs, ... }:
-{
+{ inputs, ... }: {
+  imports = [
+    inputs.flake-parts-lib-module.flakeModule
+  ];
+
   flake = {
     lib.diskSetup =
       {

@@ -1,5 +1,4 @@
-{ self, ... }:
-{
+{ self, ... }: {
   flake = {
     nixosModules.pc-disko = self.lib.diskSetup {
       device = "/dev/nvme0n1";

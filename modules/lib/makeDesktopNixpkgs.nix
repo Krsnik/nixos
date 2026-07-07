@@ -1,5 +1,4 @@
-{ inputs, ... }:
-{
+{ inputs, ... }: {
   imports = [
     inputs.flake-parts-lib-module.flakeModule
   ];
@@ -17,7 +16,8 @@
         overlays = [
           inputs.nur.overlays.default
           inputs.vscode-extensions.overlays.default
-        ] ++ extraOverlays;
+        ]
+        ++ extraOverlays;
 
         config = {
           allowUnfree = true;
