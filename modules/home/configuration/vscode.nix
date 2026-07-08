@@ -16,9 +16,10 @@
           self.homeModules.unfree
         ];
 
-        allowedUnfreePackages = [
-          config.programs.vscode.package
-          pkgs.vscode-marketplace-release.github.copilot
+        allowedUnfreePackageNames = [
+          "vscode"
+          "vscode-extension-github-copilot"
+          "vscode-extension-github-copilot-chat"
         ];
 
         nixpkgs.overlays = [

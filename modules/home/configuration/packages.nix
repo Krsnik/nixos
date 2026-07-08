@@ -9,9 +9,12 @@
         self.homeModules.unfree
       ];
 
-      allowedUnfreePackages = [
-        pkgs.github-copilot-cli
-        pkgs.davinci-resolve
+      allowedUnfreePackageNames = [
+        "github-copilot-cli"
+        "davinci-resolve"
+        "steam" # Lutris
+        "steam-unwrapped" # Lutris
+        "osu-lazer-bin"
       ];
 
       home.packages = with pkgs; [

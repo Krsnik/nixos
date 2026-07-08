@@ -1,12 +1,13 @@
 { self, ... }: {
   flake = {
-    nixosModules.packages = { config, pkgs, ... }: {
+    nixosModules.packages = { pkgs, ... }: {
       imports = [
         self.nixosModules.unfree
       ];
 
-      allowedUnfreePackages = [
-        config.programs.steam.package
+      allowedUnfreePackageNames = [
+        "steam"
+        "steam-unwrapped"
       ];
 
       services = {

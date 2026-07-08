@@ -1,10 +1,4 @@
-{
-  inputs,
-  self,
-  config,
-  ...
-}:
-{
+{ inputs, config, ... }: {
   flake = {
     nixosConfigurations =
       let
@@ -60,6 +54,7 @@
               config.flake.homeModules.keepassxc
               config.flake.homeModules.mpv
               config.flake.homeModules.nix-index-database
+              config.flake.homeModules.nixpkgs
               config.flake.homeModules.obs-studio
               config.flake.homeModules.opencode
               config.flake.homeModules.packages

@@ -10,8 +10,8 @@
         self.homeModules.unfree
       ];
 
-      allowedUnfreePackages = [
-        config.programs.spicetify.spotifyPackage
+      allowedUnfreePackageNames = [
+        "spotify"
       ];
 
       programs.spicetify =

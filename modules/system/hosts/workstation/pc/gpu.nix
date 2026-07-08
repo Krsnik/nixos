@@ -1,6 +1,22 @@
 { self, ... }: {
   flake = {
-    nixosModules.pc-gpu = { config, pkgs, ... }: {
+    nixosModules.pc-gpu = { pkgs, ... }: {
+      imports = [
+        self.nixosModules.unfree
+      ];
+
+      allowedUnfreePackageNames = [
+        "nvidia-x11"
+        "nvidia-settings"
+        "nvidia-kernel-modules"
+      ];
+
+      nixpkgs.overlays = [
+        self.overlays.obs-studio-with-cuda
+      ];
+
+      services.xserver.videoDrivers = [ "nvidia" ];
+
       # Most wayland compositors need this
       hardware.nvidia = {
         open = false;
@@ -11,15 +27,6 @@
         # https://nixos.wiki/wiki/Nvidia#Fix_graphical_corruption_on_suspend.2Fresume
         powerManagement.enable = true;
       };
-
-      services.xserver.videoDrivers = [ "nvidia" ];
-      allowedUnfreePackages = [
-        config.boot.kernelPackages.nvidia_x11
-      ];
-
-      nixpkgs.overlays = [
-        self.overlays.obs-studio-with-cuda
-      ];
 
       # Fan Control #
       # Source: https://github.com/JGtHb/NVFanControl
