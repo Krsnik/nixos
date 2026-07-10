@@ -1,12 +1,47 @@
-{ inputs, ... }: {
+{ inputs, self, ... }: {
   imports = [
     inputs.home-manager.flakeModules.home-manager
   ];
 
   flake = {
-    homeModules.opencode = {
+    homeModules.opencode = { osConfig, ... }: {
       programs.opencode = {
         enable = true;
+
+        settings = {
+          plugin = [
+            "@dietrichgebert/ponytail"
+          ];
+
+          provider = {
+            mistral-devstral = {
+              name = "Mistral Devstral (direct)";
+              npm = "@ai-sdk/openai-compatible";
+              options = {
+                baseURL = "https://api.mistral.ai/v1";
+                "apiKey" = "{file:${osConfig.sops.secrets.mistral-api-key.path}}";
+              };
+              models = {
+                "devstral-2512" = {
+                  name = "Devstral 2 2512";
+                };
+              };
+            };
+          };
+        };
+      };
+    };
+
+    nixosModules.secrets = { config, ... }: {
+      imports = [
+        inputs.sops-nix.nixosModules.sops
+      ];
+
+      sops = {
+        secrets.mistral-api-key = {
+          sopsFile = "${self}/secrets/workstation.sops.yaml";
+          owner = config.users.users.kristian.name;
+        };
       };
     };
   };

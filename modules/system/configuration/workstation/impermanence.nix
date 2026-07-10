@@ -143,6 +143,9 @@
               directory = ".local/share/keyrings";
               mode = "0700";
             }
+            ".config/sops"
+
+            # VirtualBox #
             ".config/VirtualBox"
 
             # Syncthing #
@@ -233,6 +236,10 @@
 
             # GitHub Copilot CLI #
             ".copilot"
+
+            # OpenCode #
+            ".local/state/opencode"
+            ".local/share/opencode"
 
             #################
             # Entertainment #
