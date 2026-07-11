@@ -11,10 +11,6 @@
         "nvidia-kernel-modules"
       ];
 
-      nixpkgs.overlays = [
-        self.overlays.obs-studio-with-cuda
-      ];
-
       services.xserver.videoDrivers = [ "nvidia" ];
 
       # Most wayland compositors need this

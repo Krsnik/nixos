@@ -1,4 +1,4 @@
-{ inputs, ... }: {
+{ inputs, self, ... }: {
   imports = [
     inputs.home-manager.flakeModules.home-manager
   ];
@@ -13,6 +13,10 @@
           power-button-action = "suspend";
         };
       };
+
+      nixpkgs.overlays = [
+        self.overlays.obs-studio-with-cuda
+      ];
 
       programs.obs-studio.autostartReplayBuffer = true;
 
