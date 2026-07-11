@@ -11,6 +11,7 @@
       }/share/applications/${name}-autostart.desktop";
     };
   };
+
   flake = {
     overlays.mkAutostart = final: prev: {
       mkAutostart = self.pkgsLib.${prev.stdenv.hostPlatform.system}.mkAutostart;

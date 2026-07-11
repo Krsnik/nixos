@@ -15,5 +15,5 @@
     formatter = pkgs.nixfmt-tree;
   };
 
-  touchup.attr.formatter.finish = self.lib.filterBuildableSystems;
+  touchup.attr.formatter.finish = lib.filterAttrs self.lib.filterPackageBySupportedSystems;
 }

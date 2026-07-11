@@ -1,6 +1,18 @@
 {
+  inputs,
+  lib,
+  self,
+  ...
+}:
+{
+  imports = [
+    inputs.flake-parts.flakeModules.touchup
+  ];
+
+  systems = lib.systems.flakeExposed;
+
   perSystem = { pkgs, ... }: {
-    devShells.deploy = pkgs.mkShellNoCC {
+    devShells.deploy = self.pkgsLib.${pkgs.stdenv.hostPlatform.system}.mkShellWithMeta {
       packages = with pkgs; [
         deploy-rs
         wireguard-tools
@@ -12,4 +24,6 @@
       ];
     };
   };
+
+  touchup.attr.devShells.any = self.lib.filterShellBySupportedSystems;
 }
