@@ -1,9 +1,8 @@
 { inputs, ... }: {
   flake = {
-    nixosModules.impermanence = { pkgs, ... }: {
-
+    nixosModules.impermanence = { config, pkgs, ... }: {
       imports = [
-        inputs.impermanence.nixosModules.impermanence
+        inputs.preservation.nixosModules.default
       ];
 
       # darling erasure
@@ -81,184 +80,189 @@
       };
 
       fileSystems."/persist".neededForBoot = true;
-      environment.persistence."/persist" = {
-        hideMounts = true;
-        directories = [
-          {
-            directory = "/etc/nixos";
-            user = "kristian";
-            mode = "u=rwx,g=rx,o=rx";
-          }
-          "/etc/NetworkManager/system-connections"
-          "/var/log"
-          "/var/lib/bluetooth"
-          "/var/lib/nixos"
-          "/var/lib/systemd"
-          "/var/lib/tailscale"
-          "/var/lib/libvirt"
-          "/var/lib/fprint" # Fingerprintsensor data
-        ];
-        files = [
-          "/etc/machine-id"
-          {
-            file = "/var/keys/secret_file";
-            parentDirectory = {
-              mode = "u=rwx,g=,o=";
-            };
-          }
-        ];
 
-        users."kristian" = {
+      preservation = {
+        enable = true;
+
+        preserveAt."/persist" = {
+          commonMountOptions = [
+            "x-gvfs-hide"
+            "x-gdu.hide"
+          ];
           files = [
-            # Display Configuration #
-            ".config/monitors.xml"
-
-            # Story Architect #
-            ".config/Story Apps/Story Architect.conf"
+            {
+              # auto-generated machine ID
+              file = "/etc/machine-id";
+              inInitrd = true;
+              how = "symlink";
+              configureParent = true;
+            }
           ];
-
           directories = [
-            ########
-            # Home #
-            ########
-            "Documents"
-            "Downloads"
-            "Code"
-            "Music"
-            "Pictures"
-            "Videos"
-
-            "VirtualBox VMs"
-
-            # Key Storage #
             {
-              directory = ".gnupg";
-              mode = "0700";
+              directory = "/etc/nixos";
+              user = config.users.users.kristian.name;
             }
-            {
-              directory = ".ssh";
-              mode = "0700";
-            }
-            {
-              directory = ".local/share/keyrings";
-              mode = "0700";
-            }
-            ".config/sops"
-
-            # VirtualBox #
-            ".config/VirtualBox"
-
-            # Syncthing #
-            "Sync"
-            ".config/syncthing"
-
-            # Keepass #
-            ".config/keepassxc"
-            ".cache/keepassxc"
-
-            # Firefox #
-            ".mozilla"
-            ".cache/mozilla"
-
-            # LibreWolf #
-            ".librewolf"
-            ".cache/librewolf"
-
-            # Thunderbird #
-            ".thunderbird"
-            ".cache/thunderbird"
-
-            # Planify #
-            ".local/share/io.github.alainm23.planify"
-
-            # OBS Studio #
-            ".config/obs-studio"
-            ".local/share/flatpak/db" # xdg-desktop-portal permission store (e.g. screencast "Remember this selection")
-
-            # Mullvad VPN #
-            ".config/Mullvad VPN"
-
-            # Lutris #
-            "Games"
-            ".local/share/lutris"
-
-            # RustDesk #
-            ".config/rustdesk"
-
-            # Work #
-            # ".ICAClient" # Citrix # TODO: marked as broken
-
-            # DaVinci Resolve #
-            ".local/share/DaVinciResolve"
-            ".cache/DaVinci_Resolve_Welcome"
-
-            ##########
-            # System #
-            ##########
-
-            # Audio Settings #
-            ".local/state/wireplumber"
-
-            # GNOME #
-            ".config/dconf"
-            ".config/gtk-3.0" # Nautilus bookmarks
-            ".config/gtk-4.0"
-            ".config/goa-1.0" # Gnome Online Accounts
-            ".config/evolution" # WebDAV data
-            ".cache/evolution" # WebDAV data
-
-            # Docker #
-            ".docker"
-
-            #################
-            # Communication #
-            #################
-            ".config/vesktop"
-            ".local/share/TelegramDesktop"
-            ".config/Signal"
-            ".config/Element"
-            ".config/DeltaChat"
-
-            ###############
-            # Development #
-            ###############
-            ".local/share/direnv"
-
-            # VSCode #
-            ".config/Code/User"
-
-            # Zed #
-            ".local/share/zed"
-
-            # Doom Emacs #
-            ".config/doom"
-            ".local/share/doom"
-
-            # GitHub Copilot CLI #
-            ".copilot"
-
-            # OpenCode #
-            ".local/state/opencode"
-            ".local/share/opencode"
-
-            #################
-            # Entertainment #
-            #################
-            ".config/spotify"
-            ".cache/spotify"
-
-            ############
-            # Learning #
-            ############
-            ".local/share/Anki2"
-
-            ##########
-            # Gaming #
-            ##########
-            ".local/share/Steam"
-            ".local/share/PrismLauncher"
-            ".local/share/osu"
+            "/etc/NetworkManager/system-connections"
+            "/var/log"
+            "/var/lib/bluetooth"
+            "/var/lib/nixos"
+            "/var/lib/systemd"
+            "/var/lib/tailscale"
+            "/var/lib/libvirt"
+            "/var/lib/fprint" # Fingerprintsensor data
           ];
+          users."kristian" = {
+            files = [
+              # Display Configuration #
+              ".config/monitors.xml"
+
+              # Story Architect #
+              ".config/Story Apps/Story Architect.conf"
+            ];
+            directories = [
+              ########
+              # Home #
+              ########
+              "Documents"
+              "Downloads"
+              "Code"
+              "Music"
+              "Pictures"
+              "Videos"
+
+              "VirtualBox VMs"
+
+              # Key Storage #
+              {
+                directory = ".gnupg";
+                mode = "0700";
+              }
+              {
+                directory = ".ssh";
+                mode = "0700";
+              }
+              {
+                directory = ".local/share/keyrings";
+                mode = "0700";
+              }
+              ".config/sops"
+
+              # VirtualBox #
+              ".config/VirtualBox"
+
+              # Syncthing #
+              "Sync"
+              ".config/syncthing"
+
+              # Keepass #
+              ".config/keepassxc"
+              ".cache/keepassxc"
+
+              # Firefox #
+              ".mozilla"
+              ".cache/mozilla"
+
+              # LibreWolf #
+              ".librewolf"
+              ".cache/librewolf"
+
+              # Thunderbird #
+              ".thunderbird"
+              ".cache/thunderbird"
+
+              # Planify #
+              ".local/share/io.github.alainm23.planify"
+
+              # OBS Studio #
+              ".config/obs-studio"
+              ".local/share/flatpak/db" # xdg-desktop-portal permission store (e.g. screencast "Remember this selection")
+
+              # Mullvad VPN #
+              ".config/Mullvad VPN"
+
+              # Lutris #
+              "Games"
+              ".local/share/lutris"
+
+              # RustDesk #
+              ".config/rustdesk"
+
+              # Work #
+              # ".ICAClient" # Citrix # TODO: marked as broken
+
+              # DaVinci Resolve #
+              ".local/share/DaVinciResolve"
+              ".cache/DaVinci_Resolve_Welcome"
+
+              ##########
+              # System #
+              ##########
+
+              # Audio Settings #
+              ".local/state/wireplumber"
+
+              # GNOME #
+              ".config/dconf"
+              ".config/gtk-3.0" # Nautilus bookmarks
+              ".config/gtk-4.0"
+              ".config/goa-1.0" # Gnome Online Accounts
+              ".config/evolution" # WebDAV data
+              ".cache/evolution" # WebDAV data
+
+              # Docker #
+              ".docker"
+
+              #################
+              # Communication #
+              #################
+              ".config/vesktop"
+              ".local/share/TelegramDesktop"
+              ".config/Signal"
+              ".config/Element"
+              ".config/DeltaChat"
+
+              ###############
+              # Development #
+              ###############
+              ".local/share/direnv"
+
+              # VSCode #
+              ".config/Code/User"
+
+              # Zed #
+              ".local/share/zed"
+
+              # Doom Emacs #
+              ".config/doom"
+              ".local/share/doom"
+
+              # GitHub Copilot CLI #
+              ".copilot"
+
+              # OpenCode #
+              ".local/state/opencode"
+              ".local/share/opencode"
+
+              #################
+              # Entertainment #
+              #################
+              ".config/spotify"
+              ".cache/spotify"
+
+              ############
+              # Learning #
+              ############
+              ".local/share/Anki2"
+
+              ##########
+              # Gaming #
+              ##########
+              ".local/share/Steam"
+              ".local/share/PrismLauncher"
+              ".local/share/osu"
+            ];
+          };
         };
       };
     };
