@@ -19,7 +19,7 @@
               npm = "@ai-sdk/openai-compatible";
               options = {
                 baseURL = "https://api.mistral.ai/v1";
-                "apiKey" = "{file:${osConfig.sops.secrets.mistral-api-key.path}}";
+                "apiKey" = "{file:${osConfig.sops.secrets."users/kristian/mistral-api-key".path}}";
               };
               models = {
                 "devstral-2512" = {
@@ -38,7 +38,7 @@
       ];
 
       sops = {
-        secrets.mistral-api-key = {
+        secrets."users/kristian/mistral-api-key" = {
           sopsFile = "${self}/secrets/workstation.sops.yaml";
           owner = config.users.users.kristian.name;
         };

@@ -1,6 +1,6 @@
-{
+{ inputs, self, ... }: {
   flake = {
-    nixosModules.common = { pkgs, ... }: {
+    nixosModules.common = { config, pkgs, ... }: {
       boot.loader = {
         efi.canTouchEfiVariables = true;
 
@@ -109,7 +109,7 @@
       users.users."kristian" = {
         isNormalUser = true;
         description = "Kristian";
-        hashedPassword = "$y$j9T$3iFGtNa/RdsK5p4r7UEJj.$DdNnW/Ol6RXYpHMuPQ2Z/hjyneGpHW5E7HniV.LXOc7";
+        hashedPasswordFile = config.sops.secrets."users/kristian/hashed-password".path;
         extraGroups = [
           "networkmanager"
           "wheel"
@@ -119,6 +119,18 @@
 
       # Enable automatic login for the user.
       services.getty.autologinUser = "kristian";
+    };
+
+    nixosModules.secrets = { config, ... }: {
+      imports = [
+        inputs.sops-nix.nixosModules.sops
+      ];
+
+      sops = {
+        secrets."users/kristian/hashed-password" = {
+          sopsFile = "${self}/secrets/workstation.sops.yaml";
+        };
+      };
     };
   };
 }
