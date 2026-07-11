@@ -1,6 +1,6 @@
-{ inputs, self, ... }: {
+{
   flake = {
-    nixosModules.common = { config, pkgs, ... }: {
+    nixosModules.common = { pkgs, ... }: {
       boot.loader = {
         efi.canTouchEfiVariables = true;
 
@@ -83,33 +83,6 @@
       services.xserver.xkb = {
         layout = "at";
         variant = "nodeadkeys";
-      };
-
-      # Define a user account. Don't forget to set a password with `passwd`.
-      users.users."kristian" = {
-        isNormalUser = true;
-        description = "Kristian";
-        hashedPasswordFile = config.sops.secrets."users/kristian/hashed-password".path;
-        extraGroups = [
-          "networkmanager"
-          "wheel"
-        ];
-        packages = [ pkgs.home-manager ];
-      };
-
-      # Enable automatic login for the user.
-      services.getty.autologinUser = "kristian";
-    };
-
-    nixosModules.secrets = { config, ... }: {
-      imports = [
-        inputs.sops-nix.nixosModules.sops
-      ];
-
-      sops = {
-        secrets."users/kristian/hashed-password" = {
-          sopsFile = "${self}/secrets/workstation.sops.yaml";
-        };
       };
     };
   };

@@ -37,6 +37,7 @@
               config.flake.nixosModules.packages
               config.flake.nixosModules.printing
               config.flake.nixosModules.syncthing
+              config.flake.nixosModules.users
               config.flake.nixosModules.virtualisation
               config.flake.nixosModules.vpn-client
             ];
