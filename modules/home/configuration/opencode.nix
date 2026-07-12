@@ -44,5 +44,18 @@
         };
       };
     };
+
+    nixosModules.impermanence = {
+      imports = [
+        inputs.preservation.nixosModules.default
+      ];
+
+      preservation.preserveAt."/persist".users."kristian" = {
+        directories = [
+          ".local/state/opencode"
+          ".local/share/opencode"
+        ];
+      };
+    };
   };
 }

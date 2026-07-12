@@ -13,5 +13,18 @@
         ];
       };
     };
+
+    nixosModules.impermanence = {
+      imports = [
+        inputs.preservation.nixosModules.default
+      ];
+
+      preservation.preserveAt."/persist".users."kristian" = {
+        directories = [
+          ".config/obs-studio"
+          ".local/share/flatpak/db" # xdg-desktop-portal permission store (e.g. screencast "Remember this selection")
+        ];
+      };
+    };
   };
 }

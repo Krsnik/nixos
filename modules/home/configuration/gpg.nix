@@ -8,7 +8,6 @@
       programs.gpg.enable = true;
 
       programs.ssh = {
-        enable = true;
         settings = {
           "Host *" = {
             IdentityAgent = "\${XDG_RUNTIME_DIR}/gnupg/S.gpg-agent.ssh";
@@ -46,6 +45,21 @@
         Type=Application
         Hidden=true
       '';
+    };
+
+    nixosModules.impermanence = {
+      imports = [
+        inputs.preservation.nixosModules.default
+      ];
+
+      preservation.preserveAt."/persist".users."kristian" = {
+        directories = [
+          {
+            directory = ".gnupg";
+            mode = "0700";
+          }
+        ];
+      };
     };
   };
 }

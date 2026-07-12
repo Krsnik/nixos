@@ -70,5 +70,29 @@
           };
       };
     };
+
+    nixosModules.impermanence = {
+      imports = [
+        inputs.preservation.nixosModules.default
+      ];
+
+      preservation.preserveAt."/persist".users."kristian" = {
+        files = [
+          ".config/monitors.xml"
+        ];
+        directories = [
+          "Documents"
+          "Downloads"
+          "Code"
+          "Music"
+          "Pictures"
+          "Videos"
+          "Games"
+
+          # Audio Settings #
+          ".local/state/wireplumber"
+        ];
+      };
+    };
   };
 }

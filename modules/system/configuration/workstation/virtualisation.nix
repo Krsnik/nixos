@@ -1,4 +1,4 @@
-{
+{ inputs, ... }: {
   flake = {
     nixosModules.virtualisation = {
       # For cross-compilations with other machine architectures
@@ -20,6 +20,23 @@
       virtualisation.docker.rootless = {
         enable = true;
         setSocketVariable = true;
+      };
+    };
+
+    nixosModules.impermanence = {
+      imports = [
+        inputs.preservation.nixosModules.default
+      ];
+
+      preservation.preserveAt."/persist" = {
+        directories = [
+          "/var/lib/libvirt"
+        ];
+        users."kristian" = {
+          directories = [
+            ".docker"
+          ];
+        };
       };
     };
   };

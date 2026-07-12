@@ -60,6 +60,7 @@
               config.flake.homeModules.opencode
               config.flake.homeModules.packages
               config.flake.homeModules.spicetify
+              config.flake.homeModules.ssh
               config.flake.homeModules.starship
               config.flake.homeModules.thunderbird
               config.flake.homeModules.vscode
@@ -119,6 +120,13 @@
                 ];
               };
 
+              preservation.preserveAt."/persist".users."kristian" = {
+                directories = [
+                  "Sync"
+                  ".config/syncthing"
+                ];
+              };
+
               # This value determines the NixOS release from which the default
               # settings for stateful data, like file locations and database versions
               # on your system were taken. It`s perfectly fine and recommended to leave
@@ -143,6 +151,12 @@
             {
               services.fprintd.enable = true; # use `fprintd-enroll` to add a fingerprint
 
+              preservation.preserveAt."/persist" = {
+                directories = [
+                  "/var/lib/fprint"
+                ];
+              };
+
               programs.bash.shellAliases = {
                 nrs = "sudo nixos-rebuild switch --flake /etc/nixos#x1";
                 nrb = "sudo nixos-rebuild boot --flake /etc/nixos#x1";
@@ -164,6 +178,13 @@
                   "PC"
                   "C13"
                   "T490"
+                ];
+              };
+
+              preservation.preserveAt."/persist".users."kristian" = {
+                directories = [
+                  "Sync"
+                  ".config/syncthing"
                 ];
               };
 
@@ -191,6 +212,12 @@
             {
               services.fprintd.enable = true; # use `fprintd-enroll` to add a fingerprint
 
+              preservation.preserveAt."/persist" = {
+                directories = [
+                  "/var/lib/fprint"
+                ];
+              };
+
               programs.bash.shellAliases = {
                 nrs = "sudo nixos-rebuild switch --flake /etc/nixos#c13";
                 nrb = "sudo nixos-rebuild boot --flake /etc/nixos#c13";
@@ -212,6 +239,13 @@
                   "PC"
                   "X1"
                   "T490"
+                ];
+              };
+
+              preservation.preserveAt."/persist".users."kristian" = {
+                directories = [
+                  "Sync"
+                  ".config/syncthing"
                 ];
               };
 
@@ -243,6 +277,12 @@
 
               services.fprintd.enable = true; # use `fprintd-enroll` to add a fingerprint
 
+              preservation.preserveAt."/persist" = {
+                directories = [
+                  "/var/lib/fprint"
+                ];
+              };
+
               programs.bash.shellAliases = {
                 nrs = "sudo nixos-rebuild switch --flake /etc/nixos#t490";
                 nrb = "sudo nixos-rebuild boot --flake /etc/nixos#t490";
@@ -264,6 +304,13 @@
                   "PC"
                   "X1"
                   "C13"
+                ];
+              };
+
+              preservation.preserveAt."/persist".users."kristian" = {
+                directories = [
+                  "Sync"
+                  ".config/syncthing"
                 ];
               };
 

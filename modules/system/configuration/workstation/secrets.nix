@@ -11,5 +11,17 @@
         age.keyFile = "/persist${config.users.users.kristian.home}/.config/sops/age/keys.txt";
       };
     };
+
+    nixosModules.impermanence = {
+      imports = [
+        inputs.preservation.nixosModules.default
+      ];
+
+      preservation.preserveAt."/persist".users."kristian" = {
+        directories = [
+          ".config/sops"
+        ];
+      };
+    };
   };
 }

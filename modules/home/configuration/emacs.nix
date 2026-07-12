@@ -108,5 +108,18 @@
           };
         };
       };
+
+    nixosModules.impermanence = {
+      imports = [
+        inputs.preservation.nixosModules.default
+      ];
+
+      preservation.preserveAt."/persist".users."kristian" = {
+        directories = [
+          ".config/doom"
+          ".local/share/doom"
+        ];
+      };
+    };
   };
 }

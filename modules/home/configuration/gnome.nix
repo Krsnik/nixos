@@ -122,5 +122,26 @@
         };
       };
     };
+
+    nixosModules.impermanence = {
+      imports = [
+        inputs.preservation.nixosModules.default
+      ];
+
+      preservation.preserveAt."/persist".users."kristian" = {
+        directories = [
+          {
+            directory = ".local/share/keyrings";
+            mode = "0700";
+          }
+          ".config/dconf"
+          ".config/gtk-3.0" # Nautilus bookmarks
+          ".config/gtk-4.0"
+          ".config/goa-1.0" # Gnome Online Accounts
+          ".config/evolution" # WebDAV data
+          ".cache/evolution" # WebDAV data
+        ];
+      };
+    };
   };
 }

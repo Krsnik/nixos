@@ -23,11 +23,6 @@
         ############################
         magic-wormhole
 
-        ################
-        # Organisation #
-        ################
-        planify
-
         ###############
         # Programming #
         ###############
@@ -89,6 +84,45 @@
         #########
         # citrix_workspace # TODO: marked as broken
       ];
+    };
+
+    nixosModules.impermanence = {
+      imports = [
+        inputs.preservation.nixosModules.default
+      ];
+
+      preservation.preserveAt."/persist".users."kristian" = {
+        directories = [
+          # Mullvad VPN #
+          ".config/Mullvad VPN"
+
+          # Lustris #
+          ".local/share/lutris"
+
+          # osu! #
+          ".local/share/osu"
+
+          # RustDesk #
+          ".config/rustdesk"
+
+          # DaVinci Resolve #
+          ".local/share/DaVinciResolve"
+          ".cache/DaVinci_Resolve_Welcome"
+
+          # Communication #
+          ".config/vesktop"
+          ".local/share/TelegramDesktop"
+          ".config/Signal"
+          ".config/Element"
+          ".config/DeltaChat"
+
+          # GitHub Copilot CLI #
+          ".copilot"
+
+          # Anki #
+          ".local/share/Anki2"
+        ];
+      };
     };
   };
 }

@@ -12,5 +12,17 @@
         enableBashIntegration = config.programs.bash.enable;
       };
     };
+
+    nixosModules.impermanence = {
+      imports = [
+        inputs.preservation.nixosModules.default
+      ];
+
+      preservation.preserveAt."/persist".users."kristian" = {
+        directories = [
+          ".local/share/direnv"
+        ];
+      };
+    };
   };
 }

@@ -1,4 +1,4 @@
-{
+{ inputs, ... }: {
   flake = {
     nixosModules.syncthing = {
       # https://nixos.wiki/wiki/Syncthing
@@ -49,6 +49,19 @@
             };
           };
         };
+      };
+    };
+
+    nixosModules.impermanence = {
+      imports = [
+        inputs.preservation.nixosModules.default
+      ];
+
+      preservation.preserveAt."/persist".users."kristian" = {
+        directories = [
+          "Sync"
+          ".config/syncthing"
+        ];
       };
     };
   };

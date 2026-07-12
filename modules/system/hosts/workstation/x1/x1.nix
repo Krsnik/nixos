@@ -1,4 +1,4 @@
-{
+{ inputs, ... }: {
   flake = {
     nixosModules.x1 = {
       services.fprintd.enable = true; # use `fprintd-enroll` to add a fingerprint
@@ -34,6 +34,23 @@
       # Before changing this value read the documentation for this option
       # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
       system.stateVersion = "23.11"; # Did you read the comment?
+    };
+
+    nixosModules.impermanence = {
+      imports = [
+        inputs.preservation.nixosModules.default
+      ];
+
+      preservation.preserveAt."/persist" = {
+        directories = [
+          # fprint #
+          "/var/lib/fprint"
+
+          # Syncthing #
+          "Sync"
+          ".config/syncthing"
+        ];
+      };
     };
   };
 }

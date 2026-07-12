@@ -1,4 +1,4 @@
-{ self, ... }: {
+{ inputs, self, ... }: {
   flake = {
     nixosModules.packages = { pkgs, ... }: {
       imports = [
@@ -25,6 +25,18 @@
         enable = true;
         remotePlay.openFirewall = false; # Open ports in the firewall for Steam Remote Play
         dedicatedServer.openFirewall = false; # Open ports in the firewall for Source Dedicated Server
+      };
+    };
+
+    nixosModules.impermanence = {
+      imports = [
+        inputs.preservation.nixosModules.default
+      ];
+
+      preservation.preserveAt."/persist".users."kristian" = {
+        directories = [
+          ".local/share/Steam"
+        ];
       };
     };
   };
