@@ -1,6 +1,6 @@
 {
   flake = {
-    nixosModules.server-ssh = { config, lib, ... }: {
+    nixosModules.ssh-server = { config, lib, ... }: {
       services.openssh = {
         enable = true;
         settings.PasswordAuthentication = false; # require public key authentication for better security

@@ -1,0 +1,65 @@
+{
+  flake = {
+    nixosModules."dmarc.krsnik.at" =
+      let
+        httpConfig = [
+          {
+            addr = "0.0.0.0";
+            port = 80;
+          }
+        ];
+        httpsConfig = [
+          {
+            addr = "0.0.0.0";
+            port = 443;
+            ssl = true;
+          }
+        ];
+        listen = httpConfig ++ (if public then httpsConfig else [ ]);
+        public = false;
+        port = 50085;
+        host = "10.0.0.101";
+        allowedIPs = [
+          "10.0.0.0/8"
+          "100.64.0.0/10"
+        ];
+      in
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
+      {
+        networking.firewall.allowedTCPPorts = builtins.map (
+          x: x.port
+        ) config.services.nginx.virtualHosts."dmarc.krsnik.at".listen;
+
+        security.acme = lib.mkIf public {
+          acceptTerms = true;
+          defaults.email = "red.acme@krsnik.at";
+        };
+
+        services.nginx = {
+          enable = true;
+
+          virtualHosts."dmarc.krsnik.at" = {
+            inherit listen;
+
+            forceSSL = public;
+            enableACME = public;
+
+            locations."/" = {
+              proxyPass = "http://${host}:${toString port}";
+              recommendedProxySettings = true;
+            };
+
+            extraConfig = ''
+              ${builtins.foldl' (x: y: x + y + ";\n") "" (builtins.map (x: "allow " + x) allowedIPs)}
+              ${if !public then "deny all;" else ""}
+            '';
+          };
+        };
+      };
+  };
+}

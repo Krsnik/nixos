@@ -36,6 +36,7 @@
               config.flake.nixosModules.nix
               config.flake.nixosModules.packages
               config.flake.nixosModules.printing
+              config.flake.nixosModules.secrets
               config.flake.nixosModules.syncthing
               config.flake.nixosModules.users
               config.flake.nixosModules.virtualisation
@@ -94,7 +95,6 @@
             config.flake.nixosModules.pc-gpu
           ];
           extraSystemConfiguration = [
-            config.flake.nixosModules.secrets
             {
               programs.bash.shellAliases = {
                 nrs = "sudo nixos-rebuild switch --flake /etc/nixos#pc";
@@ -347,8 +347,25 @@
             config.flake.nixosModules.outage-detector
             config.flake.nixosModules.vpn-server
             config.flake.nixosModules.blocky
-            config.flake.nixosModules.ssh
+            config.flake.nixosModules.ssh-server
             config.flake.nixosModules.cloudns
+            config.flake.nixosModules."anki.krsnik.at"
+            config.flake.nixosModules."ci.krsnik.at"
+            config.flake.nixosModules."dmarc.krsnik.at"
+            config.flake.nixosModules."flaresolverr.krsnik.at"
+            config.flake.nixosModules."git.krsnik.at"
+            config.flake.nixosModules."manga.krsnik.at"
+            config.flake.nixosModules."manga.nadja.krsnik.at"
+            config.flake.nixosModules."neko.krsnik.at"
+            config.flake.nixosModules."plex.krsnik.at"
+            config.flake.nixosModules."prowlarr.krsnik.at"
+            config.flake.nixosModules."qbittorrent.krsnik.at"
+            config.flake.nixosModules."radarr.krsnik.at"
+            config.flake.nixosModules."share.krsnik.at"
+            config.flake.nixosModules."sonarr.krsnik.at"
+            config.flake.nixosModules."syncthing.krsnik.at"
+            config.flake.nixosModules."theater.krsnik.at"
+            config.flake.nixosModules."track.krsnik.at"
           ];
         };
       };

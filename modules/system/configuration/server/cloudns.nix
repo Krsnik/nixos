@@ -1,13 +1,18 @@
-{
+{ inputs, ... }: {
   flake = {
-    nixosModules.outage-detector = { config, ... }: {
+    nixosModules.cloudns = { config, ... }: {
+      imports = [
+        inputs.cloudns.nixosModules.default
+      ];
+
       cloudns = {
         enable = true;
         timer = 300;
 
         settings = {
           api = {
-            "${config.sops.secrets.cloudflare.path}" = {
+            # TODO: use sops
+            "/home/kristian/.keys/cloudflare" = {
               "krsnik.at" = [
                 "@"
                 "vpn"

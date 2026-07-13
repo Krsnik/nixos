@@ -1,4 +1,4 @@
-{
+{ self, ... }: {
   flake = {
     nixosModules.homebase = { pkgs, ... }: {
 
@@ -16,6 +16,10 @@
           "@wheel"
         ];
       };
+
+      nixpkgs.overlays = [
+        self.overlays.nginx-with-libressl
+      ];
 
       security.sudo = {
         enable = true;
