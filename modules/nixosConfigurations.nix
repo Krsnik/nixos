@@ -344,7 +344,7 @@
             config.flake.nixosModules.homebase-hardware-configuration
           ];
           extraSystemConfiguration = [
-            config.flake.nixosModules.outage-detector
+            # config.flake.nixosModules.outage-detector # TODO: enable and fix evaluation error
             config.flake.nixosModules.vpn-server
             config.flake.nixosModules.blocky
             config.flake.nixosModules.ssh-server

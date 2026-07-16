@@ -1,19 +1,29 @@
-{
+{ inputs, ... }: {
   flake = {
-    nixosModules.ssh-server = { config, lib, ... }: {
+    nixosModules.ssh-server = { config, ... }: {
       services.openssh = {
         enable = true;
-        settings.PasswordAuthentication = false; # require public key authentication for better security
-        settings.PermitRootLogin = lib.mkForce "no";
+        openFirewall = true;
+        settings = {
+          PasswordAuthentication = false; # require public key authentication for better security
+          PermitRootLogin = "no";
+        };
       };
 
       services.fail2ban = {
         enable = config.services.openssh.enable;
       };
+    };
 
-      # Open ports for SSH
-      networking.firewall = {
-        allowedTCPPorts = config.services.openssh.ports;
+    nixosModules.impermanence = {
+      imports = [
+        inputs.preservation.nixosModules.default
+      ];
+
+      preservation.preserveAt."/persist" = {
+        directories = [
+          "/etc/ssh"
+        ];
       };
     };
   };

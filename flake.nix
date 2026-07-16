@@ -35,6 +35,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    treefmt-nix = {
+      url = "github:numtide/treefmt-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Mailserver
     # Don't overwrite nixpkgs to ensure stability
     mailserver.url = "gitlab:simple-nixos-mailserver/nixos-mailserver/nixos-26.05";
@@ -78,7 +83,9 @@
     };
 
     cloudns = {
-      url = "git+http://git.krsnik.at/Kristian/cloudns";
+      url = "git+http://git.krsnik.at/kristian/cloudns";
+      inputs.import-tree.follows = "import-tree";
+      inputs.flake-parts.follows = "flake-parts";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -112,20 +119,11 @@
   #   }@inputs:
   #   {
 
-  #     # Library functions written in pure nix
-  #     lib = import ./lib;
-
-  #     # Packages
-  #     packages = forAllSystems (system: callWithInputsAndPackages system ./packages { });
-
   #     # RaspberryPi images. Build with `nix build .#images.<rpi-system>`
   #     images = callWithInputs ./images { };
 
   #     # For local build and remote deployment via `deploy .#<system>`
   #     deploy = callWithInputs ./deploy { };
-
-  #     # This is highly advised, and will prevent many possible mistakes
-  #     checks = mapAttrs (system: deployLib: deployLib.deployChecks self.deploy) inputs.deploy-rs.lib;
 
   #     topology = forAllSystems (
   #       system:

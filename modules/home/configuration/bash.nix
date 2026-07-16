@@ -53,7 +53,7 @@
           ".." = "cd ..";
 
           # Nix #
-          nd = "nix develop";
+          and = "nix develop";
           nb = "nix build";
           nr = "nix run";
           ns = "nix shell";

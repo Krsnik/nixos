@@ -1,9 +1,11 @@
 keys:
-  - &users:
-    - &kristian age12e439zp2wwxj3n47vdfe8w5m7wdnftfarn803t07sppafzr7adjszey7vw
-
+  - &users '':
+      - &kristian age12e439zp2wwxj3n47vdfe8w5m7wdnftfarn803t07sppafzr7adjszey7vw
+  - &hosts '':
+      - &pc age12h3xdypq5euzq58rv6fu0jw5kq9kmunkrx5f4gge0pscug8drdjs9th0a3
 creation_rules:
   - path_regex: secrets/workstation.sops.yaml$
     key_groups:
       - age:
-        - *kristian
+          - *kristian
+          - *pc

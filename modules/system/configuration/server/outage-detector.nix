@@ -6,8 +6,7 @@
       ];
 
       outage-detector = {
-        # TODO: enable and fix evaluation error
-        enable = false;
+        enable = true;
 
         timer = 15;
 
