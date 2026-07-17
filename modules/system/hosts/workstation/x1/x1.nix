@@ -1,7 +1,17 @@
 { inputs, ... }: {
   flake = {
     nixosModules.x1 = {
+      imports = [
+        inputs.preservation.nixosModules.default
+      ];
+
       services.fprintd.enable = true; # use `fprintd-enroll` to add a fingerprint
+
+      preservation.preserveAt."/persist" = {
+        directories = [
+          "/var/lib/fprint"
+        ];
+      };
 
       programs.bash.shellAliases = {
         nrs = "sudo nixos-rebuild switch --flake /etc/nixos#x1";
@@ -27,6 +37,13 @@
         ];
       };
 
+      preservation.preserveAt."/persist".users."kristian" = {
+        directories = [
+          "Sync"
+          ".config/syncthing"
+        ];
+      };
+
       # This value determines the NixOS release from which the default
       # settings for stateful data, like file locations and database versions
       # on your system were taken. It`s perfectly fine and recommended to leave
@@ -34,23 +51,6 @@
       # Before changing this value read the documentation for this option
       # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
       system.stateVersion = "23.11"; # Did you read the comment?
-    };
-
-    nixosModules.impermanence = {
-      imports = [
-        inputs.preservation.nixosModules.default
-      ];
-
-      preservation.preserveAt."/persist" = {
-        directories = [
-          # fprint #
-          "/var/lib/fprint"
-
-          # Syncthing #
-          "Sync"
-          ".config/syncthing"
-        ];
-      };
     };
   };
 }
