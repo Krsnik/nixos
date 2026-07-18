@@ -1,4 +1,5 @@
-{ inputs, config, ... }: {
+{ inputs, config, ... }:
+{
   flake = {
     nixosConfigurations =
       let
@@ -8,7 +9,12 @@
             systemConfiguration ? [ ],
           }:
           inputs.nixpkgs.lib.nixosSystem {
-            modules = [ config.flake.nixosModules.nixpkgs ] ++ hardwareConfiguration ++ systemConfiguration;
+            modules = [
+              config.flake.nixosModules.nixpkgs
+              config.flake.nixosModules.remote-deploy
+            ]
+            ++ hardwareConfiguration
+            ++ systemConfiguration;
           };
 
         makeServerNixosSystem =
@@ -152,7 +158,6 @@
             # config.flake.nixosModules.outage-detector # TODO: enable and fix evaluation error
             config.flake.nixosModules.vpn-server
             config.flake.nixosModules.blocky
-            config.flake.nixosModules.ssh-server
             config.flake.nixosModules.cloudns
             config.flake.nixosModules."anki.krsnik.at"
             config.flake.nixosModules."ci.krsnik.at"
