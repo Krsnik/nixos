@@ -1,6 +1,6 @@
 {
   flake = {
-    nixosModules.homebase-hardware-configuration = { lib, ... }: {
+    nixosModules.homebase-hardware-configuration = {
       # "${nixpkgs}/nixos/modules/installer/sd-card/sd-image-aarch64.nix" creates a
       # disk with this label on first boot. Therefore, we need to keep it. It is the
       # only information from the installer image that we need to keep persistent
@@ -10,11 +10,11 @@
       };
 
       boot.loader = {
-        generic-extlinux-compatible.enable = lib.mkDefault true;
-        grub.enable = lib.mkDefault false;
+        generic-extlinux-compatible.enable = true;
+        grub.enable = false;
       };
 
-      nixpkgs.hostPlatform = lib.mkDefault "aarch64-linux";
+      nixpkgs.hostPlatform = "aarch64-linux";
     };
   };
 }

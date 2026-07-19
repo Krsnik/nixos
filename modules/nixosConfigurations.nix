@@ -1,5 +1,4 @@
-{ inputs, config, ... }:
-{
+{ inputs, config, ... }: {
   flake = {
     nixosConfigurations =
       let

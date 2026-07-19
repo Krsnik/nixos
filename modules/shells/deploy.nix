@@ -20,7 +20,6 @@
         sops
         ssh-to-age
         just
-        nix-output-monitor
       ];
     };
   };

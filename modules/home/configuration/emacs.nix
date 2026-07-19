@@ -27,7 +27,6 @@
           ripgrep
           fd
           shellcheck
-          # marked # TODO
         ];
 
         doomDataDependencies = with pkgs; [

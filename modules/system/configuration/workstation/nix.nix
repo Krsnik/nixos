@@ -1,5 +1,4 @@
-{ self, inputs, ... }:
-{
+{ self, inputs, ... }: {
   flake = {
     nixosModules.nix = {
       nix = {
