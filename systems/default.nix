@@ -46,32 +46,6 @@ let
     makeVPSNixosSystem { inherit system systemConfiguration extraModules; };
 in
 rec {
-  "pc" = makeDesktopNixosSystem {
-    systemConfiguration = ./desktop/pc;
-    homeConfiguration = ../home/pc;
-    extraOverlays = [
-      (final: prev: {
-        obs-studio = prev.obs-studio.override { cudaSupport = true; };
-      })
-    ];
-  };
-
-  "x1" = makeDesktopNixosSystem {
-    systemConfiguration = ./desktop/x1;
-    homeConfiguration = ../home/x1;
-  };
-
-  "c13" = makeDesktopNixosSystem {
-    systemConfiguration = ./desktop/c13;
-    homeConfiguration = ../home/c13;
-    extraModules = [ nixos-hardware.nixosModules.lenovo-thinkpad-x13-amd ];
-  };
-
-  "t490" = makeDesktopNixosSystem {
-    systemConfiguration = ./desktop/t490;
-    homeConfiguration = ../home/t490;
-    extraModules = [ nixos-hardware.nixosModules.lenovo-thinkpad-t490 ];
-  };
 
   "mailserver" = makeVPSNixosSystem {
     systemConfiguration = ./vps/mailserver;
@@ -101,15 +75,6 @@ rec {
       ./raspberrypi/offsite
       cloudns.nixosModules.default
       outage-detector.nixosModules.default
-    ];
-  };
-
-  "nixos-installer" = nixpkgs.lib.nixosSystem {
-    system = "x86_64-linux";
-    inherit specialArgs;
-    modules = [
-      ./nixos-installer
-      nix-topology.nixosModules.default
     ];
   };
 
