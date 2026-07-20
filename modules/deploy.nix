@@ -5,13 +5,13 @@
         hostname = "10.0.0.100";
         profiles.system = {
           user = "root";
-          sshUser = "kristian";
+          sshUser = "admin";
           # TODO: system from configuration
           path =
             let
               # nixpkgs with deploy-rs overlay but force the nixpkgs package (binary cache)
               pkgs = import inputs.nixpkgs {
-                system = "aarch64-linux";
+                system = "x86_64-linux";
                 overlays = [
                   inputs.deploy-rs.overlays.default
                   (final: prev: {

@@ -1,20 +1,27 @@
-{
+{ config, ... }: {
   flake = {
-    nixosModules.homebase-hardware-configuration = {
-      # "${nixpkgs}/nixos/modules/installer/sd-card/sd-image-aarch64.nix" creates a
-      # disk with this label on first boot. Therefore, we need to keep it. It is the
-      # only information from the installer image that we need to keep persistent
-      fileSystems."/" = {
-        device = "/dev/disk/by-label/NIXOS_SD";
-        fsType = "ext4";
-      };
+    nixosModules.homebase-hardware-configuration = { modulesPath, ... }: {
+      imports = [
+        (modulesPath + "/profiles/qemu-guest.nix")
+        config.flake.nixosModules.qemu-vm-guest
+      ];
 
-      boot.loader = {
-        generic-extlinux-compatible.enable = true;
-        grub.enable = false;
-      };
+      boot.initrd.availableKernelModules = [
+        "ata_piix"
+        "uhci_hcd"
+        "ahci"
+        "virtio_pci"
+        "sr_mod"
+        "virtio_blk"
+      ];
+      boot.initrd.kernelModules = [ ];
+      boot.kernelModules = [ "kvm-amd" ];
+      boot.extraModprobeConfig = ''
+        options kvm_amd nested=1
+      '';
+      boot.extraModulePackages = [ ];
 
-      nixpkgs.hostPlatform = "aarch64-linux";
+      nixpkgs.hostPlatform = "x86_64-linux";
     };
   };
 }

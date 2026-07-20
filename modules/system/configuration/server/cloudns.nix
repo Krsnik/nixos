@@ -1,8 +1,10 @@
-{ inputs, ... }: {
+args@{ inputs, self, ... }:
+{
   flake = {
     nixosModules.cloudns = { config, ... }: {
       imports = [
         inputs.cloudns.nixosModules.default
+        args.config.flake.nixosModules.homebase-secrets
       ];
 
       cloudns = {
@@ -11,8 +13,7 @@
 
         settings = {
           api = {
-            # TODO: use sops
-            "/home/kristian/.keys/cloudflare" = {
+            "${config.sops.secrets.cloudflare-api-key.path}" = {
               "krsnik.at" = [
                 "@"
                 "vpn"
@@ -33,7 +34,19 @@
             "https://ifconfig.me/ip"
             "https://me.gandi.net"
           ];
-          log-path = "/home/kristian/cloudns.jsonl";
+          log-path = "/var/log/cloudns.jsonl";
+        };
+      };
+    };
+
+    nixosModules.homebase-secrets = {
+      imports = [
+        inputs.sops-nix.nixosModules.sops
+      ];
+
+      sops = {
+        secrets.cloudflare-api-key = {
+          sopsFile = "${self}/secrets/homebase.sops.yaml";
         };
       };
     };

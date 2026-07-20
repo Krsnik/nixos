@@ -1,6 +1,6 @@
 args: {
   flake = {
-    nixosModules.remote-deploy = { config, ... }: {
+    nixosModules.remote-deploy = { config, pkgs, ... }: {
       imports = [
         args.config.flake.nixosModules.ssh-server
       ];
@@ -12,6 +12,7 @@ args: {
           description = "Administrative SSH account";
           group = config.users.groups.admin.name;
           extraGroups = [ config.users.groups.wheel.name ];
+          shell = pkgs.bashInteractive;
           openssh.authorizedKeys.keys = [
             "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOOJdNsrWZBhwsDBNUwUlMy+po/TzaKYIGHdYagRajK2"
           ];
