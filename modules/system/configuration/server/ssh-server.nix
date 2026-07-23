@@ -12,6 +12,14 @@
 
       services.fail2ban = {
         enable = config.services.openssh.enable;
+
+        bantime = "10m";
+        ignoreIP = [
+          "10.0.0.0/8"
+          "100.64.0.0/10"
+          "172.16.0.0/12"
+          "192.168.0.0/16"
+        ];
       };
     };
 
