@@ -50,5 +50,17 @@ args@{ inputs, self, ... }:
         };
       };
     };
+
+    nixosModules.blocky = { config, lib, ... }: {
+      # Add the resolvers to all allowlists so that they are not blocked by Blocky.
+      services.blocky.settings.blocking.allowlists = lib.mkAfter (
+        lib.mapAttrs (
+          name: value:
+          builtins.map (resolver: ''
+            ${self.lib.getFqdn resolver}
+          '') config.cloudns.settings.resolvers
+        ) config.services.blocky.settings.blocking.denylists
+      );
+    };
   };
 }

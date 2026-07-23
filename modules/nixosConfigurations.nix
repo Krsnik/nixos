@@ -158,7 +158,7 @@
             # config.flake.nixosModules.outage-detector # TODO: enable and fix evaluation error
             config.flake.nixosModules.vpn-server
             config.flake.nixosModules.blocky
-            # config.flake.nixosModules.cloudns # TODO: fix upstream
+            config.flake.nixosModules.cloudns
             config.flake.nixosModules."anki.krsnik.at"
             config.flake.nixosModules."ci.krsnik.at"
             config.flake.nixosModules."dmarc.krsnik.at"

@@ -12,6 +12,7 @@
           ports.dns = 53; # Port for incoming DNS Queries.
           bootstrapDns.upstream = "9.9.9.9";
           upstreams = {
+            init.strategy = "fast";
             timeout = "2s";
             groups = {
               default = [
@@ -70,29 +71,24 @@
           };
 
           # Enable Blocking of certain domains.
-          blocking = rec {
+          blocking = {
             loading = {
               strategy = "fast"; # DNS resolution starts immediately without blocking which will be enabled after list load is completed
               refreshPeriod = "4h";
             };
 
-            # TODO: Will be renamed to 'allowlists' in v0.24
             allowlists = {
               facebook = [
-                (
+                ''
                   # Whats App #
-                  ''
-                    *.whatsapp.com
-                    *.whatsapp.net
-                  ''
-                  +
-                    # Instagram #
-                    ''
-                      *.instagram.com
-                      *.cdninstagram.com
-                      instagram.*.fbcdn.net
-                    ''
-                )
+                  *.whatsapp.com
+                  *.whatsapp.net
+
+                  # Instagram #
+                  *.instagram.com
+                  *.cdninstagram.com
+                  instagram.*.fbcdn.net
+                ''
               ];
             };
 
@@ -215,7 +211,10 @@
               };
 
             clientGroupsBlock = {
-              default = lib.lists.unique ((builtins.attrNames denylists) ++ (builtins.attrNames allowlists));
+              default = lib.lists.unique (
+                (builtins.attrNames config.services.blocky.settings.blocking.denylists)
+                ++ (builtins.attrNames config.services.blocky.settings.blocking.allowlists)
+              );
             };
           };
         };
