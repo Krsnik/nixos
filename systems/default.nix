@@ -46,12 +46,6 @@ let
     makeVPSNixosSystem { inherit system systemConfiguration extraModules; };
 in
 rec {
-
-  "mailserver" = makeVPSNixosSystem {
-    systemConfiguration = ./vps/mailserver;
-    extraModules = [ inputs.mailserver.nixosModule ];
-  };
-
   "server" = nixpkgs.lib.nixosSystem rec {
     system = "x86_64-linux";
     inherit specialArgs;

@@ -58,12 +58,6 @@
         };
     in
     {
-      mailserver = nodeConfiguration {
-        hostname = "46.226.105.234";
-        system = "x86_64-linux";
-        nixosConfiguration = self.nixosConfigurations."mailserver";
-      };
-
       server = nodeConfiguration {
         hostname = "10.0.0.113";
         system = "x86_64-linux";
