@@ -85,8 +85,6 @@
 
     deploy-rs.url = "github:serokell/deploy-rs";
 
-    # Home Manager
-
     # microvm = {
     #   url = "github:microvm-nix/microvm.nix";
     #   inputs.nixpkgs.follows = "nixpkgs";
@@ -94,11 +92,6 @@
 
     # outage-detector = {
     #   url = "git+http://git.krsnik.at/Kristian/outage-detector";
-    #   inputs.nixpkgs.follows = "nixpkgs";
-    # };
-
-    # rhythia = {
-    #   url = "git+http://git.krsnik.at/Kristian/rhythia?ref=flake";
     #   inputs.nixpkgs.follows = "nixpkgs";
     # };
 
