@@ -33,7 +33,7 @@
           nerd-fonts.symbols-only
         ];
       in
-      rec {
+      {
         programs.emacs = {
           enable = true;
 
@@ -55,11 +55,11 @@
         };
 
         services.emacs = {
-          enable = programs.emacs.enable;
+          enable = config.programs.emacs.enable;
           # Need the graphical target, otherwise XAUTHORITY (used for password unlock) won't be set.
           startWithUserSession = "graphical";
           client = {
-            enable = programs.emacs.enable;
+            enable = config.programs.emacs.enable;
 
             arguments = [
               # Create a new frame instead of trying to use the current Emacs frame
@@ -76,7 +76,7 @@
         # Doom Emacs Resources
         # * https://tech.j4m3s.eu/posts/emacs-nix-setup/
         # * https://discourse.nixos.org/t/advice-needed-installing-doom-emacs/8806/9
-        home = rec {
+        home = {
           # Add doom binaries to PATH
           sessionPath = [
             "${doomemacsSource}/bin"
@@ -92,8 +92,8 @@
             source = doomemacsSource;
             # https://github.com/zeorin/dotfiles/blob/de83d7831933b85e8bc2cbd8e8d342668d07e239/home-manager/home.nix#L24-L114
             onChange = "${writeShellScript "doom-change" ''
-              export DOOMDIR="${sessionVariables."DOOMDIR"}"
-              export DOOMLOCALDIR="${sessionVariables."DOOMLOCALDIR"}"
+              export DOOMDIR="${config.home.sessionVariables."DOOMDIR"}"
+              export DOOMLOCALDIR="${config.home.sessionVariables."DOOMLOCALDIR"}"
               export PATH=$PATH:${concatStringsSep ":" config.home.sessionPath}:${
                 makeBinPath [ config.programs.emacs.finalPackage ]
               };
