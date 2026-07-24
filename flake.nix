@@ -80,11 +80,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    deploy-rs.url = "github:serokell/deploy-rs";
+    # NOTE: Don't overwrite nixpkgs to ensure stability
+    mailserver.url = "gitlab:simple-nixos-mailserver/nixos-mailserver/nixos-26.05";
 
-    # Mailserver
-    # Don't overwrite nixpkgs to ensure stability
-    # mailserver.url = "gitlab:simple-nixos-mailserver/nixos-mailserver/nixos-26.05";
+    deploy-rs.url = "github:serokell/deploy-rs";
 
     # Home Manager
 

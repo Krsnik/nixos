@@ -178,6 +178,18 @@
             config.flake.nixosModules."track.krsnik.at"
           ];
         };
+
+        vps = makeServerNixosSystem {
+          hardwareConfiguration = [
+            config.flake.nixosModules.gandicloud-hardware-configuration
+          ];
+          extraSystemConfiguration = [
+            config.flake.nixosModules.vps
+            config.flake.nixosModules.mailserver
+            config.flake.nixosModules.radicale
+            config.flake.nixosModules.webmail
+          ];
+        };
       };
   };
 }

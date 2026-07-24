@@ -64,18 +64,6 @@
         nixosConfiguration = self.nixosConfigurations."mailserver";
       };
 
-      homebase = nodeConfiguration {
-        hostname = "10.0.0.100";
-        system = "aarch64-linux";
-        nixosConfiguration = self.nixosConfigurations."homebase";
-      };
-
-      offsite = nodeConfiguration {
-        hostname = "10.0.0.181";
-        system = "aarch64-linux";
-        nixosConfiguration = self.nixosConfigurations."offsite";
-      };
-
       server = nodeConfiguration {
         hostname = "10.0.0.113";
         system = "x86_64-linux";

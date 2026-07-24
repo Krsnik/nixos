@@ -1,12 +1,12 @@
 { inputs, ... }: {
   flake = {
-    nixosModules.ssh-server = { config, ... }: {
+    nixosModules.ssh-server = { config, lib, ... }: {
       services.openssh = {
         enable = true;
         openFirewall = true;
         settings = {
           PasswordAuthentication = false; # require public key authentication for better security
-          PermitRootLogin = "no";
+          PermitRootLogin = lib.mkForce "no";
         };
       };
 

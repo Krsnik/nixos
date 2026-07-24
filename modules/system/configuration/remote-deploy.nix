@@ -20,17 +20,21 @@ args: {
         groups.admin = { };
       };
 
-      security.sudo.extraRules = [
-        {
-          users = [ config.users.users.admin.name ];
-          commands = [
-            {
-              command = "ALL";
-              options = [ "NOPASSWD" ];
-            }
-          ];
-        }
-      ];
+      security.sudo = {
+        enable = true;
+        execWheelOnly = true;
+        extraRules = [
+          {
+            users = [ config.users.users.admin.name ];
+            commands = [
+              {
+                command = "ALL";
+                options = [ "NOPASSWD" ];
+              }
+            ];
+          }
+        ];
+      };
 
       nix.settings = {
         trusted-users = [

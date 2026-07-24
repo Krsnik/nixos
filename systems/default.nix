@@ -52,32 +52,6 @@ rec {
     extraModules = [ inputs.mailserver.nixosModule ];
   };
 
-  "homebase-minimal" = makeRPiNixosSystem {
-    systemConfiguration = ./raspberrypi/common;
-  };
-
-  "homebase" = homebase-minimal.extendModules {
-    modules = [
-      ./raspberrypi/homebase
-      cloudns.nixosModules.default
-      outage-detector.nixosModules.default
-      sops-nix.nixosModules.default
-    ];
-  };
-
-  "offsite-minimal" = makeRPiNixosSystem {
-    systemConfiguration = ./raspberrypi/common;
-    extraModules = [ nixos-hardware.nixosModules.raspberry-pi-4 ];
-  };
-
-  "offsite" = offsite-minimal.extendModules {
-    modules = [
-      ./raspberrypi/offsite
-      cloudns.nixosModules.default
-      outage-detector.nixosModules.default
-    ];
-  };
-
   "server" = nixpkgs.lib.nixosSystem rec {
     system = "x86_64-linux";
     inherit specialArgs;
