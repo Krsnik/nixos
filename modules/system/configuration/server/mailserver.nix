@@ -1,8 +1,10 @@
-{ inputs, ... }: {
+args@{ inputs, self, ... }:
+{
   flake = {
     nixosModules.mailserver = { config, ... }: {
       imports = [
         inputs.mailserver.nixosModule
+        args.config.flake.nixosModules.vps-secrets
       ];
 
       mailserver = {
@@ -32,7 +34,7 @@
         # nix shell nixpkgs#mkpasswd -c mkpasswd -m bcrypt
         accounts = {
           "kristian@krsnik.at" = {
-            hashedPassword = "$2b$05$K/eaI84zD/.kZHQ/jt/vdeboVMWw0zjQGn0wjOeWuiufzXKOdIKRa";
+            hashedPasswordFile = config.sops.secrets."mailserver/kristian@krsnik.at/hashedPassword".path;
 
             aliases = [
               "postmaster@krsnik.at"
@@ -47,27 +49,27 @@
           };
 
           "truenas@krsnik.at" = {
-            hashedPassword = "$2b$05$/CZFT2p6bPQOkPVMKZvHXeMDZUtABlV0Edq0YG4zXKyvvhMxGiMnK";
+            hashedPasswordFile = config.sops.secrets."mailserver/truenas@krsnik.at/hashedPassword".path;
           };
 
           "delta.kristian@krsnik.at" = {
-            hashedPassword = "$2b$05$Mo/jy8I0orHwWIlrg1AfC.kEWkaCRK/GtgyOjo9WsVa0UJZFpTlvW";
+            hashedPasswordFile = config.sops.secrets."mailserver/delta.kristian@krsnik.at/hashedPassword".path;
           };
 
           "forgejo@krsnik.at" = {
-            hashedPassword = "$2b$05$0oiFP7xv/UXygu874k3z4eDuuQmRVQ0c4IRH/8DCseDvW5E1tpW7W";
+            hashedPasswordFile = config.sops.secrets."mailserver/forgejo@krsnik.at/hashedPassword".path;
           };
 
           "fritzbox@krsnik.at" = {
-            hashedPassword = "$2b$05$Eg9M47A1hQlwI/dJE5cU6.wRyV6JbfZcNngy3rRlvwKTAmBe9JsZu";
+            hashedPasswordFile = config.sops.secrets."mailserver/fritzbox@krsnik.at/hashedPassword".path;
           };
 
           "dmarc@krsnik.at" = {
-            hashedPassword = "$2b$05$Ozn6K0tW4tzhJLr0F5w4ee7bY792JCPvuxL84Dul5rP1hrP8MZc7C";
+            hashedPasswordFile = config.sops.secrets."mailserver/dmarc@krsnik.at/hashedPassword".path;
           };
 
           "share@krsnik.at" = {
-            hashedPassword = "$2b$05$6PDjYuggMZP4WF9tczJMA.GjKQeUmYZu9H3/EkCw1zhj6DteEhQk.";
+            hashedPasswordFile = config.sops.secrets."mailserver/share@krsnik.at/hashedPassword".path;
           };
         };
 
@@ -95,6 +97,25 @@
       networking.firewall.allowedTCPPorts = builtins.map (
         x: x.port
       ) config.services.nginx.virtualHosts."${config.mailserver.fqdn}".listen;
+    };
+
+    nixosModules.vps-secrets = {
+      imports = [
+        inputs.sops-nix.nixosModules.sops
+      ];
+
+      sops = {
+        defaultSopsFile = "${self}/secrets/vps.sops.yaml";
+        secrets = {
+          "mailserver/kristian@krsnik.at/hashedPassword" = { };
+          "mailserver/truenas@krsnik.at/hashedPassword" = { };
+          "mailserver/delta.kristian@krsnik.at/hashedPassword" = { };
+          "mailserver/forgejo@krsnik.at/hashedPassword" = { };
+          "mailserver/fritzbox@krsnik.at/hashedPassword" = { };
+          "mailserver/dmarc@krsnik.at/hashedPassword" = { };
+          "mailserver/share@krsnik.at/hashedPassword" = { };
+        };
+      };
     };
   };
 }

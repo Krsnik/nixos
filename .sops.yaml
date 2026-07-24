@@ -5,6 +5,7 @@ keys:
       - &pc age12h3xdypq5euzq58rv6fu0jw5kq9kmunkrx5f4gge0pscug8drdjs9th0a3
       - &x1 age1tywszgdrcycxp3gsdx62y9w9te6wwu64lhp3t5xwd8c8yt62n99q277rf4
       - &homebase age15t3wgaxvgza40leef56tr6x4lvdnugwd0z38zphs2rwzl3lte56s4nmrcc
+      - &vps age1w7ddx72ns0m4vxn7ufudtcl07ke6l9kalkly98pmcf52jj4ufvps9wyhll
 creation_rules:
   - path_regex: secrets/workstation.sops.yaml$
     key_groups:
@@ -17,3 +18,8 @@ creation_rules:
       - age:
           - *kristian
           - *homebase
+  - path_regex: secrets/vps.sops.yaml$
+    key_groups:
+      - age:
+          - *kristian
+          - *vps

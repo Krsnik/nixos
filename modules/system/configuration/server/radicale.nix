@@ -1,59 +1,72 @@
+args@{ inputs, self, ... }:
 {
   flake = {
-    nixosModules.radicale =
-      {
-        config,
-        lib,
-        pkgs,
-        ...
-      }:
-      let
-        mailAccounts = config.mailserver.accounts;
-        htpasswd = pkgs.writeText "radicale.users" (
-          lib.concatStrings (
-            lib.flip lib.mapAttrsToList mailAccounts (mail: user: mail + ":" + user.hashedPassword + "\n")
-            ++ [ "gabriele@krsnik.at:$2b$05$b25WAQMuaF1NDgTFLl9f4uEuCofSQq1Yih5YY8GmbgqG5zGSZup0G\n" ]
-          )
-        );
-      in
-      {
-        services = {
-          radicale = {
-            enable = true;
+    nixosModules.radicale = { config, ... }: {
+      imports = [
+        args.config.flake.nixosModules.vps-radicale-secrets
+      ];
 
-            settings = {
-              auth = {
-                type = "htpasswd";
-                htpasswd_filename = "${htpasswd}";
-                htpasswd_encryption = "bcrypt";
-              };
-            };
-          };
+      services = {
+        radicale = {
+          enable = true;
 
-          nginx = {
-            enable = true;
-
-            virtualHosts = {
-              "cal.krsnik.at" = {
-                forceSSL = true;
-                enableACME = true;
-
-                locations."/" = {
-                  proxyPass = "http://localhost:5232/";
-                  extraConfig = ''
-                    proxy_set_header  X-Script-Name "";
-                    proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
-                    proxy_pass_header Authorization;
-                  '';
-                };
-              };
+          settings = {
+            auth = {
+              type = "htpasswd";
+              htpasswd_filename = config.sops.templates.radicale-users.path;
+              htpasswd_encryption = "bcrypt";
             };
           };
         };
 
-        networking.firewall.allowedTCPPorts = builtins.map (
-          x: x.port
-        ) config.services.nginx.virtualHosts."cal.krsnik.at".listen;
+        nginx = {
+          enable = true;
+
+          virtualHosts = {
+            "cal.krsnik.at" = {
+              forceSSL = true;
+              enableACME = true;
+
+              locations."/" = {
+                proxyPass = "http://localhost:5232/";
+                extraConfig = ''
+                  proxy_set_header  X-Script-Name "";
+                  proxy_set_header  X-Forwarded-For $proxy_add_x_forwarded_for;
+                  proxy_pass_header Authorization;
+                '';
+              };
+            };
+          };
+        };
       };
+
+      networking.firewall.allowedTCPPorts = builtins.map (
+        x: x.port
+      ) config.services.nginx.virtualHosts."cal.krsnik.at".listen;
+    };
+
+    nixosModules.vps-radicale-secrets = { config, lib, ... }: {
+      imports = [
+        inputs.sops-nix.nixosModules.sops
+      ];
+
+      sops = {
+        secrets."radicale/gabriele@krsnik.at/hashedPassword" = {
+          sopsFile = "${self}/secrets/vps.sops.yaml";
+        };
+
+        templates.radicale-users = {
+          content = lib.concatStringsSep "\n" (
+            (lib.mapAttrsToList (
+              mail: user: "${mail}:${config.sops.placeholder."mailserver/${mail}/hashedPassword"}"
+            ) config.mailserver.accounts)
+            ++ [
+              "gabriele@krsnik.at:${config.sops.placeholder."radicale/gabriele@krsnik.at/hashedPassword"}"
+            ]
+          );
+          owner = config.services.radicale.user;
+        };
+      };
+    };
   };
 }
