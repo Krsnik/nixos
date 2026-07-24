@@ -12,6 +12,11 @@
       inputs.flake-parts.follows = "flake-parts";
     };
 
+    treefmt-nix = {
+      url = "github:numtide/treefmt-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Core System
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 
@@ -26,47 +31,18 @@
 
     preservation.url = "github:nix-community/preservation";
 
-    # For deployment on remove machines
-    deploy-rs.url = "github:serokell/deploy-rs";
-
-    # Secrets Management #
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    treefmt-nix = {
-      url = "github:numtide/treefmt-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Mailserver
-    # Don't overwrite nixpkgs to ensure stability
-    mailserver.url = "gitlab:simple-nixos-mailserver/nixos-mailserver/nixos-26.05";
-
-    # Home Manager
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    microvm = {
-      url = "github:microvm-nix/microvm.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     nur = {
       url = "github:nix-community/NUR";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    wallpaper = {
-      url = "github:lunik1/nix-wallpaper";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    nix-index-database = {
-      url = "github:Mic92/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -89,41 +65,51 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    outage-detector = {
-      url = "git+http://git.krsnik.at/Kristian/outage-detector";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     doomemacsSource = {
       url = "github:doomemacs/doomemacs";
       flake = false;
     };
 
-    rhythia = {
-      url = "git+http://git.krsnik.at/Kristian/rhythia?ref=flake";
+    nix-index-database = {
+      url = "github:Mic92/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nix-topology = {
-      url = "github:oddlama/nix-topology";
+    wallpaper = {
+      url = "github:lunik1/nix-wallpaper";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    deploy-rs.url = "github:serokell/deploy-rs";
+
+    # Mailserver
+    # Don't overwrite nixpkgs to ensure stability
+    # mailserver.url = "gitlab:simple-nixos-mailserver/nixos-mailserver/nixos-26.05";
+
+    # Home Manager
+
+    # microvm = {
+    #   url = "github:microvm-nix/microvm.nix";
+    #   inputs.nixpkgs.follows = "nixpkgs";
+    # };
+
+    # outage-detector = {
+    #   url = "git+http://git.krsnik.at/Kristian/outage-detector";
+    #   inputs.nixpkgs.follows = "nixpkgs";
+    # };
+
+    # rhythia = {
+    #   url = "git+http://git.krsnik.at/Kristian/rhythia?ref=flake";
+    #   inputs.nixpkgs.follows = "nixpkgs";
+    # };
+
+    # nix-topology = {
+    #   url = "github:oddlama/nix-topology";
+    #   inputs.nixpkgs.follows = "nixpkgs";
+    # };
   };
 
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
-  # outputs =
-  #   {
-  #     self,
-  #     nixpkgs,
-  #     ...
-  #   }@inputs:
-  #   {
-
-  #     # RaspberryPi images. Build with `nix build .#images.<rpi-system>`
-  #     images = callWithInputs ./images { };
-
-  #     # For local build and remote deployment via `deploy .#<system>`
-  #     deploy = callWithInputs ./deploy { };
 
   #     topology = forAllSystems (
   #       system:
