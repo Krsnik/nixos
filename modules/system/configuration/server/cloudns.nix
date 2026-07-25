@@ -39,7 +39,7 @@ args@{ inputs, self, ... }:
       };
     };
 
-    nixosModules.homebase-secrets = {
+    nixosModules.homebase-secrets = { config, ... }: {
       imports = [
         inputs.sops-nix.nixosModules.sops
       ];
@@ -47,6 +47,7 @@ args@{ inputs, self, ... }:
       sops = {
         secrets.cloudflare-api-key = {
           sopsFile = "${self}/secrets/homebase.sops.yaml";
+          owner = config.cloudns.user;
         };
       };
     };
