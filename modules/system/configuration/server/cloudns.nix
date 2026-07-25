@@ -34,7 +34,7 @@ args@{ inputs, self, ... }:
             "https://ifconfig.me/ip"
             "https://me.gandi.net"
           ];
-          log-path = "/var/log/cloudns.jsonl";
+          log-path = "/var/log/cloudns/log.jsonl";
         };
       };
     };
