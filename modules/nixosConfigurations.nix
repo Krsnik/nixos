@@ -190,6 +190,18 @@
             config.flake.nixosModules.webmail
           ];
         };
+
+        hypervisor = makeServerNixosSystem {
+          hardwareConfiguration = [
+            config.flake.nixosModules.homebase-hardware-configuration
+            config.flake.nixosModules.hypervisor-disko
+            config.flake.nixosModules.hypervisor-gpu
+          ];
+          extraSystemConfiguration = [
+            config.flake.nixosModules.filesystem
+            config.flake.nixosModules.jellyfin
+          ];
+        };
       };
   };
 }
