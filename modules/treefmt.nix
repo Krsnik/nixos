@@ -3,7 +3,7 @@
     inputs.treefmt-nix.flakeModule
   ];
 
-  perSystem = { self', ... }: {
+  perSystem = {
     treefmt = {
       programs = {
         nixfmt.enable = true;
