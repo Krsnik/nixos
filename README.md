@@ -298,6 +298,28 @@ age-keygen -o ~/.config/sops/age/keys.txt
 
 the file contains a private key. back it up
 
+## Troubleshooting
+
+All machines (physical and virtual) can be accessed via SSH.
+
+To list all available machines use:
+
+```sh
+just remote
+```
+
+To connect to a machine with a login session use:
+
+```sh
+just remote <hostname>
+```
+
+To issue a one-shot command use:
+
+```sh
+just remote <hostname> <arg1> <arg2> ...
+```
+
 ## References
 
 This repo has be inspired by and used code from:

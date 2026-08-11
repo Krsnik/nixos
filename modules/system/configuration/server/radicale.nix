@@ -51,6 +51,8 @@ args@{ inputs, self, ... }:
       ];
 
       sops = {
+        useSystemdActivation = true;
+
         secrets."radicale/gabriele@krsnik.at/hashedPassword" = {
           sopsFile = "${self}/secrets/vps.sops.yaml";
         };

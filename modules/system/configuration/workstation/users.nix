@@ -25,6 +25,7 @@
       ];
 
       sops = {
+        useSystemdActivation = true;
         secrets."users/kristian/hashed-password" = {
           # NOTE (see: https://github.com/Mic92/sops-nix#setting-a-users-password)
           # sops-nix has to run after NixOS creates users (in order to specify what users own a secret).

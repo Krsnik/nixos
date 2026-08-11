@@ -38,6 +38,7 @@
       ];
 
       sops = {
+        useSystemdActivation = true;
         secrets."users/kristian/mistral-api-key" = {
           sopsFile = "${self}/secrets/workstation.sops.yaml";
           owner = config.users.users.kristian.name;

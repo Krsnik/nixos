@@ -105,6 +105,7 @@ args@{ inputs, self, ... }:
       ];
 
       sops = {
+        useSystemdActivation = true;
         defaultSopsFile = "${self}/secrets/vps.sops.yaml";
         secrets = {
           "mailserver/kristian@krsnik.at/hashedPassword" = { };

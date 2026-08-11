@@ -17,7 +17,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Core System
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -85,11 +84,12 @@
 
     deploy-rs.url = "github:serokell/deploy-rs";
 
-    # microvm = {
-    #   url = "github:microvm-nix/microvm.nix";
-    #   inputs.nixpkgs.follows = "nixpkgs";
-    # };
+    microvm = {
+      url = "github:microvm-nix/microvm.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
+    # TODO
     # outage-detector = {
     #   url = "git+http://git.krsnik.at/Kristian/outage-detector";
     #   inputs.nixpkgs.follows = "nixpkgs";
@@ -102,18 +102,4 @@
   };
 
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
-
-  #     topology = forAllSystems (
-  #       system:
-  #       import inputs.nix-topology {
-  #         pkgs = import nixpkgs {
-  #           inherit system;
-  #           overlays = [ inputs.nix-topology.overlays.default ];
-  #         };
-  #         modules = [
-  #           { inherit (self) nixosConfigurations; }
-  #         ];
-  #       }
-  #     );
-  #   };
 }

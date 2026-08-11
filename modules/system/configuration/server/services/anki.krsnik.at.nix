@@ -16,9 +16,9 @@
           }
         ];
         listen = httpConfig ++ (if public then httpsConfig else [ ]);
-        public = false;
+        public = true;
         port = 50090;
-        host = "10.0.0.225";
+        host = "10.0.0.113";
         allowedIPs = [
           "10.0.0.0/8"
           "100.64.0.0/10"

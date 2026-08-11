@@ -125,6 +125,8 @@
         };
       in
       {
+        key = "nvme-of";
+
         options.nvme-of = {
           enable = lib.mkEnableOption "nvme-of";
 

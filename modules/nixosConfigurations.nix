@@ -198,7 +198,7 @@
             config.flake.nixosModules.hypervisor-gpu
           ];
           extraSystemConfiguration = [
-            config.flake.nixosModules.filesystem
+            config.flake.nixosModules.anki-sync-server
             config.flake.nixosModules.jellyfin
           ];
         };

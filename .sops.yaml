@@ -5,6 +5,7 @@ keys:
       - &pc age12h3xdypq5euzq58rv6fu0jw5kq9kmunkrx5f4gge0pscug8drdjs9th0a3
       - &x1 age1tywszgdrcycxp3gsdx62y9w9te6wwu64lhp3t5xwd8c8yt62n99q277rf4
       - &homebase age15t3wgaxvgza40leef56tr6x4lvdnugwd0z38zphs2rwzl3lte56s4nmrcc
+      - &hypervisor age1r2z87htkhv757y94g6m2jc7aqpfm6sty7px5vd0ge3hr56ph734snzyfp0
       - &vps age1w7ddx72ns0m4vxn7ufudtcl07ke6l9kalkly98pmcf52jj4ufvps9wyhll
 creation_rules:
   - path_regex: secrets/workstation.sops.yaml$
@@ -18,6 +19,11 @@ creation_rules:
       - age:
           - *kristian
           - *homebase
+  - path_regex: secrets/hypervisor.sops.yaml$
+    key_groups:
+      - age:
+          - *kristian
+          - *hypervisor
   - path_regex: secrets/vps.sops.yaml$
     key_groups:
       - age:

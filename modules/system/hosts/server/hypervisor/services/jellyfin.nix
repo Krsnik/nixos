@@ -1,6 +1,10 @@
 { self, ... }: {
   flake = {
     nixosModules.jellyfin = {
+      imports = [
+        self.nixosModules.filesystem
+      ];
+
       networking.firewall = {
         allowedTCPPorts = [ 8096 ];
       };
@@ -54,7 +58,6 @@
     };
 
     nixosModules.filesystem = {
-
       imports = [
         self.nixosModules.nvme-of
       ];

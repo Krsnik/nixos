@@ -45,6 +45,7 @@ args@{ inputs, self, ... }:
       ];
 
       sops = {
+        useSystemdActivation = true;
         secrets.cloudflare-api-key = {
           sopsFile = "${self}/secrets/homebase.sops.yaml";
           owner = config.cloudns.user;
