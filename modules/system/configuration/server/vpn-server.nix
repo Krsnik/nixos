@@ -1,4 +1,4 @@
-{
+{ config, ... }: {
   flake = {
     nixosModules.vpn-server =
       let
@@ -32,7 +32,7 @@
             dns = {
               magic_dns = true;
               base_domain = "krsnik.internal";
-              nameservers.global = [ "10.0.0.100" ];
+              nameservers.global = [ config.flake.deploy.nodes.homebase.hostname ];
             };
           };
         };

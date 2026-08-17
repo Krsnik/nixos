@@ -1,4 +1,4 @@
-{
+{ config, ... }: {
   flake = {
     nixosModules."share.krsnik.at" =
       let
@@ -16,9 +16,9 @@
           }
         ];
         listen = httpConfig ++ (if public then httpsConfig else [ ]);
-        public = true;
+        public = false;
         port = 50086;
-        host = "10.0.0.225";
+        host = config.flake.deploy.nodes.hypervisor.hostname;
         allowedIPs = [
           "10.0.0.0/8"
           "100.64.0.0/10"

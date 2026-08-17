@@ -1,4 +1,4 @@
-{
+args: {
   flake = {
     nixosModules.blocky = { config, lib, ... }: {
       networking.firewall.allowedTCPPorts = [ config.services.blocky.settings.ports.dns ];
@@ -37,7 +37,7 @@
           customDNS = {
             mapping =
               let
-                proxy = "10.0.0.100";
+                proxy = args.config.flake.deploy.nodes.homebase.hostname;
                 nas = "10.0.0.101";
                 mailserver = "46.226.105.234";
                 blog = "185.199.108.153"; # GitHub Pages
