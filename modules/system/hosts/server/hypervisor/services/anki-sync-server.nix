@@ -1,4 +1,10 @@
-{ inputs, self, ... }: {
+{
+  inputs,
+  self,
+  config,
+  ...
+}:
+{
   flake = {
     nixosModules.anki-sync-server =
       let
@@ -194,7 +200,7 @@
       nvme-of = {
         enable = true;
 
-        address = "10.0.0.101";
+        address = config.flake.inventory.nas.ip;
         targets = [
           {
             name = "anki-sync-server";

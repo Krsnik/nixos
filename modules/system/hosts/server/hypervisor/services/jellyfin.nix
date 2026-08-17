@@ -1,4 +1,4 @@
-{ self, ... }: {
+{ self, config, ... }: {
   flake = {
     nixosModules.jellyfin = {
       imports = [
@@ -73,23 +73,23 @@
         };
 
         "/mnt/media/Anime" = {
-          device = "10.0.0.101:/mnt/TITAN/Media/Anime";
+          device = "${config.flake.inventory.nas.ip}:/mnt/TITAN/Media/Anime";
           fsType = "nfs";
         };
         "/mnt/media/Movies" = {
-          device = "10.0.0.101:/mnt/TITAN/Media/Movies";
+          device = "${config.flake.inventory.nas.ip}:/mnt/TITAN/Media/Movies";
           fsType = "nfs";
         };
         "/mnt/media/Music" = {
-          device = "10.0.0.101:/mnt/TITAN/Media/Music";
+          device = "${config.flake.inventory.nas.ip}:/mnt/TITAN/Media/Music";
           fsType = "nfs";
         };
         "/mnt/media/Shows" = {
-          device = "10.0.0.101:/mnt/TITAN/Media/Shows";
+          device = "${config.flake.inventory.nas.ip}:/mnt/TITAN/Media/Shows";
           fsType = "nfs";
         };
         "/mnt/media/YouTube" = {
-          device = "10.0.0.101:/mnt/TITAN/Media/YouTube";
+          device = "${config.flake.inventory.nas.ip}:/mnt/TITAN/Media/YouTube";
           fsType = "nfs";
         };
       };
@@ -97,7 +97,7 @@
       nvme-of = {
         enable = true;
 
-        address = "10.0.0.101";
+        address = config.flake.inventory.nas.ip;
         targets = [
           {
             name = "jellyfin";

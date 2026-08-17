@@ -1,7 +1,13 @@
-{ inputs, self, ... }: {
+{
+  inputs,
+  self,
+  config,
+  ...
+}:
+{
   flake = {
     deploy.nodes.vps = {
-      hostname = "mail.krsnik.at";
+      hostname = config.flake.inventory.vps.ip;
       profiles.system = {
         user = "root";
         sshUser = "admin";

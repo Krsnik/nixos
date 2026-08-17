@@ -1,7 +1,13 @@
-{ inputs, self, ... }: {
+{
+  inputs,
+  self,
+  config,
+  ...
+}:
+{
   flake = {
     deploy.nodes.homebase = {
-      hostname = "10.0.0.100";
+      hostname = config.flake.inventory.homebase.ip;
       profiles.system = {
         user = "root";
         sshUser = "admin";

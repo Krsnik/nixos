@@ -1,7 +1,13 @@
-{ inputs, self, ... }: {
+{
+  inputs,
+  self,
+  config,
+  ...
+}:
+{
   flake = {
     deploy.nodes.hypervisor = {
-      hostname = "10.0.0.113";
+      hostname = config.flake.inventory.hypervisor.ip;
       profiles.system = {
         user = "root";
         sshUser = "admin";

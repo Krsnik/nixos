@@ -1,4 +1,4 @@
-{
+{ config, ... }: {
   flake = {
     nixosModules."git.krsnik.at" =
       let
@@ -18,7 +18,7 @@
         listen = httpConfig ++ (if public then httpsConfig else [ ]);
         public = true;
         port = 50080;
-        host = "10.0.0.101";
+        host = config.flake.inventory.nas.ip;
         allowedIPs = [
           "10.0.0.0/8"
           "100.64.0.0/10"

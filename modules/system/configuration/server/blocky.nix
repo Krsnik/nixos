@@ -35,11 +35,12 @@ args: {
           };
 
           customDNS = {
+            # TODO: handle this in the service aspects
             mapping =
               let
-                proxy = args.config.flake.deploy.nodes.homebase.hostname;
-                nas = "10.0.0.101";
-                mailserver = "46.226.105.234";
+                proxy = args.config.flake.inventory.homebase.ip;
+                nas = args.config.flake.inventory.nas.ip;
+                mailserver = args.config.flake.inventory.vps.ip;
               in
               {
                 "krsnik.at" = nas;

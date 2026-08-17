@@ -32,7 +32,7 @@ args: {
             dns = {
               magic_dns = true;
               base_domain = "krsnik.internal";
-              nameservers.global = [ args.config.flake.deploy.nodes.homebase.hostname ];
+              nameservers.global = [ args.config.flake.inventory.homebase.ip ];
             };
           };
         };
