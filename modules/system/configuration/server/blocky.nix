@@ -40,7 +40,6 @@ args: {
                 proxy = args.config.flake.deploy.nodes.homebase.hostname;
                 nas = "10.0.0.101";
                 mailserver = "46.226.105.234";
-                blog = "185.199.108.153"; # GitHub Pages
               in
               {
                 "krsnik.at" = nas;
@@ -48,7 +47,6 @@ args: {
                 "mail.krsnik.at" = mailserver;
                 "cal.krsnik.at" = mailserver;
                 "share.krsnik.at" = proxy;
-                "blog.krsnik.at" = blog;
                 "theater.krsnik.at" = proxy;
                 "ci.krsnik.at" = proxy;
                 "git.krsnik.at" = proxy;
