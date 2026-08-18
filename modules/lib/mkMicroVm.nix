@@ -16,7 +16,6 @@
         modules ? [ ],
         shares ? [ ],
         forwardPorts ? [ ],
-        vsockCid ? null,
         volumes ? [ ], # { label, mountPoint, size (MiB) } volumes are impermanent
         devices ? [ ],
         credentialFiles ? { },
@@ -32,11 +31,6 @@
               mkdir -p ${volumesDirectory}
               rm -f ${volumesDirectory}/*.img
             '';
-
-            vsock = lib.mkIf (vsockCid != null) {
-              cid = vsockCid;
-              ssh.enable = true;
-            };
 
             inherit forwardPorts devices credentialFiles;
 

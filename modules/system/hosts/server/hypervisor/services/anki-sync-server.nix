@@ -85,7 +85,6 @@
         anki-sync-server = self.lib.mkMicroVm {
           name = "anki-sync-server";
           modules = [ self.nixosModules.service-anki-sync-server ];
-          vsockCid = 4242;
           credentialFiles = {
             SOPS_AGE_KEY = "/var/lib/sops-nix/key.txt";
           };
