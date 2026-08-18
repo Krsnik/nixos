@@ -96,7 +96,6 @@ args@{ inputs, self, ... }:
     nixosModules.anki-sync-server = { config, ... }: {
       imports = [
         inputs.microvm.nixosModules.host
-        self.nixosModules.filesystem
       ];
 
       # Allow the microvm QEMU process to read the sops-nix age key
