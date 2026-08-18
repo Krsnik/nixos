@@ -8,6 +8,7 @@
   flake = {
     deploy.nodes.vps = {
       hostname = config.flake.inventory.vps.ip;
+      remoteBuild = false;
       profiles.system = {
         user = "root";
         sshUser = "admin";

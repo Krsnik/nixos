@@ -8,6 +8,7 @@
   flake = {
     deploy.nodes.homebase = {
       hostname = config.flake.inventory.homebase.ip;
+      remoteBuild = true;
       profiles.system = {
         user = "root";
         sshUser = "admin";

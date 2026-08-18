@@ -8,6 +8,7 @@
   flake = {
     deploy.nodes.hypervisor = {
       hostname = config.flake.inventory.hypervisor.ip;
+      remoteBuild = true;
       profiles.system = {
         user = "root";
         sshUser = "admin";
