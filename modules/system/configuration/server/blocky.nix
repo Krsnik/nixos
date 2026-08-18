@@ -51,7 +51,6 @@ args: {
                 "theater.krsnik.at" = proxy;
                 "ci.krsnik.at" = proxy;
                 "git.krsnik.at" = proxy;
-                "plex.krsnik.at" = proxy;
                 "neko.krsnik.at" = proxy;
                 "manga.krsnik.at" = proxy;
                 "manga.nadja.krsnik.at" = proxy;

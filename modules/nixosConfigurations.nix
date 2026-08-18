@@ -167,7 +167,6 @@
             config.flake.nixosModules."manga.krsnik.at"
             config.flake.nixosModules."manga.nadja.krsnik.at"
             config.flake.nixosModules."neko.krsnik.at"
-            config.flake.nixosModules."plex.krsnik.at"
             config.flake.nixosModules."prowlarr.krsnik.at"
             config.flake.nixosModules."qbittorrent.krsnik.at"
             config.flake.nixosModules."radarr.krsnik.at"

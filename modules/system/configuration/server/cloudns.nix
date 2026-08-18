@@ -20,7 +20,6 @@ args@{ inputs, self, ... }:
                 "ci"
                 "git"
                 "theater"
-                "plex"
                 "neko"
                 "manga"
                 "manga.nadja"
