@@ -1,10 +1,4 @@
-{
-  inputs,
-  self,
-  lib,
-  ...
-}:
-{
+{ inputs, self, ... }: {
   imports = [
     inputs.flake-parts-lib-module.flakeModule
   ];
@@ -13,9 +7,9 @@
     lib.mkMicroVm =
       {
         name,
+        mac,
         modules ? [ ],
         shares ? [ ],
-        forwardPorts ? [ ],
         volumes ? [ ], # { label, mountPoint, size (MiB) } volumes are impermanent
         devices ? [ ],
         credentialFiles ? { },
@@ -28,11 +22,11 @@
           microvm = {
 
             preStart = ''
-              mkdir -p ${volumesDirectory}
-              rm -f ${volumesDirectory}/*.img
+              mkdir -p '${volumesDirectory}'
+              rm -f '${volumesDirectory}/*.img'
             '';
 
-            inherit forwardPorts devices credentialFiles;
+            inherit devices credentialFiles;
 
             volumes = map (volume: rec {
               inherit (volume) label mountPoint size;
@@ -54,9 +48,14 @@
 
             interfaces = [
               {
-                type = "user";
-                id = "usernet";
-                mac = "02:00:00:01:01:01";
+                inherit mac;
+                type = "macvtap";
+                id = builtins.substring 0 15 "nic-${name}"; # NOTE: NICs can at most have 15 characters
+                macvtap = {
+                  link = "ens2";
+                  mode = "bridge";
+                };
+                tap.vhost = true; # Enable vhost-net (~10 Gbps vs ~1.5 Gbps)
               }
             ];
           };

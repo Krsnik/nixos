@@ -1,17 +1,25 @@
 {
   flake = {
     inventory = {
+      vps = {
+        ip = "46.226.105.234";
+        nixos = true;
+      };
       homebase = {
         ip = "10.0.0.100";
+        nixos = true;
       };
       nas = {
         ip = "10.0.0.101";
+        nixos = false;
       };
       hypervisor = {
         ip = "10.0.0.113";
+        nixos = true;
       };
-      vps = {
-        ip = "46.226.105.234";
+      anki-sync-server = {
+        ip = "10.0.0.164";
+        nixos = true;
       };
     };
   };

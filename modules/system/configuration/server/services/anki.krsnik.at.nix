@@ -17,8 +17,8 @@
         ];
         listen = httpConfig ++ (if public then httpsConfig else [ ]);
         public = true;
-        port = 50090;
-        host = config.flake.inventory.hypervisor.ip;
+        port = 27701;
+        host = config.flake.inventory.anki-sync-server.ip;
         allowedIPs = [
           "10.0.0.0/8"
           "100.64.0.0/10"
