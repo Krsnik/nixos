@@ -4,6 +4,7 @@ keys:
   - &hosts '':
       - &pc age12h3xdypq5euzq58rv6fu0jw5kq9kmunkrx5f4gge0pscug8drdjs9th0a3
       - &x1 age1tywszgdrcycxp3gsdx62y9w9te6wwu64lhp3t5xwd8c8yt62n99q277rf4
+      - &c13 age1jccxrmjy7xzv2ahy6xe8azhy7p2ps538yv3vk3w0xhsdrh9t9yvsrn8kdq
       - &homebase age15t3wgaxvgza40leef56tr6x4lvdnugwd0z38zphs2rwzl3lte56s4nmrcc
       - &hypervisor age1hz7tk9lkyywm9p6ldd89sudvnxjel6xwa82xhps6x2vlm38fgeuqmw4hev
       - &vps age1w7ddx72ns0m4vxn7ufudtcl07ke6l9kalkly98pmcf52jj4ufvps9wyhll
@@ -14,6 +15,7 @@ creation_rules:
           - *kristian
           - *pc
           - *x1
+          - *c13
   - path_regex: secrets/homebase.sops.yaml$
     key_groups:
       - age:
