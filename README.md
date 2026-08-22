@@ -322,7 +322,6 @@ just remote <hostname> <arg1> <arg2> ...
 
 ## TODO
 
-- [ ] Secure Boot
 - [ ] Neko Service not using GPU. (Mismatched glib?)
 
 ## References
