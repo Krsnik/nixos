@@ -1,14 +1,30 @@
-{
+{ inputs, ... }: {
   flake = {
+    nixosModules.impermanence = {
+      imports = [
+        inputs.preservation.nixosModules.default
+      ];
+
+      preservation.preserveAt."/persist" = {
+        directories = [
+          "/var/lib/sbctl"
+        ];
+      };
+    };
+
     nixosModules.common = { pkgs, ... }: {
       boot.loader = {
         efi.canTouchEfiVariables = true;
 
-        systemd-boot = {
+        limine = {
           enable = true;
+          maxGenerations = 100;
 
-          # Limit the number of generations nixos should keep
-          configurationLimit = 100;
+          secureBoot = {
+            enable = true;
+            autoGenerateKeys = true;
+            autoEnrollKeys.enable = true;
+          };
         };
       };
 
