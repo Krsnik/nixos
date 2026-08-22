@@ -218,24 +218,6 @@
                 NEKO_WEBRTC_EPR = "52000-52100";
                 NEKO_WEBRTC_ICELITE = "1";
                 NEKO_WEBRTC_NAT1TO1 = self.inventory.hypervisor.ip;
-                # NEKO_CAPTURE_VIDEO_PIPELINE = ''
-                #   ximagesrc display-name={display} show-pointer=true use-damage=false
-                #     ! video/x-raw,framerate=25/1
-                #     ! cudaupload ! cudaconvert ! queue
-                #     ! video/x-raw(memory:CUDAMemory),format=NV12
-                #     ! nvh264enc
-                #       name=encoder
-                #       preset=2
-                #       gop-size=25
-                #       spatial-aq=true
-                #       temporal-aq=true
-                #       bitrate=4096
-                #       vbv-buffer-size=4096
-                #       rc-mode=6
-                #     ! h264parse config-interval=-1
-                #     ! video/x-h264,stream-format=byte-stream
-                #     ! appsink name=appsink'';
-                # NEKO_CAPTURE_VIDEO_CODEC = "h264";
                 NEKO_DESKTOP_SCREEN = "1920x1080@30";
                 NEKO_MEMBER_PROVIDER = "file";
                 NEKO_MEMBER_FILE_PATH = "/opt/neko/members.json";
