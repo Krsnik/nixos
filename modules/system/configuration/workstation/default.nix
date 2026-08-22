@@ -1,17 +1,5 @@
-{ inputs, ... }: {
+{
   flake = {
-    nixosModules.impermanence = {
-      imports = [
-        inputs.preservation.nixosModules.default
-      ];
-
-      preservation.preserveAt."/persist" = {
-        directories = [
-          "/var/lib/sbctl"
-        ];
-      };
-    };
-
     nixosModules.common = { pkgs, ... }: {
       boot.loader = {
         efi.canTouchEfiVariables = true;
@@ -19,12 +7,6 @@
         limine = {
           enable = true;
           maxGenerations = 100;
-
-          secureBoot = {
-            enable = true;
-            autoGenerateKeys = true;
-            autoEnrollKeys.enable = true;
-          };
         };
       };
 

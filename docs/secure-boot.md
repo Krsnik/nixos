@@ -6,51 +6,51 @@ When using an impermanence setup you need to persist the `/var/lib/sbctl` direct
 
 1. Enable secure boot _setup mode_ in your BIOS. Setup mode can be verified with:
 
-    ```sh
-    $ sudo bootctl status
-    System:
-          Firmware: n/a (n/a)
-     Firmware Arch: x64
-       Secure Boot: disabled (setup)
-      TPM2 Support: yes
-      Measured UKI: no
-      Boot into FW: supported
-    ```
+   ```sh
+   $ sudo bootctl status
+   System:
+         Firmware: n/a (n/a)
+    Firmware Arch: x64
+      Secure Boot: disabled (setup)
+     TPM2 Support: yes
+     Measured UKI: no
+     Boot into FW: supported
+   ```
 
-2. Generate the secure boot keys with:
+1. Generate the secure boot keys with:
 
-    ```sh
-    $ sudo sbctl create-keys
-    Created Owner UUID 3a1fb28d-6b97-4070-8183-61a9bad6fdcb
-    ✓ 
-    Secure boot keys created!
-    ```
+   ```sh
+   $ sudo sbctl create-keys
+   Created Owner UUID 3a1fb28d-6b97-4070-8183-61a9bad6fdcb
+   ✓ 
+   Secure boot keys created!
+   ```
 
-3. Enroll the keys with
+1. Enroll the keys with
 
-    ```sh
-    $ sudo sbctl enroll-keys --microsoft --firmware-builtin
-    Enrolling keys to EFI variables...
-    With vendor keys from microsoft...
-    With vendor certificates built into the firmware...✓ 
-    Enrolled keys to the EFI variables!
-    ```
+   ```sh
+   $ sudo sbctl enroll-keys --microsoft --firmware-builtin
+   Enrolling keys to EFI variables...
+   With vendor keys from microsoft...
+   With vendor certificates built into the firmware...✓ 
+   Enrolled keys to the EFI variables!
+   ```
 
-4. Reload the NixOS configuration for the bootloader module to sign the relevant entries. This can be verified with:
+1. Reload the NixOS configuration for the bootloader module to sign the relevant entries. This can be verified with:
 
-    ```sh
-    $ sudo sbctl verify
-    Verifying file database and EFI images in /boot...
-    ✗ /boot/EFI/BOOT/BOOTX64.EFI is not signed
-    ✓ /boot/EFI/limine/BOOTX64.EFI is signed
-    ✗ /boot/EFI/nixos/98i6h7v6flxw4xrnqpb22qymlgdjdpmp-linux-6.18.38-bzImage.efi is not signed
-    ✗ /boot/EFI/systemd/systemd-bootx64.efi is not signed
-    ✗ /boot/limine/kernels/98i6h7v6flxw4xrnqpb22qymlgdjdpmp-linux-6.18.38-bzImage is not signed
-    ```
+   ```sh
+   $ sudo sbctl verify
+   Verifying file database and EFI images in /boot...
+   ✗ /boot/EFI/BOOT/BOOTX64.EFI is not signed
+   ✓ /boot/EFI/limine/BOOTX64.EFI is signed
+   ✗ /boot/EFI/nixos/98i6h7v6flxw4xrnqpb22qymlgdjdpmp-linux-6.18.38-bzImage.efi is not signed
+   ✗ /boot/EFI/systemd/systemd-bootx64.efi is not signed
+   ✗ /boot/limine/kernels/98i6h7v6flxw4xrnqpb22qymlgdjdpmp-linux-6.18.38-bzImage is not signed
+   ```
 
-    Only the `/boot/EFI/limine/BOOTX64.EFI` entry needs to be signed.
+   Only the `/boot/EFI/limine/BOOTX64.EFI` entry needs to be signed.
 
-5. Reboot.  
+1. Reboot.\
    Secure boot should now be enabled by default.
    If not check the BIOS if it needs to be enabled manually.
    This can be verified with:
