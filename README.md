@@ -320,6 +320,11 @@ To issue a one-shot command use:
 just remote <hostname> <arg1> <arg2> ...
 ```
 
+## TODO
+
+- [ ] Secure Boot
+- [ ] Neko Service not using GPU. (Mismatched glib?)
+
 ## References
 
 This repo has be inspired by and used code from:

@@ -199,6 +199,7 @@
           extraSystemConfiguration = [
             config.flake.nixosModules.anki-sync-server
             config.flake.nixosModules.jellyfin
+            config.flake.nixosModules.neko
           ];
         };
       };

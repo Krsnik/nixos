@@ -1,4 +1,4 @@
-args: {
+{ self, ... }: {
   flake = {
     nixosModules.blocky = { config, lib, ... }: {
       networking.firewall.allowedTCPPorts = [ config.services.blocky.settings.ports.dns ];
@@ -38,9 +38,9 @@ args: {
             # TODO: handle this in the service aspects
             mapping =
               let
-                proxy = args.config.flake.inventory.homebase.ip;
-                nas = args.config.flake.inventory.nas.ip;
-                mailserver = args.config.flake.inventory.vps.ip;
+                proxy = self.inventory.homebase.ip;
+                nas = self.inventory.nas.ip;
+                mailserver = self.inventory.vps.ip;
               in
               {
                 "krsnik.at" = nas;

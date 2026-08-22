@@ -1,4 +1,4 @@
-{ config, ... }: {
+{ self, ... }: {
   flake = {
     nixosModules."theater.krsnik.at" =
       let
@@ -18,7 +18,7 @@
         listen = httpConfig ++ (if public then httpsConfig else [ ]);
         public = true;
         port = 8096;
-        host = config.flake.inventory.hypervisor.ip;
+        host = self.inventory.hypervisor.ip;
         allowedIPs = [
           "10.0.0.0/8"
           "100.64.0.0/10"

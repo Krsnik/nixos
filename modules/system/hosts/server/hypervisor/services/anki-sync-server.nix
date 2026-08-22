@@ -1,5 +1,4 @@
-args@{ inputs, self, ... }:
-{
+{ inputs, self, ... }: {
   flake = {
     nixosModules.service-anki-sync-server = { config, lib, ... }: {
       imports = [
@@ -9,11 +8,8 @@ args@{ inputs, self, ... }:
 
       sops = {
         useSystemdActivation = true;
-        gnupg.sshKeyPaths = [ ];
-        age = {
-          keyFile = "/run/credentials/@system/SOPS_AGE_KEY";
-          sshKeyPaths = [ ];
-        };
+        age.keyFile = "/run/credentials/@system/SOPS_AGE_KEY";
+
         secrets."services/anki-sync-server/kristian" = {
           sopsFile = "${self}/secrets/hypervisor.sops.yaml";
           owner = config.users.users.anki-sync.name;
@@ -83,7 +79,7 @@ args@{ inputs, self, ... }:
       nvme-of = {
         enable = true;
 
-        address = args.config.flake.inventory.nas.ip;
+        address = self.inventory.nas.ip;
         targets = [
           {
             name = "anki-sync-server";
@@ -98,8 +94,12 @@ args@{ inputs, self, ... }:
         inputs.microvm.nixosModules.host
       ];
 
+      # Give the 'keys' group read access to the decryption key
+      systemd.tmpfiles.rules = [
+        "f /run/secrets.d/age-keys.txt 0640 root keys"
+      ];
+
       # Allow the microvm QEMU process to read the sops-nix age key
-      # (file is 0640 root:keys; microvm user needs the supplementary group in the unit)
       systemd.services."microvm@anki-sync-server".serviceConfig.SupplementaryGroups = [ "keys" ];
 
       networking.firewall = {
@@ -115,7 +115,7 @@ args@{ inputs, self, ... }:
           mac = "02:00:00:00:00:01";
           modules = [ self.nixosModules.service-anki-sync-server ];
           credentialFiles = {
-            SOPS_AGE_KEY = "/var/lib/sops-nix/key.txt";
+            SOPS_AGE_KEY = "/run/secrets.d/age-keys.txt";
           };
         };
       };

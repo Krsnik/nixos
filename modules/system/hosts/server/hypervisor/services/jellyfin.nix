@@ -1,26 +1,57 @@
-{ self, config, ... }: {
+{ self, ... }: {
   flake = {
-    nixosModules.jellyfin = {
+    nixosModules.jellyfin = { config, ... }: {
       imports = [
+        self.nixosModules.hypervisor-gpu
         self.nixosModules.filesystem
       ];
+
+      users = {
+        users.jellyfin = {
+          isSystemUser = true;
+          description = "Jellyfin user";
+          group = config.users.groups.jellyfin.name;
+          linger = true;
+          home = "/var/lib/jellyfin";
+          createHome = true;
+
+          subUidRanges = [
+            {
+              startUid = 100000;
+              count = 65536;
+            }
+          ];
+
+          subGidRanges = [
+            {
+              startGid = 100000;
+              count = 65536;
+            }
+          ];
+        };
+
+        groups.jellyfin = { };
+      };
+
+      # TODO: ensure config director is owned by the jellyfin user
+      # systemd.tmpfiles.rules = [
+      #   "f /run/secrets.d/age-keys.txt 0640 root keys"
+      # ];
 
       networking.firewall = {
         allowedTCPPorts = [ 8096 ];
       };
 
-      # Docker daemon
-      virtualisation.docker.enable = true;
-
-      # Declarative containers (managed by systemd)
       virtualisation.oci-containers = {
-        backend = "docker";
+        backend = "podman";
         containers = {
           jellyfin = {
+            podman.user = config.users.users.jellyfin.name;
+
             image = "jellyfin/jellyfin:latest";
             autoStart = true;
 
-            user = "999:999";
+            user = "${config.users.users.jellyfin.name}:${config.users.users.jellyfin.group}";
 
             ports = [
               "8096:8096/tcp"
@@ -28,12 +59,10 @@
 
             environment = {
               JELLYFIN_CACHE_DIR = "/cache";
+              TZ = "Europe/Vienna";
             };
 
             volumes = [
-              # TODO: cache directory persist on restart
-              # cachePath = "/mnt/.ix-apps/app_mounts/jellyfin/cache";
-
               # Config #
               "/mnt/services/jellyfin:/config"
               # Media #
@@ -44,13 +73,9 @@
               "/mnt/media/YouTube:/media/YouTube:ro"
             ];
 
-            environment = {
-              TZ = "Europe/Vienna";
-            };
-
-            # For NVIDIA GPU access (with nvidia runtime configured on host)
             extraOptions = [
-              "--device=nvidia.com/gpu=all"
+              "--userns=keep-id"
+              "--device=nvidia.com/gpu=0"
             ];
           };
         };
@@ -73,23 +98,23 @@
         };
 
         "/mnt/media/Anime" = {
-          device = "${config.flake.inventory.nas.ip}:/mnt/TITAN/Media/Anime";
+          device = "${self.inventory.nas.ip}:/mnt/TITAN/Media/Anime";
           fsType = "nfs";
         };
         "/mnt/media/Movies" = {
-          device = "${config.flake.inventory.nas.ip}:/mnt/TITAN/Media/Movies";
+          device = "${self.inventory.nas.ip}:/mnt/TITAN/Media/Movies";
           fsType = "nfs";
         };
         "/mnt/media/Music" = {
-          device = "${config.flake.inventory.nas.ip}:/mnt/TITAN/Media/Music";
+          device = "${self.inventory.nas.ip}:/mnt/TITAN/Media/Music";
           fsType = "nfs";
         };
         "/mnt/media/Shows" = {
-          device = "${config.flake.inventory.nas.ip}:/mnt/TITAN/Media/Shows";
+          device = "${self.inventory.nas.ip}:/mnt/TITAN/Media/Shows";
           fsType = "nfs";
         };
         "/mnt/media/YouTube" = {
-          device = "${config.flake.inventory.nas.ip}:/mnt/TITAN/Media/YouTube";
+          device = "${self.inventory.nas.ip}:/mnt/TITAN/Media/YouTube";
           fsType = "nfs";
         };
       };
@@ -97,35 +122,13 @@
       nvme-of = {
         enable = true;
 
-        address = config.flake.inventory.nas.ip;
+        address = self.inventory.nas.ip;
         targets = [
           {
             name = "jellyfin";
             nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:jellyfin";
           }
         ];
-      };
-    };
-
-    nixosModules.hypervisor-gpu = { config, ... }: {
-      imports = [
-        self.nixosModules.unfree
-      ];
-
-      allowedUnfreePackageNames = [
-        "nvidia-x11"
-        "nvidia-settings"
-        "nvidia-kernel-modules"
-      ];
-
-      hardware.graphics.enable = true;
-      hardware.nvidia-container-toolkit.enable = true;
-      services.xserver.videoDrivers = [ "nvidia" ];
-
-      hardware.nvidia = {
-        open = false;
-        branch = "legacy_580";
-        modesetting.enable = true;
       };
     };
   };

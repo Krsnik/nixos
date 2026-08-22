@@ -1,4 +1,4 @@
-args: {
+{ self, ... }: {
   flake = {
     nixosModules.vpn-server =
       let
@@ -32,7 +32,7 @@ args: {
             dns = {
               magic_dns = true;
               base_domain = "krsnik.internal";
-              nameservers.global = [ args.config.flake.inventory.homebase.ip ];
+              nameservers.global = [ self.inventory.homebase.ip ];
             };
           };
         };

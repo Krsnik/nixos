@@ -1,13 +1,7 @@
-{
-  inputs,
-  self,
-  config,
-  ...
-}:
-{
+{ inputs, self, ... }: {
   flake = {
     deploy.nodes.homebase = {
-      hostname = config.flake.inventory.homebase.ip;
+      hostname = self.inventory.homebase.ip;
       remoteBuild = true;
       profiles.system = {
         user = "root";
