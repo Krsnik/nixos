@@ -12,6 +12,15 @@
           (modulesPath + "/installer/scan/not-detected.nix")
         ];
 
+        boot.loader = {
+          efi.canTouchEfiVariables = true;
+
+          systemd-boot = {
+            enable = true;
+            configurationLimit = 100;
+          };
+        };
+
         boot.initrd.availableKernelModules = [
           "nvme"
           "xhci_pci"

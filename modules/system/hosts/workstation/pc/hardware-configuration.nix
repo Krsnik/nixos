@@ -12,6 +12,15 @@
           (modulesPath + "/installer/scan/not-detected.nix")
         ];
 
+        boot.loader = {
+          efi.canTouchEfiVariables = true;
+
+          limine = {
+            enable = true;
+            maxGenerations = 100;
+          };
+        };
+
         boot.initrd.availableKernelModules = [
           "nvme"
           "xhci_pci"

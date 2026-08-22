@@ -1,15 +1,6 @@
 {
   flake = {
     nixosModules.common = { pkgs, ... }: {
-      boot.loader = {
-        efi.canTouchEfiVariables = true;
-
-        limine = {
-          enable = true;
-          maxGenerations = 100;
-        };
-      };
-
       networking = {
         hostName = "nixos"; # Define your hostname.
 
