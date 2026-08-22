@@ -1,5 +1,32 @@
 # NVMe over Fabrics
 
+## Module
+
+NVMe-oF connections are handled via the `nvme-of` NixOS module.
+The module creates a Systemd connection service for each target and a general prune service.
+If a dependency of the service has changed then the connection will be re-established or removed if the config entries were removed completely.
+Additional dependencies can be defined like so:
+
+```nix
+nvme-of = {
+   enable = true;
+
+   targets = {
+      "<connection-name>" = {
+         address = ...;
+         nqn = ...;
+         hostNqn = ...;
+         dhchapSecretFile = config.sops.secrets."...".path;
+         dhchapCtrlSecretFile = config.sops.secrets."...".path;
+         restartTriggers = [
+            config.sops.secrets."...".sopsFileHash
+            config.sops.secrets."...".sopsFileHash
+         ];
+      };
+   };
+};
+```
+
 ## Connect
 
 ```sh
@@ -51,3 +78,26 @@ sudo nvme connect \
 ```sh
 sudo nvme disconnect --nqn $nqn
 ```
+
+## Authentication via DHCHAP handshake
+
+1. Generate a host NQN
+
+   ```sh
+   $ nvme gen-hostnqn
+   nqn.2014-08.org.nvmexpress:uuid:77d99c75-0925-4edf-874e-b7d208a3f16b
+   ```
+
+2. Add that NQN in the nixos config and NVMe-oF server.
+
+3. Generate a DHCHAP key:
+
+   ```sh
+   nvme gen-dhchap-key --nqn="YOUR_HOST_NQN"
+   ```
+
+4. Add the key in the NVMe-oF server config.
+
+## References
+
+- [Arch Wiki](https://wiki.archlinux.org/title/NVMe_over_Fabrics)
