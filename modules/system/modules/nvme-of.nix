@@ -13,7 +13,7 @@
 
         connectServices = lib.attrsets.mapAttrs' (
           name: target:
-          lib.attrsets.nameValuePair "nvmeof-connect@${name}" {
+          lib.attrsets.nameValuePair "nvme-of-connect@${name}" {
             description = "Connect NVMe-oF target ${name}";
             wantedBy = [
               "remote-fs.target"
@@ -22,11 +22,11 @@
             before = [ "remote-fs.target" ];
             after = [
               "network-online.target"
-              "nvmeof-prune-stale.service"
+              "nvme-of-prune-stale.service"
             ];
             wants = [
               "network-online.target"
-              "nvmeof-prune-stale.service"
+              "nvme-of-prune-stale.service"
             ];
 
             restartTriggers = [
