@@ -78,14 +78,6 @@
             }
           else
             { }
-        )
-        // (
-          if config.programs.emacs.enable then
-            {
-              "emacs" = "emacsclient --create-frame --alternate-editor=";
-            }
-          else
-            { }
         );
       };
     };

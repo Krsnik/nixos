@@ -51,7 +51,6 @@
               config.flake.homeModules.nvim
               config.flake.homeModules.default
               config.flake.homeModules.direnv
-              config.flake.homeModules.emacs
               config.flake.homeModules.firefox
               config.flake.homeModules.fonts
               config.flake.homeModules.git
