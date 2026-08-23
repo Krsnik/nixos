@@ -65,11 +65,6 @@
           osu-lazer-bin
           # rhythia # TODO
 
-          ############################
-          # Android (Flash Firmware) #
-          ############################
-          chromium
-
           ########
           # Misc #
           ########
