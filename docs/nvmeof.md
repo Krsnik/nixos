@@ -88,15 +88,15 @@ sudo nvme disconnect --nqn $nqn
    nqn.2014-08.org.nvmexpress:uuid:77d99c75-0925-4edf-874e-b7d208a3f16b
    ```
 
-2. Add that NQN in the nixos config and NVMe-oF server.
+1. Add that NQN in the nixos config and NVMe-oF server.
 
-3. Generate a DHCHAP key:
+1. Generate a DHCHAP key:
 
    ```sh
    nvme gen-dhchap-key --nqn="YOUR_HOST_NQN"
    ```
 
-4. Add the key in the NVMe-oF server config.
+1. Add the key in the NVMe-oF server config.
 
 ## References
 
