@@ -5,10 +5,6 @@
         inputs.preservation.nixosModules.default
       ];
 
-      # Use the systemd-boot EFI boot loader.
-      boot.loader.systemd-boot.enable = true;
-      boot.loader.efi.canTouchEfiVariables = true;
-
       services.fprintd.enable = true; # use `fprintd-enroll` to add a fingerprint
 
       preservation.preserveAt."/persist" = {
