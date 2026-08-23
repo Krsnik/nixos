@@ -4,10 +4,13 @@
   ];
 
   flake = {
-    homeModules.ssh = { pkgs, ... }: {
+    homeModules.ssh = {
       programs.ssh = {
         enable = true;
         settings = {
+          "*" = {
+            HashKnownHosts = true;
+          };
           "Host *" = {
             IdentityAgent = "\${XDG_RUNTIME_DIR}/gnupg/S.gpg-agent.ssh";
           };
