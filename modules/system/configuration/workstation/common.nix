@@ -2,12 +2,7 @@
   flake = {
     nixosModules.common = { pkgs, ... }: {
       networking = {
-        hostName = "nixos"; # Define your hostname.
-
-        # Enable networking
         networkmanager.enable = true;
-        # wireless.enable = true;  # Enables wireless support via wpa_supplicant.
-
         firewall.enable = true;
         firewall.allowPing = false;
       };

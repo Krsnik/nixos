@@ -5,6 +5,8 @@
         inputs.preservation.nixosModules.default
       ];
 
+      networking.hostName = "x1";
+
       services.fprintd.enable = true; # use `fprintd-enroll` to add a fingerprint
 
       preservation.preserveAt."/persist" = {

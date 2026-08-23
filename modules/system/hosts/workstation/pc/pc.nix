@@ -5,6 +5,8 @@
         inputs.preservation.nixosModules.default
       ];
 
+      networking.hostName = "pc";
+
       programs.bash.shellAliases = {
         nrs = "sudo nixos-rebuild switch --flake /etc/nixos#pc";
         nrb = "sudo nixos-rebuild boot --flake /etc/nixos#pc";

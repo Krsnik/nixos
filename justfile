@@ -3,8 +3,17 @@ alias fmt := format
 default:
   @just --list
 
-format:
+format: generate-topology
     nix fmt
+
+generate-topology:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    nix build .#topology.x86_64-linux.config.output
+    rm -rf ./docs/topology
+    mkdir -p ./docs/topology
+    cp -r -a ./result/* ./docs/topology
 
 remote HOSTNAME='' *COMMAND='':
     #!/usr/bin/env bash

@@ -1,6 +1,5 @@
+docs/topology/*.svg filter=lfs diff=lfs merge=lfs
 overlays/citrix_workspace/linuxx64-24.5.0.76.tar.gz filter=lfs diff=lfs merge=lfs -text
 overlays/citrix_workspace/linuxx64-24.2.0.65.tar.gz filter=lfs diff=lfs merge=lfs -text
 home/wallpaper filter=lfs diff=lfs merge=lfs -text
-doc/topology/main.svg filter=lfs diff=lfs merge=lfs -text
-doc/topology/network.svg filter=lfs diff=lfs merge=lfs -text
 assets/linuxx64-24.2.0.65.tar.gz filter=lfs diff=lfs merge=lfs -text

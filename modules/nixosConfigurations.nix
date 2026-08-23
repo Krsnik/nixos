@@ -9,6 +9,7 @@
           }:
           inputs.nixpkgs.lib.nixosSystem {
             modules = [
+              config.flake.nixosModules.topology
               config.flake.nixosModules.nixpkgs
               config.flake.nixosModules.remote-deploy
             ]
@@ -158,6 +159,7 @@
           ];
           extraSystemConfiguration = [
             # config.flake.nixosModules.outage-detector # TODO: enable and fix evaluation error
+            config.flake.nixosModules.homebase
             config.flake.nixosModules.vpn-server
             config.flake.nixosModules.blocky
             config.flake.nixosModules.cloudns
@@ -199,6 +201,7 @@
             config.flake.nixosModules.hypervisor-gpu
           ];
           extraSystemConfiguration = [
+            config.flake.nixosModules.hypervisor
             config.flake.nixosModules.anki-sync-server
             config.flake.nixosModules.jellyfin
             config.flake.nixosModules.neko

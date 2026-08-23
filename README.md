@@ -2,6 +2,12 @@
 
 This flake contains the system configuration of my entire network.
 
+## Topology
+
+![Overview of the system topology](docs/topology/main.svg)
+
+![Overview of the network topology](docs/topology/network.svg)
+
 ## Notes
 
 - After each change execute `nix fmt` to automatically format all repository code.
