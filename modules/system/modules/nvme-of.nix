@@ -13,7 +13,7 @@
 
         connectServices = lib.attrsets.mapAttrs' (
           name: target:
-          lib.attrsets.nameValuePair "nvme-of-connect@${name}" {
+          lib.attrsets.nameValuePair target.serviceName {
             description = "Connect NVMe-oF target ${name}";
             wantedBy = [
               "remote-fs.target"
@@ -22,11 +22,11 @@
             before = [ "remote-fs.target" ];
             after = [
               "network-online.target"
-              "nvme-of-prune-stale.service"
+              "${cfg.pruneServiceName}.service"
             ];
             wants = [
               "network-online.target"
-              "nvme-of-prune-stale.service"
+              "${cfg.pruneServiceName}.service"
             ];
 
             restartTriggers = [
@@ -126,60 +126,74 @@
         options.nvme-of = {
           enable = lib.mkEnableOption "nvme-of";
 
+          pruneServiceName = lib.mkOption {
+            type = lib.types.str;
+            default = "nvme-of-prune-stale";
+          };
+
           targets = lib.mkOption {
             type = lib.types.attrsOf (
-              lib.types.submodule ({
-                options = {
-                  address = lib.mkOption {
-                    type = lib.types.str;
-                  };
+              lib.types.submodule (
+                { name, ... }: {
+                  options = {
+                    address = lib.mkOption {
+                      type = lib.types.str;
+                    };
 
-                  port = lib.mkOption {
-                    type = lib.types.port;
-                    default = 4420;
-                  };
+                    port = lib.mkOption {
+                      type = lib.types.port;
+                      default = 4420;
+                    };
 
-                  nqn = lib.mkOption {
-                    type = lib.types.str;
-                  };
+                    nqn = lib.mkOption {
+                      type = lib.types.str;
+                    };
 
-                  hostNqn = lib.mkOption {
-                    type = with lib.types; nullOr str;
-                    description = "Can be generated with the `nvme gen-hostnqn` provided by `pkgs.nvme-cli`";
-                    example = "nqn.2014-08.org.nvmexpress:uuid:77d99c75-0925-4edf-874e-b7d208a3f16b";
-                    default = null;
-                  };
+                    hostNqn = lib.mkOption {
+                      type = with lib.types; nullOr str;
+                      description = "Can be generated with the `nvme gen-hostnqn` provided by `pkgs.nvme-cli`";
+                      example = "nqn.2014-08.org.nvmexpress:uuid:77d99c75-0925-4edf-874e-b7d208a3f16b";
+                      default = null;
+                    };
 
-                  dhchapSecretFile = lib.mkOption {
-                    type = with lib.types; nullOr path;
-                    description = "Path to a file containing the CHAP secret for mutual authentication. If not provided, no authentication will be used.";
-                    default = null;
-                  };
+                    dhchapSecretFile = lib.mkOption {
+                      type = with lib.types; nullOr path;
+                      description = "Path to a file containing the CHAP secret for mutual authentication. If not provided, no authentication will be used.";
+                      default = null;
+                    };
 
-                  dhchapCtrlSecretFile = lib.mkOption {
-                    type = with lib.types; nullOr path;
-                    description = "Path to a file containing the CHAP secret for bi-directional authentication. If not provided, no authentication will be used.";
-                    default = null;
-                  };
+                    dhchapCtrlSecretFile = lib.mkOption {
+                      type = with lib.types; nullOr path;
+                      description = "Path to a file containing the CHAP secret for bi-directional authentication. If not provided, no authentication will be used.";
+                      default = null;
+                    };
 
-                  extrArgs = lib.mkOption {
-                    type = with lib.types; listOf str;
-                    description = "Additional arguments to pass to the `nvme connect` command.";
-                    example = [ "--tls" ];
-                    default = [
-                      "--transport=tcp"
-                      "--reconnect-delay=2"
-                      "--ctrl-loss-tmo=10"
-                    ];
-                  };
+                    extrArgs = lib.mkOption {
+                      type = with lib.types; listOf str;
+                      description = "Additional arguments to pass to the `nvme connect` command.";
+                      example = [ "--tls" ];
+                      default = [
+                        "--transport=tcp"
+                        "--reconnect-delay=2"
+                        "--ctrl-loss-tmo=10"
+                      ];
+                    };
 
-                  restartTriggers = lib.mkOption {
-                    type = with lib.types; listOf anything;
-                    description = "additional restart triggers for the `nvmeof-connect@<target>.service` systemd service.";
-                    default = [ ];
+                    restartTriggers = lib.mkOption {
+                      type = with lib.types; listOf anything;
+                      description = "additional restart triggers for the `nvmeof-connect@<target>.service` systemd service.";
+                      default = [ ];
+                    };
+
+                    serviceName = lib.mkOption {
+                      type = lib.types.str;
+                      description = "Systemd service name for the NVMe-oF target connection service.";
+                      defaultText = "nvme-of-connect@<name>";
+                      default = "nvme-of-connect@${name}";
+                    };
                   };
-                };
-              })
+                }
+              )
             );
             default = { };
           };
@@ -201,7 +215,7 @@
           };
 
           systemd.services = connectServices // {
-            nvme-of-prune-stale = pruneService;
+            ${cfg.pruneServiceName} = pruneService;
           };
         };
       };
