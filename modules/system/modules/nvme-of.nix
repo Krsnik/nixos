@@ -10,7 +10,6 @@
       }:
       let
         cfg = config.nvme-of;
-        opts = options.nvme-of;
 
         connectServices = lib.attrsets.mapAttrs' (
           name: target:
