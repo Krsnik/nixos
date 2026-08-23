@@ -8,21 +8,17 @@ If a dependency of the service has changed then the connection will be re-establ
 Additional dependencies can be defined like so:
 
 ```nix
-nvme-of = {
-   enable = true;
-
-   targets = {
-      "<connection-name>" = {
-         address = ...;
-         nqn = ...;
-         hostNqn = ...;
-         dhchapSecretFile = config.sops.secrets."...".path;
-         dhchapCtrlSecretFile = config.sops.secrets."...".path;
-         restartTriggers = [
-            config.sops.secrets."...".sopsFileHash
-            config.sops.secrets."...".sopsFileHash
-         ];
-      };
+nvme-of.targets = {
+   "<connection-name>" = {
+      address = ...;
+      nqn = ...;
+      hostNqn = ...;
+      dhchapSecretFile = config.sops.secrets."...".path;
+      dhchapCtrlSecretFile = config.sops.secrets."...".path;
+      restartTriggers = [
+         config.sops.secrets."...".sopsFileHash
+         config.sops.secrets."...".sopsFileHash
+      ];
    };
 };
 ```
