@@ -322,8 +322,6 @@ just remote <hostname> <arg1> <arg2> ...
 
 ## TODO
 
-- MicroVM Service DCHP automatic interface exclusion
-
 ## References
 
 This repo has be inspired by and used code from:

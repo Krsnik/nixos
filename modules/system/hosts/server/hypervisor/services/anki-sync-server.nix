@@ -105,7 +105,7 @@
 
     nixosModules.anki-sync-server = { config, ... }: {
       imports = [
-        inputs.microvm.nixosModules.host
+        self.nixosModules.microvm-services
       ];
 
       # Give the 'keys' group read access to the decryption key
@@ -116,25 +116,20 @@
       # Allow the microvm QEMU process to read the sops-nix age key
       systemd.services."microvm@anki-sync-server".serviceConfig.SupplementaryGroups = [ "keys" ];
 
-      networking.firewall = {
-        # Automatically open the firewall for all microVM port-forwards.
-        allowedTCPPorts = builtins.foldl' (
-          acc: elem: acc ++ (map (forward: forward.host.port) elem.config.config.microvm.forwardPorts)
-        ) [ ] (builtins.attrValues config.microvm.vms);
-      };
+      microvm-services = {
+        enable = true;
 
-      # TODO: move this into a microvm service module
-      networking.dhcpcd.denyInterfaces = [
-        "nic-anki-sync-s"
-      ];
-
-      microvm.vms = {
-        anki-sync-server = self.lib.mkMicroVm {
-          name = "anki-sync-server";
-          mac = "02:00:00:00:00:01";
-          modules = [ self.nixosModules.service-anki-sync-server ];
-          credentialFiles = {
-            SOPS_AGE_KEY = "/run/secrets.d/age-keys.txt";
+        services = {
+          anki-sync-server = {
+            mac = "02:00:00:00:00:01";
+            nicLink = "ens2";
+            modules = [
+              self.nixosModules.remote-deploy
+              self.nixosModules.service-anki-sync-server
+            ];
+            credentialFiles = {
+              SOPS_AGE_KEY = "/run/secrets.d/age-keys.txt";
+            };
           };
         };
       };
