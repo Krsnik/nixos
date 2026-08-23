@@ -100,7 +100,7 @@
           ];
           extraSystemConfiguration = [
             config.flake.nixosModules.pc
-            config.flake.nixosModules.secureBoot
+            config.flake.nixosModules.secure-boot
           ];
           extraHomeConfiguration = [
             config.flake.homeModules.pc
@@ -115,7 +115,7 @@
           ];
           extraSystemConfiguration = [
             config.flake.nixosModules.x1
-            config.flake.nixosModules.secureBoot
+            config.flake.nixosModules.secure-boot
           ];
           extraHomeConfiguration = [
             config.flake.homeModules.x1
@@ -144,6 +144,7 @@
           ];
           extraSystemConfiguration = [
             config.flake.nixosModules.t490
+            config.flake.nixosModules.secure-boot
           ];
           extraHomeConfiguration = [
             config.flake.homeModules.t490

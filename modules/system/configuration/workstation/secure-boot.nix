@@ -12,7 +12,7 @@
       };
     };
 
-    nixosModules.secureBoot = { config, ... }: {
+    nixosModules.secure-boot = { config, ... }: {
       boot.loader.limine.secureBoot =
         if config.boot.loader.limine.enable then
           {
