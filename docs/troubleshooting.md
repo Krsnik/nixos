@@ -1,0 +1,21 @@
+# Troubleshooting
+
+All machines (physical and virtual) can be accessed via SSH.
+
+To list all available machines use:
+
+```sh
+just remote
+```
+
+To connect to a machine with a login session use:
+
+```sh
+just remote <hostname>
+```
+
+To issue a one-shot command use:
+
+```sh
+just remote <hostname> <arg1> <arg2> ...
+```
