@@ -46,8 +46,7 @@
             bash
           ]);
 
-        extraPackages = with pkgs; [ pyright ];
-        extraLuaConfig =
+        initLua =
           builtins.readFile ./keybinds.lua
           + builtins.readFile ./colors.lua
           + builtins.readFile ./undotree.lua
