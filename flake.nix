@@ -97,11 +97,6 @@
     #   url = "git+http://git.krsnik.at/Kristian/outage-detector";
     #   inputs.nixpkgs.follows = "nixpkgs";
     # };
-
-    # nix-topology = {
-    #   url = "github:oddlama/nix-topology";
-    #   inputs.nixpkgs.follows = "nixpkgs";
-    # };
   };
 
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
