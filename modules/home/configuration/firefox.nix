@@ -43,7 +43,7 @@
 
       preservation.preserveAt."/persist".users."kristian" = {
         directories = [
-          ".mozilla"
+          ".config/mozilla"
           ".cache/mozilla"
         ];
       };
