@@ -65,6 +65,7 @@
               config.flake.homeModules.obs-studio
               config.flake.homeModules.opencode
               config.flake.homeModules.packages
+              config.flake.homeModules.prismlauncher
               config.flake.homeModules.spicetify
               config.flake.homeModules.ssh
               config.flake.homeModules.starship
