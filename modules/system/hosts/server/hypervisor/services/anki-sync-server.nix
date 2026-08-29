@@ -118,6 +118,7 @@
           nicLink = "ens2";
           modules = [
             self.nixosModules.remote-deploy
+            self.nixosModules.topology
             self.nixosModules.service-anki-sync-server
           ];
           credentialFiles = {
