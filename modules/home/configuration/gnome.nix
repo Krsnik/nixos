@@ -114,6 +114,10 @@
         "org/gnome/shell/extensions/task-widget" = {
           last-active = "merge";
         };
+
+        "org/gnome/desktop/peripherals/mouse" = {
+          accel-profile = "flat";
+        };
       };
     };
 
