@@ -8,8 +8,11 @@
       programs.opencode = {
         enable = true;
 
+        enableMcpIntegration = true;
+
         settings = {
           plugin = [
+            "opencode-models-discovery@latest"
             "@dietrichgebert/ponytail"
           ];
 
@@ -19,7 +22,10 @@
               npm = "@ai-sdk/openai-compatible";
               options = {
                 baseURL = "https://api.mistral.ai/v1";
-                "apiKey" = "{file:${osConfig.sops.secrets."users/kristian/mistral-api-key".path}}";
+                apiKey = "{file:${osConfig.sops.secrets."users/kristian/mistral-api-key".path}}";
+                modelsDiscovery = {
+                  enabled = true;
+                };
               };
               models = {
                 "devstral-2512" = {
