@@ -71,6 +71,18 @@
                       ];
                     };
 
+                    connectMaxAttempts = lib.mkOption {
+                      type = with lib.types; ints.positive;
+                      description = "Maximum number of `nvme connect` attempts for this target before failing.";
+                      default = 15;
+                    };
+
+                    connectRetryDelaySec = lib.mkOption {
+                      type = with lib.types; ints.positive;
+                      description = "Delay in seconds between failed `nvme connect` attempts for this target.";
+                      default = 2;
+                    };
+
                     restartTriggers = lib.mkOption {
                       type = with lib.types; listOf anything;
                       description = "additional restart triggers for the `nvmeof-connect@<target>.service` systemd service.";
@@ -99,12 +111,10 @@
             }) cfg.targets
           );
 
-          boot = {
-            kernelModules = [
-              "nvme_fabrics"
-              "nvme_tcp"
-            ];
-          };
+          boot.kernelModules = [
+            "nvme_fabrics"
+            "nvme_tcp"
+          ];
 
           systemd.services =
             (lib.attrsets.mapAttrs' (
@@ -126,15 +136,12 @@
                     "${cfg.pruneServiceName}.service"
                   ];
 
-                  restartTriggers = [
-                    (builtins.toJSON target)
-                  ]
-                  ++ target.restartTriggers;
+                  restartTriggers = [ (builtins.toJSON target) ] ++ target.restartTriggers;
 
                   serviceConfig = {
                     Type = "oneshot";
                     RemainAfterExit = true;
-                    TimeoutStartSec = 30;
+                    TimeoutStartSec = 15 + (target.connectMaxAttempts * target.connectRetryDelaySec);
                     TimeoutStopSec = 20;
                   };
 
@@ -152,26 +159,45 @@
                       ${lib.getExe pkgs.nvme-cli} disconnect --nqn ${lib.escapeShellArg target.nqn}
                     fi
 
-                    ${lib.getExe pkgs.nvme-cli} connect \
-                      ${
-                        lib.escapeShellArgs (
-                          [
-                            "--nqn=${target.nqn}"
-                            "--traddr=${target.address}"
-                            "--trsvcid=${toString target.port}"
-                          ]
-                          ++ lib.optional (target.hostNqn != null) "--hostnqn=${target.hostNqn}"
-                          ++ target.extrArgs
-                        )
-                      } \
-                      ${
-                        lib.optionalString (
-                          target.dhchapSecretFile != null
-                        ) ''--dhchap-secret="$(< ${lib.escapeShellArg target.dhchapSecretFile})"''
-                      } \
-                      ${lib.optionalString (
-                        target.dhchapCtrlSecretFile != null
-                      ) ''--dhchap-ctrl-secret="$(< ${lib.escapeShellArg target.dhchapCtrlSecretFile})"''}
+                    # Retry within a bounded window so mount dependencies keep waiting
+                    # on one start job instead of failing after a transient first attempt.
+                    max_attempts=${toString target.connectMaxAttempts}
+                    retry_delay=${toString target.connectRetryDelaySec}
+
+                    for attempt in $(seq 1 "$max_attempts"); do
+                      if ${lib.getExe pkgs.nvme-cli} connect \
+                        ${
+                          lib.escapeShellArgs (
+                            [
+                              "--nqn=${target.nqn}"
+                              "--traddr=${target.address}"
+                              "--trsvcid=${toString target.port}"
+                            ]
+                            ++ lib.optional (target.hostNqn != null) "--hostnqn=${target.hostNqn}"
+                            ++ target.extrArgs
+                          )
+                        } \
+                        ${
+                          lib.optionalString (
+                            target.dhchapSecretFile != null
+                          ) ''--dhchap-secret="$(< ${lib.escapeShellArg target.dhchapSecretFile})"''
+                        } \
+                        ${lib.optionalString (
+                          target.dhchapCtrlSecretFile != null
+                        ) ''--dhchap-ctrl-secret="$(< ${lib.escapeShellArg target.dhchapCtrlSecretFile})"''}
+                      then
+                        echo "Connected NVMe-oF target ${target.nqn} on attempt $attempt/$max_attempts"
+                        exit 0
+                      fi
+
+                      if [[ "$attempt" -lt "$max_attempts" ]]; then
+                        echo "Connect attempt $attempt/$max_attempts failed for ${target.nqn}; retrying in ''${retry_delay}s"
+                        sleep "$retry_delay"
+                      fi
+                    done
+
+                    echo "Failed to connect NVMe-oF target ${target.nqn} after $max_attempts attempts"
+                    exit 1
                   '';
                 }
               )

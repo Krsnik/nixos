@@ -25,8 +25,33 @@
                   volumesDirectory = lib.mkOption {
                     type = lib.types.str;
                     description = "Directory where the VM's volumes will be stored. Default is given in the example.";
-                    default = "/var/lib/microvms/${name}/volumes";
-                    defaultText = "/var/lib/microvms/<name>/volumes";
+                    default = "${config.microvm.stateDir}/${name}/volumes";
+                    defaultText = "<microvm.stateDir>/<name>/volumes";
+                  };
+
+                  volumes = lib.mkOption {
+                    type = lib.types.attrsOf (
+                      lib.types.submodule ({
+                        options = {
+                          mountPoint = lib.mkOption {
+                            type = lib.types.str;
+                            description = "Mount point of the volume inside the VM.";
+                          };
+
+                          size = lib.mkOption {
+                            type = lib.types.int;
+                            description = "Size of the volume in MiB.";
+                          };
+                        };
+                      })
+                    );
+                    default = { };
+                  };
+
+                  resetVolumesOnRestart = lib.mkOption {
+                    type = lib.types.bool;
+                    default = true;
+                    description = "Whether to wipe and recreate this VM's volume image files on each start/restart of microvm@<name>.service.";
                   };
 
                   mac = lib.mkOption {
@@ -105,7 +130,19 @@
               message = "Duplicate NIC IDs found for the following services: ${builtins.toString duplicateServices}. NOTE: NIC IDs can at most have 15 characters.";
             }) duplicateNicIds);
 
-          networking.dhcpcd.denyInterfaces = lib.attrsets.mapAttrsToList (name: service: service.nicId) cfg;
+          networking.dhcpcd.denyInterfaces = lib.mapAttrsToList (name: service: service.nicId) cfg;
+
+          systemd.services = lib.mapAttrs' (
+            name: service:
+            lib.nameValuePair "microvm@${name}" (
+              lib.mkIf (service.enable && service.resetVolumesOnRestart) {
+                preStart = lib.mkBefore ''
+                  mkdir -p '${service.volumesDirectory}'
+                  find '${service.volumesDirectory}' -maxdepth 1 -type f -name '*.img' -delete
+                '';
+              }
+            )
+          ) cfg;
 
           microvm.vms = builtins.mapAttrs (
             name: service:
@@ -114,11 +151,6 @@
                 imports = service.modules;
 
                 microvm = {
-                  preStart = ''
-                    mkdir -p '${service.volumesDirectory}'
-                    rm -f '${service.volumesDirectory}/*.img'
-                  '';
-
                   inherit (service) credentialFiles;
 
                   shares = [
@@ -129,6 +161,12 @@
                       proto = "virtiofs";
                     }
                   ];
+
+                  volumes = lib.mapAttrsToList (label: volume: {
+                    inherit label;
+                    inherit (volume) mountPoint size;
+                    image = "${service.volumesDirectory}/${label}.img";
+                  }) service.volumes;
 
                   interfaces = [
                     {

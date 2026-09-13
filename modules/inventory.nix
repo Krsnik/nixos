@@ -18,6 +18,10 @@
         nixos = true;
       };
       anki-sync-server = {
+        ip = "10.0.0.163";
+        nixos = true;
+      };
+      passbolt = {
         ip = "10.0.0.164";
         nixos = true;
       };

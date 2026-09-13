@@ -18,7 +18,7 @@
           search.force = true;
 
           extensions.packages = with pkgs.nur.repos.rycee.firefox-addons; [
-            keepassxc-browser
+            passbolt
             ublock-origin
             umatrix
             sponsorblock

@@ -19,3 +19,11 @@ To issue a one-shot command use:
 ```sh
 just remote <hostname> <arg1> <arg2> ...
 ```
+
+Example:
+
+Enter an oci container:
+
+```sh
+just remote <hostname> sudo -u <service-user> podman exec -it <service-container> /bin/bash
+```

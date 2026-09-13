@@ -10,17 +10,17 @@
         useSystemdActivation = true;
         age.keyFile = "/run/credentials/@system/SOPS_AGE_KEY";
 
-        secrets."services/anki-sync-server/kristian" = {
-          sopsFile = "${self}/secrets/hypervisor.sops.yaml";
-          owner = config.users.users.anki-sync.name;
-        };
-
-        secrets."services/anki-sync-server/nvmeofKey" = {
-          sopsFile = "${self}/secrets/hypervisor.sops.yaml";
-        };
-
-        secrets."services/anki-sync-server/nvmeofCtrlKey" = {
-          sopsFile = "${self}/secrets/hypervisor.sops.yaml";
+        secrets = {
+          "services/anki-sync-server/kristian" = {
+            sopsFile = "${self}/secrets/hypervisor.sops.yaml";
+            owner = config.users.users.anki-sync.name;
+          };
+          "services/anki-sync-server/nvmeofKey" = {
+            sopsFile = "${self}/secrets/hypervisor.sops.yaml";
+          };
+          "services/anki-sync-server/nvmeofCtrlKey" = {
+            sopsFile = "${self}/secrets/hypervisor.sops.yaml";
+          };
         };
       };
 
@@ -45,7 +45,7 @@
       };
 
       # override the unit to run as that user and point base directory to the external path
-      systemd.services."anki-sync-server".serviceConfig = {
+      systemd.services.anki-sync-server.serviceConfig = {
         DynamicUser = lib.mkForce false;
         User = config.users.users.anki-sync.name;
       };
@@ -80,7 +80,11 @@
         ${config.services.anki-sync-server.baseDirectory} = {
           device = "/dev/disk/by-uuid/44b64997-1ddc-41a7-addd-dde89f0b85a1";
           fsType = "ext4";
-          options = [ "nofail" ];
+          options = [
+            "nofail"
+            "x-systemd.requires=${config.nvme-of.targets.anki-sync-server.serviceName}.service"
+            "x-systemd.after=${config.nvme-of.targets.anki-sync-server.serviceName}.service"
+          ];
         };
       };
 

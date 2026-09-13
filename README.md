@@ -22,4 +22,6 @@ This flake contains the system configuration of my entire network.
 - [Workstation](docs/workstation.md)
 - [Webserver](docs/mailserver.md)
 - [Fingerprint](docs/fingerprint.md)
+- [Services](docs/services/README.md)
+  - [Passbolt](docs/services/passbolt.md)
 - [Troubleshooting](docs/troubleshooting.md)

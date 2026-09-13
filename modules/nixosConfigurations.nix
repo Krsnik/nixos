@@ -173,6 +173,7 @@
             config.flake.nixosModules."manga.krsnik.at"
             config.flake.nixosModules."manga.nadja.krsnik.at"
             config.flake.nixosModules."neko.krsnik.at"
+            config.flake.nixosModules."pass.krsnik.at"
             config.flake.nixosModules."prowlarr.krsnik.at"
             config.flake.nixosModules."qbittorrent.krsnik.at"
             config.flake.nixosModules."radarr.krsnik.at"
@@ -207,6 +208,7 @@
             config.flake.nixosModules.anki-sync-server
             config.flake.nixosModules.jellyfin
             config.flake.nixosModules.neko
+            config.flake.nixosModules.passbolt
           ];
         };
       };

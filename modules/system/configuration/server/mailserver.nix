@@ -68,6 +68,10 @@ args@{ inputs, self, ... }:
             hashedPasswordFile = config.sops.secrets."mailserver/dmarc@krsnik.at/hashedPassword".path;
           };
 
+          "passbolt@krsnik.at" = {
+            hashedPasswordFile = config.sops.secrets."mailserver/passbolt@krsnik.at/hashedPassword".path;
+          };
+
           "share@krsnik.at" = {
             hashedPasswordFile = config.sops.secrets."mailserver/share@krsnik.at/hashedPassword".path;
           };
@@ -78,6 +82,7 @@ args@{ inputs, self, ... }:
           "forgejo@krsnik.at" = "kristian@krsnik.at";
           "fritzbox@krsnik.at" = "kristian@krsnik.at";
           "dmarc@krezzlu.com" = "dmarc@krsnik.at";
+          "passbolt@krsnik.at" = "kristian@krsnik.at";
         };
 
         enableManageSieve = true;
@@ -114,6 +119,7 @@ args@{ inputs, self, ... }:
           "mailserver/forgejo@krsnik.at/hashedPassword" = { };
           "mailserver/fritzbox@krsnik.at/hashedPassword" = { };
           "mailserver/dmarc@krsnik.at/hashedPassword" = { };
+          "mailserver/passbolt@krsnik.at/hashedPassword" = { };
           "mailserver/share@krsnik.at/hashedPassword" = { };
         };
       };

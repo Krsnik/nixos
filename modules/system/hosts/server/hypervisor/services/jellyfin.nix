@@ -1,7 +1,8 @@
-{ self, ... }: {
+{ inputs, self, ... }: {
   flake = {
     nixosModules.jellyfin = { config, ... }: {
       imports = [
+        inputs.sops-nix.nixosModules.default
         self.nixosModules.hypervisor-gpu
         self.nixosModules.filesystem
       ];
@@ -44,16 +45,14 @@
         groups.jellyfin = { };
       };
 
-      # TODO: ensure config director is owned by the jellyfin user
-      # systemd.tmpfiles.rules = [
-      #   "f /run/secrets.d/age-keys.txt 0640 root keys"
-      # ];
-
       networking.firewall = {
         allowedTCPPorts = [ 8096 ];
       };
 
       systemd.services.${config.virtualisation.oci-containers.containers.jellyfin.serviceName} = {
+        # Don't start if the backing config filesystem is unavailable
+        requires = [ "mnt-services-jellyfin.mount" ];
+
         # Wait for it to be ready before starting
         after = [ "mnt-services-jellyfin.mount" ];
 
@@ -113,9 +112,12 @@
         "/mnt/services/jellyfin" = {
           device = "/dev/disk/by-uuid/3155dddc-dd0e-4a4d-97cc-9478c66e9e53";
           fsType = "ext4";
-          options = [ "nofail" ];
+          options = [
+            "nofail"
+            "x-systemd.requires=${config.nvme-of.targets.jellyfin.serviceName}.service"
+            "x-systemd.after=${config.nvme-of.targets.jellyfin.serviceName}.service"
+          ];
         };
-
         "/mnt/media/Anime" = {
           device = "${self.inventory.nas.ip}:/mnt/TITAN/Media/Anime";
           fsType = "nfs";

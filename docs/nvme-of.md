@@ -23,10 +23,23 @@ nvme-of.targets = {
 };
 ```
 
+## Ordering
+
+The mount that consumes the NVMe-backed block device should depend on the target connection service, not on `remote-fs.target`.
+
+The usual chain is:
+
+1. `network-online.target`
+1. `${nvme-of.targets.<connection-name>.serviceName}.service`
+1. filesystem mount
+1. application service
+
+`remote-fs.target` is still useful as the aggregate target that pulls mount units into boot, but the mount should declare the connection dependency explicitly with `x-systemd.requires` and `x-systemd.after`.
+
 ## Connect
 
 ```sh
-sudo nvme connect \
+nvme connect \
     --transport=tcp \
     --nqn=$nqn \
     --traddr=$address \
