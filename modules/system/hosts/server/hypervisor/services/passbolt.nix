@@ -232,7 +232,7 @@ in
         };
       };
 
-    nixosModules.service-passbolt-filesystem = { config, lib, ... }: {
+    nixosModules.service-passbolt-filesystem = { config, ... }: {
       imports = [
         self.nixosModules.nvme-of
       ];
