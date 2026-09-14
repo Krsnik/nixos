@@ -22,6 +22,12 @@
                     default = true;
                   };
 
+                  restartTriggers = lib.mkOption {
+                    type = with lib.types; listOf anything;
+                    default = [ ];
+                    description = "Additional systemd restart triggers for microvm@<name>.service (same pattern as nvme-of restartTriggers).";
+                  };
+
                   memorySize = lib.mkOption {
                     type = lib.types.ints.positive;
                     description = "Memory size of the VM in MiB.";
@@ -141,12 +147,23 @@
           systemd.services = lib.mapAttrs' (
             name: service:
             lib.nameValuePair "microvm@${name}" (
-              lib.mkIf (service.enable && service.resetVolumesOnRestart) {
-                preStart = lib.mkBefore ''
-                  mkdir -p '${service.volumesDirectory}'
-                  find '${service.volumesDirectory}' -maxdepth 1 -type f -name '*.img' -delete
-                '';
-              }
+              lib.mkIf service.enable (
+                let
+                  # Keep this JSON trigger serializable; service.modules contains functions.
+                  restartTrigger = builtins.toJSON (builtins.removeAttrs service [ "modules" ]);
+                in
+                lib.mkMerge [
+                  {
+                    restartTriggers = [ restartTrigger ] ++ service.restartTriggers;
+                  }
+                  (lib.mkIf service.resetVolumesOnRestart {
+                    preStart = lib.mkBefore ''
+                      mkdir -p '${service.volumesDirectory}'
+                      find '${service.volumesDirectory}' -maxdepth 1 -type f -name '*.img' -delete
+                    '';
+                  })
+                ]
+              )
             )
           ) cfg;
 
