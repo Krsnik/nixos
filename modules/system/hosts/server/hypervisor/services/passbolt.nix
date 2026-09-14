@@ -102,9 +102,7 @@ in
           groups.passbolt = { };
         };
 
-        networking.firewall = {
-          allowedTCPPorts = [ port ];
-        };
+        networking.firewall.allowedTCPPorts = [ port ];
 
         systemd.services = {
           ${config.virtualisation.oci-containers.containers.passbolt-db.serviceName} = {

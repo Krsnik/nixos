@@ -67,9 +67,7 @@ in
         groups.jellyfin = { };
       };
 
-      networking.firewall = {
-        allowedTCPPorts = [ port ];
-      };
+      networking.firewall.allowedTCPPorts = [ port ];
 
       systemd.services.${config.virtualisation.oci-containers.containers.jellyfin.serviceName} = {
         # Don't start if the backing config filesystem is unavailable

@@ -15,9 +15,7 @@ in
         useRoutingFeatures = "server";
       };
 
-      networking.firewall = {
-        allowedUDPPorts = [ config.services.tailscale.port ];
-      };
+      networking.firewall.allowedUDPPorts = [ config.services.tailscale.port ];
 
       services.headscale = {
         enable = true;
