@@ -72,13 +72,13 @@
                     };
 
                     connectMaxAttempts = lib.mkOption {
-                      type = with lib.types; ints.positive;
+                      type = lib.types.ints.positive;
                       description = "Maximum number of `nvme connect` attempts for this target before failing.";
                       default = 15;
                     };
 
                     connectRetryDelaySec = lib.mkOption {
-                      type = with lib.types; ints.positive;
+                      type = lib.types.ints.positive;
                       description = "Delay in seconds between failed `nvme connect` attempts for this target.";
                       default = 2;
                     };
