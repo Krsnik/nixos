@@ -22,6 +22,12 @@
                     default = true;
                   };
 
+                  memorySize = lib.mkOption {
+                    type = lib.types.ints.positive;
+                    description = "Memory size of the VM in MiB.";
+                    default = 512;
+                  };
+
                   volumesDirectory = lib.mkOption {
                     type = lib.types.str;
                     description = "Directory where the VM's volumes will be stored. Default is given in the example.";
@@ -39,7 +45,7 @@
                           };
 
                           size = lib.mkOption {
-                            type = lib.types.int;
+                            type = lib.types.ints.positive;
                             description = "Size of the volume in MiB.";
                           };
                         };
@@ -77,7 +83,7 @@
                   };
 
                   credentialFiles = lib.mkOption {
-                    type = lib.types.attrsOf lib.types.path;
+                    type = with lib.types; attrsOf path;
                     default = { };
                   };
                 };
@@ -152,6 +158,8 @@
 
                 microvm = {
                   inherit (service) credentialFiles;
+
+                  mem = service.memorySize;
 
                   shares = [
                     {
