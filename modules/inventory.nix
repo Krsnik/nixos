@@ -25,6 +25,10 @@
         ip = "10.0.0.164";
         nixos = true;
       };
+      logseq = {
+        ip = "10.0.0.165";
+        nixos = true;
+      };
 
       privateSubnets = [
         "10.0.0.0/8"
