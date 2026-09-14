@@ -33,11 +33,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1784997109,
-        "narHash": "sha256-jEUWTDTMn2DY9FeJd2gn49zcb2AiU9m1TXUc+mlFfqI=",
+        "lastModified": 1789409421,
+        "narHash": "sha256-/wWjDtSopcsFlLbbvRezhRdWuXwrwvYfDNvq2veyW2U=",
         "ref": "refs/heads/main",
-        "rev": "8db6a0ac4910d73479972d3f5a5bc6fc9928a85a",
-        "revCount": 15,
+        "rev": "46975f8b7426c53d3e65df60faf2d139e3fbd53e",
+        "revCount": 16,
         "type": "git",
         "url": "http://git.krsnik.at/kristian/cloudns"
       },

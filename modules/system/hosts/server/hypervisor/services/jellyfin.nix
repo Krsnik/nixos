@@ -1,4 +1,26 @@
-{ inputs, self, ... }: {
+{ inputs, self, ... }:
+let
+  subdomain = "theater";
+  domain = "krsnik.at";
+  port = 8096;
+  public = true;
+
+  httpConfig = [
+    {
+      addr = "0.0.0.0";
+      port = 80;
+    }
+  ];
+  httpsConfig = [
+    {
+      addr = "0.0.0.0";
+      port = 443;
+      ssl = true;
+    }
+  ];
+  listen = httpConfig ++ (if public then httpsConfig else [ ]);
+in
+{
   flake = {
     nixosModules.jellyfin = { config, ... }: {
       imports = [
@@ -46,7 +68,7 @@
       };
 
       networking.firewall = {
-        allowedTCPPorts = [ 8096 ];
+        allowedTCPPorts = [ port ];
       };
 
       systemd.services.${config.virtualisation.oci-containers.containers.jellyfin.serviceName} = {
@@ -153,6 +175,99 @@
           ];
         };
       };
+    };
+
+    nixosModules."${subdomain}.${domain}" = { config, lib, ... }: {
+      networking.firewall.allowedTCPPorts = builtins.map (
+        x: x.port
+      ) config.services.nginx.virtualHosts."${subdomain}.${domain}".listen;
+
+      security.acme = lib.mkIf public {
+        acceptTerms = true;
+        defaults.email = "red.acme@krsnik.at";
+      };
+
+      services.nginx = {
+        enable = true;
+
+        virtualHosts."${subdomain}.${domain}" = {
+          inherit listen;
+
+          forceSSL = public;
+          enableACME = public;
+
+          locations = {
+            "= /" = {
+              return = "302 http://$host/web/";
+            };
+
+            "/" = {
+              proxyPass = "http://${self.inventory.hypervisor.ip}:${toString port}";
+              extraConfig = ''
+                proxy_set_header Host $host;
+                proxy_set_header X-Real-IP $remote_addr;
+                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto $scheme;
+                proxy_set_header X-Forwarded-Protocol $scheme;
+                proxy_set_header X-Forwarded-Host $http_host;
+
+                proxy_buffering off;
+              '';
+            };
+
+            # location block for /web - This is purely for aesthetics so /web/#!/ works instead of having to go to /web/index.html/#!/
+            "= /web/" = {
+              proxyPass = "http://${self.inventory.hypervisor.ip}:${toString port}/web/index.html";
+              extraConfig = ''
+                proxy_set_header Host $host;
+                proxy_set_header X-Real-IP $remote_addr;
+                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto $scheme;
+                proxy_set_header X-Forwarded-Protocol $scheme;
+                proxy_set_header X-Forwarded-Host $http_host;
+              '';
+            };
+            "/socket" = {
+              proxyPass = "http://${self.inventory.hypervisor.ip}:${toString port}";
+              extraConfig = ''
+                proxy_http_version 1.1;
+                proxy_set_header Upgrade $http_upgrade;
+                proxy_set_header Connection "upgrade";
+                proxy_set_header Host $host;
+                proxy_set_header X-Real-IP $remote_addr;
+                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto $scheme;
+                proxy_set_header X-Forwarded-Protocol $scheme;
+                proxy_set_header X-Forwarded-Host $http_host;
+              '';
+            };
+          };
+
+          extraConfig = ''
+            client_max_body_size 20M;
+
+            add_header X-Frame-Options "SAMEORIGIN";
+            add_header X-XSS-Protection "1; mode=block";
+            add_header X-Content-Type-Options "nosniff";
+            ${builtins.foldl' (x: y: x + y + ";\n") "" (
+              builtins.map (x: "allow " + x) self.inventory.privateSubnets
+            )}
+            ${if !public then "deny all;" else ""}
+          '';
+        };
+      };
+    };
+
+    nixosModules.cloudns = { config, ... }: {
+      imports = [
+        inputs.cloudns.nixosModules.default
+      ];
+
+      cloudns.settings.api.${config.sops.secrets.cloudflare-api-key.path}.${domain} = [ subdomain ];
+    };
+
+    nixosModules.blocky = {
+      services.blocky.settings.customDNS.mapping."${subdomain}.${domain}" = self.inventory.homebase.ip;
     };
   };
 }

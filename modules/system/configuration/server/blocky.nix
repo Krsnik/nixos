@@ -40,30 +40,21 @@
               let
                 proxy = self.inventory.homebase.ip;
                 nas = self.inventory.nas.ip;
-                mailserver = self.inventory.vps.ip;
               in
               {
                 "krsnik.at" = nas;
-                "vpn.krsnik.at" = proxy;
-                "mail.krsnik.at" = mailserver;
-                "cal.krsnik.at" = mailserver;
                 "share.krsnik.at" = proxy;
-                "theater.krsnik.at" = proxy;
                 "ci.krsnik.at" = proxy;
                 "git.krsnik.at" = proxy;
-                "neko.krsnik.at" = proxy;
                 "manga.krsnik.at" = proxy;
                 "manga.nadja.krsnik.at" = proxy;
-                "pass.krsnik.at" = proxy;
                 "syncthing.krsnik.at" = proxy;
                 "qbittorrent.krsnik.at" = proxy;
                 "sonarr.krsnik.at" = proxy;
                 "radarr.krsnik.at" = proxy;
                 "prowlarr.krsnik.at" = proxy;
                 "flaresolverr.krsnik.at" = proxy;
-                "anki.krsnik.at" = proxy;
                 "track.krsnik.at" = proxy;
-                "homebase.krsnik.at" = proxy;
                 "dmarc.krsnik.at" = proxy;
               };
             filterUnmappedTypes = true;

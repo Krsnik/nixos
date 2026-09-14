@@ -1,4 +1,26 @@
-{ inputs, self, ... }: {
+{ inputs, self, ... }:
+let
+  subdomain = "pass";
+  domain = "krsnik.at";
+  port = 30080;
+  public = true;
+
+  httpConfig = [
+    {
+      addr = "0.0.0.0";
+      port = 80;
+    }
+  ];
+  httpsConfig = [
+    {
+      addr = "0.0.0.0";
+      port = 443;
+      ssl = true;
+    }
+  ];
+  listen = httpConfig ++ (if public then httpsConfig else [ ]);
+in
+{
   flake = {
     nixosModules.service-passbolt =
       {
@@ -81,7 +103,7 @@
         };
 
         networking.firewall = {
-          allowedTCPPorts = [ 30080 ];
+          allowedTCPPorts = [ port ];
         };
 
         systemd.services = {
@@ -168,11 +190,11 @@
               dependsOn = [ "passbolt-db" ];
 
               ports = [
-                "30080:8080/tcp"
+                "${toString port}:8080/tcp"
               ];
 
               environment = rec {
-                APP_FULL_BASE_URL = "https://pass.krsnik.at";
+                APP_FULL_BASE_URL = "${if public then "https" else "http"}://${subdomain}.${domain}";
 
                 # Database configuration
                 DATASOURCES_DEFAULT_HOST = "passbolt-db";
@@ -280,6 +302,53 @@
           };
         };
       };
+    };
+
+    nixosModules."${subdomain}.${domain}" = { config, lib, ... }: {
+      networking.firewall.allowedTCPPorts = builtins.map (
+        x: x.port
+      ) config.services.nginx.virtualHosts."${subdomain}.${domain}".listen;
+
+      security.acme = lib.mkIf public {
+        acceptTerms = true;
+        defaults.email = "red.acme@krsnik.at";
+      };
+
+      services.nginx = {
+        enable = true;
+
+        virtualHosts."${subdomain}.${domain}" = {
+          inherit listen;
+
+          forceSSL = public;
+          enableACME = public;
+
+          locations."/" = {
+            proxyPass = "http://${self.inventory.passbolt.ip}:${toString port}";
+            recommendedProxySettings = true;
+          };
+
+          extraConfig = ''
+            client_max_body_size 0M;
+            ${builtins.foldl' (x: y: x + y + ";\n") "" (
+              builtins.map (x: "allow " + x) self.inventory.privateSubnets
+            )}
+            ${if !public then "deny all;" else ""}
+          '';
+        };
+      };
+    };
+
+    nixosModules.cloudns = { config, ... }: {
+      imports = [
+        inputs.cloudns.nixosModules.default
+      ];
+
+      cloudns.settings.api.${config.sops.secrets.cloudflare-api-key.path}.${domain} = [ subdomain ];
+    };
+
+    nixosModules.blocky = {
+      services.blocky.settings.customDNS.mapping."${subdomain}.${domain}" = self.inventory.homebase.ip;
     };
   };
 }

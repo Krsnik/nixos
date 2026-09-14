@@ -1,4 +1,26 @@
-{ self, inputs, ... }: {
+{ self, inputs, ... }:
+let
+  subdomain = "neko";
+  domain = "krsnik.at";
+  port = 8080;
+  public = true;
+
+  httpConfig = [
+    {
+      addr = "0.0.0.0";
+      port = 80;
+    }
+  ];
+  httpsConfig = [
+    {
+      addr = "0.0.0.0";
+      port = 443;
+      ssl = true;
+    }
+  ];
+  listen = httpConfig ++ (if public then httpsConfig else [ ]);
+in
+{
   flake = {
     nixosModules.neko = { config, pkgs, ... }: {
       imports = [
@@ -34,7 +56,7 @@
       };
 
       networking.firewall = {
-        allowedTCPPorts = [ 8080 ];
+        allowedTCPPorts = [ port ];
         allowedUDPPortRanges = [
           {
             from = 52000;
@@ -207,12 +229,12 @@
               autoStart = true;
 
               ports = [
-                "8080:8080/tcp"
+                "${toString port}:${toString port}/tcp"
                 "52000-52100:52000-52100/udp"
               ];
 
               environment = {
-                NEKO_SERVER_BIND = "0.0.0.0:8080";
+                NEKO_SERVER_BIND = "0.0.0.0:${toString port}";
                 NEKO_SERVER_PROXY = "true";
                 NEKO_SERVER_METRICS = "true";
                 NEKO_WEBRTC_EPR = "52000-52100";
@@ -300,6 +322,70 @@
           owner = config.users.users.neko.name;
         };
       };
+    };
+
+    nixosModules."${subdomain}.${domain}" = { config, lib, ... }: {
+      networking.firewall.allowedTCPPorts = builtins.map (
+        x: x.port
+      ) config.services.nginx.virtualHosts."${subdomain}.${domain}".listen;
+
+      networking.firewall.allowedUDPPortRanges = [
+        {
+          from = 52000;
+          to = 52100;
+        }
+      ];
+
+      security.acme = lib.mkIf public {
+        acceptTerms = true;
+        defaults.email = "red.acme@krsnik.at";
+      };
+
+      services.nginx = {
+        enable = true;
+
+        virtualHosts."${subdomain}.${domain}" = {
+          inherit listen;
+
+          forceSSL = public;
+          enableACME = public;
+
+          locations."/" = {
+            proxyPass = "http://${self.inventory.hypervisor.ip}:${toString port}";
+            extraConfig = ''
+              proxy_http_version 1.1;
+              proxy_set_header Upgrade $http_upgrade;
+              proxy_set_header Connection "upgrade";
+              proxy_read_timeout 86400;
+              proxy_set_header Host $host;
+              proxy_set_header X-Real-IP $remote_addr;
+              proxy_set_header X-Forwarded-For $remote_addr;
+              proxy_set_header X-Forwarded-Host $host;
+              proxy_set_header X-Forwarded-Port $server_port;
+              proxy_set_header X-Forwarded-Protocol $scheme;
+            '';
+          };
+
+          extraConfig = ''
+            ${builtins.foldl' (x: y: x + y + ";\n") "" (
+              builtins.map (x: "allow " + x) self.inventory.privateSubnets
+            )}
+            ${if !public then "deny all;" else ""}
+          '';
+        };
+      };
+    };
+
+    nixosModules.cloudns = { config, ... }: {
+      imports = [
+        inputs.cloudns.nixosModules.default
+      ];
+
+      cloudns.settings.api.${config.sops.secrets.cloudflare-api-key.path}.${domain} = [ subdomain ];
+    };
+
+    nixosModules.blocky = {
+      services.blocky.settings.customDNS.mapping."${subdomain}.${domain}" = self.inventory.homebase.ip;
     };
   };
 }

@@ -1,4 +1,8 @@
 args@{ inputs, self, ... }:
+let
+  subdomain = "cal";
+  domain = "krsnik.at";
+in
 {
   flake = {
     nixosModules.radicale = { config, ... }: {
@@ -23,7 +27,7 @@ args@{ inputs, self, ... }:
           enable = true;
 
           virtualHosts = {
-            "cal.krsnik.at" = {
+            "${subdomain}.${domain}" = {
               forceSSL = true;
               enableACME = true;
 
@@ -42,7 +46,7 @@ args@{ inputs, self, ... }:
 
       networking.firewall.allowedTCPPorts = builtins.map (
         x: x.port
-      ) config.services.nginx.virtualHosts."cal.krsnik.at".listen;
+      ) config.services.nginx.virtualHosts."${subdomain}.${domain}".listen;
     };
 
     nixosModules.vps-radicale-secrets = { config, lib, ... }: {
@@ -69,6 +73,10 @@ args@{ inputs, self, ... }:
           owner = config.services.radicale.user;
         };
       };
+    };
+
+    nixosModules.blocky = {
+      services.blocky.settings.customDNS.mapping."${subdomain}.${domain}" = self.inventory.vps.ip;
     };
   };
 }

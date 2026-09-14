@@ -1,4 +1,26 @@
-{ inputs, self, ... }: {
+{ inputs, self, ... }:
+let
+  subdomain = "anki";
+  domain = "krsnik.at";
+  port = 27701;
+  public = true;
+
+  httpConfig = [
+    {
+      addr = "0.0.0.0";
+      port = 80;
+    }
+  ];
+  httpsConfig = [
+    {
+      addr = "0.0.0.0";
+      port = 443;
+      ssl = true;
+    }
+  ];
+  listen = httpConfig ++ (if public then httpsConfig else [ ]);
+in
+{
   flake = {
     nixosModules.service-anki-sync-server = { config, lib, ... }: {
       imports = [
@@ -53,8 +75,9 @@
       services.anki-sync-server = {
         enable = true;
 
+        inherit port;
+
         address = "::";
-        port = 27701;
         openFirewall = true;
 
         baseDirectory = "/var/lib/anki-sync-server";
@@ -130,6 +153,52 @@
           };
         };
       };
+    };
+
+    nixosModules."${subdomain}.${domain}" = { config, lib, ... }: {
+      networking.firewall.allowedTCPPorts = builtins.map (
+        x: x.port
+      ) config.services.nginx.virtualHosts."${subdomain}.${domain}".listen;
+
+      security.acme = lib.mkIf public {
+        acceptTerms = true;
+        defaults.email = "red.acme@krsnik.at";
+      };
+
+      services.nginx = {
+        enable = true;
+
+        virtualHosts."${subdomain}.${domain}" = {
+          inherit listen;
+
+          forceSSL = public;
+          enableACME = public;
+
+          locations."/" = {
+            proxyPass = "http://${self.inventory.anki-sync-server.ip}:${toString port}";
+            recommendedProxySettings = true;
+          };
+
+          extraConfig = ''
+            ${builtins.foldl' (x: y: x + y + ";\n") "" (
+              builtins.map (x: "allow " + x) self.inventory.privateSubnets
+            )}
+            ${if !public then "deny all;" else ""}
+          '';
+        };
+      };
+    };
+
+    nixosModules.cloudns = { config, ... }: {
+      imports = [
+        inputs.cloudns.nixosModules.default
+      ];
+
+      cloudns.settings.api.${config.sops.secrets.cloudflare-api-key.path}.${domain} = [ subdomain ];
+    };
+
+    nixosModules.blocky = {
+      services.blocky.settings.customDNS.mapping."${subdomain}.${domain}" = self.inventory.homebase.ip;
     };
   };
 }

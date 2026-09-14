@@ -1,4 +1,8 @@
 args@{ inputs, self, ... }:
+let
+  subdomain = "mail";
+  domain = "krsnik.at";
+in
 {
   flake = {
     nixosModules.mailserver = { config, ... }: {
@@ -12,8 +16,9 @@ args@{ inputs, self, ... }:
 
         stateVersion = 5;
 
-        systemDomain = "krsnik.at";
-        fqdn = "mail.krsnik.at";
+        systemDomain = domain;
+
+        fqdn = "${subdomain}.${domain}";
 
         domains = [
           "krsnik.at"
@@ -25,7 +30,7 @@ args@{ inputs, self, ... }:
 
         srs = {
           enable = true;
-          domain = "srs.mail.krsnik.at";
+          domain = "srs.${subdomain}.${domain}";
         };
 
         dmarcReporting.enable = true;
@@ -123,6 +128,10 @@ args@{ inputs, self, ... }:
           "mailserver/share@krsnik.at/hashedPassword" = { };
         };
       };
+    };
+
+    nixosModules.blocky = {
+      services.blocky.settings.customDNS.mapping."${subdomain}.${domain}" = self.inventory.vps.ip;
     };
   };
 }
