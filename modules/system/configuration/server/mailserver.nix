@@ -101,7 +101,7 @@ in
 
       security.acme = {
         acceptTerms = true;
-        defaults.email = "red.acme@krsnik.at";
+        defaults.email = "acme@krsnik.at";
       };
 
       networking.firewall.allowedTCPPorts = builtins.map (

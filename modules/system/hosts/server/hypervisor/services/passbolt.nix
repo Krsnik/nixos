@@ -311,7 +311,7 @@ in
 
       security.acme = lib.mkIf public {
         acceptTerms = true;
-        defaults.email = "red.acme@krsnik.at";
+        defaults.email = "acme@krsnik.at";
       };
 
       services.nginx = {
