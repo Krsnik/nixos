@@ -1,26 +1,16 @@
 { inputs, ... }: {
   flake = {
-    nixosModules.virtualisation = {
+    nixosModules.virtualisation = { config, ... }: {
       # For cross-compilations with other machine architectures
       boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
 
       # https://nixos.wiki/wiki/Virt-manager
       virtualisation.libvirtd.enable = true;
       programs.virt-manager.enable = true;
-      users.extraGroups."libvirt".members = [ "kristian" ];
+      users.extraGroups."libvirt".members = [ config.users.users.kristian.name ];
 
       virtualisation.virtualbox.host.enable = true;
-      users.extraGroups."vboxusers".members = [ "kristian" ];
-      # virtualisation.virtualbox.host.enableExtensionPack = true;
-
-      # Docker
-      virtualisation.docker.enable = true;
-      virtualisation.docker.storageDriver = "btrfs";
-      users.users."kristian".extraGroups = [ "docker" ];
-      virtualisation.docker.rootless = {
-        enable = true;
-        setSocketVariable = true;
-      };
+      users.extraGroups."vboxusers".members = [ config.users.users.kristian.name ];
     };
 
     nixosModules.impermanence = {
@@ -32,11 +22,6 @@
         directories = [
           "/var/lib/libvirt"
         ];
-        users."kristian" = {
-          directories = [
-            ".docker"
-          ];
-        };
       };
     };
   };
