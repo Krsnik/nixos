@@ -13,7 +13,7 @@ args@{ inputs, self, ... }:
 
         settings = {
           api = {
-            "${config.sops.secrets.cloudflare-api-key.path}" = {
+            ${config.sops.secrets.cloudflare-api-key.path} = {
               "krsnik.at" = [
                 "@"
                 "anki"
