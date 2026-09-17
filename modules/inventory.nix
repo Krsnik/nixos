@@ -29,6 +29,10 @@
         ip = "10.0.0.165";
         nixos = true;
       };
+      keycloak = {
+        ip = "10.0.0.166";
+        nixos = true;
+      };
 
       privateSubnets = [
         "10.0.0.0/8"

@@ -167,6 +167,7 @@
             config.flake.nixosModules.blocky
             config.flake.nixosModules.cloudns
             config.flake.nixosModules."anki.krsnik.at"
+            config.flake.nixosModules."auth.krsnik.at"
             config.flake.nixosModules."ci.krsnik.at"
             config.flake.nixosModules."dmarc.krsnik.at"
             config.flake.nixosModules."flaresolverr.krsnik.at"
@@ -211,6 +212,7 @@
             config.flake.nixosModules.hypervisor
             config.flake.nixosModules.anki-sync-server
             config.flake.nixosModules.jellyfin
+            config.flake.nixosModules.keycloak
             config.flake.nixosModules.logseq
             config.flake.nixosModules.neko
             config.flake.nixosModules.passbolt
