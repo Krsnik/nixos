@@ -160,17 +160,20 @@ in
         };
       };
 
-      nvme-of.targets = {
-        jellyfin = {
-          address = self.inventory.nas.ip;
-          nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:jellyfin";
-          hostNqn = "nqn.2014-08.org.nvmexpress:uuid:fbfd481d-3f94-49a8-ae86-5ffd7fe62572";
-          dhchapSecretFile = config.sops.secrets."services/jellyfin/nvmeofKey".path;
-          dhchapCtrlSecretFile = config.sops.secrets."services/jellyfin/nvmeofCtrlKey".path;
-          restartTriggers = [
-            config.sops.secrets."services/jellyfin/nvmeofKey".sopsFileHash
-            config.sops.secrets."services/jellyfin/nvmeofCtrlKey".sopsFileHash
-          ];
+      nvme-of = {
+        enable = true;
+        targets = {
+          jellyfin = {
+            address = self.inventory.nas.ip;
+            nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:jellyfin";
+            hostNqn = "nqn.2014-08.org.nvmexpress:uuid:fbfd481d-3f94-49a8-ae86-5ffd7fe62572";
+            dhchapSecretFile = config.sops.secrets."services/jellyfin/nvmeofKey".path;
+            dhchapCtrlSecretFile = config.sops.secrets."services/jellyfin/nvmeofCtrlKey".path;
+            restartTriggers = [
+              config.sops.secrets."services/jellyfin/nvmeofKey".sopsFileHash
+              config.sops.secrets."services/jellyfin/nvmeofCtrlKey".sopsFileHash
+            ];
+          };
         };
       };
     };

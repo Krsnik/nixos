@@ -85,7 +85,7 @@ in
         users = [
           rec {
             username = "kristian";
-            passwordFile = config.sops.secrets."services/anki-sync-server/${username}".path;
+            passwordFile = config.sops.secrets."services/anki-sync-server/users/${username}/password".path;
           }
         ];
       };
@@ -111,17 +111,20 @@ in
         };
       };
 
-      nvme-of.targets = {
-        anki-sync-server = {
-          address = self.inventory.nas.ip;
-          nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:anki-sync-server";
-          hostNqn = "nqn.2014-08.org.nvmexpress:uuid:40d8e51a-a8b1-43ae-82db-164599a61877";
-          dhchapSecretFile = config.sops.secrets."services/anki-sync-server/nvmeofKey".path;
-          dhchapCtrlSecretFile = config.sops.secrets."services/anki-sync-server/nvmeofCtrlKey".path;
-          restartTriggers = [
-            config.sops.secrets."services/anki-sync-server/nvmeofKey".sopsFileHash
-            config.sops.secrets."services/anki-sync-server/nvmeofCtrlKey".sopsFileHash
-          ];
+      nvme-of = {
+        enable = true;
+        targets = {
+          anki-sync-server = {
+            address = self.inventory.nas.ip;
+            nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:anki-sync-server";
+            hostNqn = "nqn.2014-08.org.nvmexpress:uuid:40d8e51a-a8b1-43ae-82db-164599a61877";
+            dhchapSecretFile = config.sops.secrets."services/anki-sync-server/nvmeofKey".path;
+            dhchapCtrlSecretFile = config.sops.secrets."services/anki-sync-server/nvmeofCtrlKey".path;
+            restartTriggers = [
+              config.sops.secrets."services/anki-sync-server/nvmeofKey".sopsFileHash
+              config.sops.secrets."services/anki-sync-server/nvmeofCtrlKey".sopsFileHash
+            ];
+          };
         };
       };
     };

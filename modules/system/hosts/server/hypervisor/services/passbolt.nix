@@ -252,17 +252,20 @@ in
         };
       };
 
-      nvme-of.targets = {
-        passbolt = {
-          address = self.inventory.nas.ip;
-          nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:passbolt";
-          hostNqn = "nqn.2014-08.org.nvmexpress:uuid:32b3bfef-8f26-45c8-8144-00f94e2ab566";
-          dhchapSecretFile = config.sops.secrets."services/passbolt/nvmeofKey".path;
-          dhchapCtrlSecretFile = config.sops.secrets."services/passbolt/nvmeofCtrlKey".path;
-          restartTriggers = [
-            config.sops.secrets."services/passbolt/nvmeofKey".sopsFileHash
-            config.sops.secrets."services/passbolt/nvmeofCtrlKey".sopsFileHash
-          ];
+      nvme-of = {
+        enable = true;
+        targets = {
+          passbolt = {
+            address = self.inventory.nas.ip;
+            nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:passbolt";
+            hostNqn = "nqn.2014-08.org.nvmexpress:uuid:32b3bfef-8f26-45c8-8144-00f94e2ab566";
+            dhchapSecretFile = config.sops.secrets."services/passbolt/nvmeofKey".path;
+            dhchapCtrlSecretFile = config.sops.secrets."services/passbolt/nvmeofCtrlKey".path;
+            restartTriggers = [
+              config.sops.secrets."services/passbolt/nvmeofKey".sopsFileHash
+              config.sops.secrets."services/passbolt/nvmeofCtrlKey".sopsFileHash
+            ];
+          };
         };
       };
     };
