@@ -1,4 +1,4 @@
-{ inputs, ... }: {
+{ inputs, self, ... }: {
   flake = {
     nixosModules.microvm-services =
       { lib, config, ... }:
@@ -175,6 +175,29 @@
                   # NOTE: Get rid of the evaluation warning about system.stateVersion not being set.
                   # Since this is an impermanent microvm, the state version does not have any significance.
                   ({ config, ... }: { system.stateVersion = config.system.nixos.release; })
+
+                  # NOTE: Add the user supplied host key to the micro vm to mitigate MITM attacks
+                  ({ config, ... }: {
+                    imports = [
+                      inputs.sops-nix.nixosModules.default
+                    ];
+
+                    sops = {
+                      useSystemdActivation = true;
+                      age.keyFile = "/run/credentials/@system/SOPS_AGE_KEY";
+
+                      secrets."services/${name}/ssh_host_ed25519" = {
+                        sopsFile = "${self}/secrets/hypervisor.sops.yaml";
+                      };
+                    };
+
+                    services.openssh.hostKeys = [
+                      {
+                        path = config.sops.secrets."services/${name}/ssh_host_ed25519".path;
+                        type = "ed25519";
+                      }
+                    ];
+                  })
                 ];
 
                 microvm = {

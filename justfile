@@ -63,8 +63,7 @@ remote HOSTNAME='' *COMMAND='':
 
     host=$(nix eval --no-warn-dirty --raw .#inventory.'{{HOSTNAME}}'.ip)
     port=22
-    ssh_opts=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null)
 
-    ssh "${ssh_opts[@]}" -p "$port" admin@"$host" {{COMMAND}}
+    ssh -p "$port" admin@"$host" {{COMMAND}}
 
 get-age-key HOSTNAME='': (remote HOSTNAME "cat /etc/ssh/ssh_host_ed25519_key.pub | ssh-to-age")

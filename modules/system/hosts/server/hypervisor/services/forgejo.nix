@@ -53,18 +53,8 @@ in
               sopsFile = "${self}/secrets/hypervisor.sops.yaml";
               owner = config.services.forgejo.user;
             };
-            "services/forgejo/ssh_host_ed25519" = {
-              sopsFile = "${self}/secrets/hypervisor.sops.yaml";
-            };
           };
         };
-
-        services.openssh.hostKeys = [
-          {
-            path = config.sops.secrets."services/forgejo/ssh_host_ed25519".path;
-            type = "ed25519";
-          }
-        ];
 
         networking.firewall.allowedTCPPorts = [ port ];
 
