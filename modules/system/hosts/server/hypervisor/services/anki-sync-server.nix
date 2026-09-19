@@ -33,7 +33,7 @@ in
         age.keyFile = "/run/credentials/@system/SOPS_AGE_KEY";
 
         secrets = {
-          "services/anki-sync-server/kristian" = {
+          "services/anki-sync-server/users/kristian/password" = {
             sopsFile = "${self}/secrets/hypervisor.sops.yaml";
             owner = config.users.users.anki-sync.name;
           };
@@ -104,7 +104,6 @@ in
           device = "/dev/disk/by-uuid/44b64997-1ddc-41a7-addd-dde89f0b85a1";
           fsType = "ext4";
           options = [
-            "nofail"
             "x-systemd.requires=${config.nvme-of.targets.anki-sync-server.serviceName}.service"
             "x-systemd.after=${config.nvme-of.targets.anki-sync-server.serviceName}.service"
           ];
@@ -129,7 +128,7 @@ in
       };
     };
 
-    nixosModules.anki-sync-server = { config, ... }: {
+    nixosModules.anki-sync-server = {
       imports = [
         self.nixosModules.microvm-services
       ];

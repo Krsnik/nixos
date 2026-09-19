@@ -17,7 +17,6 @@ args@{ inputs, self, ... }:
               "krsnik.at" = [
                 "@"
                 "ci"
-                "git"
                 "manga"
                 "manga.nadja"
                 "share"

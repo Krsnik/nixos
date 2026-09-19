@@ -125,7 +125,6 @@
                 description = "Connect NVMe-oF target ${name}";
                 wantedBy = [
                   "remote-fs.target"
-                  "sysinit-reactivation.target"
                 ];
                 before = [ "remote-fs.target" ];
                 after = [
@@ -208,7 +207,6 @@
 
                 wantedBy = [
                   "remote-fs.target"
-                  "sysinit-reactivation.target"
                 ];
 
                 before = [ "remote-fs.target" ];

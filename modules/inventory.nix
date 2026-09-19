@@ -33,6 +33,10 @@
         ip = "10.0.0.166";
         nixos = true;
       };
+      forgejo = {
+        ip = "10.0.0.167";
+        nixos = true;
+      };
 
       privateSubnets = [
         "10.0.0.0/8"

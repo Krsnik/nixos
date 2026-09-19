@@ -211,6 +211,7 @@
           extraSystemConfiguration = [
             config.flake.nixosModules.hypervisor
             config.flake.nixosModules.anki-sync-server
+            config.flake.nixosModules.forgejo
             config.flake.nixosModules.jellyfin
             config.flake.nixosModules.keycloak
             config.flake.nixosModules.logseq

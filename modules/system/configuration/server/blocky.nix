@@ -36,27 +36,21 @@
 
           customDNS = {
             # TODO: handle this in the service aspects
-            mapping =
-              let
-                proxy = self.inventory.homebase.ip;
-                nas = self.inventory.nas.ip;
-              in
-              {
-                "krsnik.at" = nas;
-                "share.krsnik.at" = proxy;
-                "ci.krsnik.at" = proxy;
-                "git.krsnik.at" = proxy;
-                "manga.krsnik.at" = proxy;
-                "manga.nadja.krsnik.at" = proxy;
-                "syncthing.krsnik.at" = proxy;
-                "qbittorrent.krsnik.at" = proxy;
-                "sonarr.krsnik.at" = proxy;
-                "radarr.krsnik.at" = proxy;
-                "prowlarr.krsnik.at" = proxy;
-                "flaresolverr.krsnik.at" = proxy;
-                "track.krsnik.at" = proxy;
-                "dmarc.krsnik.at" = proxy;
-              };
+            mapping = {
+              "nas.krsnik.at" = self.inventory.nas.ip;
+              "share.krsnik.at" = self.inventory.homebase.ip;
+              "ci.krsnik.at" = self.inventory.homebase.ip;
+              "manga.krsnik.at" = self.inventory.homebase.ip;
+              "manga.nadja.krsnik.at" = self.inventory.homebase.ip;
+              "syncthing.krsnik.at" = self.inventory.homebase.ip;
+              "qbittorrent.krsnik.at" = self.inventory.homebase.ip;
+              "sonarr.krsnik.at" = self.inventory.homebase.ip;
+              "radarr.krsnik.at" = self.inventory.homebase.ip;
+              "prowlarr.krsnik.at" = self.inventory.homebase.ip;
+              "flaresolverr.krsnik.at" = self.inventory.homebase.ip;
+              "track.krsnik.at" = self.inventory.homebase.ip;
+              "dmarc.krsnik.at" = self.inventory.homebase.ip;
+            };
             filterUnmappedTypes = true;
           };
 

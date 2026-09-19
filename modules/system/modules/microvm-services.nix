@@ -171,7 +171,11 @@
             name: service:
             lib.mkIf service.enable {
               config = {
-                imports = service.modules;
+                imports = service.modules ++ [
+                  # NOTE: Get rid of the evaluation warning about system.stateVersion not being set.
+                  # Since this is an impermanent microvm, the state version does not have any significance.
+                  ({ config, ... }: { system.stateVersion = config.system.nixos.release; })
+                ];
 
                 microvm = {
                   inherit (service) credentialFiles;

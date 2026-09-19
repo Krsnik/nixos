@@ -18,6 +18,7 @@ This flake contains the system configuration of my entire network.
 - [Setup](docs/setup.md)
 - [Secrets](docs/secrets.md)
 - [GPG](docs/gpg.md)
+- [Micro VMs](docs/microvms.md)
 - [VPN](docs/vpn.md)
 - [Workstation](docs/workstation.md)
 - [Webserver](docs/mailserver.md)
