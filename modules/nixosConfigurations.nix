@@ -60,6 +60,7 @@
               config.flake.homeModules.gpg
               config.flake.homeModules.jj
               config.flake.homeModules.keepassxc
+              config.flake.homeModules.logseq
               config.flake.homeModules.mpv
               config.flake.homeModules.nix-index-database
               config.flake.homeModules.nixpkgs
