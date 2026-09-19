@@ -209,17 +209,20 @@ in
         };
       };
 
-      nvme-of.targets = {
-        logseq = {
-          address = self.inventory.nas.ip;
-          nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:logseq";
-          hostNqn = "nqn.2014-08.org.nvmexpress:uuid:42bf9084-4ef0-4b2a-a48b-86d811451b27";
-          dhchapSecretFile = config.sops.secrets."services/logseq/nvmeofKey".path;
-          dhchapCtrlSecretFile = config.sops.secrets."services/logseq/nvmeofCtrlKey".path;
-          restartTriggers = [
-            config.sops.secrets."services/logseq/nvmeofKey".sopsFileHash
-            config.sops.secrets."services/logseq/nvmeofCtrlKey".sopsFileHash
-          ];
+      nvme-of = {
+        enable = true;
+        targets = {
+          logseq = {
+            address = self.inventory.nas.ip;
+            nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:logseq";
+            hostNqn = "nqn.2014-08.org.nvmexpress:uuid:42bf9084-4ef0-4b2a-a48b-86d811451b27";
+            dhchapSecretFile = config.sops.secrets."services/logseq/nvmeofKey".path;
+            dhchapCtrlSecretFile = config.sops.secrets."services/logseq/nvmeofCtrlKey".path;
+            restartTriggers = [
+              config.sops.secrets."services/logseq/nvmeofKey".sopsFileHash
+              config.sops.secrets."services/logseq/nvmeofCtrlKey".sopsFileHash
+            ];
+          };
         };
       };
     };
