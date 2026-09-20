@@ -51,6 +51,7 @@
             homeConfiguration = extraHomeConfiguration ++ [
               config.flake.homeModules.nvim
               config.flake.homeModules.bash
+              config.flake.homeModules.claude-code
               config.flake.homeModules.default
               config.flake.homeModules.direnv
               config.flake.homeModules.firefox
