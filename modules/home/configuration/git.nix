@@ -18,7 +18,10 @@
           settings = {
             inherit user;
 
-            init.defaultBranch = "main";
+            init = {
+              defaultBranch = "main";
+              defaultObjectFormat = "sha256";
+            };
           };
 
           lfs.enable = true;
