@@ -9,6 +9,7 @@
       }:
       let
         cfg = config.nvme-of;
+        enabledTargets = lib.filterAttrs (_name: target: target.enable) cfg.targets;
       in
       {
         key = "nvme-of";
@@ -97,6 +98,52 @@
                       defaultText = "nvme-of-connect@<name>";
                       default = "nvme-of-connect@${name}";
                     };
+
+                    mounts = lib.mkOption {
+                      description = ''
+                        Filesystems backed by this target, keyed by mount point.
+                        Declaring them here rather than in `fileSystems` directly guarantees they are mounted with `_netdev` and ordered against this target's connect service.
+                      '';
+                      default = { };
+                      example = {
+                        "/var/lib/service" = {
+                          device = "/dev/disk/by-uuid/00000000-0000-0000-0000-000000000000";
+                        };
+                      };
+                      type = lib.types.attrsOf (
+                        lib.types.submodule {
+                          options = {
+                            device = lib.mkOption {
+                              type = lib.types.str;
+                              description = "Backing device, or the source path when `extraOptions` contains `bind`.";
+                            };
+
+                            fsType = lib.mkOption {
+                              type = lib.types.str;
+                              default = "ext4";
+                            };
+
+                            nofail = lib.mkOption {
+                              type = lib.types.bool;
+                              default = false;
+                              description = ''
+                                Whether boot continues when this mount fails.
+                                Keep this off on a host dedicated to the service that owns the mount,
+                                so a missing volume surfaces as a failed unit instead of letting the service run against an empty directory.
+                                Turn it on where the mount is incidental to the rest of the host.
+                              '';
+                            };
+
+                            extraOptions = lib.mkOption {
+                              type = with lib.types; listOf str;
+                              default = [ ];
+                              example = [ "bind" ];
+                              description = "Mount options appended to the ones this module sets.";
+                            };
+                          };
+                        }
+                      );
+                    };
                   };
                 }
               )
@@ -106,11 +153,66 @@
         };
 
         config = lib.mkIf cfg.enable {
-          assertions = builtins.attrValues (
-            builtins.mapAttrs (name: target: {
-              assertion = !(target.dhchapSecretFile != null && target.hostNqn == null);
-              message = "dhchapSecretFile is set but hostNqn is not set for target ${name}. Please set hostNqn to enable mutual authentication.";
-            }) cfg.targets
+          assertions =
+            (builtins.attrValues (
+              builtins.mapAttrs (name: target: {
+                assertion = !(target.dhchapSecretFile != null && target.hostNqn == null);
+                message = "dhchapSecretFile is set but hostNqn is not set for target ${name}. Please set hostNqn to enable mutual authentication.";
+              }) cfg.targets
+            ))
+            ++ (
+              # Catch filesystems wired to a target by hand that forgot `_netdev`.
+              # Without it systemd sorts the mount under local-fs.target, which is ordered before sysinit.target,
+              # while the connect service it needs runs after sysinit.target - an ordering cycle that systemd resolves
+              # by dropping an arbitrary unit from the boot transaction.
+              let
+                serviceNames = lib.mapAttrsToList (_name: target: target.serviceName) enabledTargets;
+                mountPoints = lib.concatMap (target: lib.attrNames target.mounts) (lib.attrValues enabledTargets);
+
+                isUnder = path: parent: path == parent || lib.hasPrefix "${parent}/" path;
+
+                ordersAgainstTarget =
+                  fs:
+                  lib.any (
+                    option:
+                    lib.any (
+                      serviceName:
+                      option == "x-systemd.requires=${serviceName}.service"
+                      || option == "x-systemd.after=${serviceName}.service"
+                    ) serviceNames
+                  ) fs.options;
+
+                bindsIntoTarget = fs: lib.any (mountPoint: isUnder fs.device mountPoint) mountPoints;
+
+                offenders = lib.filterAttrs (
+                  _mountPoint: fs: (ordersAgainstTarget fs || bindsIntoTarget fs) && !(lib.elem "_netdev" fs.options)
+                ) config.fileSystems;
+              in
+              lib.mapAttrsToList (mountPoint: _fs: {
+                assertion = false;
+                message = ''
+                  fileSystems."${mountPoint}" depends on an NVMe-oF target but is missing the `_netdev` mount option,
+                  which would place it on local-fs.target and form a boot-time ordering cycle with its connect service.
+                  Prefer declaring it as `nvme-of.targets.<target>.mounts."${mountPoint}"`, which sets `_netdev` and the
+                  ordering against the connect service for you, instead of adding the options to `fileSystems` by hand.
+                '';
+              }) offenders
+            );
+
+          fileSystems = lib.mkMerge (
+            lib.mapAttrsToList (
+              _name: target:
+              lib.mapAttrs (_mountPoint: mount: {
+                inherit (mount) device fsType;
+                options = [
+                  "_netdev"
+                  "x-systemd.requires=${target.serviceName}.service"
+                  "x-systemd.after=${target.serviceName}.service"
+                ]
+                ++ lib.optional mount.nofail "nofail"
+                ++ mount.extraOptions;
+              }) target.mounts
+            ) enabledTargets
           );
 
           boot.kernelModules = [

@@ -240,18 +240,6 @@ in
       # Ensure network-online.target is not reached until dhcpcd has an IPv4 lease.
       networking.dhcpcd.wait = "ipv4";
 
-      fileSystems = {
-        "/mnt/services/passbolt" = {
-          device = "/dev/disk/by-uuid/6d557030-ef4e-4747-9de6-39fff4d6e055";
-          fsType = "ext4";
-          options = [
-            "nofail"
-            "x-systemd.requires=${config.nvme-of.targets.passbolt.serviceName}.service"
-            "x-systemd.after=${config.nvme-of.targets.passbolt.serviceName}.service"
-          ];
-        };
-      };
-
       nvme-of = {
         enable = true;
         targets = {
@@ -265,6 +253,10 @@ in
               config.sops.secrets."services/passbolt/nvmeofKey".sopsFileHash
               config.sops.secrets."services/passbolt/nvmeofCtrlKey".sopsFileHash
             ];
+
+            mounts."/mnt/services/passbolt" = {
+              device = "/dev/disk/by-uuid/6d557030-ef4e-4747-9de6-39fff4d6e055";
+            };
           };
         };
       };

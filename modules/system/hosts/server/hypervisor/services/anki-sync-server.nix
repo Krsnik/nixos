@@ -99,17 +99,6 @@ in
       # Ensure network-online.target is not reached until dhcpcd has an IPv4 lease.
       networking.dhcpcd.wait = "ipv4";
 
-      fileSystems = {
-        ${config.services.anki-sync-server.baseDirectory} = {
-          device = "/dev/disk/by-uuid/44b64997-1ddc-41a7-addd-dde89f0b85a1";
-          fsType = "ext4";
-          options = [
-            "x-systemd.requires=${config.nvme-of.targets.anki-sync-server.serviceName}.service"
-            "x-systemd.after=${config.nvme-of.targets.anki-sync-server.serviceName}.service"
-          ];
-        };
-      };
-
       nvme-of = {
         enable = true;
         targets = {
@@ -123,6 +112,10 @@ in
               config.sops.secrets."services/anki-sync-server/nvmeofKey".sopsFileHash
               config.sops.secrets."services/anki-sync-server/nvmeofCtrlKey".sopsFileHash
             ];
+
+            mounts.${config.services.anki-sync-server.baseDirectory} = {
+              device = "/dev/disk/by-uuid/44b64997-1ddc-41a7-addd-dde89f0b85a1";
+            };
           };
         };
       };

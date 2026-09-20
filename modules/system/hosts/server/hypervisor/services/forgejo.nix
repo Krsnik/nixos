@@ -78,7 +78,11 @@ in
           "d ${config.services.postgresql.dataDir} 0700 ${config.users.users.postgres.name} ${config.users.groups.postgres.name} - -"
         ];
 
-        systemd.services."systemd-tmpfiles-resetup" = {
+        # NOTE: Both the postgresql dataDir rule above and the upstream forgejo module's rules live under the NVMe-oF-backed mounts,
+        # so the normal early-boot tmpfiles pass applies them to the ephemeral root and they are gone once the mounts land.
+        # They must be re-processed afterwards.
+        systemd.services.forgejo-tmpfiles = {
+          description = "Re-process tmpfiles rules for the forgejo and postgresql state directories";
           requires = [
             "var-lib-postgresql.mount"
             "var-lib-forgejo.mount"
@@ -95,6 +99,12 @@ in
             "postgresql.service"
             "forgejo-secrets.service"
           ];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            # Runs as root: the rules chown/chmod to postgres/git, which the services themselves cannot do from their own User= context.
+            ExecStart = "${config.systemd.package}/bin/systemd-tmpfiles --create --prefix=${config.services.forgejo.stateDir} --prefix=${config.services.postgresql.dataDir}";
+          };
         };
 
         # Using the following snippet, you can declaratively ensure these users will always exist:
@@ -173,23 +183,6 @@ in
       # Ensure network-online.target is not reached until dhcpcd has an IPv4 lease.
       networking.dhcpcd.wait = "ipv4";
 
-      fileSystems = {
-        ${config.services.forgejo.stateDir} = {
-          device = "/dev/disk/by-uuid/83b37bb1-6740-412e-86a3-091faf35a56f";
-          fsType = "ext4";
-          options = [
-            "nofail"
-            "x-systemd.requires=${config.nvme-of.targets.forgejo.serviceName}.service"
-            "x-systemd.after=${config.nvme-of.targets.forgejo.serviceName}.service"
-          ];
-        };
-        ${config.services.postgresql.dataDir} = {
-          device = "${config.services.forgejo.stateDir}/postgresql";
-          fsType = "ext4";
-          options = [ "bind" ];
-        };
-      };
-
       nvme-of = {
         enable = true;
         targets = {
@@ -203,6 +196,16 @@ in
               config.sops.secrets."services/forgejo/nvmeofKey".sopsFileHash
               config.sops.secrets."services/forgejo/nvmeofCtrlKey".sopsFileHash
             ];
+
+            mounts = {
+              ${config.services.forgejo.stateDir} = {
+                device = "/dev/disk/by-uuid/83b37bb1-6740-412e-86a3-091faf35a56f";
+              };
+              ${config.services.postgresql.dataDir} = {
+                device = "${config.services.forgejo.stateDir}/postgresql";
+                extraOptions = [ "bind" ];
+              };
+            };
           };
         };
       };

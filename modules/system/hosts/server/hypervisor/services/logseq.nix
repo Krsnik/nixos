@@ -197,18 +197,6 @@ in
       # Ensure network-online.target is not reached until dhcpcd has an IPv4 lease.
       networking.dhcpcd.wait = "ipv4";
 
-      fileSystems = {
-        "/mnt/services/logseq" = {
-          device = "/dev/disk/by-uuid/8d02e252-16eb-4925-a184-7ae45f052fe4";
-          fsType = "ext4";
-          options = [
-            "nofail"
-            "x-systemd.requires=${config.nvme-of.targets.logseq.serviceName}.service"
-            "x-systemd.after=${config.nvme-of.targets.logseq.serviceName}.service"
-          ];
-        };
-      };
-
       nvme-of = {
         enable = true;
         targets = {
@@ -222,6 +210,10 @@ in
               config.sops.secrets."services/logseq/nvmeofKey".sopsFileHash
               config.sops.secrets."services/logseq/nvmeofCtrlKey".sopsFileHash
             ];
+
+            mounts."/mnt/services/logseq" = {
+              device = "/dev/disk/by-uuid/8d02e252-16eb-4925-a184-7ae45f052fe4";
+            };
           };
         };
       };

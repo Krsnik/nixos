@@ -129,15 +129,6 @@ in
       networking.dhcpcd.wait = "ipv4";
 
       fileSystems = {
-        "/mnt/services/jellyfin" = {
-          device = "/dev/disk/by-uuid/3155dddc-dd0e-4a4d-97cc-9478c66e9e53";
-          fsType = "ext4";
-          options = [
-            "nofail"
-            "x-systemd.requires=${config.nvme-of.targets.jellyfin.serviceName}.service"
-            "x-systemd.after=${config.nvme-of.targets.jellyfin.serviceName}.service"
-          ];
-        };
         "/mnt/media/Anime" = {
           device = "${self.inventory.nas.ip}:/mnt/TITAN/Media/Anime";
           fsType = "nfs";
@@ -173,6 +164,13 @@ in
               config.sops.secrets."services/jellyfin/nvmeofKey".sopsFileHash
               config.sops.secrets."services/jellyfin/nvmeofCtrlKey".sopsFileHash
             ];
+
+            mounts."/mnt/services/jellyfin" = {
+              device = "/dev/disk/by-uuid/3155dddc-dd0e-4a4d-97cc-9478c66e9e53";
+              # The hypervisor is not dedicated to jellyfin - it runs every other
+              # microvm too, so a missing media volume must not hold up its boot.
+              nofail = true;
+            };
           };
         };
       };
