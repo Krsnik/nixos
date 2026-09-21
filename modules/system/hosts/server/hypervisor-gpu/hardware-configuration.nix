@@ -1,6 +1,6 @@
 { self, ... }: {
   flake = {
-    nixosModules.hypervisor-gpu = {
+    nixosModules.hypervisor-gpu-hardware-configuration = {
       imports = [
         self.nixosModules.unfree
       ];

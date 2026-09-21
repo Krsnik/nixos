@@ -38,15 +38,11 @@ in
 
       sops = {
         useSystemdActivation = true;
-        age.keyFile = "/run/credentials/@system/SOPS_AGE_KEY";
 
+        defaultSopsFile = "${self}/secrets/logseq.sops.yaml";
         secrets = {
-          "services/logseq/nvmeofKey" = {
-            sopsFile = "${self}/secrets/hypervisor.sops.yaml";
-          };
-          "services/logseq/nvmeofCtrlKey" = {
-            sopsFile = "${self}/secrets/hypervisor.sops.yaml";
-          };
+          "nvmeofKey" = { };
+          "nvmeofCtrlKey" = { };
         };
       };
 
@@ -204,11 +200,11 @@ in
             address = self.inventory.nas.ip;
             nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:logseq";
             hostNqn = "nqn.2014-08.org.nvmexpress:uuid:42bf9084-4ef0-4b2a-a48b-86d811451b27";
-            dhchapSecretFile = config.sops.secrets."services/logseq/nvmeofKey".path;
-            dhchapCtrlSecretFile = config.sops.secrets."services/logseq/nvmeofCtrlKey".path;
+            dhchapSecretFile = config.sops.secrets."nvmeofKey".path;
+            dhchapCtrlSecretFile = config.sops.secrets."nvmeofCtrlKey".path;
             restartTriggers = [
-              config.sops.secrets."services/logseq/nvmeofKey".sopsFileHash
-              config.sops.secrets."services/logseq/nvmeofCtrlKey".sopsFileHash
+              config.sops.secrets."nvmeofKey".sopsFileHash
+              config.sops.secrets."nvmeofCtrlKey".sopsFileHash
             ];
 
             mounts."/mnt/services/logseq" = {
@@ -223,14 +219,6 @@ in
       imports = [
         self.nixosModules.microvm-services
       ];
-
-      # Give the 'keys' group read access to the decryption key
-      systemd.tmpfiles.rules = [
-        "f /run/secrets.d/age-keys.txt 0640 root keys"
-      ];
-
-      # Allow the microvm QEMU process to read the sops-nix age key
-      systemd.services."microvm@logseq".serviceConfig.SupplementaryGroups = [ "keys" ];
 
       microvm-services = {
         logseq = {
@@ -247,9 +235,6 @@ in
               mountPoint = "/var";
               size = 5 * 1024;
             };
-          };
-          credentialFiles = {
-            SOPS_AGE_KEY = "/run/secrets.d/age-keys.txt";
           };
         };
       };

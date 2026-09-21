@@ -1,5 +1,4 @@
 {
-  config,
   inputs,
   self,
   lib,
@@ -12,13 +11,17 @@
     packages.nixos-installer =
       (inputs.nixpkgs.lib.nixosSystem {
         modules = [
-          config.flake.nixosModules.remote-deploy
-          ({ modulesPath, pkgs, ... }: {
+          ({ modulesPath, ... }: {
             imports = [
               "${modulesPath}/installer/cd-dvd/installation-cd-minimal.nix"
             ];
 
             nixpkgs.hostPlatform = system;
+
+            users.users.root.openssh.authorizedKeys.keys = [
+              "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOOJdNsrWZBhwsDBNUwUlMy+po/TzaKYIGHdYagRajK2"
+            ];
+            services.openssh.settings.PasswordAuthentication = false;
 
             # Ensure boot logs are visible on serial console and keep VGA as fallback.
             boot.kernelParams = [
@@ -34,10 +37,6 @@
 
             # Mount this flake
             environment.etc."nixos".source = self;
-
-            environment.systemPackages = with pkgs; [
-              deploy-rs
-            ];
           })
         ];
       }).config.system.build.isoImage;

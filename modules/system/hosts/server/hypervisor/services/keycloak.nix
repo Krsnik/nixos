@@ -29,18 +29,14 @@ in
 
       sops = {
         useSystemdActivation = true;
-        age.keyFile = "/run/credentials/@system/SOPS_AGE_KEY";
 
+        defaultSopsFile = "${self}/secrets/keycloak.sops.yaml";
         secrets = {
-          "services/keycloak/realms/logseq/users/kristian/password" = {
-            sopsFile = "${self}/secrets/hypervisor.sops.yaml";
-          };
-          "services/keycloak/database/password" = {
-            sopsFile = "${self}/secrets/hypervisor.sops.yaml";
-          };
+          "database/password" = { };
+          "realms/logseq/users/kristian/password" = { };
         };
 
-        templates."keycloak/realms/logseq" = {
+        templates."realms/logseq" = {
           content = builtins.toJSON {
             realm = "logseq";
             enabled = true;
@@ -73,7 +69,7 @@ in
                   {
                     type = "password";
                     temporary = false;
-                    value = config.sops.placeholder."services/keycloak/realms/logseq/users/kristian/password";
+                    value = config.sops.placeholder."realms/logseq/users/kristian/password";
                   }
                 ];
               }
@@ -103,7 +99,7 @@ in
         database = {
           type = "postgresql";
           createLocally = true;
-          passwordFile = config.sops.secrets."services/keycloak/database/password".path;
+          passwordFile = config.sops.secrets."database/password".path;
         };
 
         settings = {
@@ -116,7 +112,7 @@ in
         };
 
         realmFiles = [
-          config.sops.templates."keycloak/realms/logseq".path
+          config.sops.templates."realms/logseq".path
         ];
       };
     };
@@ -125,14 +121,6 @@ in
       imports = [
         self.nixosModules.microvm-services
       ];
-
-      # Give the 'keys' group read access to the decryption key
-      systemd.tmpfiles.rules = [
-        "f /run/secrets.d/age-keys.txt 0640 root keys"
-      ];
-
-      # Allow the microvm QEMU process to read the sops-nix age key
-      systemd.services."microvm@keycloak".serviceConfig.SupplementaryGroups = [ "keys" ];
 
       microvm-services = {
         keycloak = {
@@ -149,9 +137,6 @@ in
               mountPoint = "/var";
               size = 2 * 1024;
             };
-          };
-          credentialFiles = {
-            SOPS_AGE_KEY = "/run/secrets.d/age-keys.txt";
           };
         };
       };

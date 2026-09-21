@@ -37,27 +37,19 @@ in
 
         sops = {
           useSystemdActivation = true;
-          age.keyFile = "/run/credentials/@system/SOPS_AGE_KEY";
 
+          defaultSopsFile = "${self}/secrets/passbolt.sops.yaml";
           secrets = {
-            "services/passbolt/nvmeofKey" = {
-              sopsFile = "${self}/secrets/hypervisor.sops.yaml";
-            };
-            "services/passbolt/nvmeofCtrlKey" = {
-              sopsFile = "${self}/secrets/hypervisor.sops.yaml";
-            };
-            "services/passbolt/db/password" = {
-              sopsFile = "${self}/secrets/hypervisor.sops.yaml";
-            };
-            "services/passbolt/email/password" = {
-              sopsFile = "${self}/secrets/hypervisor.sops.yaml";
-            };
+            "nvmeofKey" = { };
+            "nvmeofCtrlKey" = { };
+            "db/password" = { };
+            "email/password" = { };
           };
 
           templates = {
             passbolt-db = {
               content = ''
-                MYSQL_PASSWORD=${config.sops.placeholder."services/passbolt/db/password"}
+                MYSQL_PASSWORD=${config.sops.placeholder."db/password"}
               '';
               owner = config.users.users.passbolt.name;
             };
@@ -65,10 +57,10 @@ in
             passbolt = {
               content = ''
                 # Database configuration
-                DATASOURCES_DEFAULT_PASSWORD=${config.sops.placeholder."services/passbolt/db/password"}
+                DATASOURCES_DEFAULT_PASSWORD=${config.sops.placeholder."db/password"}
 
                 # Email configuration
-                EMAIL_TRANSPORT_DEFAULT_PASSWORD=${config.sops.placeholder."services/passbolt/email/password"}
+                EMAIL_TRANSPORT_DEFAULT_PASSWORD=${config.sops.placeholder."email/password"}
               '';
               owner = config.users.users.passbolt.name;
             };
@@ -247,11 +239,11 @@ in
             address = self.inventory.nas.ip;
             nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:passbolt";
             hostNqn = "nqn.2014-08.org.nvmexpress:uuid:32b3bfef-8f26-45c8-8144-00f94e2ab566";
-            dhchapSecretFile = config.sops.secrets."services/passbolt/nvmeofKey".path;
-            dhchapCtrlSecretFile = config.sops.secrets."services/passbolt/nvmeofCtrlKey".path;
+            dhchapSecretFile = config.sops.secrets."nvmeofKey".path;
+            dhchapCtrlSecretFile = config.sops.secrets."nvmeofCtrlKey".path;
             restartTriggers = [
-              config.sops.secrets."services/passbolt/nvmeofKey".sopsFileHash
-              config.sops.secrets."services/passbolt/nvmeofCtrlKey".sopsFileHash
+              config.sops.secrets."nvmeofKey".sopsFileHash
+              config.sops.secrets."nvmeofCtrlKey".sopsFileHash
             ];
 
             mounts."/mnt/services/passbolt" = {
@@ -266,14 +258,6 @@ in
       imports = [
         self.nixosModules.microvm-services
       ];
-
-      # Give the 'keys' group read access to the decryption key
-      systemd.tmpfiles.rules = [
-        "f /run/secrets.d/age-keys.txt 0640 root keys"
-      ];
-
-      # Allow the microvm QEMU process to read the sops-nix age key
-      systemd.services."microvm@passbolt".serviceConfig.SupplementaryGroups = [ "keys" ];
 
       microvm-services = {
         passbolt = {
@@ -290,9 +274,6 @@ in
               mountPoint = "/var";
               size = 5 * 1024;
             };
-          };
-          credentialFiles = {
-            SOPS_AGE_KEY = "/run/secrets.d/age-keys.txt";
           };
         };
       };

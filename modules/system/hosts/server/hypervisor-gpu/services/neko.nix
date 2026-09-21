@@ -24,7 +24,7 @@ in
   flake = {
     nixosModules.neko = { config, pkgs, ... }: {
       imports = [
-        self.nixosModules.hypervisor-gpu
+        self.nixosModules.hypervisor-gpu-hardware-configuration
         self.nixosModules.neko-secrets
       ];
 
@@ -277,10 +277,10 @@ in
 
         secrets = {
           "services/neko/admin-password" = {
-            sopsFile = "${self}/secrets/hypervisor.sops.yaml";
+            sopsFile = "${self}/secrets/hypervisor-gpu.sops.yaml";
           };
           "services/neko/user-password" = {
-            sopsFile = "${self}/secrets/hypervisor.sops.yaml";
+            sopsFile = "${self}/secrets/hypervisor-gpu.sops.yaml";
           };
         };
 
@@ -351,7 +351,7 @@ in
           enableACME = public;
 
           locations."/" = {
-            proxyPass = "http://${self.inventory.hypervisor.ip}:${toString port}";
+            proxyPass = "http://${self.inventory.hypervisor-gpu.ip}:${toString port}";
             extraConfig = ''
               proxy_http_version 1.1;
               proxy_set_header Upgrade $http_upgrade;

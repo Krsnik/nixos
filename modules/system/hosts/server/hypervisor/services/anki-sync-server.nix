@@ -30,18 +30,13 @@ in
 
       sops = {
         useSystemdActivation = true;
-        age.keyFile = "/run/credentials/@system/SOPS_AGE_KEY";
 
+        defaultSopsFile = "${self}/secrets/anki-sync-server.sops.yaml";
         secrets = {
-          "services/anki-sync-server/users/kristian/password" = {
-            sopsFile = "${self}/secrets/hypervisor.sops.yaml";
+          "nvmeofKey" = { };
+          "nvmeofCtrlKey" = { };
+          "users/kristian/password" = {
             owner = config.users.users.anki-sync.name;
-          };
-          "services/anki-sync-server/nvmeofKey" = {
-            sopsFile = "${self}/secrets/hypervisor.sops.yaml";
-          };
-          "services/anki-sync-server/nvmeofCtrlKey" = {
-            sopsFile = "${self}/secrets/hypervisor.sops.yaml";
           };
         };
       };
@@ -85,7 +80,7 @@ in
         users = [
           rec {
             username = "kristian";
-            passwordFile = config.sops.secrets."services/anki-sync-server/users/${username}/password".path;
+            passwordFile = config.sops.secrets."users/${username}/password".path;
           }
         ];
       };
@@ -106,11 +101,11 @@ in
             address = self.inventory.nas.ip;
             nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:anki-sync-server";
             hostNqn = "nqn.2014-08.org.nvmexpress:uuid:40d8e51a-a8b1-43ae-82db-164599a61877";
-            dhchapSecretFile = config.sops.secrets."services/anki-sync-server/nvmeofKey".path;
-            dhchapCtrlSecretFile = config.sops.secrets."services/anki-sync-server/nvmeofCtrlKey".path;
+            dhchapSecretFile = config.sops.secrets."nvmeofKey".path;
+            dhchapCtrlSecretFile = config.sops.secrets."nvmeofCtrlKey".path;
             restartTriggers = [
-              config.sops.secrets."services/anki-sync-server/nvmeofKey".sopsFileHash
-              config.sops.secrets."services/anki-sync-server/nvmeofCtrlKey".sopsFileHash
+              config.sops.secrets."nvmeofKey".sopsFileHash
+              config.sops.secrets."nvmeofCtrlKey".sopsFileHash
             ];
 
             mounts.${config.services.anki-sync-server.baseDirectory} = {
@@ -126,14 +121,6 @@ in
         self.nixosModules.microvm-services
       ];
 
-      # Give the 'keys' group read access to the decryption key
-      systemd.tmpfiles.rules = [
-        "f /run/secrets.d/age-keys.txt 0640 root keys"
-      ];
-
-      # Allow the microvm QEMU process to read the sops-nix age key
-      systemd.services."microvm@anki-sync-server".serviceConfig.SupplementaryGroups = [ "keys" ];
-
       microvm-services = {
         anki-sync-server = {
           mac = "02:00:00:00:00:01";
@@ -143,9 +130,6 @@ in
             self.nixosModules.topology
             self.nixosModules.service-anki-sync-server
           ];
-          credentialFiles = {
-            SOPS_AGE_KEY = "/run/secrets.d/age-keys.txt";
-          };
         };
       };
     };

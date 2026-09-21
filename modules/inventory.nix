@@ -5,18 +5,29 @@
         ip = "46.226.105.234";
         nixos = true;
       };
-      homebase = {
-        ip = "10.0.0.100";
-        nixos = true;
+
+      gateway = {
+        ip = "10.0.0.1";
+        nixos = false;
       };
       nas = {
         ip = "10.0.0.101";
         nixos = false;
       };
+
+      homebase = {
+        ip = "10.0.0.100";
+        nixos = true;
+      };
       hypervisor = {
         ip = "10.0.0.113";
         nixos = true;
       };
+      hypervisor-gpu = {
+        ip = "10.0.0.177";
+        nixos = true;
+      };
+
       anki-sync-server = {
         ip = "10.0.0.163";
         nixos = true;

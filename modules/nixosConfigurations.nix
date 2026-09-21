@@ -192,6 +192,34 @@
           ];
         };
 
+        hypervisor = makeServerNixosSystem {
+          hardwareConfiguration = [
+            config.flake.nixosModules.homebase-hardware-configuration
+            config.flake.nixosModules.hypervisor-disko
+          ];
+          extraSystemConfiguration = [
+            config.flake.nixosModules.hypervisor
+            config.flake.nixosModules.anki-sync-server
+            config.flake.nixosModules.forgejo
+            config.flake.nixosModules.keycloak
+            config.flake.nixosModules.logseq
+            config.flake.nixosModules.passbolt
+          ];
+        };
+
+        hypervisor-gpu = makeServerNixosSystem {
+          hardwareConfiguration = [
+            config.flake.nixosModules.homebase-hardware-configuration
+            config.flake.nixosModules.hypervisor-gpu-hardware-configuration
+            config.flake.nixosModules.hypervisor-gpu-disko
+          ];
+          extraSystemConfiguration = [
+            config.flake.nixosModules.hypervisor-gpu
+            # config.flake.nixosModules.jellyfin
+            config.flake.nixosModules.neko
+          ];
+        };
+
         vps = makeServerNixosSystem {
           hardwareConfiguration = [
             config.flake.nixosModules.gandicloud-hardware-configuration
@@ -201,24 +229,6 @@
             config.flake.nixosModules.mailserver
             config.flake.nixosModules.radicale
             config.flake.nixosModules.webmail
-          ];
-        };
-
-        hypervisor = makeServerNixosSystem {
-          hardwareConfiguration = [
-            config.flake.nixosModules.homebase-hardware-configuration
-            config.flake.nixosModules.hypervisor-disko
-            config.flake.nixosModules.hypervisor-gpu
-          ];
-          extraSystemConfiguration = [
-            config.flake.nixosModules.hypervisor
-            config.flake.nixosModules.anki-sync-server
-            config.flake.nixosModules.forgejo
-            config.flake.nixosModules.jellyfin
-            config.flake.nixosModules.keycloak
-            config.flake.nixosModules.logseq
-            config.flake.nixosModules.neko
-            config.flake.nixosModules.passbolt
           ];
         };
       };

@@ -37,6 +37,7 @@
           customDNS = {
             # TODO: handle this in the service aspects
             mapping = {
+              "gateway.krsnik.at" = self.inventory.gateway.ip;
               "nas.krsnik.at" = self.inventory.nas.ip;
               "share.krsnik.at" = self.inventory.homebase.ip;
               "ci.krsnik.at" = self.inventory.homebase.ip;

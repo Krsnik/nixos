@@ -37,20 +37,13 @@ in
 
         sops = {
           useSystemdActivation = true;
-          age.keyFile = "/run/credentials/@system/SOPS_AGE_KEY";
 
+          defaultSopsFile = "${self}/secrets/forgejo.sops.yaml";
           secrets = {
-            "services/forgejo/nvmeofKey" = {
-              sopsFile = "${self}/secrets/hypervisor.sops.yaml";
-            };
-            "services/forgejo/nvmeofCtrlKey" = {
-              sopsFile = "${self}/secrets/hypervisor.sops.yaml";
-            };
-            "services/forgejo/mailer/password" = {
-              sopsFile = "${self}/secrets/hypervisor.sops.yaml";
-            };
-            "services/forgejo/users/kristian/password" = {
-              sopsFile = "${self}/secrets/hypervisor.sops.yaml";
+            "nvmeofKey" = { };
+            "nvmeofCtrlKey" = { };
+            "mailer/password" = { };
+            "users/kristian/password" = {
               owner = config.services.forgejo.user;
             };
           };
@@ -112,7 +105,7 @@ in
           let
             forgejoUserCommand = "${lib.getExe config.services.forgejo.package} admin user";
             username = "kristian";
-            passwordPath = config.sops.secrets."services/forgejo/users/${username}/password".path;
+            passwordPath = config.sops.secrets."users/${username}/password".path;
           in
           ''
             ${forgejoUserCommand} create \
@@ -170,7 +163,7 @@ in
           };
 
           secrets = {
-            mailer.PASSWD = config.sops.secrets."services/forgejo/mailer/password".path;
+            mailer.PASSWD = config.sops.secrets."mailer/password".path;
           };
         };
       };
@@ -190,11 +183,11 @@ in
             address = self.inventory.nas.ip;
             nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:forgejo";
             hostNqn = "nqn.2014-08.org.nvmexpress:uuid:cea8da8c-1ee5-46a1-8285-0c5f404746fe";
-            dhchapSecretFile = config.sops.secrets."services/forgejo/nvmeofKey".path;
-            dhchapCtrlSecretFile = config.sops.secrets."services/forgejo/nvmeofCtrlKey".path;
+            dhchapSecretFile = config.sops.secrets."nvmeofKey".path;
+            dhchapCtrlSecretFile = config.sops.secrets."nvmeofCtrlKey".path;
             restartTriggers = [
-              config.sops.secrets."services/forgejo/nvmeofKey".sopsFileHash
-              config.sops.secrets."services/forgejo/nvmeofCtrlKey".sopsFileHash
+              config.sops.secrets."nvmeofKey".sopsFileHash
+              config.sops.secrets."nvmeofCtrlKey".sopsFileHash
             ];
 
             mounts = {
@@ -216,14 +209,6 @@ in
         self.nixosModules.microvm-services
       ];
 
-      # Give the 'keys' group read access to the decryption key
-      systemd.tmpfiles.rules = [
-        "f /run/secrets.d/age-keys.txt 0640 root keys"
-      ];
-
-      # Allow the microvm QEMU process to read the sops-nix age key
-      systemd.services."microvm@forgejo".serviceConfig.SupplementaryGroups = [ "keys" ];
-
       microvm-services = {
         forgejo = {
           memorySize = 1024;
@@ -234,9 +219,6 @@ in
             self.nixosModules.topology
             self.nixosModules.service-forgejo
           ];
-          credentialFiles = {
-            SOPS_AGE_KEY = "/run/secrets.d/age-keys.txt";
-          };
         };
       };
     };

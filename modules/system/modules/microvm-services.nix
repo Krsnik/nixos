@@ -11,6 +11,7 @@
 
         imports = [
           inputs.microvm.nixosModules.host
+          inputs.sops-nix.nixosModules.sops
         ];
 
         options.microvm-services = lib.mkOption {
@@ -88,9 +89,18 @@
                     default = [ ];
                   };
 
-                  credentialFiles = lib.mkOption {
-                    type = with lib.types; attrsOf path;
-                    default = { };
+                  sopsFile = lib.mkOption {
+                    type = lib.types.path;
+                    default = "${self}/secrets/hypervisor.sops.yaml";
+                    defaultText = "<flake>/secrets/hypervisor.sops.yaml";
+                    description = "Store path of the SOPS file this VM decrypts its own secrets from.";
+                  };
+
+                  hostKeySecret = lib.mkOption {
+                    type = lib.types.str;
+                    default = "services/${name}/ssh_host_ed25519";
+                    defaultText = "services/<name>/ssh_host_ed25519";
+                    description = "Secret within sopsFile holding this VM's ed25519 ssh host key.";
                   };
                 };
               }
@@ -99,7 +109,7 @@
           default = { };
         };
 
-        config = {
+        config = lib.mkIf (builtins.any (service: service.enable) (builtins.attrValues cfg)) {
           assertions =
             let
               serviceByMac =
@@ -144,6 +154,15 @@
 
           networking.dhcpcd.denyInterfaces = lib.mapAttrsToList (name: service: service.nicId) cfg;
 
+          # The host decrypts each VM's ssh host key and hands it to qemu as a credential.
+          sops.secrets = lib.mapAttrs' (
+            _: service:
+            lib.nameValuePair service.hostKeySecret {
+              inherit (service) sopsFile;
+              owner = config.users.users.microvm.name;
+            }
+          ) (lib.filterAttrs (_: service: service.enable) cfg);
+
           systemd.services = lib.mapAttrs' (
             name: service:
             lib.nameValuePair "microvm@${name}" (
@@ -176,24 +195,11 @@
                   # Since this is an impermanent microvm, the state version does not have any significance.
                   ({ config, ... }: { system.stateVersion = config.system.nixos.release; })
 
-                  # NOTE: Add the user supplied host key to the micro vm to mitigate MITM attacks
-                  ({ config, ... }: {
-                    imports = [
-                      inputs.sops-nix.nixosModules.default
-                    ];
-
-                    sops = {
-                      useSystemdActivation = true;
-                      age.keyFile = "/run/credentials/@system/SOPS_AGE_KEY";
-
-                      secrets."services/${name}/ssh_host_ed25519" = {
-                        sopsFile = "${self}/secrets/hypervisor.sops.yaml";
-                      };
-                    };
-
+                  # NOTE: Add the user supplied host key to the micro vm to mitigate MITM attacks and decrypt secrets
+                  ({
                     services.openssh.hostKeys = [
                       {
-                        path = config.sops.secrets."services/${name}/ssh_host_ed25519".path;
+                        path = "/run/credentials/@system/SSH_HOST_ED25519_KEY";
                         type = "ed25519";
                       }
                     ];
@@ -201,7 +207,9 @@
                 ];
 
                 microvm = {
-                  inherit (service) credentialFiles;
+                  credentialFiles = {
+                    SSH_HOST_ED25519_KEY = config.sops.secrets.${service.hostKeySecret}.path;
+                  };
 
                   mem = service.memorySize;
 

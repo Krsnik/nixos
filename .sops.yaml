@@ -8,7 +8,14 @@ keys:
       - &t490 age19895lnmljpl9r9qf7fhhcrj36468dw0nh7s3newaeu4qk947kc4saw87jf
       - &homebase age15t3wgaxvgza40leef56tr6x4lvdnugwd0z38zphs2rwzl3lte56s4nmrcc
       - &hypervisor age1hz7tk9lkyywm9p6ldd89sudvnxjel6xwa82xhps6x2vlm38fgeuqmw4hev
+      - &hypervisor-gpu age1n6hdf5q9m2qcvy2z0e4f3grr2ptjwu8r4fswmh5lq2crk7zrsqmsjqervz
       - &vps age1w7ddx72ns0m4vxn7ufudtcl07ke6l9kalkly98pmcf52jj4ufvps9wyhll
+  - &microvms '':
+      - &anki-sync-server age1yel6gqanwsg4lh07u69zxunk2ftddrw95lcjgrt6s8f8k7cn09mq6w7ue7
+      - &forgejo age1slrh4pfc3la7kkcm877ze9fhmf0c9krjkcxhc4lasdlp0srpua8q6mwez2
+      - &keycloak age1qhu7ty3pzz4du77yqws9c9wvq2x4qrzx85hust3v5eq4rpw2vqgq79v9ud
+      - &logseq age1k0rksxep93q3mxna05gufxth04etkwy94a79nc9k5rjjchwv93uq2nv364
+      - &passbolt age1fj297jf8dls3ujluyj2vhamgtr6l9sxd92c0gatcqwfpv8lrzpdqe7v3hs
 creation_rules:
   - path_regex: secrets/workstation.sops.yaml$
     key_groups:
@@ -28,8 +35,38 @@ creation_rules:
       - age:
           - *kristian
           - *hypervisor
+  - path_regex: secrets/hypervisor-gpu.sops.yaml$
+    key_groups:
+      - age:
+          - *kristian
+          - *hypervisor-gpu
   - path_regex: secrets/vps.sops.yaml$
     key_groups:
       - age:
           - *kristian
           - *vps
+  - path_regex: secrets/anki-sync-server.sops.yaml$
+    key_groups:
+      - age:
+          - *kristian
+          - *anki-sync-server
+  - path_regex: secrets/forgejo.sops.yaml$
+    key_groups:
+      - age:
+          - *kristian
+          - *forgejo
+  - path_regex: secrets/keycloak.sops.yaml$
+    key_groups:
+      - age:
+          - *kristian
+          - *keycloak
+  - path_regex: secrets/logseq.sops.yaml$
+    key_groups:
+      - age:
+          - *kristian
+          - *logseq
+  - path_regex: secrets/passbolt.sops.yaml$
+    key_groups:
+      - age:
+          - *kristian
+          - *passbolt
