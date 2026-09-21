@@ -215,7 +215,7 @@
           ];
           extraSystemConfiguration = [
             config.flake.nixosModules.hypervisor-gpu
-            # config.flake.nixosModules.jellyfin
+            config.flake.nixosModules.jellyfin
             config.flake.nixosModules.neko
           ];
         };

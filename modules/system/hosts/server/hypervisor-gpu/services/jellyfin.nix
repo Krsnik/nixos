@@ -22,103 +22,98 @@ let
 in
 {
   flake = {
-    nixosModules.jellyfin = { config, ... }: {
-      imports = [
-        inputs.sops-nix.nixosModules.default
-        self.nixosModules.hypervisor-gpu
-        self.nixosModules.filesystem
-      ];
+    nixosModules.jellyfin =
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
+      {
+        imports = [
+          inputs.sops-nix.nixosModules.default
+          self.nixosModules.hypervisor-gpu-hardware-configuration
+          self.nixosModules.filesystem
+        ];
 
-      sops = {
-        useSystemdActivation = true;
+        nixpkgs.overlays = [ self.overlays.unstable ];
 
-        secrets."services/jellyfin/nvmeofKey" = {
-          sopsFile = "${self}/secrets/hypervisor.sops.yaml";
+        sops = {
+          useSystemdActivation = true;
+
+          defaultSopsFile = "${self}/secrets/hypervisor-gpu.sops.yaml";
+          secrets."services/jellyfin/nvmeofKey" = { };
+          secrets."services/jellyfin/nvmeofCtrlKey" = { };
         };
-        secrets."services/jellyfin/nvmeofCtrlKey" = {
-          sopsFile = "${self}/secrets/hypervisor.sops.yaml";
-        };
-      };
 
-      users = {
-        users.jellyfin = {
-          isSystemUser = true;
-          description = "Jellyfin user";
-          group = config.users.groups.jellyfin.name;
-          linger = true;
-          home = "/var/lib/jellyfin";
-          createHome = true;
+        networking.firewall.allowedTCPPorts = [ port ];
 
-          subUidRanges = [
-            {
-              startUid = 100000;
-              count = 65536;
-            }
+        # NOTE: The jellyfin module's rules live under the NVMe-oF-backed mounts,
+        # so the normal early-boot tmpfiles pass applies them to the ephemeral root and they are gone once the mounts land.
+        # They must be re-processed afterwards.
+        systemd.services.jellyfin-tmpfiles = {
+          description = "Re-process tmpfiles rules for the jellyfin state directories";
+          requires = [
+            "var-lib-jellyfin.mount"
           ];
-
-          subGidRanges = [
-            {
-              startGid = 100000;
-              count = 65536;
-            }
+          after = [
+            "var-lib-jellyfin.mount"
           ];
-        };
-
-        groups.jellyfin = { };
-      };
-
-      networking.firewall.allowedTCPPorts = [ port ];
-
-      systemd.services.${config.virtualisation.oci-containers.containers.jellyfin.serviceName} = {
-        # Don't start if the backing config filesystem is unavailable
-        requires = [ "mnt-services-jellyfin.mount" ];
-
-        # Wait for it to be ready before starting
-        after = [ "mnt-services-jellyfin.mount" ];
-
-        # Restart/Stop if the dependency restarts/stops
-        bindsTo = [ "mnt-services-jellyfin.mount" ];
-      };
-
-      virtualisation.oci-containers = {
-        backend = "podman";
-        containers = {
-          jellyfin = {
-            podman.user = config.users.users.jellyfin.name;
-
-            image = "jellyfin/jellyfin:latest";
-            autoStart = true;
-
-            user = "${config.users.users.jellyfin.name}:${config.users.users.jellyfin.group}";
-
-            ports = [
-              "8096:8096/tcp"
-            ];
-
-            environment = {
-              JELLYFIN_CACHE_DIR = "/cache";
-              TZ = "Europe/Vienna";
-            };
-
-            volumes = [
-              # Config #
-              "/mnt/services/jellyfin:/config"
-              # Media #
-              "/mnt/media/Anime:/media/Anime:ro"
-              "/mnt/media/Movies:/media/Movies:ro"
-              "/mnt/media/Music:/media/Music:ro"
-              "/mnt/media/Shows:/media/Shows:ro"
-              "/mnt/media/YouTube:/media/YouTube:ro"
-            ];
-
-            extraOptions = [
-              "--userns=keep-id"
-              "--device=nvidia.com/gpu=0"
-            ];
+          requiredBy = [
+            "jellyfin.service"
+          ];
+          before = [
+            "jellyfin.service"
+          ];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            # Runs as root: the rules chown/chmod to jellyfin, which the services themselves cannot do from their own User= context.
+            ExecStart = ''
+              ${config.systemd.package}/bin/systemd-tmpfiles --create ${
+                with builtins;
+                concatStringsSep " " (
+                  map (name: "--prefix=${name}") (attrNames config.systemd.tmpfiles.settings.jellyfinDirs)
+                )
+              }
+            '';
           };
         };
+
+        # A library scan against empty media paths can prune items and their metadata,
+        # so require the mounts instead of merely ordering after them.
+        # RequiresMountsFor derives the mount units from the paths and adds both Requires= and After=.
+        systemd.services.jellyfin.unitConfig.RequiresMountsFor = lib.filter (lib.hasPrefix "/media/") (
+          builtins.attrNames config.fileSystems
+        );
+
+        # NVENC talks to the nvidia character devices, not the DRI render node,
+        # and setting any DeviceAllow implies DevicePolicy=closed.
+        # The upstream module allows only hardwareAcceleration.device,
+        # so CUDA init fails (ffmpeg exit 187).
+        # Device groups rather than paths, as in nixpkgs' ollama/open-webui modules:
+        # they match by device class, so no GPU index is baked in.
+        systemd.services.jellyfin.serviceConfig.DeviceAllow = [
+          "char-nvidiactl"
+          "char-nvidia-caps"
+          "char-nvidia-frontend"
+          "char-nvidia-uvm"
+        ];
+
+        services.jellyfin = {
+          enable = true;
+
+          package = pkgs.unstable.jellyfin;
+
+          hardwareAcceleration = {
+            enable = true;
+            type = "nvenc";
+            device = "/dev/dri/renderD128";
+          };
+
+          transcoding.enableHardwareEncoding = true;
+        };
       };
-    };
 
     nixosModules.filesystem = { config, ... }: {
       imports = [
@@ -129,23 +124,23 @@ in
       networking.dhcpcd.wait = "ipv4";
 
       fileSystems = {
-        "/mnt/media/Anime" = {
+        "/media/Anime" = {
           device = "${self.inventory.nas.ip}:/mnt/TITAN/Media/Anime";
           fsType = "nfs";
         };
-        "/mnt/media/Movies" = {
+        "/media/Movies" = {
           device = "${self.inventory.nas.ip}:/mnt/TITAN/Media/Movies";
           fsType = "nfs";
         };
-        "/mnt/media/Music" = {
+        "/media/Music" = {
           device = "${self.inventory.nas.ip}:/mnt/TITAN/Media/Music";
           fsType = "nfs";
         };
-        "/mnt/media/Shows" = {
+        "/media/Shows" = {
           device = "${self.inventory.nas.ip}:/mnt/TITAN/Media/Shows";
           fsType = "nfs";
         };
-        "/mnt/media/YouTube" = {
+        "/media/YouTube" = {
           device = "${self.inventory.nas.ip}:/mnt/TITAN/Media/YouTube";
           fsType = "nfs";
         };
@@ -165,7 +160,7 @@ in
               config.sops.secrets."services/jellyfin/nvmeofCtrlKey".sopsFileHash
             ];
 
-            mounts."/mnt/services/jellyfin" = {
+            mounts.${config.services.jellyfin.dataDir} = {
               device = "/dev/disk/by-uuid/3155dddc-dd0e-4a4d-97cc-9478c66e9e53";
               # The hypervisor is not dedicated to jellyfin - it runs every other
               # microvm too, so a missing media volume must not hold up its boot.
@@ -201,7 +196,7 @@ in
             };
 
             "/" = {
-              proxyPass = "http://${self.inventory.hypervisor.ip}:${toString port}";
+              proxyPass = "http://${self.inventory.hypervisor-gpu.ip}:${toString port}";
               extraConfig = ''
                 proxy_set_header Host $host;
                 proxy_set_header X-Real-IP $remote_addr;
@@ -216,7 +211,7 @@ in
 
             # location block for /web - This is purely for aesthetics so /web/#!/ works instead of having to go to /web/index.html/#!/
             "= /web/" = {
-              proxyPass = "http://${self.inventory.hypervisor.ip}:${toString port}/web/index.html";
+              proxyPass = "http://${self.inventory.hypervisor-gpu.ip}:${toString port}/web/index.html";
               extraConfig = ''
                 proxy_set_header Host $host;
                 proxy_set_header X-Real-IP $remote_addr;
@@ -227,7 +222,7 @@ in
               '';
             };
             "/socket" = {
-              proxyPass = "http://${self.inventory.hypervisor.ip}:${toString port}";
+              proxyPass = "http://${self.inventory.hypervisor-gpu.ip}:${toString port}";
               extraConfig = ''
                 proxy_http_version 1.1;
                 proxy_set_header Upgrade $http_upgrade;
