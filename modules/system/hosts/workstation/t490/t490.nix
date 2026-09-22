@@ -15,11 +15,6 @@
         ];
       };
 
-      programs.bash.shellAliases = {
-        nrs = "sudo nixos-rebuild switch --flake /etc/nixos#t490";
-        nrb = "sudo nixos-rebuild boot --flake /etc/nixos#t490";
-      };
-
       services.syncthing.settings = {
         devices = {
           "PC".id = "CSVMGRE-LEDIB6X-3ME5AAK-SAGLOZT-4V4DLTV-QVENHSF-G3US2MQ-AY42XQ6";

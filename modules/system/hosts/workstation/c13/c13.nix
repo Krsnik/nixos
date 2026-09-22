@@ -1,6 +1,6 @@
 { inputs, ... }: {
   flake = {
-    nixosModules.c13 = {
+    nixosModules.c13 = { config, ... }: {
       imports = [
         inputs.preservation.nixosModules.default
       ];
@@ -13,11 +13,6 @@
         directories = [
           "/var/lib/fprint"
         ];
-      };
-
-      programs.bash.shellAliases = {
-        nrs = "sudo nixos-rebuild switch --flake /etc/nixos#c13";
-        nrb = "sudo nixos-rebuild boot --flake /etc/nixos#c13";
       };
 
       services.syncthing.settings = {

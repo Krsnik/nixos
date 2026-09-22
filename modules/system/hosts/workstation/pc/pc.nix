@@ -7,11 +7,6 @@
 
       networking.hostName = "pc";
 
-      programs.bash.shellAliases = {
-        nrs = "sudo nixos-rebuild switch --flake /etc/nixos#pc";
-        nrb = "sudo nixos-rebuild boot --flake /etc/nixos#pc";
-      };
-
       services.syncthing.settings = {
         devices = {
           "X1".id = "NQ3ILWR-IVXDJMJ-6UJ35ZW-RCIDFIJ-6OLVR7Z-5AFP4KQ-5GKIRYR-P3DFIQG";

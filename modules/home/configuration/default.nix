@@ -4,9 +4,15 @@
   ];
 
   flake = {
-    homeModules.default = {
+    homeModules.default = { osConfig, ... }: {
       home.username = "kristian";
       home.homeDirectory = "/home/kristian";
+
+      # Convenience alias for rebuilding the system configuration
+      home.shellAliases = {
+        nrs = "sudo nixos-rebuild switch --flake path:/etc/nixos#${osConfig.networking.hostName}";
+        nrb = "sudo nixos-rebuild boot --flake path:/etc/nixos#${osConfig.networking.hostName}";
+      };
 
       # Keyboard Layout
       home.keyboard.layout = "at";
