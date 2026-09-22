@@ -15,6 +15,7 @@
     devShells.deploy = self.pkgsLib.${pkgs.stdenv.hostPlatform.system}.mkShellWithMeta {
       packages = with pkgs; [
         deploy-rs
+        nixos-anywhere
         wireguard-tools
         magic-wormhole
         sops

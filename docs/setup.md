@@ -34,8 +34,31 @@ sudo disko --mode destroy,format,mount --flake .#<system>
 Example:
 
 ```sh
-disko-install .#server --disk main /dev/vda
+disko-install --flake .#hypervisor --disk main /dev/vda
 ```
 
 While formatting you will be asked for a password which is used for disk encryption with LUKS.
 Make sure you have the correct keyboard layout set.
+
+## Installation (Server, remote via nixos-anywhere)
+
+For headless/remote hosts reachable only over SSH (no physical/console access needed), use [nixos-anywhere](https://github.com/nix-community/nixos-anywhere) instead: it kexecs the target into a NixOS installer over the network, then partitions (via each host's `disko.nix`) and installs directly.
+`nixos-anywhere` is available in the default dev shell.
+
+```sh
+cd /etc/nixos
+nix develop
+nixos-anywhere --flake .#<system> --target-host root@<ip>
+```
+
+Example:
+
+```sh
+nixos-anywhere --flake .#hypervisor-gpu --target-host root@10.0.0.177
+```
+
+The target only needs SSH access as `root` (or a user with passwordless sudo) into any Linux
+with `kexec` support - see the
+[nixos-anywhere quickstart](https://github.com/nix-community/nixos-anywhere/blob/main/docs/quickstart.md)
+for the full prerequisites and options (e.g. `--build-on-remote` for slow local machines,
+`--disk-encryption-keys` for LUKS).
