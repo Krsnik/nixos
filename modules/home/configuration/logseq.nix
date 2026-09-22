@@ -18,6 +18,7 @@
 
       preservation.preserveAt."/persist".users."kristian" = {
         directories = [
+          "logseq"
           ".logseq"
           ".config/Logseq"
         ];
