@@ -38,6 +38,7 @@
                 physicalConnections = [
                   (mkConnection "homebase" "ens2")
                   (mkConnection "hypervisor" "ens2")
+                  (mkConnection "hypervisor-gpu" "ens2")
                 ];
               };
               enp7s0 = { };
@@ -92,11 +93,14 @@
             interfaces = {
               ens2 = { };
             };
+          };
+
+          hypervisor-gpu = {
+            interfaces = {
+              ens2 = { };
+            };
 
             services = {
-              jellyfin = {
-                name = "Jellyfin";
-              };
               neko = {
                 name = "Neko";
               };
