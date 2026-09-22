@@ -51,12 +51,6 @@
           ll = "ls -lh";
           la = "ls -lah";
           ".." = "cd ..";
-
-          # Nix #
-          and = "nix develop";
-          nb = "nix build";
-          nr = "nix run";
-          ns = "nix shell";
         }
         // (
           if config.programs.vscode.enable then

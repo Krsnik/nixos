@@ -12,6 +12,9 @@ This flake contains the system configuration of my entire network.
 
 - After each change execute `nix fmt` to automatically format all repository code.
   Code formatting mistakes are treated as errors by `nix flake check`.
+  > **Note:** this repo's git object format currently breaks bare `nix fmt`/`nix build .#x`/`nix develop` with
+  > `unknown object format 'sha256'`. See [SHA-256](docs/sha-256.md) for the workaround
+  > (`nix fmt` needs a different fix than the rest, since it doesn't take a flakeref argument).
 
 ## Documentation
 
@@ -23,6 +26,7 @@ This flake contains the system configuration of my entire network.
 - [Workstation](docs/workstation.md)
 - [Webserver](docs/mailserver.md)
 - [Fingerprint](docs/fingerprint.md)
+- [SHA-256](docs/sha-256.md)
 - [Services](docs/services/README.md)
   - [Jellyfin](docs/services/jellyfin.md)
   - [Passbolt](docs/services/passbolt.md)
