@@ -29,21 +29,32 @@
   pnpmDepsRoot,
   pnpmDepsUi,
   applyClientConfig,
+  applyCliConfig,
+  defaultClientConfig,
 
-  # Client config overrides (defaults match upstream)
-  cognitoClientId ? "69cs1lgme7p8kbgld8n5kseii6",
-  oauthDomain ? "logseq-prod.auth.us-east-1.amazoncognito.com",
-  apiDomain ? "api.logseq.com",
-  cognitoIdp ? "https://cognito-idp.us-east-1.amazonaws.com/",
-  userPoolId ? "us-east-1_dtagLnju8",
-  publishApiBase ? "https://logseq.io",
-  syncWsUrl ? "wss://api.logseq.io/sync/%s",
-  syncHttpBase ? "https://api.logseq.io",
+  # Identity provider and sync/publish endpoints; see defaultClientConfig
+  # in common.nix for the keys. Any subset may be overridden.
+  clientConfig ? { },
+
   ...
 }:
 
 let
+  cfg = defaultClientConfig // clientConfig;
   electron = electron_42;
+
+  # cliBundle's outputHash was observed to drift between builds because
+  # `opam switch create` resolves against (a) opam's default repository,
+  # a live index, and (b) cli/logseq-cli.opam's `pin-depends`, which point
+  # at `#main` (floating branch tips) on these 4 repos. Pinning both to
+  # fixed commits (same trick upstream already uses for pin-depends, just
+  # with an exact sha instead of a branch name) makes the FOD reproducible.
+  # Bump by re-running `git ls-remote <repo> main`/`HEAD` if deps need updating.
+  opamRepositoryRev = "60c250618f1238060411c5b94accc9688c20c6ea"; # ocaml/opam-repository
+  melangeEdnRev = "3cb79f278e972388a0a2b2ea1caec7a008a0b956";
+  melangeTransitRev = "950a5786e343f893a6e0396819383db341d5aa97";
+  humanizeRev = "747879af704dff4dd1897bc0f9a53a361071371c";
+  rrbvecRev = "dd5ce904f91d53235b5136f7a771f3f074c3971d";
 
   # Static (electron app) pnpm deps — --ignore-workspace because resources/
   # is the standalone electron app, not a workspace member.
@@ -71,12 +82,26 @@ let
     ];
     impureEnvVars = lib.fetchers.proxyImpureEnvVars;
 
+    # cli/vite.config.mjs otherwise stamps the bundle with `new
+    # Date().toISOString()`, changing outputHash on every build; it already
+    # reads these two env vars as overrides, so just pin them.
+    env = {
+      LOGSEQ_BUILD_TIME = "1970-01-01T00:00:00.000Z";
+      LOGSEQ_REVISION = version;
+    };
+
     buildPhase = ''
       export HOME=$(mktemp -d)
       cd cli
       sed -i '/packageManager/d' ../package.json
       pnpm install --frozen-lockfile --ignore-workspace
-      opam init --disable-sandboxing --bare -y
+      opam init --disable-sandboxing --bare -y default \
+        "git+https://github.com/ocaml/opam-repository.git#${opamRepositoryRev}"
+      substituteInPlace logseq-cli.opam logseq-cli.opam.template \
+        --replace-fail 'RCmerci/melange-edn.git#main' 'RCmerci/melange-edn.git#${melangeEdnRev}' \
+        --replace-fail 'RCmerci/melange-transit.git#main' 'RCmerci/melange-transit.git#${melangeTransitRev}' \
+        --replace-fail 'rcmerci/humanize.git#main' 'rcmerci/humanize.git#${humanizeRev}' \
+        --replace-fail 'RCmerci/rrbvec.git#main' 'RCmerci/rrbvec.git#${rrbvecRev}'
       opam switch create . --deps-only --with-test -y
       eval $(opam env)
       dune build @bundle
@@ -88,7 +113,7 @@ let
       cp _build/default/dist/logseq-cli.js.map $out/ 2>/dev/null || true
     '';
 
-    outputHash = "sha256-CQUzkDfTMCDcCNIG9ZU3fdDfURw+tg6gVwWv2d3OSc8=";
+    outputHash = "sha256-aCQA8odMIxi60B+AdfqIo4FxJWknjEKVWrl0PvV1ocI=";
     outputHashMode = "recursive";
     outputHashAlgo = "sha256";
   };
@@ -129,18 +154,7 @@ stdenv.mkDerivation (finalAttrs: {
   preConfigure = ''
     export HOME=$(mktemp -d)
     sed -i '/packageManager/d' package.json packages/ui/package.json resources/package.json
-    ${applyClientConfig {
-      inherit
-        cognitoClientId
-        oauthDomain
-        apiDomain
-        cognitoIdp
-        userPoolId
-        publishApiBase
-        syncWsUrl
-        syncHttpBase
-        ;
-    }}
+    ${applyClientConfig cfg}
     ${setupGitLibs}
   '';
 
@@ -164,7 +178,9 @@ stdenv.mkDerivation (finalAttrs: {
     pnpm cljs:release-electron
     pnpm db-worker-node:bundle
 
-    cp ${cliBundle}/logseq-cli.js static/logseq-cli.js
+    # install (not cp) so the copy is writable for the config patch below.
+    install -m644 ${cliBundle}/logseq-cli.js static/logseq-cli.js
+    ${applyCliConfig cfg "static/logseq-cli.js"}
     cp ${cliBundle}/logseq-cli.js.map static/logseq-cli.js.map 2>/dev/null || true
 
     pnpm webpack-app-build
@@ -216,9 +232,19 @@ stdenv.mkDerivation (finalAttrs: {
     install -Dm644 static/icons/logseq.png \
       "$out/share/icons/hicolor/512x512/apps/logseq.png"
 
+    # --class: --inherit-argv0 makes Electron's argv0 (and thus its default
+    # WM_CLASS) "logseq" (the wrapper's lowercase basename), but the .desktop
+    # file below declares StartupWMClass "Logseq" (capitalized, matching
+    # upstream's productName). That mismatch is why the icon shows in the
+    # app picker (reads the .desktop file directly) but not in the taskbar
+    # (groups windows by live WM_CLASS). Forcing --class here makes them match.
+    # Both --enable-features uses are merged into one flag: Chromium only
+    # keeps the last --enable-features switch it sees, so a separate
+    # Wayland-only --enable-features would silently clobber the VAAPI one.
     makeWrapper ${lib.getExe electron} $out/bin/logseq \
       --add-flags $out/share/logseq \
-      --add-flags "\''${NIXOS_OZONE_WL:+\''${WAYLAND_DISPLAY:+--ozone-platform-hint=auto --enable-features=WaylandWindowDecorations --enable-wayland-ime=true --wayland-text-input-version=3}}" \
+      --add-flags "--class=Logseq --enable-features=VaapiVideoDecoder,VaapiVideoEncoder\''${NIXOS_OZONE_WL:+\''${WAYLAND_DISPLAY:+,WaylandWindowDecorations}}" \
+      --add-flags "\''${NIXOS_OZONE_WL:+\''${WAYLAND_DISPLAY:+--ozone-platform-hint=auto --enable-wayland-ime=true --wayland-text-input-version=3}}" \
       --set-default LOCAL_GIT_DIRECTORY ${git} \
       --inherit-argv0
 

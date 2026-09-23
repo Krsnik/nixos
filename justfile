@@ -10,7 +10,7 @@ generate-topology:
     #!/usr/bin/env bash
     set -euo pipefail
 
-    nix build .#topology.x86_64-linux.config.output
+    nix build path:.#topology.x86_64-linux.config.output
     rm -rf ./docs/topology
     mkdir -p ./docs/topology
     cp -r -a ./result/* ./docs/topology
@@ -20,48 +20,48 @@ remote HOSTNAME='' *COMMAND='':
     set -euo pipefail
 
     get_flake_nodes() {
-      nix eval --no-warn-dirty --raw .#inventory --apply 'x: builtins.concatStringsSep " " (builtins.attrNames x)'
+        nix eval --no-warn-dirty --raw path:.#inventory --apply 'x: builtins.concatStringsSep " " (builtins.attrNames x)'
     }
 
     get_all_hosts() {
-      local flake_nodes
-      flake_nodes=$(get_flake_nodes)
-      for node in $flake_nodes; do echo "$node"; done
-      for key in "${!overrides[@]}"; do echo "$key"; done
+        local flake_nodes
+        flake_nodes=$(get_flake_nodes)
+        for node in $flake_nodes; do echo "$node"; done
+        for key in "${!overrides[@]}"; do echo "$key"; done
     }
 
     is_valid() {
-      local hostname="$1"
-      local flake_nodes
-      flake_nodes=$(get_flake_nodes)
-      for node in $flake_nodes; do
+        local hostname="$1"
+        local flake_nodes
+        flake_nodes=$(get_flake_nodes)
+        for node in $flake_nodes; do
         [[ "$node" == "$hostname" ]] && return 0;
-      done
-      return 1
+        done
+        return 1
     }
 
     print_help() {
-      echo "Available hosts:"
-      local flake_nodes
-      flake_nodes=$(get_flake_nodes)
-      for node in $flake_nodes; do
+        echo "Available hosts:"
+        local flake_nodes
+        flake_nodes=$(get_flake_nodes)
+        for node in $flake_nodes; do
         echo "  $node";
-      done
+        done
     }
 
     if [[ -z '{{HOSTNAME}}' ]]; then
-      print_help
-      exit 0
+        print_help
+        exit 0
     fi
 
     if ! is_valid '{{HOSTNAME}}'; then
-      echo "error: unknown host '{{HOSTNAME}}'" >&2
-      echo "" >&2
-      print_help >&2
-      exit 1
+        echo "error: unknown host '{{HOSTNAME}}'" >&2
+        echo "" >&2
+        print_help >&2
+        exit 1
     fi
 
-    host=$(nix eval --no-warn-dirty --raw .#inventory.'{{HOSTNAME}}'.ip)
+    host=$(nix eval --no-warn-dirty --raw path:.#inventory.'{{HOSTNAME}}'.ip)
     port=22
 
     ssh -p "$port" admin@"$host" {{COMMAND}}

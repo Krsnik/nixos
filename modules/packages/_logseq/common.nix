@@ -122,8 +122,8 @@ let
   '';
 
   # FOD that downloads Maven deps for the root deps.edn. Uses setupGitLibs
-  # (same as sync/publish) so git deps come from fetchFromGitHub FODs, not
-  # network clones. Only $out/maven is kept.
+  # so git deps come from fetchFromGitHub FODs, not network clones. Only
+  # $out/maven is kept.
   clojureDeps = stdenv.mkDerivation {
     name = "logseq-${version}-clojure-deps";
     inherit src;
@@ -157,62 +157,8 @@ let
 
   # Wrapper that routes clojure to the pre-fetched Maven repo.
   clojureWithDeps = writeShellScriptBin "clojure" ''
-    exec ${lib.getExe clojure} -Sdeps '{:mvn/local-repo "${clojureDeps}/maven"}' "$@"
+    exec ${lib.getExe' clojure "clojure"} -Sdeps '{:mvn/local-repo "${clojureDeps}/maven"}' "$@"
   '';
-
-  # Build {clojureDeps, clojureWithDeps, pnpmDeps} for a monorepo subproject
-  # (deps/X). Used by sync.nix and publish.nix — same pattern, different
-  # subdir and hashes.
-  mkSubprojectDeps =
-    {
-      name,
-      subdir,
-      hash,
-      pnpmHash,
-    }:
-    let
-      subClojureDeps = stdenv.mkDerivation {
-        name = "logseq-${version}-${name}-clojure-deps";
-        inherit src;
-        nativeBuildInputs = [
-          clojure
-          git
-          cacert
-        ];
-        impureEnvVars = lib.fetchers.proxyImpureEnvVars;
-        buildPhase = ''
-          export HOME=$(mktemp -d)
-          ${setupGitLibs}
-          mkdir -p $out/maven
-          cd ${subdir}
-          clj -Sdeps "{:mvn/local-repo \"$out/maven\"}" -P -M:cljs
-          find $out/maven -type f \( \
-            -name \*.lastUpdated \
-            -o -name resolver-status.properties \
-            -o -name _remote.repositories \) -delete
-          find $out -type f -exec touch -t 197001010000 {} + 2>/dev/null || true
-          find $out -type d -exec touch -t 197001010000 {} + 2>/dev/null || true
-        '';
-        dontFixup = true;
-        outputHash = hash;
-        outputHashMode = "recursive";
-        outputHashAlgo = "sha256";
-      };
-    in
-    {
-      clojureDeps = subClojureDeps;
-      clojureWithDeps = writeShellScriptBin "clojure" ''
-        exec ${lib.getExe clojure} -Sdeps '{:mvn/local-repo "${subClojureDeps}/maven"}' "$@"
-      '';
-      pnpmDeps = fetchPnpmDeps {
-        pname = "logseq-${name}";
-        inherit src pnpm;
-        fetcherVersion = 4;
-        prePnpmInstall = "cd ${subdir}";
-        pnpmInstallFlags = [ "--ignore-workspace" ];
-        hash = pnpmHash;
-      };
-    };
 
   # Root pnpm deps (for the main app build: gulp, cljs, webpack).
   pnpmDepsRoot = fetchPnpmDeps {
@@ -231,32 +177,48 @@ let
     hash = "sha256-QDu6pz9/gGMo4eptxp9O0LCNQjxlWnNEvaJnvMb+HAE=";
   };
 
-  # Substitute hardcoded Cognito/OAuth2 and default sync/publish addresses
-  # in the client source. Values default to upstream; override via the
-  # attributes to build a self-hosted client.
-  applyClientConfig =
-    {
-      cognitoClientId ? "69cs1lgme7p8kbgld8n5kseii6",
-      oauthDomain ? "logseq-prod.auth.us-east-1.amazoncognito.com",
-      apiDomain ? "api.logseq.com",
-      cognitoIdp ? "https://cognito-idp.us-east-1.amazonaws.com/",
-      userPoolId ? "us-east-1_dtagLnju8",
-      publishApiBase ? "https://logseq.io",
-      syncWsUrl ? "wss://api.logseq.io/sync/%s",
-      syncHttpBase ? "https://api.logseq.io",
-    }:
-    ''
-      substituteInPlace deps/common/src/logseq/common/cognito_config.cljs \
-        --replace-fail '"69cs1lgme7p8kbgld8n5kseii6"' '"${cognitoClientId}"' \
-        --replace-fail '"logseq-prod.auth.us-east-1.amazoncognito.com"' '"${oauthDomain}"'
-      substituteInPlace src/main/frontend/config.cljs \
-        --replace-fail '"api.logseq.com"' '"${apiDomain}"' \
-        --replace-fail '"https://cognito-idp.us-east-1.amazonaws.com/"' '"${cognitoIdp}"' \
-        --replace-fail '"us-east-1_dtagLnju8"' '"${userPoolId}"' \
-        --replace-fail '"https://logseq.io"' '"${publishApiBase}"' \
-        --replace-fail '"wss://api.logseq.io/sync/%s"' '"${syncWsUrl}"' \
-        --replace-fail '"https://api.logseq.io"' '"${syncHttpBase}"'
-    '';
+  # Upstream hardcodes its identity provider and sync/publish endpoints in the
+  # sources. These are the upstream values; override any subset with
+  # `logseq.override { clientConfig = { ... }; }` to point the client at a
+  # self-hosted IdP (e.g. Keycloak) or sync server.
+  defaultClientConfig = {
+    cognitoClientId = "69cs1lgme7p8kbgld8n5kseii6";
+    oauthDomain = "logseq-prod.auth.us-east-1.amazoncognito.com";
+    apiDomain = "api.logseq.com";
+    cognitoIdp = "https://cognito-idp.us-east-1.amazonaws.com/";
+    userPoolId = "us-east-1_dtagLnju8";
+    publishApiBase = "https://logseq.io";
+    syncWsUrl = "wss://api.logseq.io/sync/%s";
+    syncHttpBase = "https://api.logseq.io";
+  };
+
+  # Patch the ClojureScript sources; must run before the cljs compile.
+  applyClientConfig = cfg: ''
+    substituteInPlace deps/common/src/logseq/common/cognito_config.cljs \
+      --replace-fail '"69cs1lgme7p8kbgld8n5kseii6"' '"${cfg.cognitoClientId}"' \
+      --replace-fail '"logseq-prod.auth.us-east-1.amazoncognito.com"' '"${cfg.oauthDomain}"'
+    substituteInPlace src/main/frontend/config.cljs \
+      --replace-fail '"api.logseq.com"' '"${cfg.apiDomain}"' \
+      --replace-fail '"https://cognito-idp.us-east-1.amazonaws.com/"' '"${cfg.cognitoIdp}"' \
+      --replace-fail '"us-east-1_dtagLnju8"' '"${cfg.userPoolId}"' \
+      --replace-fail '"https://logseq.io"' '"${cfg.publishApiBase}"' \
+      --replace-fail '"wss://api.logseq.io/sync/%s"' '"${cfg.syncWsUrl}"' \
+      --replace-fail '"https://api.logseq.io"' '"${cfg.syncHttpBase}"'
+  '';
+
+  # The bundled OCaml CLI carries its own copies of these
+  # (cli/lib/{auth_state,cli_config}.ml). It is built as a fixed-output
+  # derivation, which has to stay config-independent, so patch the string
+  # literals in the emitted bundle instead of its sources. Matched without
+  # surrounding quotes because melange/esbuild emits them as backticked
+  # template literals; --replace-fail still catches a bundler change.
+  applyCliConfig = cfg: file: ''
+    substituteInPlace ${file} \
+      --replace-fail '69cs1lgme7p8kbgld8n5kseii6' '${cfg.cognitoClientId}' \
+      --replace-fail 'logseq-prod.auth.us-east-1.amazoncognito.com' '${cfg.oauthDomain}' \
+      --replace-fail 'wss://api.logseq.io/sync/%s' '${cfg.syncWsUrl}' \
+      --replace-fail 'https://api.logseq.io' '${cfg.syncHttpBase}'
+  '';
 
 in
 {
@@ -264,9 +226,12 @@ in
   inherit
     setupGitLibs
     fakeGit
-    clojureDeps
     clojureWithDeps
     ;
   inherit pnpmDepsRoot pnpmDepsUi;
-  inherit applyClientConfig mkSubprojectDeps;
+  inherit
+    defaultClientConfig
+    applyClientConfig
+    applyCliConfig
+    ;
 }
