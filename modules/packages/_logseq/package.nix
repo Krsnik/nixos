@@ -5,8 +5,8 @@
 # helper below — for the Maven repository that tools.deps would otherwise
 # resolve over the network. Nothing here hash-pins a compile: the OCaml CLI is
 # built from ordinary buildDunePackage libraries, and the main derivation wires
-# the lot together offline. Config that must stay overridable cannot live
-# inside a fixed-output derivation; see applyCliConfig for what that costs.
+# the lot together offline. Every hardcoded endpoint is patched in source, in
+# both the ClojureScript and the OCaml halves; see applyClientConfig.
 {
   lib,
   stdenv,
@@ -239,18 +239,18 @@ let
       --replace-fail '"https://api.logseq.io"' '"${cfg.syncHttpBase}"'
   '';
 
-  # The bundled OCaml CLI carries its own copies of these
-  # (cli/lib/{auth_state,cli_config}.ml). It is built as a fixed-output
-  # derivation, which has to stay config-independent, so patch the string
-  # literals in the emitted bundle instead of its sources. Matched without
-  # surrounding quotes because melange/esbuild emits them as backticked
-  # template literals; --replace-fail still catches a bundler change.
-  applyCliConfig = cfg: file: ''
-    substituteInPlace ${file} \
-      --replace-fail '69cs1lgme7p8kbgld8n5kseii6' '${cfg.cognitoClientId}' \
-      --replace-fail 'logseq-prod.auth.us-east-1.amazoncognito.com' '${cfg.oauthDomain}' \
-      --replace-fail 'wss://api.logseq.io/sync/%s' '${cfg.syncWsUrl}' \
-      --replace-fail 'https://api.logseq.io' '${cfg.syncHttpBase}'
+  # The CLI keeps its own copies of these (cli/lib/{auth_state,cli_config}.ml).
+  # Patching the sources is only possible because cliBundle is an ordinary
+  # derivation: a fixed-output one could not depend on clientConfig, which is
+  # why this used to string-match the minified bundle instead.
+  applyCliConfig = cfg: ''
+    substituteInPlace cli/lib/auth_state.ml \
+      --replace-fail '"logseq-prod.auth.us-east-1.amazoncognito.com"' '"${cfg.oauthDomain}"' \
+      --replace-fail '"69cs1lgme7p8kbgld8n5kseii6"' '"${cfg.cognitoClientId}"' \
+      --replace-fail '"https://api.logseq.io"' '"${cfg.syncHttpBase}"'
+    substituteInPlace cli/lib/cli_config.ml \
+      --replace-fail '"wss://api.logseq.io/sync/%s"' '"${cfg.syncWsUrl}"' \
+      --replace-fail '"https://api.logseq.io"' '"${cfg.syncHttpBase}"'
   '';
 
   cfg = defaultClientConfig // clientConfig;
@@ -450,6 +450,7 @@ let
 
     postPatch = ''
       sed -i '/packageManager/d' package.json
+      ${applyCliConfig cfg}
       # cli/test is the only consumer of melange-fest, which nixpkgs does not
       # carry and @bundle does not need; drop it so dune never resolves it.
       rm -rf cli/test
@@ -521,9 +522,7 @@ stdenv.mkDerivation {
     pnpm cljs:release-electron
     pnpm db-worker-node:bundle
 
-    # install (not cp) so the copy is writable for the config patch below.
-    install -m644 ${cliBundle}/logseq-cli.js static/logseq-cli.js
-    ${applyCliConfig cfg "static/logseq-cli.js"}
+    cp ${cliBundle}/logseq-cli.js static/logseq-cli.js
 
     pnpm webpack-app-build
     pnpm desktop:prepare-runtime-js
