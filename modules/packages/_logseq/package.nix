@@ -1,14 +1,19 @@
 # Logseq built from source: the Linux desktop client (electron).
 #
-# Three fixed-output derivations do the network fetching — clojureDeps (Maven),
-# the pnpmDeps* set (npm), and cliBundle (opam/OCaml) — and the main derivation
-# below wires them together offline. Anything overridable has to live outside
-# those FODs; see applyCliConfig for why.
+# Every dependency is pinned by a hash on a fetcher: fetchFromGitHub for the
+# sources, fetchPnpmDeps for npm, and fetchDeps — the local fetcher-shaped
+# helper below — for the Maven repository that tools.deps would otherwise
+# resolve over the network. Nothing here hash-pins a compile: the OCaml CLI is
+# built from ordinary buildDunePackage libraries, and the main derivation wires
+# the lot together offline. Config that must stay overridable cannot live
+# inside a fixed-output derivation; see applyCliConfig for what that costs.
 {
   lib,
   stdenv,
   fetchFromGitHub,
   fetchPnpmDeps,
+  fetchurl,
+  ocamlPackages,
   writeShellScriptBin,
   makeWrapper,
   makeDesktopItem,
@@ -20,11 +25,10 @@
   git,
   cacert,
   electron_42,
-  opam,
-  dune_3,
   sqlite,
   python3,
   pkg-config,
+  zstd,
   libsecret,
 
   # Identity provider and sync/publish endpoints; see defaultClientConfig below
@@ -139,7 +143,7 @@ let
     echo "${rev}@nixpkgs"
   '';
 
-  # Fetcher-shaped helper for the dependency caches below. Like fetchPnpmDeps,
+  # Fetcher-shaped helper for the Maven cache below. Like fetchPnpmDeps,
   # fetchCargoVendor and the rest of nixpkgs' *Deps fetchers, it takes the
   # expected `hash` as an argument and confines the network access to a
   # fixed-output derivation; everything else is passed straight to
@@ -252,19 +256,6 @@ let
   cfg = defaultClientConfig // clientConfig;
   electron = electron_42;
 
-  # cliBundle's outputHash was observed to drift between builds because
-  # `opam switch create` resolves against (a) opam's default repository,
-  # a live index, and (b) cli/logseq-cli.opam's `pin-depends`, which point
-  # at `#main` (floating branch tips) on these 4 repos. Pinning both to
-  # fixed commits (same trick upstream already uses for pin-depends, just
-  # with an exact sha instead of a branch name) makes the FOD reproducible.
-  # Bump by re-running `git ls-remote <repo> main`/`HEAD` if deps need updating.
-  opamRepositoryRev = "60c250618f1238060411c5b94accc9688c20c6ea"; # ocaml/opam-repository
-  melangeEdnRev = "3cb79f278e972388a0a2b2ea1caec7a008a0b956";
-  melangeTransitRev = "950a5786e343f893a6e0396819383db341d5aa97";
-  humanizeRev = "747879af704dff4dd1897bc0f9a53a361071371c";
-  rrbvecRev = "dd5ce904f91d53235b5136f7a771f3f074c3971d";
-
   # Static (electron app) pnpm deps — --ignore-workspace because resources/
   # is the standalone electron app, not a workspace member.
   pnpmDepsStatic = fetchPnpmDeps {
@@ -276,7 +267,7 @@ let
     hash = "sha256-V3oZwNPO2eBbKgBB9T/T65qLSrJ0Z9vrqGM9YpQXxqw=";
   };
 
-  # Two subprojects below need their own offline pnpm install, so define the
+  # Three subprojects below need their own offline pnpm install, so define the
   # dance once: fetchPnpmDeps v4 hands over a tarred store whose index ships
   # as SQL rather than a ready sqlite database. Build phases share one shell,
   # so the function is visible from preBuild and postBuild alike.
@@ -297,54 +288,186 @@ let
         && pnpm install --offline --frozen-lockfile "$@")
     }
   '';
+  # --- OCaml toolchain for the CLI -----------------------------------------
+  #
+  # cli/dune-project declares (lang dune 3.23), and humanize and rrbvec both
+  # require dune >= 3.23, while nixpkgs ships 3.21.1. Override the version
+  # inside an ocamlPackages scope rather than beside it, so melange and every
+  # library below are compiled against the same dune as the CLI itself.
+  ocamlPkgs = ocamlPackages.overrideScope (
+    _final: prev: {
+      dune_3 = prev.dune_3.overrideAttrs (_: rec {
+        version = "3.23.0";
+        src = fetchurl {
+          url = "https://github.com/ocaml/dune/releases/download/${version}/dune-${version}.tbz";
+          hash = "sha256-6SmH/+S8eVaxiyJRsPmETVXfo4cDXOYKPw/VrE4mF9Q=";
+        };
+      });
+    }
+  );
 
-  # ponytail: unlike clojureDeps, this hash pins a *build* result and not just
-  # downloads, so a toolchain change moves it even when no dependency did.
-  # Upgrade path is to drop opam entirely and build the CLI as an ordinary
-  # derivation: package melange-fetch, melange-fest and the four pinned repos
-  # as buildDunePackage derivations. Blocked today because cli/dune-project
-  # declares (lang dune 3.23) while nixpkgs ships dune 3.21.1.
-  cliBundle = fetchDeps {
-    name = "logseq-${version}-cli-bundle";
-    hash = "sha256-aCQA8odMIxi60B+AdfqIo4FxJWknjEKVWrl0PvV1ocI=";
-    inherit src;
+  # The CLI's dependencies that nixpkgs does not carry. Upstream reaches these
+  # through opam `pin-depends` on floating `#main` branches; here each one is
+  # an ordinary fetchFromGitHub at a fixed revision, so the pins live in the
+  # same place as every other source hash in this file. melange-edn and
+  # melange-transit each publish several opam packages from one repository,
+  # and buildDunePackage builds `-p ${pname}`, so they appear twice.
+  # Shared shape for the seven libraries below. melc is a build-time binary and
+  # buildDunePackage sets strictDeps, so melange has to be in nativeBuildInputs
+  # and not only propagated — the same shape nixpkgs uses for melange-json.
+  # Their test suites want alcotest/qcheck/bechamel, which @bundle does not.
+  mkOcamlLib =
+    args:
+    ocamlPkgs.buildDunePackage (
+      {
+        nativeBuildInputs = [ ocamlPkgs.melange ];
+        doCheck = false;
+      }
+      // args
+    );
+
+  melange-edn-src = fetchFromGitHub {
+    owner = "RCmerci";
+    repo = "melange-edn";
+    rev = "3cb79f278e972388a0a2b2ea1caec7a008a0b956";
+    hash = "sha256-mdkjo4csQrQw0uTYaQ2gjlGp2kHSjN3PL4ljFDDTwQ8=";
+  };
+  melange-transit-src = fetchFromGitHub {
+    owner = "RCmerci";
+    repo = "melange-transit";
+    rev = "950a5786e343f893a6e0396819383db341d5aa97";
+    hash = "sha256-n+K7XtNNjVJ5+gvt4y2yP9f5iyYldM60dT/qXyhp4Pg=";
+  };
+
+  melange-edn-core = mkOcamlLib {
+    pname = "melange-edn-core";
+    version = "0.5.0";
+    src = melange-edn-src;
+  };
+  melange-edn-melange = mkOcamlLib {
+    pname = "melange-edn-melange";
+    version = "0.5.0";
+    src = melange-edn-src;
+    propagatedBuildInputs = [
+      ocamlPkgs.melange
+      melange-edn-core
+    ];
+  };
+  melange-transit-core = mkOcamlLib {
+    pname = "melange-transit-core";
+    version = "0.1.0";
+    src = melange-transit-src;
+  };
+  melange-transit-melange = mkOcamlLib {
+    pname = "melange-transit-melange";
+    version = "0.1.0";
+    src = melange-transit-src;
+    propagatedBuildInputs = [
+      ocamlPkgs.melange
+      melange-transit-core
+      melange-edn-melange
+    ];
+  };
+  humanize = mkOcamlLib {
+    pname = "humanize";
+    version = "0-unstable-2025-06-05";
+    src = fetchFromGitHub {
+      owner = "rcmerci";
+      repo = "humanize";
+      rev = "747879af704dff4dd1897bc0f9a53a361071371c";
+      hash = "sha256-NalrZxGlcMAIAjX6x7fFLJFZKEcr8E3R83iM87TfyyE=";
+    };
+    propagatedBuildInputs = [ ocamlPkgs.melange ];
+  };
+  rrbvec = mkOcamlLib {
+    pname = "rrbvec";
+    version = "0-unstable-2026-06-11";
+    src = fetchFromGitHub {
+      owner = "RCmerci";
+      repo = "rrbvec";
+      rev = "dd5ce904f91d53235b5136f7a771f3f074c3971d";
+      hash = "sha256-zYT7cMMWJivVSB6H/vUDnaajvUOYddh0MF2Zu/wIGq0=";
+    };
+    propagatedBuildInputs = [
+      ocamlPkgs.melange
+      ocamlPkgs.js_of_ocaml
+    ];
+  };
+  melange-fetch = mkOcamlLib {
+    pname = "melange-fetch";
+    version = "0-unstable-2026-06-28";
+    src = fetchFromGitHub {
+      owner = "melange-community";
+      repo = "melange-fetch";
+      rev = "0ec5e4b11cfd76171ac98661097f0bbd753e2973";
+      hash = "sha256-Wls6sxDaA3hFetBN6+kVC2lp7Hpg9OGeev02eHBAIe4=";
+    };
+    propagatedBuildInputs = [ ocamlPkgs.melange ];
+  };
+
+  # vite does the final bundling, driven by the @bundle rule in cli/dist/dune,
+  # so the CLI needs its own node_modules alongside the OCaml libraries.
+  pnpmDepsCli = fetchPnpmDeps {
+    pname = "logseq-cli";
+    inherit src pnpm;
+    fetcherVersion = 4;
+    prePnpmInstall = "cd cli";
+    pnpmInstallFlags = [ "--ignore-workspace" ];
+    hash = "sha256-fZBXOtG6b/oa9JNvj8/gY72xDzGG26O7LQmwvsWeEbs=";
+  };
+
+  # The CLI bundle, as an ordinary derivation: every dependency is a fetcher
+  # with its own hash, so nothing here pins a compile result.
+  cliBundle = stdenv.mkDerivation {
+    pname = "logseq-cli";
+    inherit version src;
 
     nativeBuildInputs = [
-      opam
-      dune_3
+      ocamlPkgs.dune_3
+      ocamlPkgs.ocaml
+      ocamlPkgs.findlib
+      ocamlPkgs.melange
       nodejs
       pnpm
-      git
-      cacert
+      zstd
+      sqlite
     ];
 
-    # cli/vite.config.mjs otherwise stamps the bundle with `new
-    # Date().toISOString()`, changing outputHash on every build; it already
-    # reads these two env vars as overrides, so just pin them.
+    buildInputs = [
+      melange-edn-melange
+      melange-transit-melange
+      melange-fetch
+      humanize
+      rrbvec
+    ];
+
+    # vite.config.mjs stamps the bundle with `new Date().toISOString()` unless
+    # these are set; pinning them keeps successive builds identical.
     env = {
       LOGSEQ_BUILD_TIME = "1970-01-01T00:00:00.000Z";
       LOGSEQ_REVISION = version;
     };
 
+    postPatch = ''
+      sed -i '/packageManager/d' package.json
+      # cli/test is the only consumer of melange-fest, which nixpkgs does not
+      # carry and @bundle does not need; drop it so dune never resolves it.
+      rm -rf cli/test
+    '';
+
     buildPhase = ''
+      runHook preBuild
       export HOME=$(mktemp -d)
-      cd cli
-      sed -i '/packageManager/d' ../package.json
-      pnpm install --frozen-lockfile --ignore-workspace
-      opam init --disable-sandboxing --bare -y default \
-        "git+https://github.com/ocaml/opam-repository.git#${opamRepositoryRev}"
-      substituteInPlace logseq-cli.opam logseq-cli.opam.template \
-        --replace-fail 'RCmerci/melange-edn.git#main' 'RCmerci/melange-edn.git#${melangeEdnRev}' \
-        --replace-fail 'RCmerci/melange-transit.git#main' 'RCmerci/melange-transit.git#${melangeTransitRev}' \
-        --replace-fail 'rcmerci/humanize.git#main' 'rcmerci/humanize.git#${humanizeRev}' \
-        --replace-fail 'RCmerci/rrbvec.git#main' 'RCmerci/rrbvec.git#${rrbvecRev}'
-      opam switch create . --deps-only --with-test -y
-      eval $(opam env)
-      dune build @bundle
+      ${pnpmStoreHelper}
+      install_pnpm_store ${pnpmDepsCli} cli --ignore-workspace
+      cd cli && dune build @bundle
+      runHook postBuild
     '';
 
     installPhase = ''
+      runHook preInstall
       install -Dm644 _build/default/dist/logseq-cli.js $out/logseq-cli.js
+      runHook postInstall
     '';
   };
 in
