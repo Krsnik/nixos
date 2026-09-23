@@ -151,7 +151,6 @@ let
       git
       cacert
     ];
-    impureEnvVars = lib.fetchers.proxyImpureEnvVars;
 
     buildPhase = ''
       export HOME=$(mktemp -d)
@@ -298,7 +297,6 @@ let
       git
       cacert
     ];
-    impureEnvVars = lib.fetchers.proxyImpureEnvVars;
 
     # cli/vite.config.mjs otherwise stamps the bundle with `new
     # Date().toISOString()`, changing outputHash on every build; it already
