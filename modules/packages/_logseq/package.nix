@@ -139,11 +139,30 @@ let
     echo "${rev}@nixpkgs"
   '';
 
+  # Fetcher-shaped helper for the dependency caches below. Like fetchPnpmDeps,
+  # fetchCargoVendor and the rest of nixpkgs' *Deps fetchers, it takes the
+  # expected `hash` as an argument and confines the network access to a
+  # fixed-output derivation; everything else is passed straight to
+  # mkDerivation. To refresh a hash, set it to lib.fakeHash and read the
+  # expected value out of the resulting mismatch error.
+  fetchDeps =
+    { hash, ... }@args:
+    stdenv.mkDerivation (
+      removeAttrs args [ "hash" ]
+      // {
+        dontFixup = true;
+        outputHash = hash;
+        outputHashMode = "recursive";
+        outputHashAlgo = "sha256";
+      }
+    );
+
   # FOD that downloads Maven deps for the root deps.edn. Uses setupGitLibs
   # so git deps come from fetchFromGitHub FODs, not network clones. Only
   # $out/maven is kept.
-  clojureDeps = stdenv.mkDerivation {
+  clojureDeps = fetchDeps {
     name = "logseq-${version}-clojure-deps";
+    hash = "sha256-1tAvCoeUB3cPD73fxUXmY8sND2fcItbl/HzhuFppG6I=";
     inherit src;
 
     nativeBuildInputs = [
@@ -163,11 +182,6 @@ let
         -o -name resolver-status.properties \
         -o -name _remote.repositories \) -delete
     '';
-
-    dontFixup = true;
-    outputHash = "sha256-1tAvCoeUB3cPD73fxUXmY8sND2fcItbl/HzhuFppG6I=";
-    outputHashMode = "recursive";
-    outputHashAlgo = "sha256";
   };
 
   # Wrapper that routes clojure to the pre-fetched Maven repo.
@@ -284,9 +298,15 @@ let
     }
   '';
 
-  # OCaml CLI bundle (desktop-only FOD).
-  cliBundle = stdenv.mkDerivation {
+  # ponytail: unlike clojureDeps, this hash pins a *build* result and not just
+  # downloads, so a toolchain change moves it even when no dependency did.
+  # Upgrade path is to drop opam entirely and build the CLI as an ordinary
+  # derivation: package melange-fetch, melange-fest and the four pinned repos
+  # as buildDunePackage derivations. Blocked today because cli/dune-project
+  # declares (lang dune 3.23) while nixpkgs ships dune 3.21.1.
+  cliBundle = fetchDeps {
     name = "logseq-${version}-cli-bundle";
+    hash = "sha256-aCQA8odMIxi60B+AdfqIo4FxJWknjEKVWrl0PvV1ocI=";
     inherit src;
 
     nativeBuildInputs = [
@@ -326,10 +346,6 @@ let
     installPhase = ''
       install -Dm644 _build/default/dist/logseq-cli.js $out/logseq-cli.js
     '';
-
-    outputHash = "sha256-aCQA8odMIxi60B+AdfqIo4FxJWknjEKVWrl0PvV1ocI=";
-    outputHashMode = "recursive";
-    outputHashAlgo = "sha256";
   };
 in
 stdenv.mkDerivation {
