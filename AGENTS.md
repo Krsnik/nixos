@@ -48,10 +48,20 @@ inspiration. Status:
   runtime env var override path). Packaging it means running a Workers
   runtime (workerd/miniflare) or writing a bespoke shim — a materially
   different, bigger problem than sync. Revisit only if asked.
-- **Android app** — not started. Reuses the same mobile cljs/webpack
-  pipeline and `applyClientConfig`, but Gradle's dependency resolution has
-  no lockfile to pin against — the real unknown, comparable in shape to
-  the OCaml CLI's opam-FOD problem but unsolved upstream.
+- **Android app** (`packages.logseq-android`) — done as an *impure
+  stepping stone* (explicit user choice): builds a real unsigned
+  `app-release-unsigned.apk` via `pnpm gulp:buildMobile` → `cljs:release-
+  mobile` → `webpack-mobile-build` → `cap sync android` → `./gradlew
+  assembleRelease`, but the whole Gradle step is wrapped as one
+  fixed-output derivation (no lockfile exists upstream to pin against the
+  way `deps.edn`/`pnpm-lock.yaml` let every other target split
+  fetch-then-build). Consequence: no `clientConfig` override for this
+  target yet, and possible hash churn if the Gradle build isn't
+  byte-reproducible (unverified). Purity follow-up (capture
+  `~/.gradle/caches` as its own FOD, build `--offline` against it) is
+  scoped but not started — see project memory for the two Nix+Gradle/AAPT2
+  gotchas already solved (SDK license, AAPT2 "Daemon startup failed" via
+  two independent patch points) so they aren't rediscovered.
 
 This work happens in-tree under `./modules/packages/_logseq/`, structured
 so it can later be lifted into its own flake (nixpkgs as its only real

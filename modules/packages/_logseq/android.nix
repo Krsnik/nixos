@@ -1,0 +1,203 @@
+# Logseq built from source: the Android app — IMPURE STEPPING STONE.
+#
+# Unlike every other target in this directory, this whole build (Gradle
+# resolving AndroidX/Kotlin/Compose/AGP from Google/JCenter/MavenCentral)
+# is wrapped as a single fixed-output derivation, via common.nix's
+# fetchDeps helper. That's a deliberate, documented compromise, not the
+# pattern to copy:
+#
+#   - Gradle has no lockfile upstream to pin against (unlike deps.edn's
+#     :mvn/version pins or pnpm-lock.yaml), so there is no equivalent yet
+#     of the clojureDeps/pnpmDeps fetch-then-build split every other
+#     target uses. This FOD hash-pins a *compile result*, which means (a)
+#     it cannot take a `clientConfig` override — see
+#     nix-fod-config-independence in project memory — and (b) it will need
+#     a hash bump whenever the build genuinely isn't reproducible (Gradle/
+#     AGP output commonly embeds timestamps or non-deterministic ordering;
+#     unlike the cljs Closure-renaming case, this has not been verified
+#     stable across rebuilds).
+#   - ponytail: single mega-FOD instead of a real Gradle-dependency-cache
+#     FOD + offline build. Upgrade path: capture just `~/.gradle/caches`
+#     from a real network build (same philosophy as clojureDeps/pnpmDeps),
+#     then run `./gradlew --offline assembleRelease` against it in an
+#     ordinary (non-FOD) derivation, which would restore `clientConfig`
+#     support and per-input rebuilds. Not attempted yet — the dependency
+#     set is large enough that the capture step needs its own iteration
+#     budget.
+#
+# clientConfig is therefore NOT a parameter here: the build always uses
+# upstream's default identity-provider/sync/publish endpoints, same as
+# applyClientConfig's defaults. Revisit once the purity follow-up lands.
+{
+  lib,
+  stdenv,
+  pkgs,
+  callPackage,
+  jdk21,
+  cacert,
+  nodejs,
+  pnpmConfigHook,
+  autoPatchelfHook,
+  zlib,
+  ncurses5,
+}:
+
+let
+  common = callPackage ./common.nix { };
+
+  # androidenv's SDK components are marked unfree and gate on an explicit
+  # license acceptance; the ambient pkgs used elsewhere in this flake
+  # doesn't set either, so re-import nixpkgs locally just for this rather
+  # than threading allowUnfree through the whole flake's config.
+  androidenv = (
+    import pkgs.path {
+      system = pkgs.stdenv.hostPlatform.system;
+      config.allowUnfree = true;
+      config.android_sdk.accept_license = true;
+    }
+  ).androidenv;
+  inherit (common)
+    version
+    src
+    pnpm
+    setupGitLibs
+    fakeGit
+    fetchDeps
+    clojureWithDeps
+    pnpmDepsRoot
+    pnpmDepsUi
+    pnpmStoreHelper
+    applyClientConfig
+    defaultClientConfig
+    ;
+
+  androidComposition = androidenv.composeAndroidPackages {
+    platformVersions = [ "36" ];
+    buildToolsVersions = [
+      "34.0.0" # apksigner — matches upstream CI, independent of compileSdk
+      "35.0.0" # some AAR subprojects (e.g. capacitor-secure-storage) pin this
+      "36.0.0"
+    ];
+    includeNDK = false;
+    includeEmulator = false;
+    includeSystemImages = false;
+  };
+
+  # Gradle execs aapt2 (a prebuilt ELF binary bundled in build-tools) as a
+  # long-lived "daemon" subprocess by its raw path, not through PATH or a
+  # nix wrapper — so its unpatched interpreter/rpath makes it fail to start
+  # at all ("Daemon startup failed") under the Nix sandbox. Copy the SDK to
+  # a writable derivation and autoPatchelf every native binary in it once,
+  # rather than patching aapt2 alone (dx/zipalign/etc. hit the same issue).
+  androidSdkPatched = stdenv.mkDerivation {
+    pname = "androidsdk-patched";
+    version = androidComposition.androidsdk.version or "0";
+    dontUnpack = true;
+    nativeBuildInputs = [ autoPatchelfHook ];
+    buildInputs = [
+      stdenv.cc.cc.lib
+      zlib
+      ncurses5
+    ];
+    # renderscript's *.so under build-tools/*/renderscript/lib/packaged/ are
+    # Android-target (bionic libc) libraries bundled *into the app*, not host
+    # executables — they want liblog.so/libjnigraphics.so, which only exist
+    # on-device. Nothing here runs them on the host, so a missing RPATH for
+    # them is harmless; only the actual host tools (aapt2, aidl, ...) matter.
+    autoPatchelfIgnoreMissingDeps = [
+      "liblog.so"
+      "libjnigraphics.so"
+    ];
+    installPhase = ''
+      runHook preInstall
+      cp -rL ${androidComposition.androidsdk} $out
+      chmod -R u+w $out
+      runHook postInstall
+    '';
+  };
+in
+fetchDeps {
+  name = "logseq-${version}-android-apk";
+  # nix build path:.#logseq-android with lib.fakeHash to refresh.
+  hash = "sha256-bC56za0U8tuqbdfQ+OOSwzVVF6tq5dGE+F7q7xcIpgM=";
+  inherit src;
+
+  nativeBuildInputs = [
+    nodejs
+    pnpm
+    pnpmConfigHook
+    clojureWithDeps
+    fakeGit
+    androidSdkPatched
+    jdk21
+    cacert
+  ];
+
+  pnpmDeps = pnpmDepsRoot;
+
+  # Network access (Gradle/Maven/Google downloads) is only possible here
+  # because this whole derivation is fixed-output; see the file header.
+  impureEnvVars = lib.fetchers.proxyImpureEnvVars;
+
+  env = {
+    CI = "1";
+    LOGSEQ_REVISION = version;
+    LOGSEQ_SENTRY_DSN = "";
+    LOGSEQ_POSTHOG_TOKEN = "";
+    JAVA_HOME = jdk21;
+    ANDROID_HOME = "${androidSdkPatched}/libexec/android-sdk";
+    ANDROID_SDK_ROOT = "${androidSdkPatched}/libexec/android-sdk";
+    GRADLE_OPTS = "-Dorg.gradle.daemon=false";
+  };
+
+  preConfigure = ''
+    export HOME=$(mktemp -d)
+    sed -i '/packageManager/d' package.json packages/ui/package.json
+    ${applyClientConfig defaultClientConfig}
+    ${setupGitLibs}
+    ${pnpmStoreHelper}
+  '';
+
+  preBuild = ''
+    install_pnpm_store ${pnpmDepsUi} packages/ui
+  '';
+
+  buildPhase = ''
+    runHook preBuild
+
+    pnpm gulp:buildMobile
+    pnpm cljs:release-mobile
+    pnpm webpack-mobile-build
+
+    # capacitor.config.ts reads static/package.json for the app version
+    # string; nothing in the mobile pipeline creates it otherwise (only
+    # desktop.nix's postBuild does, for the electron app).
+    cp resources/package.json static/package.json
+
+    pnpm exec cap sync android
+
+    # AGP resolves its own aapt2 build from Google's Maven repo at build
+    # time (a different binary than the one in build-tools/, so patching
+    # the SDK alone doesn't reach it) and execs it directly as a daemon —
+    # override it with the already-autoPatchelf'd copy from androidSdkPatched.
+    (cd android && ./gradlew \
+      -Pandroid.aapt2FromMavenOverride=${androidSdkPatched}/libexec/android-sdk/build-tools/36.0.0/aapt2 \
+      assembleRelease)
+
+    runHook postBuild
+  '';
+
+  installPhase = ''
+    runHook preInstall
+    mkdir -p $out
+    find android/app/build/outputs/apk -name '*.apk' -exec install -Dm644 {} -t $out \;
+    runHook postInstall
+  '';
+
+  meta = {
+    description = "Logseq for Android (unsigned APK, impure stepping-stone build — see file header)";
+    homepage = "https://github.com/logseq/logseq";
+    license = lib.licenses.agpl3Only;
+    platforms = [ "x86_64-linux" ];
+  };
+}
