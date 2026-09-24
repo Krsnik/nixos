@@ -12,7 +12,6 @@
   stdenv,
   callPackage,
   fetchFromGitHub,
-  fetchPnpmDeps,
   fetchurl,
   ocamlPackages,
   makeWrapper,
@@ -44,6 +43,7 @@ let
     clojureWithDeps
     pnpmDepsRoot
     pnpmDepsUi
+    mkPnpmDeps
     pnpmStoreHelper
     ;
 
@@ -64,14 +64,11 @@ let
   cfg = common.defaultClientConfig // clientConfig;
   electron = electron_42;
 
-  # Static (electron app) pnpm deps — --ignore-workspace because resources/
-  # is the standalone electron app, not a workspace member.
-  pnpmDepsStatic = fetchPnpmDeps {
+  # Static (electron app) pnpm deps — resources/ is the standalone electron
+  # app, not a root workspace member.
+  pnpmDepsStatic = mkPnpmDeps {
     pname = "logseq-static";
-    inherit src pnpm;
-    fetcherVersion = 4;
-    prePnpmInstall = "cd resources";
-    pnpmInstallFlags = [ "--ignore-workspace" ];
+    subdir = "resources";
     hash = "sha256-V3oZwNPO2eBbKgBB9T/T65qLSrJ0Z9vrqGM9YpQXxqw=";
   };
 
@@ -194,12 +191,9 @@ let
 
   # vite does the final bundling, driven by the @bundle rule in cli/dist/dune,
   # so the CLI needs its own node_modules alongside the OCaml libraries.
-  pnpmDepsCli = fetchPnpmDeps {
+  pnpmDepsCli = mkPnpmDeps {
     pname = "logseq-cli";
-    inherit src pnpm;
-    fetcherVersion = 4;
-    prePnpmInstall = "cd cli";
-    pnpmInstallFlags = [ "--ignore-workspace" ];
+    subdir = "cli";
     hash = "sha256-fZBXOtG6b/oa9JNvj8/gY72xDzGG26O7LQmwvsWeEbs=";
   };
 

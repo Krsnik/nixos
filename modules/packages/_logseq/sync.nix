@@ -12,7 +12,6 @@
   lib,
   stdenv,
   callPackage,
-  fetchPnpmDeps,
   fetchzip,
   makeWrapper,
   nodejs,
@@ -30,15 +29,13 @@ let
     setupGitLibs
     fakeGit
     clojureWithDeps
+    mkPnpmDeps
     pnpmStoreHelper
     ;
 
-  pnpmDepsSync = fetchPnpmDeps {
+  pnpmDepsSync = mkPnpmDeps {
     pname = "logseq-sync";
-    inherit src pnpm;
-    fetcherVersion = 4;
-    prePnpmInstall = "cd deps/db-sync";
-    pnpmInstallFlags = [ "--ignore-workspace" ];
+    subdir = "deps/db-sync";
     hash = "sha256-tyufXJGTP8n3NaaiVBSeNZOyZLeyuiIqSTUBRonthxA=";
   };
 

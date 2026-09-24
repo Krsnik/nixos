@@ -234,11 +234,23 @@ let
       --replace-fail '"https://api.logseq.io"' '"${cfg.syncHttpBase}"'
   '';
 
-  # Three subprojects (desktop's CLI/static, and any future pnpm-standalone
-  # target) need their own offline pnpm install, so define the dance once:
-  # fetchPnpmDeps v4 hands over a tarred store whose index ships as SQL
-  # rather than a ready sqlite database. Build phases share one shell, so the
-  # function is visible from preBuild and postBuild alike.
+  # Every standalone pnpm subproject (desktop's CLI, its static electron app,
+  # the sync server, ...) is its own package.json/pnpm-lock.yaml outside the
+  # root workspace, fetched the same way — factored once since desktop.nix
+  # and sync.nix both hit this shape independently.
+  mkPnpmDeps =
+    { pname, subdir, hash }:
+    fetchPnpmDeps {
+      inherit pname src pnpm hash;
+      fetcherVersion = 4;
+      prePnpmInstall = "cd ${subdir}";
+      pnpmInstallFlags = [ "--ignore-workspace" ];
+    };
+
+  # Every such subproject also needs its own offline pnpm install, so define
+  # the dance once: fetchPnpmDeps v4 hands over a tarred store whose index
+  # ships as SQL rather than a ready sqlite database. Build phases share one
+  # shell, so the function is visible from preBuild and postBuild alike.
   pnpmStoreHelper = ''
     install_pnpm_store() {
       local deps="$1" dir="$2"
@@ -270,6 +282,7 @@ in
     clojureWithDeps
     pnpmDepsRoot
     pnpmDepsUi
+    mkPnpmDeps
     defaultClientConfig
     applyClientConfig
     pnpmStoreHelper

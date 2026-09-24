@@ -4,29 +4,64 @@
 
 I have packaged Logseq for Linux with Nix at ./modules/packages/
 
-It builds but has several problems that need to be fixed:
+### Desktop client — done
 
-1. It must be *pure*. (outputHash is unstable)
+1. It must be *pure*. (outputHash is unstable) — done: every dependency is
+   a fetcher-shaped FOD (fetchFromGitHub/fetchPnpmDeps/fetchDeps), nothing
+   hash-pins a compile.
 
-1. It must have configurable identity provider (I want to switch to my self-hosted keycloak later)
+1. It must have configurable identity provider (I want to switch to my
+   self-hosted keycloak later) — done: `logseq.override { clientConfig =
+   { ... }; }` patches `cognito_config.cljs`/`config.cljs` at build time.
 
-1. I should to have overridable default sync and publish endpoints
+1. I should to have overridable default sync and publish endpoints — done,
+   same `clientConfig` mechanism (`syncWsUrl`, `syncHttpBase`,
+   `publishApiBase`).
 
-1. The app should perform as far as in our control.
+1. The app should perform as far as in our control. — addressed via the
+   `--enable-features=VaapiVideoDecoder,VaapiVideoEncoder` wrapper flags.
 
-1. While the app icon is visible in the app picker menu it is not visible in the open apps taskbar. Resolve this bug.
+1. Taskbar icon bug — fixed: `--class=Logseq` in the wrapper matches
+   `StartupWMClass`.
 
-1. Get rid of the following evaluation warning:
+1. `getExe` eval warning for the `clojure` package — resolved as a
+   side effect of building the CLI from source (`ocamlPackages`
+   derivations) instead of a hand-patched bundle; no `getExe` call on
+   `clojure` remains that lacks `mainProgram`.
 
-   ```txt
-   evaluation warning: getExe: Package "clojure-1.12.5.1645" does not have the meta.mainProgram attribute. We'll assume that the main program has the same name for now, but this behavior is deprecated, because it leads to surprising errors when the assumption does not hold. If the package has a main program, please set `meta.mainProgram` in its definition to make this warning go away. Otherwise, if the package does not have a main program, or if you don't control its definition, use getExe' to specify the name to the program, such as lib.getExe' foo "bar".
-   ```
+1. The Wayland/Vulkan ozone warning at startup is upstream Chromium
+   noise, not a packaging bug — cosmetic, safe to ignore.
 
-1. When starting I get this warning. Is that okay?
+### Self-hosted stack — in progress
 
-   ```txt
-   [305004:0920/221716.230092:ERROR:ui/ozone/platform/wayland/gpu/wayland_surface_factory.cc:252] '--ozone-platform=wayland' is not compatible with Vulkan. Consider switching to '--ozone-platform=x11' or disabling Vulkan
-   ```
+Extending the same packaging to the rest of the self-hostable stack, using
+`./logseq-selfhost` (a third-party container-image project, no Nix — build
+commands and env var conventions only) and `./logseq-nixos-module` (an
+earlier, unfinished attempt at this exact task, same source repo) as
+inspiration. Status:
+
+- **Web app** (`packages.logseq-webapp`) — done.
+- **Sync server** (`packages.logseq-sync`) — done, deps/db-sync's Node
+  adapter (the documented self-host path), env-var configured.
+- **Publish service** — deliberately not attempted: `deps/publish` is
+  Cloudflare-Worker-only (no Node adapter, `wrangler.toml`-only config, no
+  runtime env var override path). Packaging it means running a Workers
+  runtime (workerd/miniflare) or writing a bespoke shim — a materially
+  different, bigger problem than sync. Revisit only if asked.
+- **Android app** — not started. Reuses the same mobile cljs/webpack
+  pipeline and `applyClientConfig`, but Gradle's dependency resolution has
+  no lockfile to pin against — the real unknown, comparable in shape to
+  the OCaml CLI's opam-FOD problem but unsolved upstream.
+
+This work happens in-tree under `./modules/packages/_logseq/`, structured
+so it can later be lifted into its own flake (nixpkgs as its only real
+input) with minimal changes — nothing under `_logseq/` reaches outside the
+`pkgs.*` args `callPackage` hands it. For now it's verified with plain
+`nix build path:.#<target>` inside this repo, not deployed: the live
+production deployment at
+`./modules/system/hosts/server/hypervisor/services/logseq.nix` (podman
+`oci-containers` running `ghcr.io/yshalsager/logseq-selfhost-*` images) is
+intentionally untouched by this work.
 
 ## Resources
 
@@ -34,7 +69,16 @@ The source code (for revision 2.0.1) can be found in ./logseq
 
 ## Notes
 
-Use `nix build path:.#logseq` to verify your progress.
-Create a memory of the insights/workarounds you encounter.
-Document non-obvious parts via an inline comment.
-After you git a working state create a git commit on a feature branch (`feature-logseq`) and re-evaluate the current state and workarounds and see what can be simplified/dropped.
+Use `nix build path:.#<target>` (`logseq`, `logseq-webapp`, `logseq-sync`,
+...) to verify your progress — a runtime smoke test (run the binary, curl
+it) catches things a successful build alone doesn't.
+
+Work in milestones. Each one ends with: verify (`nix build` + a runtime
+check where feasible) → commit on the `feature-logseq` branch → update
+memory with what you learned (insights, workarounds, dead ends) → re-read
+the whole `_logseq/` directory fresh and look for duplication or
+complexity the next milestone's real requirements have made unnecessary,
+and simplify before moving on. Don't defer the simplify step to "later" —
+do it every time, while the context is still fresh.
+
+Document non-obvious parts via an inline comment (why, not what).
