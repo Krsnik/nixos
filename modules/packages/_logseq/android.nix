@@ -9,25 +9,25 @@
 #   - Gradle has no lockfile upstream to pin against (unlike deps.edn's
 #     :mvn/version pins or pnpm-lock.yaml), so there is no equivalent yet
 #     of the clojureDeps/pnpmDeps fetch-then-build split every other
-#     target uses. This FOD hash-pins a *compile result*, which means (a)
-#     it cannot take a `clientConfig` override — see
-#     nix-fod-config-independence in project memory — and (b) it will need
-#     a hash bump whenever the build genuinely isn't reproducible (Gradle/
-#     AGP output commonly embeds timestamps or non-deterministic ordering;
-#     unlike the cljs Closure-renaming case, this has not been verified
-#     stable across rebuilds).
+#     target uses. This FOD hash-pins a *compile result*, so — unlike
+#     desktop.nix/webapp.nix, where `clientConfig` alone is enough —
+#     overriding `clientConfig` here ALSO requires overriding `hash`
+#     (build once with `hash = lib.fakeHash` to discover the real value;
+#     see nix-fod-config-independence in project memory for why an FOD
+#     can't just absorb a config override the way an ordinary derivation
+#     can). It will also need a hash bump whenever the build genuinely
+#     isn't reproducible for unrelated reasons (Gradle/AGP output commonly
+#     embeds timestamps or non-deterministic ordering; unlike the cljs
+#     Closure-renaming case, this has not been verified stable across
+#     rebuilds).
 #   - ponytail: single mega-FOD instead of a real Gradle-dependency-cache
 #     FOD + offline build. Upgrade path: capture just `~/.gradle/caches`
 #     from a real network build (same philosophy as clojureDeps/pnpmDeps),
 #     then run `./gradlew --offline assembleRelease` against it in an
-#     ordinary (non-FOD) derivation, which would restore `clientConfig`
-#     support and per-input rebuilds. Not attempted yet — the dependency
-#     set is large enough that the capture step needs its own iteration
-#     budget.
-#
-# clientConfig is therefore NOT a parameter here: the build always uses
-# upstream's default identity-provider/sync/publish endpoints, same as
-# applyClientConfig's defaults. Revisit once the purity follow-up lands.
+#     ordinary (non-FOD) derivation, which would make `clientConfig`
+#     overrides free (no hash dance) and give per-input rebuilds. Not
+#     attempted yet — the dependency set is large enough that the capture
+#     step needs its own iteration budget.
 {
   lib,
   stdenv,
@@ -40,10 +40,21 @@
   autoPatchelfHook,
   zlib,
   ncurses5,
+
+  # Identity provider and sync/publish endpoints; see common.nix's
+  # defaultClientConfig for the keys. Any subset may be overridden — but
+  # because this whole build is one fixed-output derivation (see the file
+  # header), changing clientConfig changes the build output, so `hash`
+  # MUST be overridden alongside it (build once with `hash = lib.fakeHash`
+  # to discover the real value, same dance as any other FOD's hash). The
+  # default `hash` below only matches the default `clientConfig`.
+  clientConfig ? { },
+  hash ? "sha256-bC56za0U8tuqbdfQ+OOSwzVVF6tq5dGE+F7q7xcIpgM=",
 }:
 
 let
   common = callPackage ./common.nix { };
+  cfg = common.defaultClientConfig // clientConfig;
 
   # androidenv's SDK components are marked unfree and gate on an explicit
   # license acceptance; the ambient pkgs used elsewhere in this flake
@@ -68,7 +79,6 @@ let
     pnpmDepsUi
     pnpmStoreHelper
     applyClientConfig
-    defaultClientConfig
     ;
 
   androidComposition = androidenv.composeAndroidPackages {
@@ -118,9 +128,7 @@ let
 in
 fetchDeps {
   name = "logseq-${version}-android-apk";
-  # nix build path:.#logseq-android with lib.fakeHash to refresh.
-  hash = "sha256-bC56za0U8tuqbdfQ+OOSwzVVF6tq5dGE+F7q7xcIpgM=";
-  inherit src;
+  inherit hash src;
 
   nativeBuildInputs = [
     nodejs
@@ -153,7 +161,7 @@ fetchDeps {
   preConfigure = ''
     export HOME=$(mktemp -d)
     sed -i '/packageManager/d' package.json packages/ui/package.json
-    ${applyClientConfig defaultClientConfig}
+    ${applyClientConfig cfg}
     ${setupGitLibs}
     ${pnpmStoreHelper}
   '';
