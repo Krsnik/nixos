@@ -140,12 +140,23 @@ let
       }
     );
 
-  # FOD that downloads Maven deps for the root deps.edn. Uses setupGitLibs
-  # so git deps come from fetchFromGitHub FODs, not network clones. Only
-  # $out/maven is kept.
+  # FOD that downloads Maven deps for the root deps.edn, and — into the same
+  # shared cache — deps/db-sync/deps.edn's. Uses setupGitLibs so git deps
+  # come from fetchFromGitHub FODs, not network clones. Only $out/maven is
+  # kept.
+  #
+  # deps/db-sync has its own deps.edn (metosin/reitit and a newer
+  # org.clojure/core.async than root's, pulling their own transitive
+  # coordinates like fipp) — resolving it fully here, alongside root's, beat
+  # guessing individual missing coordinates one at a time (reitit turned out
+  # to need nothing extra; core.async's transitive closure did, and Maven
+  # error messages only ever name one missing artifact at a time). Prefer
+  # this — a second `clj -P` pass over this one shared cache — for any future
+  # subproject's deps.edn too, rather than forking a second multi-hundred-MB
+  # Maven FOD.
   clojureDeps = fetchDeps {
     name = "logseq-${version}-clojure-deps";
-    hash = "sha256-1tAvCoeUB3cPD73fxUXmY8sND2fcItbl/HzhuFppG6I=";
+    hash = "sha256-wtZAguMs/W0WjDJ268+KCld/NRIsXbyCxdDvfKwsjjk=";
     inherit src;
 
     nativeBuildInputs = [
@@ -160,6 +171,7 @@ let
       mkdir -p $out/maven
       sed -i '/packageManager/d' package.json
       clj -Sdeps "{:mvn/local-repo \"$out/maven\"}" -P -M:cljs
+      (cd deps/db-sync && clj -Sdeps "{:mvn/local-repo \"$out/maven\"}" -P -M:cljs)
       find $out/maven -type f \( \
         -name \*.lastUpdated \
         -o -name resolver-status.properties \
