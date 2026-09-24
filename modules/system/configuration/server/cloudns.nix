@@ -16,7 +16,6 @@ args@{ inputs, self, ... }:
             ${config.sops.secrets.cloudflare-api-key.path} = {
               "krsnik.at" = [
                 "@"
-                "ci"
                 "manga"
                 "manga.nadja"
                 "share"

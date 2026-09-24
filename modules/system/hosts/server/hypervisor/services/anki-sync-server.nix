@@ -51,17 +51,6 @@ in
         groups.anki-sync = { };
       };
 
-      systemd.services.anki-sync-dir = {
-        description = "Ensure Anki Sync Server data directory exists and is owned by the correct user";
-        wantedBy = [ "multi-user.target" ];
-        serviceConfig.Type = "oneshot";
-        script = ''
-          mkdir -p '${config.services.anki-sync-server.baseDirectory}'
-          chown -R '${config.users.users.anki-sync.name}' '${config.services.anki-sync-server.baseDirectory}'
-        '';
-      };
-
-      # override the unit to run as that user and point base directory to the external path
       systemd.services.anki-sync-server.serviceConfig = {
         DynamicUser = lib.mkForce false;
         User = config.users.users.anki-sync.name;

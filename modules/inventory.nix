@@ -48,6 +48,14 @@
         ip = "10.0.0.167";
         nixos = true;
       };
+      woodpecker-server = {
+        ip = "10.0.0.168";
+        nixos = true;
+      };
+      woodpecker-agents = {
+        ip = "10.0.0.169";
+        nixos = true;
+      };
 
       privateSubnets = [
         "10.0.0.0/8"

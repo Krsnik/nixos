@@ -40,7 +40,6 @@
               "gateway.krsnik.at" = self.inventory.gateway.ip;
               "nas.krsnik.at" = self.inventory.nas.ip;
               "share.krsnik.at" = self.inventory.homebase.ip;
-              "ci.krsnik.at" = self.inventory.homebase.ip;
               "manga.krsnik.at" = self.inventory.homebase.ip;
               "manga.nadja.krsnik.at" = self.inventory.homebase.ip;
               "syncthing.krsnik.at" = self.inventory.homebase.ip;

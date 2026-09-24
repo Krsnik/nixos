@@ -204,6 +204,8 @@
             config.flake.nixosModules.keycloak
             config.flake.nixosModules.logseq
             config.flake.nixosModules.passbolt
+            config.flake.nixosModules.woodpecker-agents
+            config.flake.nixosModules.woodpecker-server
           ];
         };
 
