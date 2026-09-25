@@ -20,6 +20,7 @@
       keycloakPort = 8080;
       syncPort = 3000;
       publishPort = 8787;
+      oauthProxyPort = 9090;
 
       # One node definition for both server checks: ../examples/keycloak.nix
       # describes the whole self-hosted stack (realm + sync + publish), so each
@@ -29,7 +30,12 @@
         imports = [
           (import ../examples/keycloak.nix {
             inherit (packages) logseq-sync logseq-publish;
-            inherit keycloakPort syncPort publishPort;
+            inherit
+              keycloakPort
+              syncPort
+              publishPort
+              oauthProxyPort
+              ;
           })
         ];
         # Keycloak is a JVM with a PostgreSQL beside it.
@@ -77,6 +83,53 @@
                 f"[ 200 = $(curl -so /dev/null -w %{{http_code}}"
                 f" -H 'Authorization: Bearer {token}' http://localhost:${toString syncPort}/graphs) ]"
             )
+
+            # The other half of the same realm's contract: what the *clients* read.
+            # Nothing here is Logseq-specific except the claim names, but each one
+            # is a thing that silently degrades rather than failing loudly, so it is
+            # cheaper to assert than to debug.
+            import base64
+            import json as jsonlib
+
+            def claims(jwt):
+                payload = jwt.split(".")[1]
+                return jsonlib.loads(
+                    base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4))
+                )
+
+            body = jsonlib.loads(
+                machine.succeed(
+                    "curl -sSf -d grant_type=password -d client_id=logseq -d scope=openid"
+                    " -d username=test -d password=test"
+                    " http://localhost:${toString keycloakPort}/realms/logseq/protocol/openid-connect/token"
+                )
+            )
+            # restore-tokens-from-localstorage needs all three, and gates being
+            # logged in on the refresh token specifically.
+            for key in ["id_token", "access_token", "refresh_token"]:
+                assert key in body, f"token response has no {key}: {sorted(body)}"
+
+            # Exactly the claims frontend/handler/user.cljs reads off the id token.
+            # `cognito:username` is a Cognito-shaped name that only exists here
+            # because logseq-realm.json maps it; Keycloak treats "." in a claim name
+            # as nesting but ":" as literal, which is what makes that possible.
+            id_claims = claims(body["id_token"])
+            for claim in ["exp", "sub", "email", "cognito:username"]:
+                assert claim in id_claims, f"id_token is missing {claim}"
+            assert id_claims["cognito:username"] == "test", id_claims["cognito:username"]
+
+            # And the refresh grant the client actually sends, through the rewrite
+            # that exists because the client hardcodes the /oauth2/token path.
+            refreshed = jsonlib.loads(
+                machine.succeed(
+                    "curl -sSf -d grant_type=refresh_token -d client_id=logseq"
+                    f" -d refresh_token={body['refresh_token']}"
+                    " http://127.0.0.1:${toString oauthProxyPort}/oauth2/token"
+                )
+            )
+            for key in ["id_token", "access_token"]:
+                assert key in refreshed, f"refresh response has no {key}"
+            assert "cognito:username" in claims(refreshed["id_token"])
           '';
         };
 

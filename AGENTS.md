@@ -19,7 +19,7 @@ by a check in `./logseq-flake/modules/checks.nix` (`nix flake check`):
 
 |Check|What it proves|
 |-|-|
-|`sync`|VM: Keycloak realm + sync server. `/health` public, `/graphs` 401 without a token and **200 with one the local realm minted** — the self-hosted-IdP claim, proven|
+|`sync`|VM: Keycloak realm + sync server. `/health` public, `/graphs` 401 without a token and **200 with one the local realm minted** — the self-hosted-IdP claim, proven. Also asserts the *client* side of the same realm's contract: the id token carries `exp`/`sub`/`email`/`cognito:username`, and the refresh grant works through the hardcoded-`/oauth2/token` rewrite|
 |`webapp`|VM: nginx serves the bundle, the app entry point loads|
 |`desktop`|Launcher executable, bundled CLI runs, `StartupWMClass` matches the wrapper's `--class`, both the cljs and OCaml halves carry the configured endpoints|
 |`publish`|VM: the same node as `sync`. The worker runs outside Cloudflare at all (its Durable Object + R2 bindings come from wrangler's local runtime), serves its rendered home page and inlined static assets, `DELETE /pages/:g/:p` is 401 without a token and **404 with one the local realm minted** — past `verify-jwt`, having fetched the realm's JWKS from inside workerd|
@@ -245,34 +245,66 @@ belongs in the nixpkgs package, not here.
 
 ## Next up
 
-In rough order of value:
+### 1. The client-side identity gap — measured, not guessed
 
-1. **Generic OIDC login in the clients** — the one thing still standing between
-   this and a genuinely IdP-independent stack, and the only item here that
-   changes what the project can claim. The servers accept any OIDC provider
-   (proven by `checks.sync`/`checks.publish`), but the web and desktop login UI
-   is `LSAuthenticator` from `logseq/packages/ui/src/amplify/`, i.e.
-   `aws-amplify/auth` initialised with `authCognito`, which speaks Cognito's own
-   API rather than OIDC. So `clientConfig` cannot fix it: repointing
-   `oauthDomain`/`userPoolId`/`cognitoClientId` at Keycloak does not make
-   sign-in work. Only token *refresh* (`handler/user.cljs`, a standard
-   `/oauth2/token` POST) would carry over. Doing this means replacing that
-   component with a generic OIDC flow — a real upstream-shaped change in both
-   `packages/ui` and the cljs, not a packaging tweak. Note the earlier version
-   of this file cited `AWSCognitoIdentityProviderService.InitiateAuth` as the
-   evidence; that call is in `login-with-username-password-e2e`, an `^:export`
-   test helper, not the login path. The conclusion held, the evidence did not.
-1. **Android purity** — scoped but not started: capture `~/.gradle/caches` from
-   one real network build into its own FOD (same philosophy as
-   `clojureDeps`/`pnpmDeps`), then run `./gradlew --offline assembleRelease`
-   against it in an ordinary derivation. That would make `clientConfig`
-   overrides free and give normal per-input rebuilds. The dependency set is
-   large enough that the capture step needs its own iteration budget.
-1. **Two literals `clientConfig` still misses**: `REGION` and
-   `IDENTITY-POOL-ID` in `src/main/frontend/config.cljs`, plus the
-   `https://api.logseq.com/logseq/version` update-check ping. The first two are
-   moot while login is Cognito-only; the ping is cosmetic. Cheap to add to
-   `applyClientConfig` if anyone cares.
+Re-examined 2026-09-26, and it is **three** separate things, not one. Two are
+now verified, one is not:
+
+**(a) Endpoints already have a runtime path — `clientConfig` is not the only
+lever.** This was missed the first time round and changes the framing. Upstream
+reads `localStorage["sync-server-url"]` and `localStorage["publish-server-url"]`
+and exposes both in Settings (`src/main/frontend/config.cljs`,
+`components/settings.cljs`). `sync-server-url` overrides `db-sync-http-base` and
+derives `db-sync-ws-url` from it, **and** makes `rtc-group?` true, which is what
+gets a self-hosted user past the alpha/beta gate on fetching remote graphs. So
+`clientConfig`'s `syncHttpBase`/`syncWsUrl`/`publishApiBase` are compiled-in
+*defaults*, not the only way. The identity keys have no runtime equivalent.
+
+**(b) Login is Cognito-only, but it is the only locked step — and the token
+contract is now proven.** `LSAuthenticator` (`logseq/packages/ui/src/amplify/`)
+is `aws-amplify/auth` with `authCognito`; it speaks Cognito's API, so
+`clientConfig` cannot redirect it. Everything *after* it is provider-neutral:
+`restore-tokens-from-localstorage` (called from `handler.cljs`) reads
+`id-token`/`access-token`/`refresh-token` as plain localStorage strings,
+base64-decodes the id token, checks `exp`, and puts the app in its logged-in
+state — no Cognito call. `checks.sync` now asserts the rest of the contract
+against the real realm: the id token carries `exp`, `sub`, `email` and
+`cognito:username` (a realm mapper supplies that claim name — Keycloak treats
+`.` as nesting but `:` as literal), and the refresh grant round-trips through the
+`/oauth2/token` rewrite `examples/keycloak.nix` now ships, because
+`oauthDomain` sets only the host while the path is a hardcoded literal.
+
+**(c) Unverified, and the real remaining unknown:
+`api.logseq.com/file-sync/user_info`.** `:user/fetch-info-and-graphs`
+(`handler/events/ui.cljs`) will not fetch graphs or start RTC unless
+`<user-info` returns a map, and that is a POST to
+`https://<apiDomain>/file-sync/user_info` — a service this packaging does not
+provide and `deps/db-sync` does not implement. `apiDomain` is patchable, so a
+stub would do; reading the code suggests a bare JSON map may be enough once
+`rtc-group?` is already true via (a), since `UserGroups` then only affects the
+alpha/beta path. **That is inference, not a measurement** — nobody has run it.
+Establishing it is the next concrete step, and it is cheap: point `apiDomain` at
+a stub in the existing Keycloak VM and drive the compiled bundle in a headless
+browser, observing whether an authenticated request reaches the sync server.
+
+Only after (c) is the "replace the login component with a generic OIDC flow"
+work worth starting — it is a real upstream-shaped change in both `packages/ui`
+and the cljs, and pointless if (c) turns out to block the flow anyway.
+
+### 2. Android purity
+
+Scoped, not started: capture `~/.gradle/caches` from one real network build into
+its own FOD (same philosophy as `clojureDeps`/`pnpmDeps`), then run
+`./gradlew --offline assembleRelease` against it in an ordinary derivation. That
+would make `clientConfig` overrides free and give normal per-input rebuilds. The
+dependency set is large enough that the capture step needs its own iteration
+budget.
+
+### 3. Literals `clientConfig` still misses
+
+`REGION` and `IDENTITY-POOL-ID` in `src/main/frontend/config.cljs`, plus the
+`https://api.logseq.com/logseq/version` update-check ping. All cosmetic while
+login is Cognito-locked; cheap to add to `applyClientConfig` if anyone cares.
 
 ## Boundaries (intentionally not touched)
 

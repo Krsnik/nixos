@@ -92,28 +92,73 @@ default. Harmless; nothing needs opening up.
 
 ## Identity providers
 
-**Servers: any OIDC provider works, and this is proven.** `verify-jwt`
+**Servers: any OIDC provider, and this is proven.** `verify-jwt`
 (`deps/common/…/authorization.cljs`, shared by both servers) does issuer,
 audience, expiry and RS256-against-JWKS — no Cognito API calls.
 `examples/keycloak.nix` + `examples/logseq-realm.json` deploy both servers
 against a self-hosted Keycloak realm, and `checks.sync`/`checks.publish` boot
 that module verbatim, log in as the realm's test user and assert both servers
 accept the token. Read the comments in `keycloak.nix` before adapting the realm
-— the audience mapper is load-bearing, because a stock Keycloak access token
-has `aud: ["account"]` and `azp`, not the scalar `aud` `verify-jwt` wants.
+— the audience mapper is load-bearing, because a stock Keycloak access token has
+`aud: ["account"]` and `azp`, not the scalar `aud` `verify-jwt` wants.
 
-**Clients: login is Cognito-only, and `clientConfig` cannot fix it.** The login
-UI is `LSAuthenticator` from `packages/ui/src/amplify/`, i.e. `aws-amplify/auth`
-initialised with `authCognito` (`components/user/login.cljs`). Amplify's Cognito
-provider speaks Cognito's own API, not generic OIDC, so repointing
-`oauthDomain`/`userPoolId`/`cognitoClientId` at Keycloak does not make sign-in
-work. Only token *refresh* (`handler/user.cljs`) uses a standard OAuth2
-`/oauth2/token` call and would carry over.
+### Endpoints are settable at runtime too
 
-So: a self-hosted sync/publish backend behind your own IdP works today for
-anything that already holds a bearer token. Getting the shipped web/desktop UI
-to obtain one from a non-Cognito IdP means replacing that login component with a
-generic OIDC flow — not done here.
+`clientConfig` is not the only way to move the clients off upstream's hosts, and
+usually not the one to reach for. Upstream reads two keys from `localStorage` and
+exposes both in Settings, so they need no rebuild and are per-user:
+
+| Key | Overrides |
+| - | - |
+| `sync-server-url` | `db-sync-http-base` and, derived from it, `db-sync-ws-url` (`https` → `wss`) |
+| `publish-server-url` | the publish API base |
+
+Setting `sync-server-url` also makes `rtc-group?` true, which is what lets a
+self-hosted user past the alpha/beta gate on fetching remote graphs. So
+`clientConfig`'s `syncHttpBase`/`syncWsUrl`/`publishApiBase` are really just
+*compiled-in defaults* — useful for shipping a preconfigured build, not required.
+The identity keys (`cognitoClientId`, `oauthDomain`, `apiDomain`, `cognitoIdp`,
+`userPoolId`) have no runtime equivalent.
+
+### Login is Cognito-only
+
+The login UI is `LSAuthenticator` from `packages/ui/src/amplify/`, i.e.
+`aws-amplify/auth` initialised with `authCognito`
+(`components/user/login.cljs`). Amplify's Cognito provider speaks Cognito's own
+API, not OIDC, so repointing `oauthDomain`/`userPoolId`/`cognitoClientId` at
+Keycloak does **not** make sign-in work.
+
+That is the *only* Cognito-locked step, though — everything downstream is
+provider-neutral. `restore-tokens-from-localstorage` runs at startup, reads
+`id-token`, `access-token` and `refresh-token` as plain `localStorage` strings,
+base64-decodes the id token and checks `exp`, and on success puts the app in its
+logged-in state with sync running. No Cognito call on that path. Refresh is
+ordinary OAuth2 (`grant_type=refresh_token` + `client_id`, no secret).
+
+So a token minted by your own realm can be used, with three caveats — the first
+two verified by `checks.sync`, the third not:
+
+1. **The refresh path is hardcoded.** `oauthDomain` sets only the host; the path
+   is a literal `/oauth2/token`. Keycloak serves
+   `/realms/<realm>/protocol/openid-connect/token`, so put a rewrite in front —
+   `examples/keycloak.nix` has the one-liner. Without it, sign-in looks fine and
+   dies at the first refresh.
+1. **One Cognito-shaped claim.** The client reads `username` from
+   `cognito:username` on the id token, plus the standard `exp`, `sub` and
+   `email`. `logseq-realm.json` has a mapper emitting exactly that claim name;
+   Keycloak treats `.` in a claim name as nesting but `:` as literal, which is
+   what makes it possible.
+1. **`api.logseq.com/file-sync/user_info` is still on the critical path**, and
+   nothing here implements it. `:user/fetch-info-and-graphs` will not fetch
+   graphs or start RTC unless `<user-info` — a POST to
+   `https://<apiDomain>/file-sync/user_info` — returns a map. `apiDomain` is
+   settable, so a stub of your own would do, but that service is not part of
+   this packaging and the exact response it must return has **not** been
+   established here.
+
+Getting the sign-in button itself to work against a non-Cognito provider means
+replacing that login component with a generic OIDC flow, in both `packages/ui`
+and the cljs. Not done here.
 
 ## Containers
 
