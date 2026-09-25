@@ -3,7 +3,7 @@
 ## Goal
 
 Package Logseq (the new DB-graph version, rev 2.0.1) for Linux with Nix at
-`./modules/packages/`, and extend that to a fully self-hostable stack: web
+`./logseq-flake/`, and extend that to a fully self-hostable stack: web
 app, sync server, publish service, Android app — each with its own
 identity provider (self-hosted Keycloak) and sync/publish endpoints
 configurable at build time, so none of it is hardwired to upstream's
@@ -11,9 +11,18 @@ Cognito pool or `logseq.io`/`logseq.com`.
 
 ## Current state (2026-09-25)
 
-All work lives under `./modules/packages/_logseq/`, wired into the flake
-via `./modules/packages/logseq.nix`. Every target below is verified with
-`nix build path:.#<target>`, not just evaluated.
+All work lives in `./logseq-flake/`, a standalone flake with nixpkgs as its
+only input, imported back into this configuration as the relative path input
+`logseq` and re-exported by `./modules/packages/logseq.nix`. Every target
+below is verified with `nix build path:.#<target>`, not just evaluated, and
+by a check in `./logseq-flake/tests.nix` (`nix flake check`):
+
+|Check|What it proves|
+|-|-|
+|`sync`|VM: Keycloak realm + sync server. `/health` public, `/graphs` 401 without a token and **200 with one the local realm minted** — the self-hosted-IdP claim, proven|
+|`webapp`|VM: nginx serves the bundle, the app entry point loads|
+|`desktop`|Launcher executable, bundled CLI runs, `StartupWMClass` matches the wrapper's `--class`, both the cljs and OCaml halves carry the configured endpoints|
+|`android`|The APK is a real APK and its bundled JS carries the configured endpoints|
 
 |Target|Package|Status|`clientConfig` override|
 |-|-|-|-|
@@ -35,8 +44,7 @@ warning at startup is upstream Chromium noise, not a packaging bug.
 
 ### Web app (`packages.logseq-webapp`)
 
-Static PWA bundle, no Electron/keytar/CLI. Built via upstream's own `pnpm
-release-app` script. `index.html` uses relative asset paths, so the output
+Static PWA bundle, no Electron/keytar/CLI. Built via upstream's own `pnpm release-app` script. `index.html` uses relative asset paths, so the output
 tree is servable as-is from any static-file root — no special server
 config needed (verified with `python -m http.server` + `curl`).
 
@@ -89,13 +97,13 @@ all in project memory (`logseq-android-package.md`):
 
 1. `androidenv` needs `allowUnfree` + `android_sdk.accept_license`, set by
    re-importing nixpkgs locally rather than threading it through the flake.
-2. **AAPT2 "Daemon startup failed"**, in two independent layers: the SDK's
+1. **AAPT2 "Daemon startup failed"**, in two independent layers: the SDK's
    own `build-tools/*/aapt2` needs `autoPatchelfHook` (excluding
    renderscript's on-device-only `.so` files from the scan), **and**
    separately AGP downloads its *own* aapt2 from Google's Maven repo at
    build time that patching the SDK alone never reaches — fixed with
    `-Pandroid.aapt2FromMavenOverride=<patched aapt2 path>`.
-3. Some AAR subprojects (`@aparajita/capacitor-secure-storage`) pin a
+1. Some AAR subprojects (`@aparajita/capacitor-secure-storage`) pin a
    `build-tools` version Gradle tries to auto-install mid-build, which
    fails against a read-only SDK — fixed by pre-including every version
    any subproject wants in `buildToolsVersions`.
@@ -126,19 +134,18 @@ Concretely, next session should:
 1. Decide how to actually *run* the compiled worker bundle outside
    Cloudflare: either a Workers-compatible runtime (`workerd`/`miniflare`)
    or a bespoke Node HTTP shim in front of it. The existing production
-   deployment (`./modules/system/hosts/server/hypervisor/services/
-   logseq.nix`) already runs `ghcr.io/yshalsager/logseq-selfhost-publish`
+   deployment (`./modules/system/hosts/server/hypervisor/services/ logseq.nix`) already runs `ghcr.io/yshalsager/logseq-selfhost-publish`
    via `wrangler`'s local runtime inside a container — read that
    deployment first, it's the reference for what a from-source package
    needs to reproduce (including the `R2_*`/`CLOUDFLARE_INCLUDE_PROCESS_ENV`
    local-signing env vars it sets).
-2. Find and patch every hardcoded Cognito/endpoint literal in
+1. Find and patch every hardcoded Cognito/endpoint literal in
    `deps/publish`'s sources at build time (mirror `applyClientConfig`'s
    shape in `common.nix`, extended or reused as appropriate — check first
    whether `deps/publish`'s own sources import
    `deps/common/src/logseq/common/cognito_config.cljs`, in which case
    `applyClientConfig` may already cover part of it "for free").
-3. Its own `deps.edn`/`package.json` need the same fetch-then-build FOD
+1. Its own `deps.edn`/`package.json` need the same fetch-then-build FOD
    treatment `sync.nix` established (own `mkPnpmDeps` call, own Maven
    coordinate check against the shared `clojureDeps` cache per the pattern
    in `common.nix`'s `clojureDeps` comment) — research already confirmed
@@ -180,16 +187,19 @@ picks it up with the right shape in mind instead of re-deriving it.
   domains `notes.krsnik.at`/`sync.notes.krsnik.at`/`blog.krsnik.at`) is
   **not** touched by any of this work and shouldn't be, without being
   asked explicitly — it's a running service with real data.
-- No NixOS service module (systemd units, nginx vhosts) has been written
-  for any of these packages yet. This round's verification was `nix
-  build` + manual runtime smoke tests only, by explicit choice.
+- No NixOS service module with options (`services.logseq.*`) exists for any
+  of these packages. `./logseq-flake/examples/keycloak.nix` has a plain
+  systemd unit for the sync server and `tests.nix` an nginx vhost for the
+  web app, but those are copyable example config, not an interface — write
+  a module when there is a second consumer, not before.
 
 ## Architecture
 
-Everything lives under `./modules/packages/_logseq/`, structured so it
-can later be lifted into its own flake (nixpkgs as its only real input)
-with minimal changes — nothing under `_logseq/` reaches outside the
-`pkgs.*` args `callPackage` hands it.
+Everything lives in `./logseq-flake/`, its own flake with nixpkgs as its
+only input — nothing in it reaches outside the `pkgs.*` args `callPackage`
+hands it, so it can be moved to its own repository as-is. The move was
+verified derivation-for-derivation: all four `drvPath`s were byte-identical
+before and after.
 
 - `common.nix` — shared FODs/helpers, returns a plain attrset (not a
   derivation): `src`, git-lib sources + `setupGitLibs`, `fakeGit`,
@@ -205,7 +215,20 @@ with minimal changes — nothing under `_logseq/` reaches outside the
 - `sync.nix` — the sync server; env-var config, own pnpm/Maven fetches.
 - `android.nix` — the Android app; see its own section above for why it's
   structurally different from the rest (one mega-FOD).
-- `logseq.nix` — flake-parts wiring (`perSystem.packages.*`).
+- `flake.nix` — packages + checks, plain `genAttrs`, no flake-parts (an
+  input the standalone flake would otherwise need for nothing).
+- `tests.nix` — one check per target; the two servers get NixOS VM tests
+  (`pkgs.testers.runNixOSTest`), the desktop app and the APK get plain
+  `runCommand` derivations, because neither has a port to knock on.
+- `examples/keycloak.nix` + `examples/logseq-realm.json` — a copyable
+  self-hosted-IdP deployment that `tests.nix` boots verbatim, so the
+  example cannot rot. Read its comments before adapting the realm.
+- `README.md` — the outward-facing version of this file.
+
+Outside the flake, `./modules/packages/logseq.nix` re-exports
+`inputs.logseq.packages.<system>` so `nix build path:.#logseq` keeps
+working. Its checks are deliberately *not* re-exported: `nix flake check`
+on this configuration has no business building an Android SDK.
 
 ## Resources
 
@@ -231,7 +254,7 @@ actually works or that a config override actually reached it.
 Work in milestones. Each one ends with: verify (`nix build` + a runtime
 check) → commit on the `feature-logseq` branch → update memory with what
 was learned (insights, workarounds, dead ends — not just successes) →
-re-read the whole `_logseq/` directory fresh and look for duplication or
+re-read the whole `./logseq-flake/` directory fresh and look for duplication or
 complexity the next milestone's real requirements have made unnecessary,
 and simplify before moving on. Don't defer the simplify step to "later" —
 do it every time, while the context is still fresh. This loop already
