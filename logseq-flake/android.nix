@@ -28,183 +28,207 @@
 #     overrides free (no hash dance) and give per-input rebuilds. Not
 #     attempted yet — the dependency set is large enough that the capture
 #     step needs its own iteration budget.
-{
-  lib,
-  stdenv,
-  pkgs,
-  callPackage,
-  jdk21,
-  cacert,
-  nodejs,
-  pnpmConfigHook,
-  autoPatchelfHook,
-  zlib,
-  ncurses5,
-
-  # Identity provider and sync/publish endpoints; see common.nix's
-  # defaultClientConfig for the keys. Any subset may be overridden — but
-  # because this whole build is one fixed-output derivation (see the file
-  # header), changing clientConfig changes the build output, so `hash`
-  # MUST be overridden alongside it (build once with `hash = lib.fakeHash`
-  # to discover the real value, same dance as any other FOD's hash). The
-  # default `hash` below only matches the default `clientConfig`.
-  clientConfig ? { },
-  hash ? "sha256-bC56za0U8tuqbdfQ+OOSwzVVF6tq5dGE+F7q7xcIpgM=",
-}:
-
 let
-  common = callPackage ./common.nix { };
-  cfg = common.defaultClientConfig // clientConfig;
+  # A plain callPackage function, so `.override { clientConfig = ...; }`
+  # keeps working and the derivation stays usable from an overlay.
+  package =
+    {
+      lib,
+      stdenv,
+      pkgs,
+      callPackage,
+      jdk21,
+      cacert,
+      nodejs,
+      pnpmConfigHook,
+      autoPatchelfHook,
+      zlib,
+      ncurses5,
 
-  # androidenv's SDK components are marked unfree and gate on an explicit
-  # license acceptance; the ambient pkgs used elsewhere in this flake
-  # doesn't set either, so re-import nixpkgs locally just for this rather
-  # than threading allowUnfree through the whole flake's config.
-  androidenv =
-    (import pkgs.path {
-      system = pkgs.stdenv.hostPlatform.system;
-      config.allowUnfree = true;
-      config.android_sdk.accept_license = true;
-    }).androidenv;
-  inherit (common)
-    version
-    src
-    pnpm
-    setupGitLibs
-    fakeGit
-    fetchDeps
-    clojureWithDeps
-    pnpmDepsRoot
-    pnpmDepsUi
-    pnpmStoreHelper
-    applyClientConfig
-    ;
+      # Identity provider and sync/publish endpoints; see common.nix's
+      # defaultClientConfig for the keys. Any subset may be overridden — but
+      # because this whole build is one fixed-output derivation (see the file
+      # header), changing clientConfig changes the build output, so `hash`
+      # MUST be overridden alongside it (build once with `hash = lib.fakeHash`
+      # to discover the real value, same dance as any other FOD's hash). The
+      # default `hash` below only matches the default `clientConfig`.
+      clientConfig ? { },
+      hash ? "sha256-bC56za0U8tuqbdfQ+OOSwzVVF6tq5dGE+F7q7xcIpgM=",
+    }:
 
-  androidComposition = androidenv.composeAndroidPackages {
-    platformVersions = [ "36" ];
-    buildToolsVersions = [
-      "34.0.0" # apksigner — matches upstream CI, independent of compileSdk
-      "35.0.0" # some AAR subprojects (e.g. capacitor-secure-storage) pin this
-      "36.0.0"
-    ];
-    includeNDK = false;
-    includeEmulator = false;
-    includeSystemImages = false;
-  };
+    let
+      common = callPackage ./common.nix { };
+      cfg = common.defaultClientConfig // clientConfig;
 
-  # Gradle execs aapt2 (a prebuilt ELF binary bundled in build-tools) as a
-  # long-lived "daemon" subprocess by its raw path, not through PATH or a
-  # nix wrapper — so its unpatched interpreter/rpath makes it fail to start
-  # at all ("Daemon startup failed") under the Nix sandbox. Copy the SDK to
-  # a writable derivation and autoPatchelf every native binary in it once,
-  # rather than patching aapt2 alone (dx/zipalign/etc. hit the same issue).
-  androidSdkPatched = stdenv.mkDerivation {
-    pname = "androidsdk-patched";
-    version = androidComposition.androidsdk.version or "0";
-    dontUnpack = true;
-    nativeBuildInputs = [ autoPatchelfHook ];
-    buildInputs = [
-      stdenv.cc.cc.lib
-      zlib
-      ncurses5
-    ];
-    # renderscript's *.so under build-tools/*/renderscript/lib/packaged/ are
-    # Android-target (bionic libc) libraries bundled *into the app*, not host
-    # executables — they want liblog.so/libjnigraphics.so, which only exist
-    # on-device. Nothing here runs them on the host, so a missing RPATH for
-    # them is harmless; only the actual host tools (aapt2, aidl, ...) matter.
-    autoPatchelfIgnoreMissingDeps = [
-      "liblog.so"
-      "libjnigraphics.so"
-    ];
-    installPhase = ''
-      runHook preInstall
-      cp -rL ${androidComposition.androidsdk} $out
-      chmod -R u+w $out
-      runHook postInstall
-    '';
-  };
+      # androidenv's SDK components are marked unfree and gate on an explicit
+      # license acceptance; the ambient pkgs used elsewhere in this flake
+      # doesn't set either, so re-import nixpkgs locally just for this rather
+      # than threading allowUnfree through the whole flake's config.
+      androidenv =
+        (import pkgs.path {
+          system = pkgs.stdenv.hostPlatform.system;
+          config.allowUnfree = true;
+          config.android_sdk.accept_license = true;
+        }).androidenv;
+      inherit (common)
+        version
+        src
+        pnpm
+        setupGitLibs
+        fakeGit
+        fetchDeps
+        clojureWithDeps
+        pnpmDepsRoot
+        pnpmDepsUi
+        pnpmStoreHelper
+        applyClientConfig
+        ;
+
+      androidComposition = androidenv.composeAndroidPackages {
+        platformVersions = [ "36" ];
+        buildToolsVersions = [
+          "34.0.0" # apksigner — matches upstream CI, independent of compileSdk
+          "35.0.0" # some AAR subprojects (e.g. capacitor-secure-storage) pin this
+          "36.0.0"
+        ];
+        includeNDK = false;
+        includeEmulator = false;
+        includeSystemImages = false;
+      };
+
+      # Gradle execs aapt2 (a prebuilt ELF binary bundled in build-tools) as a
+      # long-lived "daemon" subprocess by its raw path, not through PATH or a
+      # nix wrapper — so its unpatched interpreter/rpath makes it fail to start
+      # at all ("Daemon startup failed") under the Nix sandbox. Copy the SDK to
+      # a writable derivation and autoPatchelf every native binary in it once,
+      # rather than patching aapt2 alone (dx/zipalign/etc. hit the same issue).
+      androidSdkPatched = stdenv.mkDerivation {
+        pname = "androidsdk-patched";
+        version = androidComposition.androidsdk.version or "0";
+        dontUnpack = true;
+        nativeBuildInputs = [ autoPatchelfHook ];
+        buildInputs = [
+          stdenv.cc.cc.lib
+          zlib
+          ncurses5
+        ];
+        # renderscript's *.so under build-tools/*/renderscript/lib/packaged/ are
+        # Android-target (bionic libc) libraries bundled *into the app*, not host
+        # executables — they want liblog.so/libjnigraphics.so, which only exist
+        # on-device. Nothing here runs them on the host, so a missing RPATH for
+        # them is harmless; only the actual host tools (aapt2, aidl, ...) matter.
+        autoPatchelfIgnoreMissingDeps = [
+          "liblog.so"
+          "libjnigraphics.so"
+        ];
+        installPhase = ''
+          runHook preInstall
+          cp -rL ${androidComposition.androidsdk} $out
+          chmod -R u+w $out
+          runHook postInstall
+        '';
+      };
+    in
+    fetchDeps {
+      name = "logseq-${version}-android-apk";
+      inherit hash src;
+
+      nativeBuildInputs = [
+        nodejs
+        pnpm
+        pnpmConfigHook
+        clojureWithDeps
+        fakeGit
+        androidSdkPatched
+        jdk21
+        cacert
+      ];
+
+      pnpmDeps = pnpmDepsRoot;
+
+      # Network access (Gradle/Maven/Google downloads) is only possible here
+      # because this whole derivation is fixed-output; see the file header.
+      impureEnvVars = lib.fetchers.proxyImpureEnvVars;
+
+      env = {
+        CI = "1";
+        LOGSEQ_REVISION = version;
+        LOGSEQ_SENTRY_DSN = "";
+        LOGSEQ_POSTHOG_TOKEN = "";
+        JAVA_HOME = jdk21;
+        ANDROID_HOME = "${androidSdkPatched}/libexec/android-sdk";
+        ANDROID_SDK_ROOT = "${androidSdkPatched}/libexec/android-sdk";
+        GRADLE_OPTS = "-Dorg.gradle.daemon=false";
+      };
+
+      preConfigure = ''
+        export HOME=$(mktemp -d)
+        sed -i '/packageManager/d' package.json packages/ui/package.json
+        ${applyClientConfig cfg}
+        ${setupGitLibs}
+        ${pnpmStoreHelper}
+      '';
+
+      preBuild = ''
+        install_pnpm_store ${pnpmDepsUi} packages/ui
+      '';
+
+      buildPhase = ''
+        runHook preBuild
+
+        pnpm gulp:buildMobile
+        pnpm cljs:release-mobile
+        pnpm webpack-mobile-build
+
+        # capacitor.config.ts reads static/package.json for the app version
+        # string; nothing in the mobile pipeline creates it otherwise (only
+        # desktop.nix's postBuild does, for the electron app).
+        cp resources/package.json static/package.json
+
+        pnpm exec cap sync android
+
+        # AGP resolves its own aapt2 build from Google's Maven repo at build
+        # time (a different binary than the one in build-tools/, so patching
+        # the SDK alone doesn't reach it) and execs it directly as a daemon —
+        # override it with the already-autoPatchelf'd copy from androidSdkPatched.
+        (cd android && ./gradlew \
+          -Pandroid.aapt2FromMavenOverride=${androidSdkPatched}/libexec/android-sdk/build-tools/36.0.0/aapt2 \
+          assembleRelease)
+
+        runHook postBuild
+      '';
+
+      installPhase = ''
+        runHook preInstall
+        mkdir -p $out
+        find android/app/build/outputs/apk -name '*.apk' -exec install -Dm644 {} -t $out \;
+        runHook postInstall
+      '';
+
+      meta = {
+        description = "Logseq for Android (unsigned APK, impure stepping-stone build — see file header)";
+        homepage = "https://github.com/logseq/logseq";
+        license = lib.licenses.agpl3Only;
+        platforms = [ "x86_64-linux" ];
+      };
+    };
 in
-fetchDeps {
-  name = "logseq-${version}-android-apk";
-  inherit hash src;
-
-  nativeBuildInputs = [
-    nodejs
-    pnpm
-    pnpmConfigHook
-    clojureWithDeps
-    fakeGit
-    androidSdkPatched
-    jdk21
-    cacert
-  ];
-
-  pnpmDeps = pnpmDepsRoot;
-
-  # Network access (Gradle/Maven/Google downloads) is only possible here
-  # because this whole derivation is fixed-output; see the file header.
-  impureEnvVars = lib.fetchers.proxyImpureEnvVars;
-
-  env = {
-    CI = "1";
-    LOGSEQ_REVISION = version;
-    LOGSEQ_SENTRY_DSN = "";
-    LOGSEQ_POSTHOG_TOKEN = "";
-    JAVA_HOME = jdk21;
-    ANDROID_HOME = "${androidSdkPatched}/libexec/android-sdk";
-    ANDROID_SDK_ROOT = "${androidSdkPatched}/libexec/android-sdk";
-    GRADLE_OPTS = "-Dorg.gradle.daemon=false";
-  };
-
-  preConfigure = ''
-    export HOME=$(mktemp -d)
-    sed -i '/packageManager/d' package.json packages/ui/package.json
-    ${applyClientConfig cfg}
-    ${setupGitLibs}
-    ${pnpmStoreHelper}
-  '';
-
-  preBuild = ''
-    install_pnpm_store ${pnpmDepsUi} packages/ui
-  '';
-
-  buildPhase = ''
-    runHook preBuild
-
-    pnpm gulp:buildMobile
-    pnpm cljs:release-mobile
-    pnpm webpack-mobile-build
-
-    # capacitor.config.ts reads static/package.json for the app version
-    # string; nothing in the mobile pipeline creates it otherwise (only
-    # desktop.nix's postBuild does, for the electron app).
-    cp resources/package.json static/package.json
-
-    pnpm exec cap sync android
-
-    # AGP resolves its own aapt2 build from Google's Maven repo at build
-    # time (a different binary than the one in build-tools/, so patching
-    # the SDK alone doesn't reach it) and execs it directly as a daemon —
-    # override it with the already-autoPatchelf'd copy from androidSdkPatched.
-    (cd android && ./gradlew \
-      -Pandroid.aapt2FromMavenOverride=${androidSdkPatched}/libexec/android-sdk/build-tools/36.0.0/aapt2 \
-      assembleRelease)
-
-    runHook postBuild
-  '';
-
-  installPhase = ''
-    runHook preInstall
-    mkdir -p $out
-    find android/app/build/outputs/apk -name '*.apk' -exec install -Dm644 {} -t $out \;
-    runHook postInstall
-  '';
-
-  meta = {
-    description = "Logseq for Android (unsigned APK, impure stepping-stone build — see file header)";
-    homepage = "https://github.com/logseq/logseq";
-    license = lib.licenses.agpl3Only;
-    platforms = [ "x86_64-linux" ];
-  };
+{
+  perSystem =
+    {
+      pkgs,
+      system,
+      lib,
+      ...
+    }:
+    {
+      # The Android SDK binaries this needs are x86_64-only. The condition
+      # has to sit inside `packages`, not around the whole perSystem module:
+      # a module whose very shape depends on `system` defeats flake-parts'
+      # static analysis of which outputs exist, and `nix flake check` fails
+      # on the `formatter` output it can then no longer rule out.
+      packages = lib.optionalAttrs (system == "x86_64-linux") {
+        logseq-android = pkgs.callPackage package { };
+      };
+    };
 }

@@ -216,9 +216,17 @@ before and after.
 - `android.nix` — the Android app; see its own section above for why it's
   structurally different from the rest (one mega-FOD).
 - `flake.nix` — flake-parts `mkFlake`; nothing but `systems` and the
-  `imports` list. The two modules below are where anything lives.
-- `packages.nix` — `perSystem.packages.*`. The derivations themselves stay
-  ordinary `callPackage` files, so they remain usable from a plain overlay.
+  `imports` list.
+- Each target file above (`desktop.nix`, `webapp.nix`, `sync.nix`,
+  `android.nix`) is itself a flake-parts module that registers its own
+  `perSystem.packages.<name>`, wrapping a plain `callPackage` function —
+  so `.override { clientConfig = ...; }` still works and the derivations
+  stay usable from an ordinary overlay. `common.nix` is shared build
+  machinery, not a module. A per-system restriction belongs to the package
+  that has it (`android.nix` gates its own attribute on x86_64-linux) —
+  but *inside* `packages`, never around the whole `perSystem` module, or
+  flake-parts can no longer statically rule out a `formatter` output and
+  `nix flake check` fails.
 - `checks.nix` — one check per target, reading `config.packages` from the
   same `perSystem`; the two servers get NixOS VM tests
   (`pkgs.testers.runNixOSTest`), the desktop app and the APK get plain

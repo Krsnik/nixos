@@ -17,8 +17,13 @@
         "aarch64-linux"
       ];
 
+      # One module per package, each registering its own output; ./common.nix
+      # is shared build machinery, not a module.
       imports = [
-        ./packages.nix
+        ./desktop.nix
+        ./webapp.nix
+        ./sync.nix
+        ./android.nix
         ./checks.nix
       ];
     };
