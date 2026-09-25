@@ -151,6 +151,62 @@
           '';
         };
 
+        # The container images. Only the web app's gets a check: it is the one
+        # with logic of its own (an nginx config that has to serve
+        # application/wasm for sqlite3.wasm and fall back to index.html for
+        # client-side routes, from an unprivileged process). The sync and
+        # publish images are thin wrappers around packages `sync`/`publish`
+        # already cover, and the publish image is ~2.6GB, which is a lot of VM
+        # disk for "the binary we already tested still starts".
+        containers = pkgs.testers.runNixOSTest {
+          name = "logseq-containers";
+
+          nodes.machine = {
+            virtualisation.oci-containers = {
+              backend = "podman";
+              containers.logseq-webapp = {
+                imageFile = packages.logseq-webapp-image;
+                image = "logseq-webapp:latest";
+                ports = [ "8080:8080" ];
+                # Same shape as examples/docker-compose.yml: nginx cannot setuid
+                # with no capabilities, so it starts unprivileged instead.
+                extraOptions = [
+                  "--user=65534:65534"
+                  "--cap-drop=ALL"
+                  "--security-opt=no-new-privileges=true"
+                ];
+              };
+            };
+            # Loading a layered image and running podman needs room.
+            virtualisation.diskSize = 4096;
+            environment.systemPackages = [ pkgs.curl ];
+          };
+
+          testScript = ''
+            machine.wait_for_unit("podman-logseq-webapp.service")
+            machine.wait_for_open_port(8080)
+
+            machine.succeed("curl -sSf http://localhost:8080/ | grep -q '<title>Logseq'")
+
+            def content_type(path):
+                return machine.succeed(
+                    f"curl -sSf -o /dev/null -w %{{content_type}} http://localhost:8080/{path}"
+                ).strip()
+
+            # The browser refuses to instantiate sqlite3.wasm as anything else,
+            # and a wrong type here is invisible until the DB worker dies.
+            assert content_type("js/sqlite3.wasm") == "application/wasm"
+            assert content_type("js/main.js").startswith("application/javascript")
+
+            # frontend/routes.cljs uses real paths, so a reload on /login has to
+            # reach index.html rather than 404.
+            code = machine.succeed(
+                "curl -so /dev/null -w %{http_code} http://localhost:8080/login"
+            ).strip()
+            assert code == "200", f"SPA fallback returned {code}"
+          '';
+        };
+
         # No port to knock on, so check what a desktop install has to get right:
         # the launcher runs, the window manager can match the icon, and both halves
         # of the endpoint patching (ClojureScript bundle and OCaml CLI bundle, which

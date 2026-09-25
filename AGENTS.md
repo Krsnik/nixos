@@ -22,8 +22,9 @@ by a check in `./logseq-flake/modules/checks.nix` (`nix flake check`):
 |`sync`|VM: Keycloak realm + sync server. `/health` public, `/graphs` 401 without a token and **200 with one the local realm minted** — the self-hosted-IdP claim, proven|
 |`webapp`|VM: nginx serves the bundle, the app entry point loads|
 |`desktop`|Launcher executable, bundled CLI runs, `StartupWMClass` matches the wrapper's `--class`, both the cljs and OCaml halves carry the configured endpoints|
-|`publish`|VM: the same node as `sync`. The worker runs outside Cloudflare at all (its Durable Object + R2 bindings come from wrangler's local runtime), serves its rendered home page and inlined static assets, `POST /pages` is 401 without a token and **400 with one the local realm minted** — i.e. past `verify-jwt`, failing on the payload instead|
+|`publish`|VM: the same node as `sync`. The worker runs outside Cloudflare at all (its Durable Object + R2 bindings come from wrangler's local runtime), serves its rendered home page and inlined static assets, `DELETE /pages/:g/:p` is 401 without a token and **404 with one the local realm minted** — past `verify-jwt`, having fetched the realm's JWKS from inside workerd|
 |`android`|The APK is a real APK and its bundled JS carries the configured endpoints|
+|`containers`|VM running podman: the web app image serves unprivileged under `cap_drop=ALL`, `js/sqlite3.wasm` comes back as `application/wasm`, and `/login` falls back to `index.html`|
 
 |Target|Package|Status|`clientConfig` override|
 |-|-|-|-|
@@ -32,6 +33,7 @@ by a check in `./logseq-flake/modules/checks.nix` (`nix flake check`):
 |Sync server|`packages.logseq-sync`|done|n/a — config is already runtime env vars, not build-time patching|
 |Android app|`packages.logseq-android`|done, *impure stepping stone*|yes, but **also requires overriding `hash`** (see below)|
 |Publish service|`packages.logseq-publish`|done|n/a — like sync, config is runtime env vars, not build-time patching|
+|Container images|`packages.logseq-{webapp,sync,publish}-image`|done|webapp's image takes `clientConfig` straight through to the package; the servers' take none, same as the packages|
 
 ### Desktop client
 
@@ -188,33 +190,82 @@ here, unlike `deps/db-sync`. The `fetchzip` splice was written, found redundant
 (pnpm had already installed it) and deleted — so that workaround is specific to
 db-sync's lockfile, not to `mldoc` as a package.
 
-## Next up: container images + docker/podman compose
+## Container images + compose
 
-Containerize **webapp + sync + publish** (not desktop or Android — neither is
-a deployable service) with a `docker-compose.yml` (podman-compatible), so the
-whole self-hosted stack can be stood up with one command outside of NixOS.
-Concretely:
+Done. `logseq-flake/modules/containers.nix` builds one
+`dockerTools.buildLayeredImage` per deployable target — web app, sync, publish
+— each wrapping the package that already exists rather than rebuilding
+anything, and `logseq-flake/examples/docker-compose.yml` wires the three on
+ports 8080/8081/8082 to match the shape already in production. All three were
+loaded into podman and probed by hand; the web app's image also has a
+`containers` check (VM + podman) because it is the only one with logic of its
+own.
 
-- Build container images with `pkgs.dockerTools.buildLayeredImage` (or
-  `buildImage`) per target, reusing the same packages above as the image's
-  `contents` — no separate Dockerfile-based rebuild of the app.
-- `clientConfig` (identity provider, sync/publish endpoints) is a **build-time
-  image arg for webapp only**. Both servers take their config from the
-  environment at runtime — publish turned out to be the same story as sync, not
-  a second build-time-patching target (see its section above) — so don't invent
-  a config path for them that the packages don't have.
-- Both servers' env vars (`DB_SYNC_*`, `PUBLISH_*`, `R2_*`, `COGNITO_*`) map
-  directly to compose `environment:` entries — no new mechanism needed there.
-  `examples/keycloak.nix`'s two units are the working reference for which
-  variables each one actually needs.
-- Look at the existing production deployment's oci-containers config
-  (`./modules/system/hosts/server/hypervisor/services/logseq.nix`) for the
-  concrete env var / port / volume shape already proven to work with the
-  third-party `logseq-selfhost` images, and match it where sensible so the
-  compose file is a drop-in alternative, not a redesign.
+The config split carries over intact and the images do **not** invent a second
+mechanism: the servers take compose `environment:` entries, and the web app's
+image is a `callPackage` function taking the same `clientConfig` the package
+does, passed straight through. Verified end to end rather than assumed — built
+`logseq-webapp-image.override { clientConfig.apiDomain = "…"; }`, unpacked the
+resulting layer and grepped the compiled `main.js`: the custom domain is in the
+URL-construction code, and the only surviving `api.logseq.com` is the known
+`/logseq/version` update-check literal `applyClientConfig` never covered.
 
-This has **not been started** — it's recorded here so a fresh session
-picks it up with the right shape in mind instead of re-deriving it.
+Four things worth knowing, none of which were obvious up front:
+
+1. **The web app's nginx must serve `application/wasm` for `js/sqlite3.wasm`.**
+   The browser refuses to instantiate it as anything else, and nothing says so
+   until the DB worker dies. nixpkgs' `nginx` ships a `mime.types` that covers
+   wasm, so including it is enough — but a hand-written server config or a
+   minimal file server (`darkhttpd` and friends) would silently get this wrong.
+1. **It also needs a `try_files … /index.html` fallback**, because
+   `frontend/routes.cljs` uses real paths, not hash routes: without it a reload
+   on `/login` is a 404.
+1. **Both server images need `dockerTools.caCertificates`.** The JWKS fetch
+   fails at certificate verification against any https issuer otherwise —
+   invisible in the VM checks, where Keycloak is plain HTTP.
+1. **nginx cannot drop privileges under `cap_drop: ALL`** (no `CAP_SETUID`), so
+   the compose file and the check run that container as `65534:65534` and the
+   image gives `/tmp` mode 1777 for nginx's pid file. `nginx -e /dev/stderr` is
+   also needed, or every start logs a bogus "could not open error log file"
+   alert before it parses the config.
+
+`logseq-publish-image` is ~2.6GB, and ~2.2GiB of that is nixpkgs' `wrangler`,
+which packages the upstream pnpm *monorepo*: three workerd builds at ~118MB
+each plus vitest/typescript/turbo/every-platform esbuild, of which one workerd
+and one package are used at runtime. Marked with a `ponytail:` comment rather
+than trimmed — trimming means guessing which files wrangler loads, and the fix
+belongs in the nixpkgs package, not here.
+
+## Next up
+
+In rough order of value:
+
+1. **Generic OIDC login in the clients** — the one thing still standing between
+   this and a genuinely IdP-independent stack, and the only item here that
+   changes what the project can claim. The servers accept any OIDC provider
+   (proven by `checks.sync`/`checks.publish`), but the web and desktop login UI
+   is `LSAuthenticator` from `logseq/packages/ui/src/amplify/`, i.e.
+   `aws-amplify/auth` initialised with `authCognito`, which speaks Cognito's own
+   API rather than OIDC. So `clientConfig` cannot fix it: repointing
+   `oauthDomain`/`userPoolId`/`cognitoClientId` at Keycloak does not make
+   sign-in work. Only token *refresh* (`handler/user.cljs`, a standard
+   `/oauth2/token` POST) would carry over. Doing this means replacing that
+   component with a generic OIDC flow — a real upstream-shaped change in both
+   `packages/ui` and the cljs, not a packaging tweak. Note the earlier version
+   of this file cited `AWSCognitoIdentityProviderService.InitiateAuth` as the
+   evidence; that call is in `login-with-username-password-e2e`, an `^:export`
+   test helper, not the login path. The conclusion held, the evidence did not.
+1. **Android purity** — scoped but not started: capture `~/.gradle/caches` from
+   one real network build into its own FOD (same philosophy as
+   `clojureDeps`/`pnpmDeps`), then run `./gradlew --offline assembleRelease`
+   against it in an ordinary derivation. That would make `clientConfig`
+   overrides free and give normal per-input rebuilds. The dependency set is
+   large enough that the capture step needs its own iteration budget.
+1. **Two literals `clientConfig` still misses**: `REGION` and
+   `IDENTITY-POOL-ID` in `src/main/frontend/config.cljs`, plus the
+   `https://api.logseq.com/logseq/version` update-check ping. The first two are
+   moot while login is Cognito-only; the ping is cosmetic. Cheap to add to
+   `applyClientConfig` if anyone cares.
 
 ## Boundaries (intentionally not touched)
 
@@ -274,6 +325,10 @@ before and after.
   x86_64-linux) — but *inside* `packages`, never around the whole
   `perSystem` module, or flake-parts can no longer statically rule out a
   `formatter` output and `nix flake check` fails.
+- `modules/containers.nix` — one OCI image per deployable target (web app,
+  sync, publish). The web app's is a `callPackage` function taking
+  `clientConfig` through to the package; the servers' take none, because the
+  packages don't either.
 - `modules/checks.nix` — one check per target, reading `config.packages`
   from the same `perSystem`; anything that answers on a port gets a NixOS VM
   test (`pkgs.testers.runNixOSTest`) — the two servers share one node
@@ -284,6 +339,10 @@ before and after.
   self-hosted-IdP deployment of *both* servers that `modules/checks.nix` boots
   verbatim (the `sync` and `publish` checks share one node definition), so the
   example cannot rot. Read its comments before adapting the realm.
+- `examples/docker-compose.yml` — the three images as a stack, podman- and
+  docker-compatible. Its three `LOGSEQ_OIDC_*` variables have no defaults on
+  purpose, so it fails loudly rather than quietly falling back to upstream's
+  Cognito pool.
 - `README.md` — the outward-facing version of this file.
 
 Outside the flake, `./modules/packages/logseq.nix` re-exports
