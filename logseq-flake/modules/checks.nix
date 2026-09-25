@@ -15,7 +15,7 @@
       # The endpoints the build patches into the client bundles, taken from
       # the same attrset the packages read, so a changed default cannot
       # silently diverge from what the checks assert.
-      endpoints = (pkgs.callPackage ./common.nix { }).defaultClientConfig;
+      endpoints = (pkgs.callPackage ./_common.nix { }).defaultClientConfig;
 
       keycloakPort = 8080;
       syncPort = 3000;
@@ -25,13 +25,13 @@
         # The sync server against a self-hosted Keycloak realm — the claim this
         # whole project rests on (nothing hardwired to upstream's Cognito pool),
         # and the only place it is actually proven end to end. The node's entire
-        # configuration is the copyable example in ./examples/keycloak.nix.
+        # configuration is the copyable example in ../examples/keycloak.nix.
         sync = pkgs.testers.runNixOSTest {
           name = "logseq-sync";
 
           nodes.machine = {
             imports = [
-              (import ./examples/keycloak.nix {
+              (import ../examples/keycloak.nix {
                 inherit (packages) logseq-sync;
                 inherit keycloakPort syncPort;
               })

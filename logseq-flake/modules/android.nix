@@ -2,7 +2,7 @@
 #
 # Unlike every other target in this directory, this whole build (Gradle
 # resolving AndroidX/Kotlin/Compose/AGP from Google/JCenter/MavenCentral)
-# is wrapped as a single fixed-output derivation, via common.nix's
+# is wrapped as a single fixed-output derivation, via _common.nix's
 # fetchDeps helper. That's a deliberate, documented compromise, not the
 # pattern to copy:
 #
@@ -45,7 +45,7 @@ let
       zlib,
       ncurses5,
 
-      # Identity provider and sync/publish endpoints; see common.nix's
+      # Identity provider and sync/publish endpoints; see _common.nix's
       # defaultClientConfig for the keys. Any subset may be overridden — but
       # because this whole build is one fixed-output derivation (see the file
       # header), changing clientConfig changes the build output, so `hash`
@@ -57,7 +57,7 @@ let
     }:
 
     let
-      common = callPackage ./common.nix { };
+      common = callPackage ./_common.nix { };
       cfg = common.defaultClientConfig // clientConfig;
 
       # androidenv's SDK components are marked unfree and gate on an explicit

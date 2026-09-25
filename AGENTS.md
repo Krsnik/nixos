@@ -15,7 +15,7 @@ All work lives in `./logseq-flake/`, a standalone flake with nixpkgs as its
 only input, imported back into this configuration as the relative path input
 `logseq` and re-exported by `./modules/packages/logseq.nix`. Every target
 below is verified with `nix build path:.#<target>`, not just evaluated, and
-by a check in `./logseq-flake/checks.nix` (`nix flake check`):
+by a check in `./logseq-flake/modules/checks.nix` (`nix flake check`):
 
 |Check|What it proves|
 |-|-|
@@ -141,14 +141,14 @@ Concretely, next session should:
    local-signing env vars it sets).
 1. Find and patch every hardcoded Cognito/endpoint literal in
    `deps/publish`'s sources at build time (mirror `applyClientConfig`'s
-   shape in `common.nix`, extended or reused as appropriate — check first
+   shape in `modules/_common.nix`, extended or reused as appropriate — check first
    whether `deps/publish`'s own sources import
    `deps/common/src/logseq/common/cognito_config.cljs`, in which case
    `applyClientConfig` may already cover part of it "for free").
 1. Its own `deps.edn`/`package.json` need the same fetch-then-build FOD
    treatment `sync.nix` established (own `mkPnpmDeps` call, own Maven
    coordinate check against the shared `clojureDeps` cache per the pattern
-   in `common.nix`'s `clojureDeps` comment) — research already confirmed
+   in `modules/_common.nix`'s `clojureDeps` comment) — research already confirmed
    its Maven deps (`io.factorhouse/hsx`, `funcool/promesa`,
    `hiccups/hiccups`) are already covered by the root `clojureDeps` cache,
    so likely only a `pnpm`-side fetch is needed, not another Maven pass.
@@ -189,7 +189,7 @@ picks it up with the right shape in mind instead of re-deriving it.
   asked explicitly — it's a running service with real data.
 - No NixOS service module with options (`services.logseq.*`) exists for any
   of these packages. `./logseq-flake/examples/keycloak.nix` has a plain
-  systemd unit for the sync server and `checks.nix` an nginx vhost for the
+  systemd unit for the sync server and `modules/checks.nix` an nginx vhost for the
   web app, but those are copyable example config, not an interface — write
   a module when there is a second consumer, not before.
 
@@ -201,7 +201,7 @@ hands it, so it can be moved to its own repository as-is. The move was
 verified derivation-for-derivation: all four `drvPath`s were byte-identical
 before and after.
 
-- `common.nix` — shared FODs/helpers, returns a plain attrset (not a
+- `modules/_common.nix` — shared FODs/helpers, returns a plain attrset (not a
   derivation): `src`, git-lib sources + `setupGitLibs`, `fakeGit`,
   `fetchDeps` (the fetcher-shaped Maven-FOD helper), `clojureDeps`
   (covers root **and** `deps/db-sync`'s Maven deps in one shared cache —
@@ -209,30 +209,31 @@ before and after.
   `pnpmDepsRoot`/`pnpmDepsUi`, `mkPnpmDeps` (helper for any standalone
   `--ignore-workspace` pnpm subproject — three real call sites already),
   `pnpmStoreHelper`, `defaultClientConfig`/`applyClientConfig`.
-- `desktop.nix` — the Electron client; everything genuinely desktop-only
+- `modules/desktop.nix` — the Electron client; everything genuinely desktop-only
   (OCaml/melange CLI toolchain, keytar, the desktop item) lives here.
-- `webapp.nix` — static web bundle, a strict subset of desktop's pipeline.
-- `sync.nix` — the sync server; env-var config, own pnpm/Maven fetches.
-- `android.nix` — the Android app; see its own section above for why it's
+- `modules/webapp.nix` — static web bundle, a strict subset of desktop's pipeline.
+- `modules/sync.nix` — the sync server; env-var config, own pnpm/Maven fetches.
+- `modules/android.nix` — the Android app; see its own section above for why it's
   structurally different from the rest (one mega-FOD).
-- `flake.nix` — flake-parts `mkFlake`; nothing but `systems` and the
-  `imports` list.
-- Each target file above (`desktop.nix`, `webapp.nix`, `sync.nix`,
-  `android.nix`) is itself a flake-parts module that registers its own
-  `perSystem.packages.<name>`, wrapping a plain `callPackage` function —
-  so `.override { clientConfig = ...; }` still works and the derivations
-  stay usable from an ordinary overlay. `common.nix` is shared build
+- `flake.nix` — flake-parts `mkFlake`, `systems`, and
+  `imports = [ (inputs.import-tree ./modules) ]`; the same shape as this
+  configuration's own flake.
+- Each target file above is itself a flake-parts module that registers its
+  own `perSystem.packages.<name>`, wrapping a plain `callPackage` function
+  — so `.override { clientConfig = ...; }` still works and the derivations
+  stay usable from an ordinary overlay. `_common.nix` keeps its underscore
+  because import-tree skips any path containing `/_`: it is shared build
   machinery, not a module. A per-system restriction belongs to the package
-  that has it (`android.nix` gates its own attribute on x86_64-linux) —
-  but *inside* `packages`, never around the whole `perSystem` module, or
-  flake-parts can no longer statically rule out a `formatter` output and
-  `nix flake check` fails.
-- `checks.nix` — one check per target, reading `config.packages` from the
-  same `perSystem`; the two servers get NixOS VM tests
+  that has it (`modules/android.nix` gates its own attribute on
+  x86_64-linux) — but *inside* `packages`, never around the whole
+  `perSystem` module, or flake-parts can no longer statically rule out a
+  `formatter` output and `nix flake check` fails.
+- `modules/checks.nix` — one check per target, reading `config.packages`
+  from the same `perSystem`; the two servers get NixOS VM tests
   (`pkgs.testers.runNixOSTest`), the desktop app and the APK get plain
   `runCommand` derivations, because neither has a port to knock on.
 - `examples/keycloak.nix` + `examples/logseq-realm.json` — a copyable
-  self-hosted-IdP deployment that `checks.nix` boots verbatim, so the
+  self-hosted-IdP deployment that `modules/checks.nix` boots verbatim, so the
   example cannot rot. Read its comments before adapting the realm.
 - `README.md` — the outward-facing version of this file.
 

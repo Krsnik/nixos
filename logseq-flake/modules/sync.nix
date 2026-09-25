@@ -5,9 +5,9 @@
 # runtime env vars (COGNITO_ISSUER, COGNITO_CLIENT_ID, COGNITO_JWKS_URL, ...)
 # read by deps/db-sync/src/logseq/db_sync/node/config.cljs — no source
 # patching needed, so this target takes no clientConfig argument. Reuses
-# common.nix's src/clojureDeps/setupGitLibs; deps/db-sync has its own
+# _common.nix's src/clojureDeps/setupGitLibs; deps/db-sync has its own
 # package.json + pnpm-lock.yaml (own fetchPnpmDeps pass) but needs no
-# separate Maven FOD — see the comment on clojureDeps in common.nix for why.
+# separate Maven FOD — see the comment on clojureDeps in _common.nix for why.
 let
   # A plain callPackage function, so `.override { clientConfig = ...; }`
   # keeps working and the derivation stays usable from an overlay.
@@ -25,7 +25,7 @@ let
     }:
 
     let
-      common = callPackage ./common.nix { };
+      common = callPackage ./_common.nix { };
       inherit (common)
         version
         src

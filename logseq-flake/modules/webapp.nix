@@ -3,7 +3,7 @@
 # A strict subset of desktop.nix's build: same gulp/cljs/webpack pipeline via
 # upstream's own `pnpm release-app` script, minus electron, keytar, the CLI
 # bundle and `desktop:prepare-runtime-js`. Reuses the exact same FODs
-# desktop.nix fetches (no new fetcher needed) via common.nix. index.html
+# desktop.nix fetches (no new fetcher needed) via _common.nix. index.html
 # references assets with relative paths (./js/..., ./css/...), so the output
 # tree is servable as-is from any static-file root.
 let
@@ -17,13 +17,13 @@ let
       nodejs,
       pnpmConfigHook,
 
-      # Identity provider and sync/publish endpoints; see common.nix's
+      # Identity provider and sync/publish endpoints; see _common.nix's
       # defaultClientConfig for the keys. Any subset may be overridden.
       clientConfig ? { },
     }:
 
     let
-      common = callPackage ./common.nix { };
+      common = callPackage ./_common.nix { };
       inherit (common)
         version
         src

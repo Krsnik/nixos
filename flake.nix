@@ -99,6 +99,7 @@
       url = "path:./logseq-flake";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-parts.follows = "flake-parts";
+      inputs.import-tree.follows = "import-tree";
     };
 
     claude-code = {

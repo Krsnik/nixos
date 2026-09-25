@@ -25,7 +25,7 @@ none of it is wired to upstream's Cognito user pool or `logseq.io`.
 ## Point it at your own infrastructure
 
 The client packages take a `clientConfig` argument; any subset of the keys in
-`defaultClientConfig` (see `common.nix`) may be overridden, and the values are
+`defaultClientConfig` (see `modules/_common.nix`) may be overridden, and the values are
 substituted into the ClojureScript sources before they are compiled:
 
 ```nix

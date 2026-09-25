@@ -1,12 +1,12 @@
 # Logseq built from source: the Linux desktop client (electron).
 #
 # Shared FODs/helpers (src, git deps, clojure deps, pnpm deps, client-config
-# patching) live in ./common.nix so the web app and sync server can reuse
+# patching) live in ./_common.nix so the web app and sync server can reuse
 # them without duplicating hashes. Nothing here hash-pins a compile: the
 # OCaml CLI is built from ordinary buildDunePackage libraries, and this
 # derivation wires the lot together offline. Every hardcoded endpoint is
 # patched in source, in both the ClojureScript and the OCaml halves; see
-# common.nix's applyClientConfig and applyCliConfig below.
+# _common.nix's applyClientConfig and applyCliConfig below.
 let
   # A plain callPackage function, so `.override { clientConfig = ...; }`
   # keeps working and the derivation stays usable from an overlay.
@@ -31,13 +31,13 @@ let
       zstd,
       libsecret,
 
-      # Identity provider and sync/publish endpoints; see common.nix's
+      # Identity provider and sync/publish endpoints; see _common.nix's
       # defaultClientConfig for the keys. Any subset may be overridden.
       clientConfig ? { },
     }:
 
     let
-      common = callPackage ./common.nix { };
+      common = callPackage ./_common.nix { };
       inherit (common)
         version
         src
