@@ -5,7 +5,7 @@
 # runtime env vars (COGNITO_ISSUER, COGNITO_CLIENT_ID, COGNITO_JWKS_URL, ...)
 # read by deps/db-sync/src/logseq/db_sync/node/config.cljs — no source
 # patching needed, so this target takes no clientConfig argument. Reuses
-# _common.nix's src/clojureDeps/setupGitLibs; deps/db-sync has its own
+# _common.nix's src/clojureDeps/setupSources; deps/db-sync has its own
 # package.json + pnpm-lock.yaml (own fetchPnpmDeps pass) but needs no
 # separate Maven FOD — see the comment on clojureDeps in _common.nix for why.
 let
@@ -30,11 +30,10 @@ let
         version
         src
         pnpm
-        setupGitLibs
+        setupSources
         fakeGit
         clojureWithDeps
         mkPnpmDeps
-        pnpmStoreHelper
         ;
 
       pnpmDepsSync = mkPnpmDeps {
@@ -74,16 +73,12 @@ let
         python3
       ];
 
-      preConfigure = ''
-        export HOME=$(mktemp -d)
-        # pnpm resolves the corepack `packageManager` pin from the workspace
-        # root's package.json (pnpm-workspace.yaml marks the repo root as that),
-        # not just deps/db-sync's own — strip both or it tries to fetch pnpm
-        # itself over the network.
-        sed -i '/packageManager/d' package.json deps/db-sync/package.json
-        ${setupGitLibs}
-        ${pnpmStoreHelper}
-      '';
+      preConfigure = setupSources {
+        packageJsons = [
+          "package.json"
+          "deps/db-sync/package.json"
+        ];
+      };
 
       buildPhase = ''
         runHook preBuild

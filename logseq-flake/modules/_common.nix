@@ -140,23 +140,24 @@ let
       }
     );
 
-  # FOD that downloads Maven deps for the root deps.edn, and — into the same
-  # shared cache — deps/db-sync/deps.edn's. Uses setupGitLibs so git deps
-  # come from fetchFromGitHub FODs, not network clones. Only $out/maven is
-  # kept.
+  # FOD that downloads Maven deps for the root deps.edn and — into the same
+  # shared cache — for every subproject with its own deps.edn (deps/db-sync,
+  # deps/publish). Uses setupGitLibs so git deps come from fetchFromGitHub
+  # FODs, not network clones. Only $out/maven is kept.
   #
-  # deps/db-sync has its own deps.edn (metosin/reitit and a newer
-  # org.clojure/core.async than root's, pulling their own transitive
-  # coordinates like fipp) — resolving it fully here, alongside root's, beat
-  # guessing individual missing coordinates one at a time (reitit turned out
-  # to need nothing extra; core.async's transitive closure did, and Maven
-  # error messages only ever name one missing artifact at a time). Prefer
-  # this — a second `clj -P` pass over this one shared cache — for any future
+  # Those subprojects each resolve a little differently from root (db-sync
+  # brings metosin/reitit and a newer org.clojure/core.async, pulling their
+  # own transitive coordinates like fipp; deps/publish pins no
+  # org.clojure/clojurescript of its own, so shadow-cljs drags in 1.12.145
+  # next to root's 1.12.134). Resolving each one fully here beat guessing
+  # individual missing coordinates one at a time, because Maven error
+  # messages only ever name one missing artifact at a time. Prefer this — one
+  # more `clj -P` pass over this one shared cache — for any future
   # subproject's deps.edn too, rather than forking a second multi-hundred-MB
   # Maven FOD.
   clojureDeps = fetchDeps {
     name = "logseq-${version}-clojure-deps";
-    hash = "sha256-wtZAguMs/W0WjDJ268+KCld/NRIsXbyCxdDvfKwsjjk=";
+    hash = "sha256-rmYvIlJJUAVOdQno5mBvDhL6gEMiIxSTVUJM6FIFEa8=";
     inherit src;
 
     nativeBuildInputs = [
@@ -172,6 +173,7 @@ let
       sed -i '/packageManager/d' package.json
       clj -Sdeps "{:mvn/local-repo \"$out/maven\"}" -P -M:cljs
       (cd deps/db-sync && clj -Sdeps "{:mvn/local-repo \"$out/maven\"}" -P -M:cljs)
+      (cd deps/publish && clj -Sdeps "{:mvn/local-repo \"$out/maven\"}" -P -M:cljs)
       find $out/maven -type f \( \
         -name \*.lastUpdated \
         -o -name resolver-status.properties \
@@ -234,6 +236,23 @@ let
       --replace-fail '"https://api.logseq.io"' '"${cfg.syncHttpBase}"'
   '';
 
+  # Every target opens its build the same way, so the recipe lives here rather
+  # than five times over. `packageJsons` is every package.json the build reads:
+  # the corepack `packageManager` pin has to come out of all of them, including
+  # the repo root's even when only a subproject is being built, because
+  # pnpm-workspace.yaml marks the root as the workspace and pnpm resolves the
+  # pin from there too — leave one in and pnpm tries to download pnpm itself
+  # over the network, which the sandbox denies. Clients add
+  # `applyClientConfig` after this; nothing depends on the order.
+  setupSources =
+    { packageJsons }:
+    ''
+      export HOME=$(mktemp -d)
+      sed -i '/packageManager/d' ${lib.concatStringsSep " " packageJsons}
+      ${setupGitLibs}
+      ${pnpmStoreHelper}
+    '';
+
   # Every standalone pnpm subproject (desktop's CLI, its static electron app,
   # the sync server, ...) is its own package.json/pnpm-lock.yaml outside the
   # root workspace, fetched the same way — factored once since desktop.nix
@@ -295,5 +314,6 @@ in
     defaultClientConfig
     applyClientConfig
     pnpmStoreHelper
+    setupSources
     ;
 }

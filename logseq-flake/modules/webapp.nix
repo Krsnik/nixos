@@ -28,12 +28,11 @@ let
         version
         src
         pnpm
-        setupGitLibs
+        setupSources
         fakeGit
         clojureWithDeps
         pnpmDepsRoot
         pnpmDepsUi
-        pnpmStoreHelper
         ;
 
       cfg = common.defaultClientConfig // clientConfig;
@@ -62,11 +61,13 @@ let
       };
 
       preConfigure = ''
-        export HOME=$(mktemp -d)
-        sed -i '/packageManager/d' package.json packages/ui/package.json
+        ${setupSources {
+          packageJsons = [
+            "package.json"
+            "packages/ui/package.json"
+          ];
+        }}
         ${common.applyClientConfig cfg}
-        ${setupGitLibs}
-        ${pnpmStoreHelper}
       '';
 
       preBuild = ''

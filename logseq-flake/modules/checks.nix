@@ -1,8 +1,8 @@
 # One check per target — the hand-run smoke tests that verified each package
 # originally, made permanent. They are deliberately shallow: reachability and
-# authentication, not feature coverage. Two boot a VM because the thing under
-# test is a server; the other two are plain derivations because a desktop app
-# and an APK have no port to knock on.
+# authentication, not feature coverage. Three boot a VM because the thing under
+# test answers on a port; the desktop app and the APK get plain derivations,
+# because there is nothing to knock on.
 { lib, ... }:
 {
   perSystem =
@@ -19,6 +19,26 @@
 
       keycloakPort = 8080;
       syncPort = 3000;
+      publishPort = 8787;
+
+      # One node definition for both server checks: ../examples/keycloak.nix
+      # describes the whole self-hosted stack (realm + sync + publish), so each
+      # check boots it and asserts only about its own target. The system closure
+      # is built once; only the boot happens twice.
+      stack = {
+        imports = [
+          (import ../examples/keycloak.nix {
+            inherit (packages) logseq-sync logseq-publish;
+            inherit keycloakPort syncPort publishPort;
+          })
+        ];
+        # Keycloak is a JVM with a PostgreSQL beside it.
+        virtualisation.memorySize = 2560;
+        environment.systemPackages = [
+          pkgs.curl
+          pkgs.jq
+        ];
+      };
     in
     {
       checks = {
@@ -29,20 +49,7 @@
         sync = pkgs.testers.runNixOSTest {
           name = "logseq-sync";
 
-          nodes.machine = {
-            imports = [
-              (import ../examples/keycloak.nix {
-                inherit (packages) logseq-sync;
-                inherit keycloakPort syncPort;
-              })
-            ];
-            # Keycloak is a JVM with a PostgreSQL beside it.
-            virtualisation.memorySize = 2560;
-            environment.systemPackages = [
-              pkgs.curl
-              pkgs.jq
-            ];
-          };
+          nodes.machine = stack;
 
           testScript = ''
             machine.wait_for_unit("keycloak.service")
@@ -70,6 +77,55 @@
                 f"[ 200 = $(curl -so /dev/null -w %{{http_code}}"
                 f" -H 'Authorization: Bearer {token}' http://localhost:${toString syncPort}/graphs) ]"
             )
+          '';
+        };
+
+        # The publish service, against the same self-hosted realm. Its own claim on
+        # top of sync's: the worker runs at all outside Cloudflare — the Durable
+        # Object and R2 bindings it stores page metadata and blobs in come from
+        # wrangler's local runtime — and it reads its identity config off the
+        # process environment rather than the [vars] block stripped from
+        # upstream's wrangler.toml.
+        publish = pkgs.testers.runNixOSTest {
+          name = "logseq-publish";
+
+          nodes.machine = stack;
+
+          testScript = ''
+            machine.wait_for_unit("keycloak.service")
+            machine.wait_for_open_port(${toString keycloakPort})
+            machine.wait_for_unit("logseq-publish.service")
+            machine.wait_for_open_port(${toString publishPort})
+
+            # Serving, and rendering: the home page comes out of render.cljs and the
+            # static assets out of resources shadow-cljs inlined into the bundle.
+            machine.succeed(
+                "curl -sSf http://localhost:${toString publishPort}/ | grep -q '<title>Logseq Publish'"
+            )
+            machine.succeed("curl -sSf -o /dev/null http://localhost:${toString publishPort}/static/publish.js")
+
+            # Touching a published page needs a token. DELETE rather than POST
+            # because it takes no payload, so the only thing under test is auth.
+            def delete_page(auth=""):
+                return machine.succeed(
+                    "curl -so /dev/null -w %{http_code} -X DELETE " + auth
+                    + " http://localhost:${toString publishPort}/pages/no-such-graph/no-such-page"
+                ).strip()
+
+            code = delete_page()
+            assert code == "401", f"unauthenticated DELETE returned {code}, not 401"
+
+            # And a token minted by the self-hosted realm gets past verify-jwt —
+            # which also means the worker reached the realm's JWKS endpoint from
+            # inside workerd. 404, because the page it would delete is not there.
+            token = machine.succeed(
+                "curl -sSf -d grant_type=password -d client_id=logseq"
+                " -d username=test -d password=test"
+                " http://localhost:${toString keycloakPort}/realms/logseq/protocol/openid-connect/token"
+                " | jq -er .access_token"
+            ).strip()
+            code = delete_page(f"-H 'Authorization: Bearer {token}'")
+            assert code == "404", f"authenticated DELETE returned {code}, not 404"
           '';
         };
 

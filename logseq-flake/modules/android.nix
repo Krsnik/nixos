@@ -53,7 +53,7 @@ let
       # to discover the real value, same dance as any other FOD's hash). The
       # default `hash` below only matches the default `clientConfig`.
       clientConfig ? { },
-      hash ? "sha256-bC56za0U8tuqbdfQ+OOSwzVVF6tq5dGE+F7q7xcIpgM=",
+      hash ? "sha256-BmqUBZVMu6ppW4aBzrTebIjI5p8oJIymx/5biGp+rSo=",
     }:
 
     let
@@ -74,13 +74,12 @@ let
         version
         src
         pnpm
-        setupGitLibs
+        setupSources
         fakeGit
         fetchDeps
         clojureWithDeps
         pnpmDepsRoot
         pnpmDepsUi
-        pnpmStoreHelper
         applyClientConfig
         ;
 
@@ -162,11 +161,13 @@ let
       };
 
       preConfigure = ''
-        export HOME=$(mktemp -d)
-        sed -i '/packageManager/d' package.json packages/ui/package.json
+        ${setupSources {
+          packageJsons = [
+            "package.json"
+            "packages/ui/package.json"
+          ];
+        }}
         ${applyClientConfig cfg}
-        ${setupGitLibs}
-        ${pnpmStoreHelper}
       '';
 
       preBuild = ''
