@@ -157,8 +157,10 @@ two verified by `checks.sync`, the third not:
    established here.
 
 Getting the sign-in button itself to work against a non-Cognito provider means
-replacing that login component with a generic OIDC flow, in both `packages/ui`
-and the cljs. Not done here.
+replacing that login component with a generic OIDC flow. All the Cognito
+coupling sits behind one global (`window.LSAuth`, four members, one consumer), so
+it is a smaller job than it sounds — `docs/self-hosted-identity.md` is the plan,
+including the `user_info` question above, which gates it.
 
 ## Containers
 

@@ -245,51 +245,41 @@ belongs in the nixpkgs package, not here.
 
 ## Next up
 
-### 1. The client-side identity gap — measured, not guessed
+### 1. The client-side identity gap — planned in full
 
-Re-examined 2026-09-26, and it is **three** separate things, not one. Two are
-now verified, one is not:
+**Read `./logseq-flake/docs/self-hosted-identity.md` before touching this.** It
+is the executable plan, with verified file:line references; this is only the
+summary.
 
-**(a) Endpoints already have a runtime path — `clientConfig` is not the only
-lever.** This was missed the first time round and changes the framing. Upstream
-reads `localStorage["sync-server-url"]` and `localStorage["publish-server-url"]`
-and exposes both in Settings (`src/main/frontend/config.cljs`,
-`components/settings.cljs`). `sync-server-url` overrides `db-sync-http-base` and
-derives `db-sync-ws-url` from it, **and** makes `rtc-group?` true, which is what
-gets a self-hosted user past the alpha/beta gate on fetching remote graphs. So
-`clientConfig`'s `syncHttpBase`/`syncWsUrl`/`publishApiBase` are compiled-in
-*defaults*, not the only way. The identity keys have no runtime equivalent.
+The gap is three things, not one. Two are now done and proven:
 
-**(b) Login is Cognito-only, but it is the only locked step — and the token
-contract is now proven.** `LSAuthenticator` (`logseq/packages/ui/src/amplify/`)
-is `aws-amplify/auth` with `authCognito`; it speaks Cognito's API, so
-`clientConfig` cannot redirect it. Everything *after* it is provider-neutral:
-`restore-tokens-from-localstorage` (called from `handler.cljs`) reads
-`id-token`/`access-token`/`refresh-token` as plain localStorage strings,
-base64-decodes the id token, checks `exp`, and puts the app in its logged-in
-state — no Cognito call. `checks.sync` now asserts the rest of the contract
-against the real realm: the id token carries `exp`, `sub`, `email` and
-`cognito:username` (a realm mapper supplies that claim name — Keycloak treats
-`.` as nesting but `:` as literal), and the refresh grant round-trips through the
-`/oauth2/token` rewrite `examples/keycloak.nix` now ships, because
-`oauthDomain` sets only the host while the path is a hardcoded literal.
+- **Endpoints already have a runtime path**, which the first pass missed.
+  Upstream reads `localStorage["sync-server-url"]`/`["publish-server-url"]` and
+  exposes both in Settings; the sync one also flips `rtc-group?`, which clears
+  the alpha/beta gate on fetching remote graphs. So `clientConfig`'s sync/publish
+  keys are compiled-in *defaults*, not a requirement.
+- **The token contract is proven.** Amplify only mints the first token pair;
+  `restore-tokens-from-localstorage` then works off three plain localStorage
+  strings with no Cognito call. `checks.sync` asserts the rest against the real
+  realm — `exp`/`sub`/`email`/`cognito:username` on the id token, and refresh
+  through the `/oauth2/token` rewrite `examples/keycloak.nix` ships.
 
-**(c) Unverified, and the real remaining unknown:
-`api.logseq.com/file-sync/user_info`.** `:user/fetch-info-and-graphs`
-(`handler/events/ui.cljs`) will not fetch graphs or start RTC unless
-`<user-info` returns a map, and that is a POST to
-`https://<apiDomain>/file-sync/user_info` — a service this packaging does not
-provide and `deps/db-sync` does not implement. `apiDomain` is patchable, so a
-stub would do; reading the code suggests a bare JSON map may be enough once
-`rtc-group?` is already true via (a), since `UserGroups` then only affects the
-alpha/beta path. **That is inference, not a measurement** — nobody has run it.
-Establishing it is the next concrete step, and it is cheap: point `apiDomain` at
-a stub in the existing Keycloak VM and drive the compiled bundle in a headless
-browser, observing whether an authenticated request reaches the sync server.
+What remains, in order:
 
-Only after (c) is the "replace the login component with a generic OIDC flow"
-work worth starting — it is a real upstream-shaped change in both `packages/ui`
-and the cljs, and pointless if (c) turns out to block the flow anyway.
+1. **Phase 1 — `api.logseq.com/file-sync/user_info`.** The gate, and the biggest
+   unknown in the project. `:user/fetch-info-and-graphs` fetches no graphs and
+   starts no RTC unless `<user-info` returns a map, and nothing here implements
+   that endpoint. Only `:UserGroups` is read and every accessor is nil-safe, so
+   an nginx `return 200 '{"UserGroups":["rtc_2025_07_10"]}'` may be the entire
+   fix — but that is inference from source, never executed. The plan's experiment
+   settles it, including the negative case.
+1. **Phase 2 — generic OIDC sign-in.** Smaller than it sounds: all Cognito
+   coupling is behind `window.LSAuth` — four members, one consumer
+   (`components/user/login.cljs`, no separate mobile or desktop login) — so a
+   drop-in adapter doing Authorization Code + PKCE and returning an
+   amplify-shaped `signInUserSession` needs no changes downstream.
+1. **Phase 3 — fold into the packaging**, and only then drop the README's
+   "login is Cognito-only" caveat.
 
 ### 2. Android purity
 
@@ -383,6 +373,10 @@ before and after.
   purpose, so it fails loudly rather than quietly falling back to upstream's
   Cognito pool.
 - `README.md` — the outward-facing version of this file.
+- `docs/self-hosted-identity.md` — the plan for the one thing still genuinely
+  unfinished: clients that can sign in against a self-hosted IdP. Phases,
+  acceptance criteria, verified file:line references and the traps already fallen
+  into once.
 
 Outside the flake, `./modules/packages/logseq.nix` re-exports
 `inputs.logseq.packages.<system>` so `nix build path:.#logseq` keeps
