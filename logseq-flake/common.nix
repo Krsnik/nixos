@@ -239,9 +239,18 @@ let
   # root workspace, fetched the same way — factored once since desktop.nix
   # and sync.nix both hit this shape independently.
   mkPnpmDeps =
-    { pname, subdir, hash }:
+    {
+      pname,
+      subdir,
+      hash,
+    }:
     fetchPnpmDeps {
-      inherit pname src pnpm hash;
+      inherit
+        pname
+        src
+        pnpm
+        hash
+        ;
       fetcherVersion = 4;
       prePnpmInstall = "cd ${subdir}";
       pnpmInstallFlags = [ "--ignore-workspace" ];

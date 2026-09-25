@@ -338,6 +338,22 @@
         "type": "github"
       }
     },
+    "logseq": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./logseq-flake",
+        "type": "path"
+      },
+      "original": {
+        "path": "./logseq-flake",
+        "type": "path"
+      },
+      "parent": []
+    },
     "mailserver": {
       "inputs": {
         "blobs": "blobs",
@@ -670,6 +686,7 @@
         "flake-parts-lib-module": "flake-parts-lib-module",
         "home-manager": "home-manager",
         "import-tree": "import-tree",
+        "logseq": "logseq",
         "mailserver": "mailserver",
         "microvm": "microvm",
         "nix-index-database": "nix-index-database",

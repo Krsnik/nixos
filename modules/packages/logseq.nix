@@ -1,10 +1,13 @@
-{ lib, ... }: {
+{ inputs, lib, ... }:
+{
   systems = lib.systems.flakeExposed;
 
-  perSystem = { pkgs, ... }: {
-    packages.logseq = pkgs.callPackage ./_logseq/desktop.nix { };
-    packages.logseq-webapp = pkgs.callPackage ./_logseq/webapp.nix { };
-    packages.logseq-sync = pkgs.callPackage ./_logseq/sync.nix { };
-    packages.logseq-android = pkgs.callPackage ./_logseq/android.nix { };
-  };
+  # Built in ./logseq-flake; re-exported here so `nix build path:.#logseq`
+  # keeps working. Its checks stay over there on purpose — they boot VMs and
+  # build an Android SDK, which has no business in this flake's `nix flake check`.
+  perSystem =
+    { system, ... }:
+    {
+      packages = inputs.logseq.packages.${system} or { };
+    };
 }

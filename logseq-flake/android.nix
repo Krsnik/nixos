@@ -60,13 +60,12 @@ let
   # license acceptance; the ambient pkgs used elsewhere in this flake
   # doesn't set either, so re-import nixpkgs locally just for this rather
   # than threading allowUnfree through the whole flake's config.
-  androidenv = (
-    import pkgs.path {
+  androidenv =
+    (import pkgs.path {
       system = pkgs.stdenv.hostPlatform.system;
       config.allowUnfree = true;
       config.android_sdk.accept_license = true;
-    }
-  ).androidenv;
+    }).androidenv;
   inherit (common)
     version
     src

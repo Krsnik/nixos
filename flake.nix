@@ -92,6 +92,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # The Logseq packaging lives in its own flake (see ./logseq-flake) so it
+    # can be lifted out of this configuration unchanged; a relative path input
+    # keeps it editable in place, without a lock update per edit.
+    logseq = {
+      url = "path:./logseq-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     claude-code = {
       url = "github:sadjow/claude-code-nix";
       inputs.nixpkgs.follows = "nixpkgs";
