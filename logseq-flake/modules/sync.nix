@@ -42,15 +42,23 @@ let
         hash = "sha256-tyufXJGTP8n3NaaiVBSeNZOyZLeyuiIqSTUBRonthxA=";
       };
 
-      # nixpkgs' fetchPnpmDeps silently drops this one package from the fetched
-      # store on every attempt (reproduced across independent fetches; mldoc
-      # itself resolves and downloads fine with a plain `npm view`/install, and
-      # nothing about its package.json or the lockfile entry is unusual — os/cpu
-      # unrestricted, plain registry resolution). node-adapter.js requires it at
-      # module load, so its absence is a hard crash, not a missing feature.
-      # ponytail: single-package fetchzip splice instead of root-causing
-      # fetchPnpmDeps' fetch gap; drop this if a future fetchPnpmDeps/pnpm
-      # bump stops reproducing it.
+      # An undeclared dependency of deps/db-sync, spliced in by hand.
+      #
+      # deps.edn pulls in logseq/outliner as a :local/root, whose cljs reaches
+      # the ["mldoc"] require, so the compiled node-adapter.js ends up with a
+      # top-level require("mldoc") — a hard crash at module load if it is
+      # missing. But deps/db-sync/package.json never declares mldoc (the root,
+      # graph-parser, outliner, publishing and publish package.jsons all do),
+      # and neither does its pnpm-lock.yaml, so an offline install cannot
+      # produce it. fetchPnpmDeps is behaving correctly here; an earlier version
+      # of this comment blamed it for "silently dropping" the package, which
+      # sent the next reader looking for a fetcher bug that does not exist.
+      #
+      # ponytail: splice rather than fix the dependency, because declaring it
+      # means regenerating a lockfile we otherwise install --frozen. The real
+      # fix is upstream adding mldoc to deps/db-sync/package.json; until then
+      # this pin is the honest workaround. deps/publish needs no equivalent —
+      # it declares mldoc itself.
       mldocSrc = fetchzip {
         url = "https://registry.npmjs.org/mldoc/-/mldoc-1.5.9.tgz";
         hash = "sha256-KOR8ayGXLCbYvmiRucHTleUvia6GXVa9f921AQwd8Ug=";

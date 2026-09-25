@@ -185,10 +185,17 @@ Build side, as predicted: `deps/publish` has its own `package.json`/
 1.12.134. Every *other* Maven coordinate it names was already covered by root's,
 as the earlier research said.
 
-One prediction that did *not* hold: `fetchPnpmDeps` does **not** drop `mldoc`
-here, unlike `deps/db-sync`. The `fetchzip` splice was written, found redundant
-(pnpm had already installed it) and deleted — so that workaround is specific to
-db-sync's lockfile, not to `mldoc` as a package.
+One prediction that did *not* hold: the `mldoc` splice `sync.nix` carries is
+not needed here, so the `fetchzip` was written, found redundant and deleted.
+Chasing why exposed a **wrong diagnosis in `sync.nix`**, since corrected there:
+`fetchPnpmDeps` never "silently dropped" mldoc. `deps/db-sync/package.json`
+simply does not declare it — nor does its lockfile — while its `deps.edn` pulls
+in `logseq/outliner` as a `:local/root`, whose cljs reaches the `["mldoc"]`
+require, so the compiled `node-adapter.js` needs a package db-sync never asked
+for. `deps/publish` declares `mldoc` itself, which is the whole difference. The
+old comment's exit condition ("drop this if a future fetchPnpmDeps/pnpm bump
+stops reproducing it") was therefore unreachable, and would have cost the next
+reader a hunt for a fetcher bug that does not exist.
 
 ## Container images + compose
 
