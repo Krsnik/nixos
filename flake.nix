@@ -98,6 +98,7 @@
     logseq = {
       url = "path:./logseq-flake";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "flake-parts";
     };
 
     claude-code = {

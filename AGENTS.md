@@ -15,7 +15,7 @@ All work lives in `./logseq-flake/`, a standalone flake with nixpkgs as its
 only input, imported back into this configuration as the relative path input
 `logseq` and re-exported by `./modules/packages/logseq.nix`. Every target
 below is verified with `nix build path:.#<target>`, not just evaluated, and
-by a check in `./logseq-flake/tests.nix` (`nix flake check`):
+by a check in `./logseq-flake/checks.nix` (`nix flake check`):
 
 |Check|What it proves|
 |-|-|
@@ -189,7 +189,7 @@ picks it up with the right shape in mind instead of re-deriving it.
   asked explicitly — it's a running service with real data.
 - No NixOS service module with options (`services.logseq.*`) exists for any
   of these packages. `./logseq-flake/examples/keycloak.nix` has a plain
-  systemd unit for the sync server and `tests.nix` an nginx vhost for the
+  systemd unit for the sync server and `checks.nix` an nginx vhost for the
   web app, but those are copyable example config, not an interface — write
   a module when there is a second consumer, not before.
 
@@ -215,13 +215,16 @@ before and after.
 - `sync.nix` — the sync server; env-var config, own pnpm/Maven fetches.
 - `android.nix` — the Android app; see its own section above for why it's
   structurally different from the rest (one mega-FOD).
-- `flake.nix` — packages + checks, plain `genAttrs`, no flake-parts (an
-  input the standalone flake would otherwise need for nothing).
-- `tests.nix` — one check per target; the two servers get NixOS VM tests
+- `flake.nix` — flake-parts `mkFlake`; nothing but `systems` and the
+  `imports` list. The two modules below are where anything lives.
+- `packages.nix` — `perSystem.packages.*`. The derivations themselves stay
+  ordinary `callPackage` files, so they remain usable from a plain overlay.
+- `checks.nix` — one check per target, reading `config.packages` from the
+  same `perSystem`; the two servers get NixOS VM tests
   (`pkgs.testers.runNixOSTest`), the desktop app and the APK get plain
   `runCommand` derivations, because neither has a port to knock on.
 - `examples/keycloak.nix` + `examples/logseq-realm.json` — a copyable
-  self-hosted-IdP deployment that `tests.nix` boots verbatim, so the
+  self-hosted-IdP deployment that `checks.nix` boots verbatim, so the
   example cannot rot. Read its comments before adapting the realm.
 - `README.md` — the outward-facing version of this file.
 
