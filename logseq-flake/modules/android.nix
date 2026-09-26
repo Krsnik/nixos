@@ -79,7 +79,6 @@ let
         fetchDeps
         clojureWithDeps
         pnpmDepsRoot
-        pnpmDepsUi
         applyClientConfig
         ;
 
@@ -164,14 +163,9 @@ let
         ${setupSources {
           packageJsons = [
             "package.json"
-            "packages/ui/package.json"
           ];
         }}
         ${applyClientConfig cfg}
-      '';
-
-      preBuild = ''
-        install_pnpm_store ${pnpmDepsUi} packages/ui
       '';
 
       buildPhase = ''

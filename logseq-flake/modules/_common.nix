@@ -39,7 +39,18 @@ let
   # Clojure lib name so tools.deps finds it without cloning: tools.gitlibs
   # checks for $GITLIBS/libs/<lib>/<sha>/ and uses it directly if present.
   gitlibs = map (
-    lib': lib' // { src = fetchFromGitHub { inherit (lib') owner repo rev hash; }; }
+    lib':
+    lib'
+    // {
+      src = fetchFromGitHub {
+        inherit (lib')
+          owner
+          repo
+          rev
+          hash
+          ;
+      };
+    }
   ) (lib.importJSON ../gitlibs.json);
 
   setupGitLibs = ''
@@ -92,7 +103,7 @@ let
   # Maven FOD.
   clojureDeps = fetchDeps {
     name = "logseq-${shortRev}-clojure-deps";
-    hash = "sha256-rmYvIlJJUAVOdQno5mBvDhL6gEMiIxSTVUJM6FIFEa8=";
+    hash = "sha256-Jg+CoyWGOev/b43xEk9hvhLmSGaqjgeO7FJ9ad0TCfs=";
     inherit src;
 
     nativeBuildInputs = [
@@ -126,17 +137,7 @@ let
     pname = "logseq-${shortRev}";
     inherit src pnpm;
     fetcherVersion = 4;
-    hash = "sha256-4mcO6dm9H3pPryLqnw7K+zyVv86HGL+a2hnZNMwBxPo=";
-  };
-
-  # UI package pnpm deps (packages/ui) — needed by gulp:build, so every
-  # target that runs it (desktop, web app) needs this too.
-  pnpmDepsUi = fetchPnpmDeps {
-    pname = "logseq-ui-${shortRev}";
-    inherit src pnpm;
-    fetcherVersion = 4;
-    prePnpmInstall = "cd packages/ui";
-    hash = "sha256-QDu6pz9/gGMo4eptxp9O0LCNQjxlWnNEvaJnvMb+HAE=";
+    hash = "sha256-W0VpA+Q2RpN3jEyq8JEhGhZOVEXmnNRABkXqZasjxnc=";
   };
 
   # Upstream hardcodes its identity provider and sync/publish endpoints in the
@@ -177,16 +178,19 @@ let
         --replace-fail '"wss://api.logseq.io/sync/%s"' '"${cfg.syncWsUrl}"' \
         --replace-fail '"https://api.logseq.io"' '"${cfg.syncHttpBase}"'
     ''
-    # Everything Cognito-specific in the login UI is the one `aws-amplify/auth`
-    # namespace packages/ui/src/amplify imports, so swapping that module is the
-    # whole change; the cljs side already takes plain tokens.
+    # Everything Cognito-specific in the login form
+    # (frontend/components/user/login.cljs) goes through the one
+    # `aws-amplify/auth` namespace it requires, so resolving that name to
+    # _oidc-auth.js instead is the whole change; the cljs side already takes
+    # plain tokens. The `:resolve` goes into each build's own :js-options, and
+    # every build that compiles the frontend (app, mobile, ...) has one ending in
+    # `:ignore-asset-requires true}`; the grep fails the build if none does.
     + lib.optionalString cfg.oidc ''
-      cp ${./_oidc-auth.ts} packages/ui/src/amplify/oidc.ts
-      substituteInPlace packages/ui/src/amplify/ui.tsx \
-        --replace-fail "from 'aws-amplify/auth'" "from './oidc'"
-      substituteInPlace packages/ui/src/amplify/index.ts \
-        --replace-fail "from 'aws-amplify/auth'" "from './oidc'" \
-        --replace-fail "import { init } from './core'" "import { init } from './oidc'"
+      substitute ${./_oidc-auth.js} oidc-auth.js \
+        --subst-var-by oauthDomain ${lib.escapeShellArg cfg.oauthDomain} \
+        --subst-var-by clientId ${lib.escapeShellArg cfg.cognitoClientId}
+      sed -i 's|:ignore-asset-requires true}|:ignore-asset-requires true :resolve {"aws-amplify/auth" {:target :file :file "oidc-auth.js"}}}|' shadow-cljs.edn
+      grep -q 'oidc-auth.js' shadow-cljs.edn
     '';
 
   # Every target opens its build the same way, so the recipe lives here rather
@@ -263,7 +267,6 @@ in
     clojureDeps
     clojureWithDeps
     pnpmDepsRoot
-    pnpmDepsUi
     mkPnpmDeps
     defaultClientConfig
     applyClientConfig

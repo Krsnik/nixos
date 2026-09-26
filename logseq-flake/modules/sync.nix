@@ -39,7 +39,7 @@ let
       pnpmDepsSync = mkPnpmDeps {
         pname = "logseq-sync";
         subdir = "deps/db-sync";
-        hash = "sha256-tyufXJGTP8n3NaaiVBSeNZOyZLeyuiIqSTUBRonthxA=";
+        hash = "sha256-XUbWCj1SOtWw3Og/0eqOG82Xlj8j98oVKT19x7DbhV0=";
       };
 
       # An undeclared dependency of deps/db-sync, spliced in by hand.

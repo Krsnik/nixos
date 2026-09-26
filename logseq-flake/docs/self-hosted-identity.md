@@ -2,7 +2,8 @@
 
 Status as of 2026-09-26: **done for the web app, and proven by `checks.login`.**
 This file was the plan; it is now the record. File references are to the
-upstream checkout at `../logseq` (rev 2.0.1). `../README.md` ("Identity
+upstream source (`logseq-src`; line numbers are from 2.0.1 and drift with
+nightly). `../README.md` ("Identity
 providers") is the user-facing summary.
 
 | Piece | State | Evidence |
@@ -33,15 +34,15 @@ names the group, so it does not matter.
 ## Phase 2 — sign-in: done, by swapping one module
 
 The plan was a drop-in `window.LSAuth` doing Authorization Code + PKCE. What
-shipped is smaller: `LoginForm` (`packages/ui/src/amplify/ui.tsx`) reaches
-Cognito only through `import * as Auth from 'aws-amplify/auth'`, so
-`clientConfig.oidc` substitutes that import (in `ui.tsx` and `index.ts`) with
-`modules/_oidc-auth.ts`, which implements the four calls the form makes —
+shipped is smaller: the login form reaches Cognito only through the
+`aws-amplify/auth` namespace, so `clientConfig.oidc` has shadow-cljs resolve that
+name to `modules/_oidc-auth.js` (a `:resolve` entry in each frontend build's
+`:js-options`), which implements the four calls the form makes to sign in —
 `signIn`, `fetchAuthSession`, `getCurrentUser`, `signOut` — with the OAuth2
 password grant at `https://<oauthDomain>/oauth2/token`. Upstream's form, its
 error display and i18n are untouched, and so is every line of cljs:
 
-- `LoginForm` hands `login-callback` no refresh token (`refreshToken: null`);
+- The form hands `login-callback` no refresh token (`refreshToken: null`);
   the cljs side picks one up from amplify's own localStorage key via
   `auto-fill-refresh-token-from-cognito!` (`src/main/frontend/handler/user.cljs:130`).
   The adapter writes that key, so the existing path works, and
@@ -75,6 +76,14 @@ only when enabled, and the web app's and APK's `drvPath`s were compared.
    update check.
 
 ## Traps
+
+- **The seam has moved once already.** In 2.0.1 the form was TypeScript in
+  `packages/ui/src/amplify/` and the swap was a substituted import; nightly
+  (2026-09) deleted `packages/ui` and rewrote the form in cljs, requiring
+  `aws-amplify/auth` directly. What survived is the contract: the same Amplify
+  calls, the same `login-callback`, the same localStorage handover. If the swap
+  breaks again, look for where `aws-amplify/auth` is required now, not for the
+  old file.
 
 - **Do not cite `AWSCognitoIdentityProviderService.InitiateAuth`** as evidence of
   the coupling. That call is in `login-with-username-password-e2e`

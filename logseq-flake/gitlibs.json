@@ -42,13 +42,6 @@
     "hash": "sha256-C/SvcUTC9BS61T3XWJjolZFrYHwhu5vdrGtAsz1qePA="
   },
   {
-    "lib": "io.github.rcmerci/cljs-http-missionary",
-    "owner": "RCmerci",
-    "repo": "cljs-http-missionary",
-    "rev": "d61ce7e29186de021a2a453a8cee68efb5a88440",
-    "hash": "sha256-3L6R8LQxhqsm5gjGqMxUtROGg/QV1ikRFEgKYcrcKGM="
-  },
-  {
     "lib": "logseq/clj-fractional-indexing",
     "owner": "logseq",
     "repo": "clj-fractional-indexing",

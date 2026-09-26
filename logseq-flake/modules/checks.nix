@@ -186,7 +186,7 @@
         # a real browser signs in through the app's own login form, and gets as
         # far as asking the sync server for its graphs. That needs two things
         # upstream does not ship: the OIDC stand-in for amplify
-        # (clientConfig.oidc, see _oidc-auth.ts), and POST /file-sync/user_info,
+        # (clientConfig.oidc, see _oidc-auth.js), and POST /file-sync/user_info,
         # which gates the whole flow (:user/fetch-info-and-graphs gives up
         # silently unless it returns a map). So this proves both halves of the
         # latter too: with the stub failing the browser never reaches sync, with

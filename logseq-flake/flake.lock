@@ -36,11 +36,11 @@
     "logseq-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1783949719,
-        "narHash": "sha256-egierIhPRm3J8NL1gAcAMvynzFTzoSzpeGN6m0aOSSI=",
+        "lastModified": 1790271420,
+        "narHash": "sha256-VIzmhCn9KEs/q6FmJVJuQlGzpCif6MGgBRBvQiDY50A=",
         "owner": "logseq",
         "repo": "logseq",
-        "rev": "26f6f7880b1ec894871a9ec2c03bb97b954b4cb0",
+        "rev": "b7558934aaddbc9ae9e230b738a5a159cc2f97e7",
         "type": "github"
       },
       "original": {
@@ -52,11 +52,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1790218706,
-        "narHash": "sha256-6e4Na3z008XpdVyOXgfasXIn1aN+z8AXFG+jXdQSyuI=",
+        "lastModified": 1790340521,
+        "narHash": "sha256-cRrWlIjVRJ6BHDr9caUdXsZ3owzWIKYHpNmGPHBInIU=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "c508844df6c28fa6dabc1b6af70f3ccbd65c5201",
+        "rev": "f5c082a40f7571c266e74e80ae2e68aadd8a9fc7",
         "type": "github"
       },
       "original": {

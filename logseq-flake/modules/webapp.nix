@@ -32,7 +32,6 @@ let
         fakeGit
         clojureWithDeps
         pnpmDepsRoot
-        pnpmDepsUi
         ;
 
       cfg = common.defaultClientConfig // clientConfig;
@@ -64,14 +63,9 @@ let
         ${setupSources {
           packageJsons = [
             "package.json"
-            "packages/ui/package.json"
           ];
         }}
         ${common.applyClientConfig cfg}
-      '';
-
-      preBuild = ''
-        install_pnpm_store ${pnpmDepsUi} packages/ui
       '';
 
       buildPhase = ''

@@ -46,7 +46,6 @@ let
         fakeGit
         clojureWithDeps
         pnpmDepsRoot
-        pnpmDepsUi
         mkPnpmDeps
         pnpmStoreHelper
         ;
@@ -198,7 +197,7 @@ let
       pnpmDepsCli = mkPnpmDeps {
         pname = "logseq-cli";
         subdir = "cli";
-        hash = "sha256-fZBXOtG6b/oa9JNvj8/gY72xDzGG26O7LQmwvsWeEbs=";
+        hash = "sha256-myQWhPKYQZaVv50lcOt29ACUKbUSY8K44P+4PZ8qab4=";
       };
 
       # The CLI bundle, as an ordinary derivation: every dependency is a fetcher
@@ -292,15 +291,10 @@ let
         ${setupSources {
           packageJsons = [
             "package.json"
-            "packages/ui/package.json"
             "resources/package.json"
           ];
         }}
         ${common.applyClientConfig cfg}
-      '';
-
-      preBuild = ''
-        install_pnpm_store ${pnpmDepsUi} packages/ui
       '';
 
       buildPhase = ''

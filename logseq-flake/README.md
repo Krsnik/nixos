@@ -52,7 +52,7 @@ inputs.logseq.packages.${system}.logseq-webapp.override {
 | `cognitoClientId`, `oauthDomain` | `deps/common/…/cognito_config.cljs` |
 | `apiDomain`, `cognitoIdp`, `userPoolId` | `src/main/frontend/config.cljs` |
 | `publishApiBase`, `syncHttpBase`, `syncWsUrl` | `src/main/frontend/config.cljs` |
-| `oidc` | swaps `aws-amplify/auth` in `packages/ui/src/amplify/` for `modules/_oidc-auth.ts`; see "Identity providers" |
+| `oidc` | resolves the login form's `aws-amplify/auth` to `modules/_oidc-auth.js` (shadow-cljs `:resolve`); see "Identity providers" |
 
 `logseq-android` is the exception: its whole Gradle build is one fixed-output
 derivation (no upstream lockfile to build a fetch-then-offline split against),
@@ -130,10 +130,11 @@ The identity keys (`cognitoClientId`, `oauthDomain`, `apiDomain`, `cognitoIdp`,
 
 ### Signing in: `clientConfig.oidc`
 
-Upstream's login form is `LSAuthenticator` from `packages/ui/src/amplify/`,
-calling `aws-amplify/auth`, which speaks Cognito's own API rather than OIDC. With
-`oidc = true` the build swaps that one module for `modules/_oidc-auth.ts`, which
-implements the calls the form makes with the OAuth2 password grant at
+Upstream's login form (`src/main/frontend/components/user/login.cljs`) calls
+`aws-amplify/auth`, which speaks Cognito's own API rather than OIDC. With
+`oidc = true` the build has shadow-cljs resolve that one module to
+`modules/_oidc-auth.js` instead, which implements the calls the form makes with
+the OAuth2 password grant at
 `https://<oauthDomain>/oauth2/token`. The form, the cljs side and the servers are
 unchanged: sign-in yields the same three tokens amplify did, and everything
 downstream already took plain tokens.
