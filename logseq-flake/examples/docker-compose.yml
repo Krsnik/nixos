@@ -18,9 +18,10 @@
 #
 # Any OIDC provider works for the two servers — ./keycloak.nix is a
 # worked Keycloak realm, and checks.sync/checks.publish prove it end to end.
-# The web app's *login UI* is a separate matter: it is aws-amplify talking
-# Cognito's own API, so it cannot sign in against a non-Cognito provider and no
-# setting here changes that. See "Identity providers" in ../README.md.
+# The web app signs in against one too, if built with clientConfig.oidc; see
+# "Identity providers" in ../README.md for the /oauth2/token rewrite that needs
+# in front of the provider. The image answers the other thing it needs,
+# POST /file-sync/user_info, itself.
 #
 # The web app's endpoints are compiled into its bundle, so they are not settable
 # here. The image takes the same clientConfig the package does, so rebuild that
@@ -28,7 +29,10 @@
 #
 #   logseq-webapp-image.override {
 #     clientConfig = {
-#       apiDomain = "api.example.org";
+#       oidc = true;
+#       cognitoClientId = "logseq";            # the provider's client id
+#       oauthDomain = "idp.example.org";       # serves /oauth2/token
+#       apiDomain = "notes.example.org";       # this image's own host
 #       syncHttpBase = "https://sync.example.org";
 #       syncWsUrl = "wss://sync.example.org/sync/%s";
 #       publishApiBase = "https://blog.example.org";

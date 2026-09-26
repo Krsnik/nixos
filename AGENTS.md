@@ -9,7 +9,7 @@ identity provider (self-hosted Keycloak) and sync/publish endpoints
 configurable at build time, so none of it is hardwired to upstream's
 Cognito pool or `logseq.io`/`logseq.com`.
 
-## Current state (2026-09-25)
+## Current state (2026-09-26)
 
 All work lives in `./logseq-flake/`, a standalone flake with nixpkgs as its
 only input, imported back into this configuration as the relative path input
@@ -24,7 +24,8 @@ by a check in `./logseq-flake/modules/checks.nix` (`nix flake check`):
 |`desktop`|Launcher executable, bundled CLI runs, `StartupWMClass` matches the wrapper's `--class`, both the cljs and OCaml halves carry the configured endpoints|
 |`publish`|VM: the same node as `sync`. The worker runs outside Cloudflare at all (its Durable Object + R2 bindings come from wrangler's local runtime), serves its rendered home page and inlined static assets, `DELETE /pages/:g/:p` is 401 without a token and **404 with one the local realm minted** — past `verify-jwt`, having fetched the realm's JWKS from inside workerd|
 |`android`|The APK is a real APK and its bundled JS carries the configured endpoints|
-|`containers`|VM running podman: the web app image serves unprivileged under `cap_drop=ALL`, `js/sqlite3.wasm` comes back as `application/wasm`, and `/login` falls back to `index.html`|
+|`login`|VM: the same stack behind one TLS nginx origin with an `oidc = true` web app. Headless chromium signs in **through the app's own login form** against the realm, and the sync server answers the browser's `GET /graphs` with 200. Also the converse: with `user_info` failing, the browser signs in, calls it, and never reaches sync|
+|`containers`|VM running podman: the web app image serves unprivileged under `cap_drop=ALL`, `js/sqlite3.wasm` comes back as `application/wasm`, and it answers the `user_info` stub|
 
 |Target|Package|Status|`clientConfig` override|
 |-|-|-|-|
@@ -224,9 +225,11 @@ Four things worth knowing, none of which were obvious up front:
    until the DB worker dies. nixpkgs' `nginx` ships a `mime.types` that covers
    wasm, so including it is enough — but a hand-written server config or a
    minimal file server (`darkhttpd` and friends) would silently get this wrong.
-1. **It also needs a `try_files … /index.html` fallback**, because
-   `frontend/routes.cljs` uses real paths, not hash routes: without it a reload
-   on `/login` is a 404.
+1. **It also answers `POST /file-sync/user_info`** with the one-line stub (see
+   "Self-hosted identity" below), so `apiDomain` can be the image's own host.
+   An earlier version had a `try_files … /index.html` SPA fallback here,
+   justified by "routes are real paths" — **wrong**: the router uses hash routes
+   (`{:use-fragment true}`), so it was removed.
 1. **Both server images need `dockerTools.caCertificates`.** The JWKS fetch
    fails at certificate verification against any https issuer otherwise —
    invisible in the VM checks, where Keycloak is plain HTTP.
@@ -245,41 +248,26 @@ belongs in the nixpkgs package, not here.
 
 ## Next up
 
-### 1. The client-side identity gap — planned in full
+### 1. Self-hosted identity — done for the web app
 
-**Read `./logseq-flake/docs/self-hosted-identity.md` before touching this.** It
-is the executable plan, with verified file:line references; this is only the
-summary.
+`./logseq-flake/docs/self-hosted-identity.md` is the record (what was proven,
+how, and the traps); README "Identity providers" is the user-facing version.
+In short:
 
-The gap is three things, not one. Two are now done and proven:
+- **`user_info` is one nginx `return`.** `POST https://<apiDomain>/file-sync/user_info`
+  → `{"UserGroups":["rtc_2025_07_10"]}` is sufficient, and `checks.login` shows
+  it is necessary (500 → the client never contacts sync). It lives in
+  `examples/keycloak.nix`'s front-end vhost and in the web app image.
+- **Sign-in: `clientConfig.oidc = true`** swaps `aws-amplify/auth` for
+  `modules/_oidc-auth.ts` (four functions, OAuth2 password grant at
+  `https://<oauthDomain>/oauth2/token`). Upstream's own form and every line of
+  cljs are unchanged; the refresh token rides amplify's own localStorage key
+  into `auto-fill-refresh-token-from-cognito!`. Default builds are
+  byte-identical (drvPaths compared, Android's FOD hash unaffected).
 
-- **Endpoints already have a runtime path**, which the first pass missed.
-  Upstream reads `localStorage["sync-server-url"]`/`["publish-server-url"]` and
-  exposes both in Settings; the sync one also flips `rtc-group?`, which clears
-  the alpha/beta gate on fetching remote graphs. So `clientConfig`'s sync/publish
-  keys are compiled-in *defaults*, not a requirement.
-- **The token contract is proven.** Amplify only mints the first token pair;
-  `restore-tokens-from-localstorage` then works off three plain localStorage
-  strings with no Cognito call. `checks.sync` asserts the rest against the real
-  realm — `exp`/`sub`/`email`/`cognito:username` on the id token, and refresh
-  through the `/oauth2/token` rewrite `examples/keycloak.nix` ships.
-
-What remains, in order:
-
-1. **Phase 1 — `api.logseq.com/file-sync/user_info`.** The gate, and the biggest
-   unknown in the project. `:user/fetch-info-and-graphs` fetches no graphs and
-   starts no RTC unless `<user-info` returns a map, and nothing here implements
-   that endpoint. Only `:UserGroups` is read and every accessor is nil-safe, so
-   an nginx `return 200 '{"UserGroups":["rtc_2025_07_10"]}'` may be the entire
-   fix — but that is inference from source, never executed. The plan's experiment
-   settles it, including the negative case.
-1. **Phase 2 — generic OIDC sign-in.** Smaller than it sounds: all Cognito
-   coupling is behind `window.LSAuth` — four members, one consumer
-   (`components/user/login.cljs`, no separate mobile or desktop login) — so a
-   drop-in adapter doing Authorization Code + PKCE and returning an
-   amplify-shaped `signInUserSession` needs no changes downstream.
-1. **Phase 3 — fold into the packaging**, and only then drop the README's
-   "login is Cognito-only" caveat.
+Still open: **Authorization Code + PKCE** (SSO/MFA at the provider; the redirect
+back into the app is the per-platform part), and **driving desktop/Android
+sign-in**, which compile the same form but have never been executed.
 
 ### 2. Android purity
 
@@ -292,9 +280,9 @@ budget.
 
 ### 3. Literals `clientConfig` still misses
 
-`REGION` and `IDENTITY-POOL-ID` in `src/main/frontend/config.cljs`, plus the
-`https://api.logseq.com/logseq/version` update-check ping. All cosmetic while
-login is Cognito-locked; cheap to add to `applyClientConfig` if anyone cares.
+`REGION` and `IDENTITY-POOL-ID` in `src/main/frontend/config.cljs` (read only by
+amplify, so moot with `oidc`), plus the
+`https://api.logseq.com/logseq/version` update-check ping.
 
 ## Boundaries (intentionally not touched)
 
@@ -329,7 +317,9 @@ before and after.
   `preConfigure` had — writable HOME, `packageManager` pins stripped from every
   package.json the build reads, git libs linked, offline-pnpm helper defined;
   five call sites, factored out of five copies),
-  `defaultClientConfig`/`applyClientConfig`.
+  `defaultClientConfig`/`applyClientConfig` (which, with `oidc`, also swaps in
+  `modules/_oidc-auth.ts` — underscored, like `_common.nix`, so import-tree
+  skips it).
 - `modules/desktop.nix` — the Electron client; everything genuinely desktop-only
   (OCaml/melange CLI toolchain, keytar, the desktop item) lives here.
 - `modules/webapp.nix` — static web bundle, a strict subset of desktop's pipeline.
@@ -373,10 +363,9 @@ before and after.
   purpose, so it fails loudly rather than quietly falling back to upstream's
   Cognito pool.
 - `README.md` — the outward-facing version of this file.
-- `docs/self-hosted-identity.md` — the plan for the one thing still genuinely
-  unfinished: clients that can sign in against a self-hosted IdP. Phases,
-  acceptance criteria, verified file:line references and the traps already fallen
-  into once.
+- `docs/self-hosted-identity.md` — how clients sign in against a self-hosted
+  IdP: what was proven, verified file:line references, what is left (PKCE,
+  desktop/Android) and the traps already fallen into once.
 
 Outside the flake, `./modules/packages/logseq.nix` re-exports
 `inputs.logseq.packages.<system>` so `nix build path:.#logseq` keeps

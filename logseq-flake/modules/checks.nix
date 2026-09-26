@@ -20,7 +20,7 @@
       keycloakPort = 8080;
       syncPort = 3000;
       publishPort = 8787;
-      oauthProxyPort = 9090;
+      frontendPort = 9090;
 
       # One node definition for both server checks: ../examples/keycloak.nix
       # describes the whole self-hosted stack (realm + sync + publish), so each
@@ -34,7 +34,7 @@
               keycloakPort
               syncPort
               publishPort
-              oauthProxyPort
+              frontendPort
               ;
           })
         ];
@@ -124,7 +124,7 @@
                 machine.succeed(
                     "curl -sSf -d grant_type=refresh_token -d client_id=logseq"
                     f" -d refresh_token={body['refresh_token']}"
-                    " http://127.0.0.1:${toString oauthProxyPort}/oauth2/token"
+                    " http://127.0.0.1:${toString frontendPort}/oauth2/token"
                 )
             )
             for key in ["id_token", "access_token"]:
@@ -182,6 +182,154 @@
           '';
         };
 
+        # The whole logged-in path of the *client* against a self-hosted realm:
+        # a real browser signs in through the app's own login form, and gets as
+        # far as asking the sync server for its graphs. That needs two things
+        # upstream does not ship: the OIDC stand-in for amplify
+        # (clientConfig.oidc, see _oidc-auth.ts), and POST /file-sync/user_info,
+        # which gates the whole flow (:user/fetch-info-and-graphs gives up
+        # silently unless it returns a map). So this proves both halves of the
+        # latter too: with the stub failing the browser never reaches sync, with
+        # it in place it does.
+        login = pkgs.testers.runNixOSTest {
+          name = "logseq-login";
+
+          nodes.machine =
+            let
+              webapp = packages.logseq-webapp.override {
+                # One origin for everything the client talks to: the app, the
+                # user_info stub, the token endpoint and the sync server. The
+                # client hardcodes https:// in front of apiDomain and
+                # oauthDomain, and one origin means no CORS to get right.
+                clientConfig = {
+                  oidc = true;
+                  apiDomain = "localhost";
+                  oauthDomain = "localhost";
+                  cognitoClientId = "logseq";
+                  syncHttpBase = "https://localhost/sync-server";
+                  syncWsUrl = "wss://localhost/sync-server/sync/%s";
+                };
+              };
+              # TEST-ONLY: the browser runs with --ignore-certificate-errors.
+              cert = pkgs.runCommand "localhost-cert" { nativeBuildInputs = [ pkgs.openssl ]; } ''
+                mkdir $out
+                openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj /CN=localhost \
+                  -keyout $out/key.pem -out $out/cert.pem
+              '';
+              # Evaluates one JavaScript expression in the browser's page over the
+              # DevTools protocol and prints the result; fails on an exception.
+              cdp-eval =
+                pkgs.writers.writePython3Bin "cdp-eval"
+                  {
+                    libraries = [ pkgs.python3Packages.websocket-client ];
+                  }
+                  ''
+                    import json
+                    import sys
+                    import urllib.request
+                    import websocket
+
+                    tabs = json.load(urllib.request.urlopen("http://127.0.0.1:9222/json"))
+                    page = next(t for t in tabs if t["type"] == "page")
+                    ws = websocket.create_connection(
+                        page["webSocketDebuggerUrl"], suppress_origin=True
+                    )
+                    ws.send(json.dumps({
+                        "id": 1,
+                        "method": "Runtime.evaluate",
+                        "params": {"expression": sys.argv[1], "returnByValue": True},
+                    }))
+                    while (reply := json.loads(ws.recv())).get("id") != 1:
+                        pass
+                    result = reply["result"]
+                    if "exceptionDetails" in result:
+                        sys.exit(json.dumps(result["exceptionDetails"]))
+                    print(result["result"].get("value"))
+                  '';
+            in
+            {
+              imports = [ stack ];
+              virtualisation.memorySize = lib.mkForce 4096;
+              environment.systemPackages = [
+                pkgs.chromium
+                cdp-eval
+              ];
+
+              # The example's front end, verbatim, plus what it leaves to the
+              # deployer: TLS, and the web app itself on the same origin.
+              services.nginx.virtualHosts.logseq = {
+                listen = lib.mkForce [
+                  {
+                    addr = "127.0.0.1";
+                    port = 443;
+                    ssl = true;
+                  }
+                ];
+                onlySSL = true;
+                sslCertificate = "${cert}/cert.pem";
+                sslCertificateKey = "${cert}/key.pem";
+                root = "${webapp}/share/logseq-webapp";
+                # Fails while /run/no-user-info exists, so one boot covers both
+                # cases.
+                locations."= /file-sync/user_info".extraConfig = lib.mkBefore ''
+                  if (-f /run/no-user-info) { return 500; }
+                '';
+              };
+            };
+
+          testScript = ''
+            machine.wait_for_unit("keycloak.service")
+            machine.wait_for_open_port(${toString keycloakPort})
+            machine.wait_for_unit("logseq-sync.service")
+            machine.wait_for_unit("nginx.service")
+
+            access_log = "/var/log/nginx/access.log"
+            machine.succeed("touch /run/no-user-info")
+
+            machine.succeed(
+                "systemd-run --unit=browser -- chromium --headless --no-sandbox"
+                " --ignore-certificate-errors --enable-logging=stderr --v=0"
+                " --remote-debugging-port=9222 --user-data-dir=/root/chromium"
+                " https://localhost/#/login"
+            )
+
+            # Sign in through the app's own form, as a user would. Retried until
+            # the app has booted far enough to render it; submitted exactly once.
+            machine.wait_until_succeeds(
+                """cdp-eval '(() => {
+                  const email = document.querySelector("#email");
+                  if (!email) {
+                    // The router uses hash routes, and first boot (a demo graph
+                    // being created) navigates home once.
+                    location.hash = "#/login";
+                    throw "no login form yet";
+                  }
+                  const set = (el, v) => {
+                    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, v);
+                    el.dispatchEvent(new Event("input", { bubbles: true }));
+                  };
+                  set(email, "test@example.com");
+                  set(document.querySelector("#password"), "test");
+                  email.form.requestSubmit();
+                })()'""",
+                timeout=300,
+            )
+
+            # Signed in: the app now holds a token and asks for user_info. While
+            # that fails it goes no further.
+            machine.wait_until_succeeds(f"grep -q 'POST /file-sync/user_info .* 500' {access_log}", timeout=120)
+            machine.sleep(60)
+            machine.fail(f"grep -q /sync-server/ {access_log}")
+
+            # With the stub in place, a reload — which restores the session from
+            # what sign-in stored, refresh token included — reaches the sync
+            # server: 200, not 401, so the realm's token got past verify-jwt.
+            machine.succeed("rm /run/no-user-info")
+            machine.succeed("cdp-eval 'location.reload()'")
+            machine.wait_until_succeeds(f"grep -q 'GET /sync-server/graphs .* 200' {access_log}", timeout=300)
+          '';
+        };
+
         # The web app is a static tree with relative asset paths, so "does it work"
         # means: point any plain file server at it and the app's entry point loads.
         webapp = pkgs.testers.runNixOSTest {
@@ -206,8 +354,8 @@
 
         # The container images. Only the web app's gets a check: it is the one
         # with logic of its own (an nginx config that has to serve
-        # application/wasm for sqlite3.wasm and fall back to index.html for
-        # client-side routes, from an unprivileged process). The sync and
+        # application/wasm for sqlite3.wasm and the user_info stub, from an
+        # unprivileged process). The sync and
         # publish images are thin wrappers around packages `sync`/`publish`
         # already cover, and the publish image is ~2.6GB, which is a lot of VM
         # disk for "the binary we already tested still starts".
@@ -251,12 +399,11 @@
             assert content_type("js/sqlite3.wasm") == "application/wasm"
             assert content_type("js/main.js").startswith("application/javascript")
 
-            # frontend/routes.cljs uses real paths, so a reload on /login has to
-            # reach index.html rather than 404.
-            code = machine.succeed(
-                "curl -so /dev/null -w %{http_code} http://localhost:8080/login"
-            ).strip()
-            assert code == "200", f"SPA fallback returned {code}"
+            # The user_info stub, so apiDomain can point at this image.
+            machine.succeed(
+                "curl -sSf -X POST http://localhost:8080/file-sync/user_info"
+                " | grep -q rtc_2025_07_10"
+            )
           '';
         };
 

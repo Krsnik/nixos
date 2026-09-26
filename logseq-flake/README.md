@@ -49,6 +49,7 @@ inputs.logseq.packages.${system}.logseq-webapp.override {
 | `cognitoClientId`, `oauthDomain` | `deps/common/…/cognito_config.cljs` |
 | `apiDomain`, `cognitoIdp`, `userPoolId` | `src/main/frontend/config.cljs` |
 | `publishApiBase`, `syncHttpBase`, `syncWsUrl` | `src/main/frontend/config.cljs` |
+| `oidc` | swaps `aws-amplify/auth` in `packages/ui/src/amplify/` for `modules/_oidc-auth.ts`; see "Identity providers" |
 
 `logseq-android` is the exception: its whole Gradle build is one fixed-output
 derivation (no upstream lockfile to build a fetch-then-offline split against),
@@ -59,7 +60,8 @@ byte-reproducible, so an *unexplained* mismatch means content really changed.
 Two literals are not covered by `clientConfig` and survive every override:
 `REGION`/`IDENTITY-POOL-ID` in `config.cljs`, and an
 `https://api.logseq.com/logseq/version` update-check ping. Neither is a
-sync/publish endpoint; see "Identity providers" for why the first is moot.
+sync/publish endpoint, and the first is only ever read by amplify, which
+`oidc = true` removes from the login path.
 
 ### Servers — environment (runtime)
 
@@ -102,6 +104,9 @@ accept the token. Read the comments in `keycloak.nix` before adapting the realm
 — the audience mapper is load-bearing, because a stock Keycloak access token has
 `aud: ["account"]` and `azp`, not the scalar `aud` `verify-jwt` wants.
 
+**Clients: any OIDC provider with `clientConfig.oidc = true`, proven for the web
+app** — see "Signing in" below.
+
 ### Endpoints are settable at runtime too
 
 `clientConfig` is not the only way to move the clients off upstream's hosts, and
@@ -120,47 +125,48 @@ self-hosted user past the alpha/beta gate on fetching remote graphs. So
 The identity keys (`cognitoClientId`, `oauthDomain`, `apiDomain`, `cognitoIdp`,
 `userPoolId`) have no runtime equivalent.
 
-### Login is Cognito-only
+### Signing in: `clientConfig.oidc`
 
-The login UI is `LSAuthenticator` from `packages/ui/src/amplify/`, i.e.
-`aws-amplify/auth` initialised with `authCognito`
-(`components/user/login.cljs`). Amplify's Cognito provider speaks Cognito's own
-API, not OIDC, so repointing `oauthDomain`/`userPoolId`/`cognitoClientId` at
-Keycloak does **not** make sign-in work.
+Upstream's login form is `LSAuthenticator` from `packages/ui/src/amplify/`,
+calling `aws-amplify/auth`, which speaks Cognito's own API rather than OIDC. With
+`oidc = true` the build swaps that one module for `modules/_oidc-auth.ts`, which
+implements the calls the form makes with the OAuth2 password grant at
+`https://<oauthDomain>/oauth2/token`. The form, the cljs side and the servers are
+unchanged: sign-in yields the same three tokens amplify did, and everything
+downstream already took plain tokens.
 
-That is the *only* Cognito-locked step, though — everything downstream is
-provider-neutral. `restore-tokens-from-localstorage` runs at startup, reads
-`id-token`, `access-token` and `refresh-token` as plain `localStorage` strings,
-base64-decodes the id token and checks `exp`, and on success puts the app in its
-logged-in state with sync running. No Cognito call on that path. Refresh is
-ordinary OAuth2 (`grant_type=refresh_token` + `client_id`, no secret).
+A self-hosted client then needs, all on the host(s) named by `apiDomain` and
+`oauthDomain`, over https (the client prefixes both with `https://`):
 
-So a token minted by your own realm can be used, with three caveats — the first
-two verified by `checks.sync`, the third not:
+1. **`/oauth2/token` → the provider's token endpoint.** The path is hardcoded
+   for sign-in and refresh alike; Keycloak serves
+   `/realms/<realm>/protocol/openid-connect/token`.
+1. **`POST /file-sync/user_info` → `{"UserGroups":["rtc_2025_07_10"]}`.** This
+   is upstream's user API, which nothing self-hosted implements, and the client
+   fetches no graphs and starts no sync until it returns a map. `UserGroups` is
+   the only key it reads. One static nginx response is the whole implementation.
+1. **A `cognito:username` claim on the id token**, plus the standard `exp`,
+   `sub` and `email`. `logseq-realm.json` maps it; Keycloak treats `.` in a claim
+   name as nesting but `:` as literal, which is what makes that possible.
 
-1. **The refresh path is hardcoded.** `oauthDomain` sets only the host; the path
-   is a literal `/oauth2/token`. Keycloak serves
-   `/realms/<realm>/protocol/openid-connect/token`, so put a rewrite in front —
-   `examples/keycloak.nix` has the one-liner. Without it, sign-in looks fine and
-   dies at the first refresh.
-1. **One Cognito-shaped claim.** The client reads `username` from
-   `cognito:username` on the id token, plus the standard `exp`, `sub` and
-   `email`. `logseq-realm.json` has a mapper emitting exactly that claim name;
-   Keycloak treats `.` in a claim name as nesting but `:` as literal, which is
-   what makes it possible.
-1. **`api.logseq.com/file-sync/user_info` is still on the critical path**, and
-   nothing here implements it. `:user/fetch-info-and-graphs` will not fetch
-   graphs or start RTC unless `<user-info` — a POST to
-   `https://<apiDomain>/file-sync/user_info` — returns a map. `apiDomain` is
-   settable, so a stub of your own would do, but that service is not part of
-   this packaging and the exact response it must return has **not** been
-   established here.
+`examples/keycloak.nix` serves 1 and 2 (and the sync server) from one nginx
+vhost. `checks.login` boots it with the web app on the same origin, signs in
+through the real form in headless chromium and asserts that the sync server
+answers the browser's `GET /graphs` with 200. It also asserts the converse: with
+`user_info` failing, the browser signs in, calls it, and never reaches sync.
 
-Getting the sign-in button itself to work against a non-Cognito provider means
-replacing that login component with a generic OIDC flow. All the Cognito
-coupling sits behind one global (`window.LSAuth`, four members, one consumer), so
-it is a smaller job than it sounds — `docs/self-hosted-identity.md` is the plan,
-including the `user_info` question above, which gates it.
+Limits:
+
+- **Password grant**, so the provider's own login page never appears: no SSO,
+  MFA, social login or passkeys. Authorization Code + PKCE is the upgrade; it
+  needs a redirect back into the app, which is the part that differs across the
+  web app, Electron (`file://`) and Capacitor.
+- Sign-up and password reset in the form fail with a generic error. Accounts
+  are managed at the provider.
+- **Proven for the web app only.** Desktop and Android compile the same form
+  and take the same `clientConfig`, but have not been driven; their origins
+  (`file://`, Capacitor's) make the token POST cross-origin, so the provider has
+  to allow them (Keycloak: the client's web origins).
 
 ## Containers
 
@@ -189,10 +195,11 @@ it fails loudly rather than quietly falling back to upstream's Cognito pool.
 
 Two things the images have to get right that the packages do not. The web app's
 nginx must serve `application/wasm` for `js/sqlite3.wasm` — the browser refuses
-to instantiate it otherwise, and nothing says so until the DB worker dies — and
-must fall back to `index.html`, because `frontend/routes.cljs` uses real paths,
-not hash routes. Both servers need `dockerTools.caCertificates`, or the JWKS
-fetch fails at certificate verification against any https issuer.
+to instantiate it otherwise, and nothing says so until the DB worker dies. Both
+servers need `dockerTools.caCertificates`, or the JWKS fetch fails at
+certificate verification against any https issuer. The web app's image also
+answers `POST /file-sync/user_info` (see "Identity providers"), so `apiDomain`
+can be its own host; routes are hash routes, so it needs no SPA fallback.
 
 `logseq-publish-image` is ~2.6GB, nearly all of it nixpkgs' `wrangler`: that
 package is the upstream pnpm *monorepo* (2.2GiB — three workerd builds plus

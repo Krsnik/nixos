@@ -31,11 +31,11 @@ let
       webapp = logseq-webapp.override { inherit clientConfig; };
       port = 8080;
 
-      # The bundle is static with relative asset paths, so the only things nginx
-      # has to get right are MIME types — it ships sqlite3.wasm, which the
-      # browser refuses to instantiate as anything but application/wasm — and
-      # the SPA fallback, because frontend/routes.cljs uses real paths, not hash
-      # routes, so a reload on /login has to reach index.html rather than 404.
+      # The bundle is static with relative asset paths and hash routes, so the
+      # one thing nginx has to get right about it is MIME types: it ships
+      # sqlite3.wasm, which the browser refuses to instantiate as anything but
+      # application/wasm. The user_info stub is here so that apiDomain can be
+      # this image's own host; see examples/keycloak.nix for why it exists.
       conf = writeText "nginx.conf" ''
         daemon off;
         error_log /dev/stderr warn;
@@ -57,8 +57,9 @@ let
             listen ${toString port};
             root ${webapp}/share/logseq-webapp;
             index index.html;
-            location / {
-              try_files $uri $uri/ /index.html;
+            location = /file-sync/user_info {
+              default_type application/json;
+              return 200 '{"UserGroups":["rtc_2025_07_10"]}';
             }
           }
         }

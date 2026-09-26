@@ -217,24 +217,42 @@ let
     publishApiBase = "https://logseq.io";
     syncWsUrl = "wss://api.logseq.io/sync/%s";
     syncHttpBase = "https://api.logseq.io";
+    # Sign in against any OIDC provider rather than a Cognito user pool: the
+    # provider's client id goes in cognitoClientId, and oauthDomain must serve
+    # its token endpoint at /oauth2/token (see ../examples/keycloak.nix).
+    # userPoolId and cognitoIdp are then unused.
+    oidc = false;
   };
 
   # Patch the ClojureScript sources; must run before the cljs compile. Shared
   # by every target that ships the cljs client bundle (desktop, web app,
   # android) — the sync server needs no equivalent, its identity-provider
   # config is plain runtime env vars (see sync.nix).
-  applyClientConfig = cfg: ''
-    substituteInPlace deps/common/src/logseq/common/cognito_config.cljs \
-      --replace-fail '"69cs1lgme7p8kbgld8n5kseii6"' '"${cfg.cognitoClientId}"' \
-      --replace-fail '"logseq-prod.auth.us-east-1.amazoncognito.com"' '"${cfg.oauthDomain}"'
-    substituteInPlace src/main/frontend/config.cljs \
-      --replace-fail '"api.logseq.com"' '"${cfg.apiDomain}"' \
-      --replace-fail '"https://cognito-idp.us-east-1.amazonaws.com/"' '"${cfg.cognitoIdp}"' \
-      --replace-fail '"us-east-1_dtagLnju8"' '"${cfg.userPoolId}"' \
-      --replace-fail '"https://logseq.io"' '"${cfg.publishApiBase}"' \
-      --replace-fail '"wss://api.logseq.io/sync/%s"' '"${cfg.syncWsUrl}"' \
-      --replace-fail '"https://api.logseq.io"' '"${cfg.syncHttpBase}"'
-  '';
+  applyClientConfig =
+    cfg:
+    ''
+      substituteInPlace deps/common/src/logseq/common/cognito_config.cljs \
+        --replace-fail '"69cs1lgme7p8kbgld8n5kseii6"' '"${cfg.cognitoClientId}"' \
+        --replace-fail '"logseq-prod.auth.us-east-1.amazoncognito.com"' '"${cfg.oauthDomain}"'
+      substituteInPlace src/main/frontend/config.cljs \
+        --replace-fail '"api.logseq.com"' '"${cfg.apiDomain}"' \
+        --replace-fail '"https://cognito-idp.us-east-1.amazonaws.com/"' '"${cfg.cognitoIdp}"' \
+        --replace-fail '"us-east-1_dtagLnju8"' '"${cfg.userPoolId}"' \
+        --replace-fail '"https://logseq.io"' '"${cfg.publishApiBase}"' \
+        --replace-fail '"wss://api.logseq.io/sync/%s"' '"${cfg.syncWsUrl}"' \
+        --replace-fail '"https://api.logseq.io"' '"${cfg.syncHttpBase}"'
+    ''
+    # Everything Cognito-specific in the login UI is the one `aws-amplify/auth`
+    # namespace packages/ui/src/amplify imports, so swapping that module is the
+    # whole change; the cljs side already takes plain tokens.
+    + lib.optionalString cfg.oidc ''
+      cp ${./_oidc-auth.ts} packages/ui/src/amplify/oidc.ts
+      substituteInPlace packages/ui/src/amplify/ui.tsx \
+        --replace-fail "from 'aws-amplify/auth'" "from './oidc'"
+      substituteInPlace packages/ui/src/amplify/index.ts \
+        --replace-fail "from 'aws-amplify/auth'" "from './oidc'" \
+        --replace-fail "import { init } from './core'" "import { init } from './oidc'"
+    '';
 
   # Every target opens its build the same way, so the recipe lives here rather
   # than five times over. `packageJsons` is every package.json the build reads:

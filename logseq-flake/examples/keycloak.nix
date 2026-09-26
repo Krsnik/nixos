@@ -21,9 +21,8 @@
   keycloakPort ? 8080,
   syncPort ? 3000,
   publishPort ? 8787,
-  # Where the /oauth2/token rewrite the *clients* need is served; see the nginx
-  # block below for why it exists at all.
-  oauthProxyPort ? 9090,
+  # Where the front end the *clients* need is served; see the nginx block below.
+  frontendPort ? 9090,
   # Must match the realm in ./logseq-realm.json, and must equal the token's
   # `iss` claim character for character: verify-jwt compares them with =.
   issuer ? "http://localhost:${toString keycloakPort}/realms/logseq",
@@ -69,28 +68,49 @@
     realmFiles = [ ./logseq-realm.json ];
   };
 
-  # The clients refresh tokens by POSTing to https://<oauthDomain>/oauth2/token
-  # (src/main/frontend/handler/user.cljs): `clientConfig.oauthDomain` sets the
-  # host, but that *path* is a hardcoded literal, and Keycloak serves the token
-  # endpoint at /realms/<realm>/protocol/openid-connect/token instead. So a
-  # self-hosted client needs this one rewrite in front of the realm, or sign-in
-  # appears to work and then dies at the first refresh. The grant itself is
-  # ordinary OAuth2 (grant_type=refresh_token + client_id, no secret), which
-  # Keycloak accepts unchanged — verified by the `sync` check.
+  # What the *clients* need in front of the servers, on one origin. Serve the web
+  # app from this same vhost (`root = "${logseq-webapp}/share/logseq-webapp"`,
+  # as ../modules/checks.nix does) and build it with apiDomain and oauthDomain
+  # set to this host: the client prefixes both with https://, and one origin
+  # means no CORS.
   #
-  # TEST-ONLY: plain HTTP. Point `oauthDomain` at a TLS front end in anything
-  # real, since the client always prefixes https://.
+  # TEST-ONLY: plain HTTP on a local port. The login check puts TLS on 443 in
+  # front of exactly these locations.
   services.nginx = {
     enable = true;
-    virtualHosts."oauth-shim" = {
+    virtualHosts.logseq = {
       listen = [
         {
           addr = "127.0.0.1";
-          port = oauthProxyPort;
+          port = frontendPort;
         }
       ];
-      locations."/oauth2/token".proxyPass =
-        "http://127.0.0.1:${toString keycloakPort}/realms/logseq/protocol/openid-connect/token";
+      locations = {
+        # Sign-in (clientConfig.oidc) and refresh both POST to
+        # https://<oauthDomain>/oauth2/token: `oauthDomain` sets only the host,
+        # and Keycloak serves its token endpoint elsewhere. Without this,
+        # refresh dies about an hour after sign-in. Both grants are ordinary
+        # OAuth2 with a public client, which Keycloak accepts unchanged.
+        "/oauth2/token".proxyPass =
+          "http://127.0.0.1:${toString keycloakPort}/realms/logseq/protocol/openid-connect/token";
+
+        # Upstream's user-info API, which nothing self-hosted implements. The
+        # client will not fetch graphs or start sync until this returns a map
+        # (:user/fetch-info-and-graphs), and :UserGroups is the only key it
+        # reads; this group is the one that lets a user sync. checks.login
+        # proves both that the stub is enough and that it is needed.
+        "= /file-sync/user_info".extraConfig = ''
+          default_type application/json;
+          return 200 '{"UserGroups":["rtc_2025_07_10"]}';
+        '';
+
+        # The sync server, for syncHttpBase = "https://<host>/sync-server" and
+        # syncWsUrl = "wss://<host>/sync-server/sync/%s".
+        "/sync-server/" = {
+          proxyPass = "http://127.0.0.1:${toString syncPort}/";
+          proxyWebsockets = true;
+        };
+      };
     };
   };
 
