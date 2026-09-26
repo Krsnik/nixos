@@ -13,7 +13,8 @@ Cognito pool or `logseq.io`/`logseq.com`.
 
 This repository is a standalone flake (inputs: nixpkgs, flake-parts,
 import-tree, and upstream's source as `logseq-src`), consumed by the NixOS
-configuration at git.krsnik.at/kristian/nixos, where your workstation installs
+configuration at git.krsnik.at/kristian/nixos as a submodule (see Resources for
+why), where your workstation installs
 the desktop package through home-manager — so it tracks nightly too. Every
 target below is verified with `nix build path:.#<target>`, not just evaluated,
 and by a check in `modules/checks.nix` (`nix flake check`).
@@ -401,9 +402,16 @@ packages (`modules/packages/logseq.nix` there), but not its checks: its
 - Upstream source: the locked `logseq-src`, e.g.
   `nix eval --raw --impure --expr '(builtins.getFlake "path:'$PWD'").inputs.logseq-src.outPath'`.
   File:line references in the docs are from 2.0.1 and drift with nightly.
-- This repository is **SHA-1** on purpose: the NixOS configuration's repo uses
-  SHA-256 objects, which Nix's libgit2 cannot open, so a SHA-256 repo here could
-  not be consumed as a git flake input.
+- This repository is **SHA-256**, like all of the owner's repos, and that
+  shapes how it is consumed. Nix 2.34 cannot fetch a SHA-256 repo as a flake
+  input at all: the git fetcher fails ("mismatched algorithms: client sha1;
+  server sha256"), and Forgejo's archive tarballs fail too, because Forgejo's
+  lockable-tarball `Link` header carries the SHA-256 commit as `rev` and Nix
+  rejects any `rev` that is not SHA-1. So the NixOS configuration includes this
+  repo as a **git submodule** at `./logseq-flake` and keeps its
+  `path:./logseq-flake` input, which reads files and never touches git objects.
+  Bumping it there is `git submodule update --remote logseq-flake` plus a
+  commit, not `nix flake update`. Revisit once Nix fetches SHA-256 repos.
 
 ## Notes / process
 
