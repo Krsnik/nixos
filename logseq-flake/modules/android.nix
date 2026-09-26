@@ -129,7 +129,7 @@ let
       };
     in
     fetchDeps {
-      name = "logseq-${version}-android-apk";
+      name = "logseq-${common.shortRev}-android-apk";
       inherit hash src;
 
       nativeBuildInputs = [

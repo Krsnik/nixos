@@ -43,6 +43,11 @@ export async function signIn({ username, password }: { username: string, passwor
     if (body.error === 'invalid_grant') error.name = 'NotAuthorizedException'
     throw error
   }
+  // The client counts as logged in only while it holds a refresh token
+  // (logged-in? in frontend/handler/user.cljs), so without one sign-in would
+  // appear to work and then not stick. Some providers issue one only for an
+  // extra scope (offline_access).
+  if (!body.refresh_token) throw new Error('the identity provider issued no refresh token')
   session = body
   // LoginForm hands the cljs side no refresh token; it picks one up from
   // amplify's own localStorage key instead (auto-fill-refresh-token-from-

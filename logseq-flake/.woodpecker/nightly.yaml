@@ -1,0 +1,52 @@
+# Daily: follow upstream's `nightly` tag, repair every pin that follows from it,
+# commit the result, and push the three images to Forgejo's registry.
+#
+# Setup, once, in Woodpecker (not expressible in this file):
+#   - Repository settings -> Crons: a cron named `nightly`, schedule `@daily`.
+#   - Repository settings -> Secrets: `forgejo_token`, a Forgejo access token
+#     with write:repository (to push the update commit) and write:package (to
+#     push the images).
+#
+# TODO: the runner. This builds the desktop app and three images from source in
+# a throwaway nixos/nix container, so the agent needs several GB of RAM (the
+# cljs compile alone wants 6-8 GB) and tens of GB of disk, and it rebuilds
+# everything each run. The current woodpecker-agents VM (2.5 GB / 10 GB) is too
+# small for it. Planned: a Nix cache shared across the home network, which makes
+# unchanged dependencies free and shrinks the per-run cost to what upstream
+# actually changed.
+#
+# `$$` is Woodpecker's escape for a literal `$`: it substitutes ${VAR} in this
+# file before the shell ever sees it.
+when:
+  - event: cron
+    cron: nightly
+  - event: manual
+
+steps:
+  - name: nightly
+    image: nixos/nix
+    environment:
+      # No user namespaces inside the container, so no build sandbox. Every
+      # dependency is a hash-pinned fixed-output derivation regardless, which
+      # is what the sandbox would otherwise be enforcing for network access.
+      NIX_CONFIG: "experimental-features = nix-command flakes\nsandbox = false"
+      REGISTRY: git.krsnik.at/kristian
+      REGISTRY_USER: kristian
+      REGISTRY_PASSWORD:
+        from_secret: forgejo_token
+    commands:
+      # Bumps flake.lock (logseq-src follows upstream's `nightly`), regenerates
+      # gitlibs.json and repairs every hash; ends with every target built.
+      - nix run path:.#update
+      - |
+        git config --global --add safe.directory "$$PWD"
+        if git diff --quiet; then
+          echo "upstream unchanged; nothing to publish"
+          exit 0
+        fi
+        rev=$$(nix run nixpkgs#jq -- -r '.nodes["logseq-src"].locked.rev' flake.lock)
+        git config user.name "Woodpecker"
+        git config user.email "ci@krsnik.at"
+        git commit -am "chore: follow logseq nightly $${rev:0:7}"
+        git push "https://kristian:$$REGISTRY_PASSWORD@git.krsnik.at/$$CI_REPO.git" "HEAD:$$CI_COMMIT_BRANCH"
+        nix run path:.#push-images

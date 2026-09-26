@@ -1,0 +1,72 @@
+[
+  {
+    "lib": "com.andrewmcveigh/cljs-time",
+    "owner": "logseq",
+    "repo": "cljs-time",
+    "rev": "5704fbf48d3478eedcf24d458c8964b3c2fd59a9",
+    "hash": "sha256-IApL+SEm7AhbTN7J/1KiAKTx7rd53hchRh3jmPQ412g="
+  },
+  {
+    "lib": "com.lambdaisland/glogi",
+    "owner": "lambdaisland",
+    "repo": "glogi",
+    "rev": "30328a045141717aadbbb693465aed55f0904976",
+    "hash": "sha256-80hwqNABpeURdICwArbkdsBPTkDnGqXbqfk9JvyeTsU="
+  },
+  {
+    "lib": "datascript/datascript",
+    "owner": "logseq",
+    "repo": "datascript",
+    "rev": "3f141af97b70e1f14c65eaa119acd822ebece37e",
+    "hash": "sha256-hFO/uUzO9hISSD5tEGkHhN56+GD6RtOUZGCNwWXlVCQ="
+  },
+  {
+    "lib": "io.factorhouse/hsx",
+    "owner": "logseq",
+    "repo": "hsx",
+    "rev": "21615ffa2aa530cc830e3464b793a53ef4fdd18c",
+    "hash": "sha256-uzlqVCilfpyHgbKd1M+mP6u3+0eTUBKbeclCCQWQMYg="
+  },
+  {
+    "lib": "io.github.logseq/rfx",
+    "owner": "logseq",
+    "repo": "rfx",
+    "rev": "d37aaceb37fcaf969c5cd04646dfdb985d65d3c2",
+    "hash": "sha256-ZWxELDRFqdUC9JOVR1qkq9sZLlg/kAOYSxsSI9E9Xz0="
+  },
+  {
+    "lib": "io.github.open-spaced-repetition/cljc-fsrs",
+    "owner": "open-spaced-repetition",
+    "repo": "cljc-fsrs",
+    "rev": "eeef3520df664e51c3d0ba2031ec2ba071635442",
+    "hash": "sha256-C/SvcUTC9BS61T3XWJjolZFrYHwhu5vdrGtAsz1qePA="
+  },
+  {
+    "lib": "io.github.rcmerci/cljs-http-missionary",
+    "owner": "RCmerci",
+    "repo": "cljs-http-missionary",
+    "rev": "d61ce7e29186de021a2a453a8cee68efb5a88440",
+    "hash": "sha256-3L6R8LQxhqsm5gjGqMxUtROGg/QV1ikRFEgKYcrcKGM="
+  },
+  {
+    "lib": "logseq/clj-fractional-indexing",
+    "owner": "logseq",
+    "repo": "clj-fractional-indexing",
+    "rev": "1087f0fb18aa8e25ee3bbbb0db983b7a29bce270",
+    "hash": "sha256-H1pdNX+YbIpwd49L7/ku6YeXp0Jv6BmHZRQdRqopQwc="
+  },
+  {
+    "lib": "logseq/logseq-schema",
+    "owner": "logseq",
+    "repo": "logseq-schema",
+    "rev": "6eeb51cd6d80bbffa0873c1e79790dc1f4ff68cf",
+    "hash": "sha256-ZFinS8+GGDx+JulwW1PGgN5Jo2wFc1P55IoMHMKrLG4="
+  },
+  {
+    "lib": "metosin/malli",
+    "owner": "metosin",
+    "repo": "malli",
+    "rev": "52ea58a36ff5172b38dfc526ca638afa7226a4a0",
+    "hash": "sha256-gIICk3ZXTYxsBOOl+49M9+a98z9rl0JXj1/2LEGiD74="
+  }
+]

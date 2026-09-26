@@ -33,6 +33,23 @@
         "type": "github"
       }
     },
+    "logseq-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1783949719,
+        "narHash": "sha256-egierIhPRm3J8NL1gAcAMvynzFTzoSzpeGN6m0aOSSI=",
+        "owner": "logseq",
+        "repo": "logseq",
+        "rev": "26f6f7880b1ec894871a9ec2c03bb97b954b4cb0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "logseq",
+        "ref": "nightly",
+        "repo": "logseq",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1790218706,
@@ -68,6 +85,7 @@
       "inputs": {
         "flake-parts": "flake-parts",
         "import-tree": "import-tree",
+        "logseq-src": "logseq-src",
         "nixpkgs": "nixpkgs"
       }
     }

@@ -8,6 +8,14 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     flake-parts.url = "github:hercules-ci/flake-parts";
     import-tree.url = "github:denful/import-tree";
+
+    # Upstream's source, following its `nightly` tag: `nix flake update`
+    # (scripts/update.sh, run daily by .woodpecker/nightly.yaml) is how the
+    # packages track it. Reaches the packages as `pkgs.logseq-src`, below.
+    logseq-src = {
+      url = "github:logseq/logseq/nightly";
+      flake = false;
+    };
   };
 
   outputs =
@@ -23,5 +31,17 @@
       # which is how shared build machinery lives beside the modules without
       # being mistaken for one.
       imports = [ (inputs.import-tree ./modules) ];
+
+      # The one thing the packages take from outside nixpkgs, as a package set
+      # attribute so callPackage hands it to ./modules/_common.nix and no call
+      # site changes. An overlay user outside this flake supplies it the same way.
+      perSystem =
+        { system, ... }:
+        {
+          _module.args.pkgs = import inputs.nixpkgs {
+            inherit system;
+            overlays = [ (_: _: { logseq-src = inputs.logseq-src; }) ];
+          };
+        };
     };
 }

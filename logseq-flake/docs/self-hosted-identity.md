@@ -58,9 +58,15 @@ only when enabled, and the web app's and APK's `drvPath`s were compared.
 ## What is left
 
 1. **Authorization Code + PKCE**, for SSO/MFA/social login at the provider.
-   The adapter is the only file that changes, but the redirect back into the app
-   differs per platform (web origin, Electron `file://`, Capacitor), which is
-   the real work.
+   Start from amplify itself rather than writing PKCE: its `signInWithRedirect`
+   (configured via `loginWith.oauth.domain`) is plain Authorization Code + PKCE
+   against `https://<domain>/oauth2/authorize` and `/oauth2/token` — Cognito's
+   hosted-UI paths, so one more rewrite beside the existing `/oauth2/token`
+   points it at Keycloak. What it still needs is a button in the form and the
+   redirect back into the app, which differs per platform (web origin,
+   Electron `file://`, Capacitor); that is the real work. Amplify's *password*
+   sign-in, by contrast, is Cognito's own JSON-RPC API (`InitiateAuth` over
+   SRP), which no OIDC provider speaks — why the module swap exists at all.
 1. **Drive desktop and Android sign-in.** Same form, same `clientConfig`, never
    executed. The token POST is cross-origin from both, so the provider must
    allow their origins.
