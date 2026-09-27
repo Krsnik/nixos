@@ -74,6 +74,7 @@
 
                 # Markup #
                 davidanson.vscode-markdownlint
+                takumii.markdowntable
                 myriad-dreamin.tinymist
                 james-yu.latex-workshop
 
