@@ -13,7 +13,6 @@
         ];
 
         allowedUnfreePackageNames = [
-          "github-copilot-cli"
           "steam" # Lutris
           "steam-unwrapped" # Lutris
           "osu-lazer-bin"
@@ -24,11 +23,6 @@
           # Basic command-line utils #
           ############################
           magic-wormhole
-
-          ###############
-          # Programming #
-          ###############
-          github-copilot-cli
 
           ############################
           # Office-type Applications #
@@ -102,9 +96,6 @@
           ".config/Signal"
           ".config/Element"
           ".config/DeltaChat"
-
-          # GitHub Copilot CLI #
-          ".copilot"
 
           # Anki #
           ".local/share/Anki2"

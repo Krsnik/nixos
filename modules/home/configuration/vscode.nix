@@ -18,8 +18,6 @@
 
         allowedUnfreePackageNames = [
           "vscode"
-          "vscode-extension-github-copilot"
-          "vscode-extension-github-copilot-chat"
         ];
 
         nixpkgs.overlays = [
@@ -46,9 +44,6 @@
             # This will only yield extensions that are compatible with the installed version of vscode
             extensions =
               with (pkgs.forVSCodeVersion config.programs.vscode.package.version).vscode-marketplace-release; [
-                github.copilot
-                github.copilot-chat
-
                 # Meta Development #
                 mkhl.direnv
 
