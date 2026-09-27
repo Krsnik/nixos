@@ -90,6 +90,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    logseq = {
+      url = "git+https://git.krsnik.at/kristian/logseq-flake";
+      inputs = {
+        import-tree.follows = "import-tree";
+        flake-parts.follows = "flake-parts";
+        nixpkgs.follows = "nixpkgs";
+      };
+    };
+
     claude-code = {
       url = "github:sadjow/claude-code-nix";
       inputs.nixpkgs.follows = "nixpkgs";

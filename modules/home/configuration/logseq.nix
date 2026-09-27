@@ -1,10 +1,10 @@
 { inputs, ... }: {
-  imports = [
-    inputs.home-manager.flakeModules.home-manager
-  ];
-
   flake = {
     homeModules.logseq = {
+      imports = [
+        inputs.logseq.homeModules.logseq
+      ];
+
       programs.logseq = {
         enable = true;
         autostart = true;

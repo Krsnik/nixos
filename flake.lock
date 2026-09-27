@@ -37,6 +37,74 @@
         "type": "github"
       }
     },
+    "clj-fractional-indexing-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1748292782,
+        "narHash": "sha256-H1pdNX+YbIpwd49L7/ku6YeXp0Jv6BmHZRQdRqopQwc=",
+        "owner": "logseq",
+        "repo": "clj-fractional-indexing",
+        "rev": "1087f0fb18aa8e25ee3bbbb0db983b7a29bce270",
+        "type": "github"
+      },
+      "original": {
+        "owner": "logseq",
+        "repo": "clj-fractional-indexing",
+        "rev": "1087f0fb18aa8e25ee3bbbb0db983b7a29bce270",
+        "type": "github"
+      }
+    },
+    "cljc-fsrs-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1758764298,
+        "narHash": "sha256-C/SvcUTC9BS61T3XWJjolZFrYHwhu5vdrGtAsz1qePA=",
+        "owner": "open-spaced-repetition",
+        "repo": "cljc-fsrs",
+        "rev": "eeef3520df664e51c3d0ba2031ec2ba071635442",
+        "type": "github"
+      },
+      "original": {
+        "owner": "open-spaced-repetition",
+        "repo": "cljc-fsrs",
+        "rev": "eeef3520df664e51c3d0ba2031ec2ba071635442",
+        "type": "github"
+      }
+    },
+    "cljs-http-missionary-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1732682554,
+        "narHash": "sha256-3L6R8LQxhqsm5gjGqMxUtROGg/QV1ikRFEgKYcrcKGM=",
+        "owner": "RCmerci",
+        "repo": "cljs-http-missionary",
+        "rev": "d61ce7e29186de021a2a453a8cee68efb5a88440",
+        "type": "github"
+      },
+      "original": {
+        "owner": "RCmerci",
+        "repo": "cljs-http-missionary",
+        "rev": "d61ce7e29186de021a2a453a8cee68efb5a88440",
+        "type": "github"
+      }
+    },
+    "cljs-time-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1612349198,
+        "narHash": "sha256-IApL+SEm7AhbTN7J/1KiAKTx7rd53hchRh3jmPQ412g=",
+        "owner": "logseq",
+        "repo": "cljs-time",
+        "rev": "5704fbf48d3478eedcf24d458c8964b3c2fd59a9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "logseq",
+        "repo": "cljs-time",
+        "rev": "5704fbf48d3478eedcf24d458c8964b3c2fd59a9",
+        "type": "github"
+      }
+    },
     "cloudns": {
       "inputs": {
         "flake-parts": [
@@ -65,6 +133,23 @@
       "original": {
         "type": "git",
         "url": "http://git.krsnik.at/kristian/cloudns"
+      }
+    },
+    "datascript-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1777783861,
+        "narHash": "sha256-hFO/uUzO9hISSD5tEGkHhN56+GD6RtOUZGCNwWXlVCQ=",
+        "owner": "logseq",
+        "repo": "datascript",
+        "rev": "3f141af97b70e1f14c65eaa119acd822ebece37e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "logseq",
+        "repo": "datascript",
+        "rev": "3f141af97b70e1f14c65eaa119acd822ebece37e",
+        "type": "github"
       }
     },
     "deploy-rs": {
@@ -302,6 +387,23 @@
         "type": "github"
       }
     },
+    "glogi-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1732873521,
+        "narHash": "sha256-80hwqNABpeURdICwArbkdsBPTkDnGqXbqfk9JvyeTsU=",
+        "owner": "lambdaisland",
+        "repo": "glogi",
+        "rev": "30328a045141717aadbbb693465aed55f0904976",
+        "type": "github"
+      },
+      "original": {
+        "owner": "lambdaisland",
+        "repo": "glogi",
+        "rev": "30328a045141717aadbbb693465aed55f0904976",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -323,6 +425,23 @@
         "type": "github"
       }
     },
+    "hsx-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1780628200,
+        "narHash": "sha256-uzlqVCilfpyHgbKd1M+mP6u3+0eTUBKbeclCCQWQMYg=",
+        "owner": "logseq",
+        "repo": "hsx",
+        "rev": "21615ffa2aa530cc830e3464b793a53ef4fdd18c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "logseq",
+        "repo": "hsx",
+        "rev": "21615ffa2aa530cc830e3464b793a53ef4fdd18c",
+        "type": "github"
+      }
+    },
     "import-tree": {
       "locked": {
         "lastModified": 1778781969,
@@ -335,6 +454,77 @@
       "original": {
         "owner": "denful",
         "repo": "import-tree",
+        "type": "github"
+      }
+    },
+    "logseq": {
+      "inputs": {
+        "clj-fractional-indexing-src": "clj-fractional-indexing-src",
+        "cljc-fsrs-src": "cljc-fsrs-src",
+        "cljs-http-missionary-src": "cljs-http-missionary-src",
+        "cljs-time-src": "cljs-time-src",
+        "datascript-src": "datascript-src",
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "glogi-src": "glogi-src",
+        "hsx-src": "hsx-src",
+        "import-tree": [
+          "import-tree"
+        ],
+        "logseq-schema-src": "logseq-schema-src",
+        "logseq-src": "logseq-src",
+        "malli-src": "malli-src",
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rfx-src": "rfx-src"
+      },
+      "locked": {
+        "lastModified": 1790542470,
+        "narHash": "sha256-ZAmNAoElRVfPznpBn5iH2A6HQbtWZ+jrHxGGyGguhsI=",
+        "ref": "refs/heads/main",
+        "rev": "709780d907117ac2d14c836f14e23672b09fd60e",
+        "revCount": 3,
+        "type": "git",
+        "url": "https://git.krsnik.at/kristian/logseq-flake"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.krsnik.at/kristian/logseq-flake"
+      }
+    },
+    "logseq-schema-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1767875079,
+        "narHash": "sha256-ZFinS8+GGDx+JulwW1PGgN5Jo2wFc1P55IoMHMKrLG4=",
+        "owner": "logseq",
+        "repo": "logseq-schema",
+        "rev": "6eeb51cd6d80bbffa0873c1e79790dc1f4ff68cf",
+        "type": "github"
+      },
+      "original": {
+        "owner": "logseq",
+        "repo": "logseq-schema",
+        "rev": "6eeb51cd6d80bbffa0873c1e79790dc1f4ff68cf",
+        "type": "github"
+      }
+    },
+    "logseq-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1783949719,
+        "narHash": "sha256-egierIhPRm3J8NL1gAcAMvynzFTzoSzpeGN6m0aOSSI=",
+        "owner": "logseq",
+        "repo": "logseq",
+        "rev": "26f6f7880b1ec894871a9ec2c03bb97b954b4cb0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "logseq",
+        "ref": "2.0.1",
+        "repo": "logseq",
         "type": "github"
       }
     },
@@ -358,6 +548,23 @@
         "ref": "nixos-26.05",
         "repo": "nixos-mailserver",
         "type": "gitlab"
+      }
+    },
+    "malli-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1775746002,
+        "narHash": "sha256-gIICk3ZXTYxsBOOl+49M9+a98z9rl0JXj1/2LEGiD74=",
+        "owner": "metosin",
+        "repo": "malli",
+        "rev": "52ea58a36ff5172b38dfc526ca638afa7226a4a0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "metosin",
+        "repo": "malli",
+        "rev": "52ea58a36ff5172b38dfc526ca638afa7226a4a0",
+        "type": "github"
       }
     },
     "microvm": {
@@ -660,6 +867,23 @@
         "type": "github"
       }
     },
+    "rfx-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1780424896,
+        "narHash": "sha256-ZWxELDRFqdUC9JOVR1qkq9sZLlg/kAOYSxsSI9E9Xz0=",
+        "owner": "logseq",
+        "repo": "rfx",
+        "rev": "d37aaceb37fcaf969c5cd04646dfdb985d65d3c2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "logseq",
+        "repo": "rfx",
+        "rev": "d37aaceb37fcaf969c5cd04646dfdb985d65d3c2",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "claude-code": "claude-code",
@@ -670,6 +894,7 @@
         "flake-parts-lib-module": "flake-parts-lib-module",
         "home-manager": "home-manager",
         "import-tree": "import-tree",
+        "logseq": "logseq",
         "mailserver": "mailserver",
         "microvm": "microvm",
         "nix-index-database": "nix-index-database",
