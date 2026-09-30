@@ -29,6 +29,7 @@ This flake contains the system configuration of my entire network.
 - [SHA-256](docs/sha-256.md)
 - [Services](docs/services/README.md)
   - [Jellyfin](docs/services/jellyfin.md)
+  - [Keycloak](docs/services/keycloak.md)
   - [Logseq](docs/services/logseq.md)
   - [Passbolt](docs/services/passbolt.md)
 - [Troubleshooting](docs/troubleshooting.md)

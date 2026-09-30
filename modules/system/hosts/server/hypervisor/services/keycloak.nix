@@ -34,6 +34,7 @@ in
         secrets = {
           "database/password" = { };
           "realms/logseq/users/kristian/password" = { };
+          "realms/logseq/users/kristian/totp" = { };
         };
 
         templates."realms/logseq" = {
@@ -150,6 +151,21 @@ in
                     type = "password";
                     temporary = false;
                     value = config.sops.placeholder."realms/logseq/users/kristian/password";
+                  }
+                  {
+                    # MFA, declaratively. The browser login asks for a code whenever a user has one. See docs/services/keycloak.md.
+                    type = "otp";
+                    userLabel = "authenticator";
+                    secretData = builtins.toJSON {
+                      value = config.sops.placeholder."realms/logseq/users/kristian/totp";
+                    };
+                    credentialData = builtins.toJSON {
+                      subType = "totp";
+                      digits = 6;
+                      period = 30;
+                      algorithm = "HmacSHA1";
+                      counter = 0;
+                    };
                   }
                 ];
               }
