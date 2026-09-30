@@ -95,7 +95,7 @@
       inputs = {
         import-tree.follows = "import-tree";
         flake-parts.follows = "flake-parts";
-        nixpkgs.follows = "nixpkgs";
+        # NOTE: Not following nixpkgs: the sync worker needs a wrangler whose workerd supports its compatibility date, and 26.05's is too old.
       };
     };
 

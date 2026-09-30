@@ -1,6 +1,6 @@
-{ inputs, ... }: {
+{ inputs, self, ... }: {
   flake = {
-    homeModules.logseq = {
+    homeModules.logseq = { pkgs, ... }: {
       imports = [
         inputs.logseq.homeModules.logseq
       ];
@@ -8,6 +8,8 @@
       programs.logseq = {
         enable = true;
         autostart = true;
+        # Pointed at our instance (modules/packages/logseq.nix).
+        package = self.packages.${pkgs.stdenv.hostPlatform.system}.logseq;
       };
     };
 

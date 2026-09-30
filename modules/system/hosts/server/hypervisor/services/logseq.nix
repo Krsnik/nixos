@@ -11,6 +11,8 @@ let
   publishSubdomain = "blog";
   publishPort = 8082;
 
+  dataRoot = "/var/lib/logseq";
+
   public = true;
 
   httpConfig = [
@@ -30,160 +32,84 @@ let
 in
 {
   flake = {
-    nixosModules.service-logseq = { config, ... }: {
-      imports = [
-        inputs.sops-nix.nixosModules.default
-        self.nixosModules.service-logseq-filesystem
-      ];
-
-      sops = {
-        useSystemdActivation = true;
-
-        defaultSopsFile = "${self}/secrets/logseq.sops.yaml";
-        secrets = {
-          "nvmeofKey" = { };
-          "nvmeofCtrlKey" = { };
+    nixosModules.service-logseq =
+      { config, ... }:
+      let
+        oidc = rec {
+          oidcIssuer = "https://auth.krsnik.at/realms/logseq";
+          oidcClientId = "logseq";
+          oidcJwksUrl = "${oidcIssuer}/protocol/openid-connect/certs";
         };
-      };
+      in
+      {
+        imports = [
+          inputs.sops-nix.nixosModules.default
+          inputs.logseq.nixosModules.logseq-webapp
+          inputs.logseq.nixosModules.logseq-sync-worker
+          inputs.logseq.nixosModules.logseq-publish
+          self.nixosModules.service-logseq-filesystem
+        ];
 
-      users = {
-        users.logseq = {
-          isSystemUser = true;
-          description = "Logseq user";
-          group = config.users.groups.logseq.name;
-          linger = true;
-          home = "/var/lib/logseq";
-          createHome = true;
+        sops = {
+          useSystemdActivation = true;
 
-          subUidRanges = [
-            {
-              startUid = 400000;
-              count = 65536;
-            }
-          ];
-
-          subGidRanges = [
-            {
-              startGid = 400000;
-              count = 65536;
-            }
-          ];
-        };
-
-        groups.logseq = { };
-      };
-
-      networking.firewall.allowedTCPPorts = [
-        webPort
-        syncPort
-        publishPort
-      ];
-
-      systemd.services = {
-        ${config.virtualisation.oci-containers.containers.logseq-sync-worker.serviceName} = {
-          # Don't start if the backing config filesystem is unavailable
-          requires = [ "mnt-services-logseq.mount" ];
-
-          # Wait for it to be ready before starting
-          after = [ "mnt-services-logseq.mount" ];
-
-          # Restart/Stop if the dependency restarts/stops
-          bindsTo = [ "mnt-services-logseq.mount" ];
-        };
-        ${config.virtualisation.oci-containers.containers.logseq-publish.serviceName} = {
-          # Don't start if the backing config filesystem is unavailable
-          requires = [ "mnt-services-logseq.mount" ];
-
-          # Wait for it to be ready before starting
-          after = [ "mnt-services-logseq.mount" ];
-
-          # Restart/Stop if the dependency restarts/stops
-          bindsTo = [ "mnt-services-logseq.mount" ];
-        };
-      };
-
-      virtualisation.oci-containers = {
-        backend = "podman";
-        containers = {
-          logseq-web = {
-            podman.user = config.users.users.logseq.name;
-
-            image = "ghcr.io/yshalsager/logseq-selfhost-web:latest";
-            autoStart = true;
-
-            ports = [
-              "${toString webPort}:8080/tcp"
-            ];
-
-            extraOptions = [
-              "--cap-drop=ALL"
-              "--security-opt=no-new-privileges=true"
-            ];
-          };
-
-          logseq-sync-worker = {
-            podman.user = config.users.users.logseq.name;
-
-            image = "ghcr.io/yshalsager/logseq-selfhost-sync-worker:latest";
-            autoStart = true;
-
-            ports = [
-              "${toString syncPort}:8787/tcp"
-            ];
-
-            volumes = [
-              "/mnt/services/logseq/sync:/data:U"
-            ];
-
-            extraOptions = [
-              "--cap-drop=ALL"
-              "--security-opt=no-new-privileges=true"
-            ];
-          };
-
-          logseq-publish = {
-            podman.user = config.users.users.logseq.name;
-
-            image = "ghcr.io/yshalsager/logseq-selfhost-publish:latest";
-            autoStart = true;
-
-            ports = [
-              "${toString publishPort}:8787/tcp"
-            ];
-
-            # Required by the publish worker for Cognito JWT validation and
-            # local R2 signing behavior used by transit-related endpoints.
-            environment = {
-              # Logseq Cognito values used for JWT validation
-              COGNITO_ISSUER = "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_dtagLnju8";
-              COGNITO_CLIENT_ID = "69cs1lgme7p8kbgld8n5kseii6";
-              COGNITO_JWKS_URL = "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_dtagLnju8/.well-known/jwks.json";
-
-              # Local R2 signing placeholders. Rendered public pages and assets are served
-              # through the worker. The /pages/:graph/:page/transit route still returns a
-              # Cloudflare-style presigned URL, so these values are intentionally local-only.
-              R2_ACCOUNT_ID = "local";
-              R2_BUCKET = "logseq-publish-local";
-              R2_ACCESS_KEY_ID = "local";
-              R2_SECRET_ACCESS_KEY = "local";
-
-              # Wrangler local runtime settings
-              CLOUDFLARE_INCLUDE_PROCESS_ENV = "true";
-              WRANGLER_LOG = "info";
-            };
-
-            volumes = [
-              "/mnt/services/logseq/publish:/data:U"
-            ];
-
-            extraOptions = [
-              "--cap-drop=ALL"
-              "--security-opt=no-new-privileges=true"
-            ];
+          defaultSopsFile = "${self}/secrets/logseq.sops.yaml";
+          secrets = {
+            "nvmeofKey" = { };
+            "nvmeofCtrlKey" = { };
           };
         };
+
+        users = {
+          users.logseq = {
+            isSystemUser = true;
+            description = "Logseq user";
+            group = config.users.groups.logseq.name;
+          };
+
+          groups.logseq = { };
+        };
+
+        services.logseq-webapp = {
+          enable = true;
+
+          port = webPort;
+          openFirewall = true;
+          clientConfig = {
+            inherit (oidc) oidcIssuer;
+
+            cognitoClientId = oidc.oidcClientId;
+            # The web app's own nginx answers POST /file-sync/user_info.
+            apiDomain = "${webSubdomain}.${domain}";
+            syncUrl = "https://${syncSubdomain}.${domain}";
+            publishUrl = "https://${publishSubdomain}.${domain}";
+          };
+        };
+
+        services.logseq-sync-worker = {
+          enable = true;
+
+          inherit (oidc) oidcIssuer oidcClientId oidcJwksUrl;
+
+          port = syncPort;
+          openFirewall = true;
+          user = config.users.users.logseq.name;
+          dataDir = "${dataRoot}/sync-worker";
+          # MCP clients check the OAuth metadata against the URL they use.
+          publicUrl = "https://${syncSubdomain}.${domain}";
+        };
+
+        services.logseq-publish = {
+          enable = true;
+
+          inherit (oidc) oidcIssuer oidcClientId oidcJwksUrl;
+
+          port = publishPort;
+          openFirewall = true;
+          user = config.users.users.logseq.name;
+          dataDir = "${dataRoot}/publish-worker";
+        };
       };
-    };
 
     nixosModules.service-logseq-filesystem = { config, ... }: {
       imports = [
@@ -207,7 +133,7 @@ in
               config.sops.secrets."nvmeofCtrlKey".sopsFileHash
             ];
 
-            mounts."/mnt/services/logseq" = {
+            mounts."${dataRoot}" = {
               device = "/dev/disk/by-uuid/8d02e252-16eb-4925-a184-7ae45f052fe4";
             };
           };
@@ -294,34 +220,15 @@ in
           forceSSL = public;
           enableACME = public;
 
-          locations = {
-            # Workaround: snapshot/download can return an http snapshot/stream URL when
-            # upstream sees plain HTTP behind the proxy, which triggers mixed-content
-            # blocking in the browser. Rewrite it to https at the edge.
-            "~ ^/sync/.*/snapshot/download$" = {
-              proxyPass = "http://${self.inventory.logseq.ip}:${toString syncPort}";
-              recommendedProxySettings = true;
-              extraConfig = ''
-                proxy_set_header Accept-Encoding "";
-                sub_filter_types application/json;
-                sub_filter_once off;
-                sub_filter "http://${syncSubdomain}.${domain}/sync/" "https://${syncSubdomain}.${domain}/sync/";
-              '';
-            };
-
-            "/" = {
-              proxyPass = "http://${self.inventory.logseq.ip}:${toString syncPort}";
-              recommendedProxySettings = true;
-              extraConfig = ''
-                proxy_http_version 1.1;
-                proxy_set_header Upgrade $http_upgrade;
-                proxy_set_header Connection "upgrade";
-                proxy_read_timeout 3600s;
-                proxy_send_timeout 3600s;
-                proxy_buffering off;
-                proxy_request_buffering off;
-              '';
-            };
+          locations."/" = {
+            proxyPass = "http://${self.inventory.logseq.ip}:${toString syncPort}";
+            recommendedProxySettings = true;
+            proxyWebsockets = true;
+            # The sync websocket can sit idle for long (no client-side ping);
+            # nginx would drop it after the default 60s.
+            extraConfig = ''
+              proxy_read_timeout 3600s;
+            '';
           };
 
           extraConfig = ''

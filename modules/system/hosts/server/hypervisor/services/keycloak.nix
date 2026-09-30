@@ -3,7 +3,7 @@ let
   subdomain = "auth";
   domain = "krsnik.at";
   port = 80;
-  public = false;
+  public = true;
 
   httpConfig = [
     {
@@ -49,15 +49,95 @@ in
                 publicClient = true;
                 standardFlowEnabled = true;
 
+                # Only MCP clients redirect: the Logseq apps sign in with the
+                # device flow, which never does.
                 redirectUris = [
-                  "https://notes.krsnik.at/*" # TODO: actual callback address
+                  # Claude Code, added with --callback-port 47111.
+                  "http://localhost:47111/callback"
+                  # opencode's default.
+                  "http://127.0.0.1:19876/mcp/oauth/callback"
                 ];
 
                 webOrigins = [
                   "https://notes.krsnik.at"
+                  "lsp://logseq.com" # the desktop app's page origin
+                  "http://localhost" # the Android app's (Capacitor, androidScheme http)
+                ];
+
+                # Logseq's clients sign in with the OAuth device flow.
+                attributes."oauth2.device.authorization.grant.enabled" = "true";
+
+                # MCP and API clients send the access token: the sync worker
+                # wants its `aud` to be exactly "logseq" (so no `roles`
+                # scope, which adds "account") and the API scopes in `scope`.
+                defaultClientScopes = [
+                  "basic"
+                  "profile"
+                  "email"
+                  "logseq/read"
+                  "logseq/write"
+                ];
+                protocolMappers = [
+                  {
+                    name = "logseq-audience";
+                    protocol = "openid-connect";
+                    protocolMapper = "oidc-audience-mapper";
+                    config = {
+                      "included.client.audience" = "logseq";
+                      "access.token.claim" = "true";
+                      "id.token.claim" = "false";
+                    };
+                  }
                 ];
               }
             ];
+            # Declaring any scope stops Keycloak from creating its built-in
+            # ones, so basic/profile/email are here with the claims Logseq
+            # reads (sub, preferred_username, email, email_verified).
+            clientScopes =
+              let
+                scope = name: protocolMappers: {
+                  inherit name protocolMappers;
+                  protocol = "openid-connect";
+                  attributes."include.in.token.scope" = "true";
+                };
+                claim = protocolMapper: attribute: name: type: {
+                  name = attribute;
+                  protocol = "openid-connect";
+                  inherit protocolMapper;
+                  config = {
+                    "user.attribute" = attribute;
+                    "claim.name" = name;
+                    "jsonType.label" = type;
+                    "id.token.claim" = "true";
+                    "access.token.claim" = "true";
+                    "userinfo.token.claim" = "true";
+                  };
+                };
+              in
+              [
+                (scope "basic" [
+                  {
+                    name = "sub";
+                    protocol = "openid-connect";
+                    protocolMapper = "oidc-sub-mapper";
+                    config = {
+                      "access.token.claim" = "true";
+                      "introspection.token.claim" = "true";
+                    };
+                  }
+                ])
+                (scope "profile" [
+                  (claim "oidc-usermodel-attribute-mapper" "username" "preferred_username" "String")
+                ])
+                (scope "email" [
+                  (claim "oidc-usermodel-attribute-mapper" "email" "email" "String")
+                  (claim "oidc-usermodel-property-mapper" "emailVerified" "email_verified" "boolean")
+                ])
+                # What the sync worker's REST API and MCP check for.
+                (scope "logseq/read" [ ])
+                (scope "logseq/write" [ ])
+              ];
             users = [
               {
                 enabled = true;
