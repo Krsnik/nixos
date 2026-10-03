@@ -125,7 +125,7 @@
         "lastModified": 1789409421,
         "narHash": "sha256-/wWjDtSopcsFlLbbvRezhRdWuXwrwvYfDNvq2veyW2U=",
         "ref": "refs/heads/main",
-        "rev": "46975f8b7426c53d3e65df60faf2d139e3fbd53e",
+        "rev": "d77c31dfe66352b21177d20ca0e6f3104f8e62f0",
         "revCount": 16,
         "type": "git",
         "url": "http://git.krsnik.at/kristian/cloudns"
