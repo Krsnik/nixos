@@ -145,6 +145,9 @@ in
               ];
             users = [
               {
+                # Keycloak's DB is wiped on every VM restart (tmp-var);
+                # A fixed id keeps the token's `sub` stable, which the Logseq sync server keys graphs by.
+                id = "c1c76ed6-8dbf-41a4-a3c4-44213d86baef";
                 enabled = true;
                 firstName = "Kristian";
                 lastName = "Krsnik";
