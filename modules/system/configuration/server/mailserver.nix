@@ -116,7 +116,7 @@ in
 
       sops = {
         useSystemdActivation = true;
-        defaultSopsFile = "${self}/secrets/vps.sops.yaml";
+        defaultSopsFile = self.lib.rootPath "secrets/vps.sops.yaml";
         secrets = {
           "mailserver/kristian@krsnik.at/hashedPassword" = { };
           "mailserver/truenas@krsnik.at/hashedPassword" = { };

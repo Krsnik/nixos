@@ -34,7 +34,7 @@
           # This will cause the secret to be decrypted to /run/secrets-for-users instead of /run/secrets before NixOS creates users.
           # As users are not created yet, it's not possible to set an owner for these secrets.
           neededForUsers = true;
-          sopsFile = "${self}/secrets/workstation.sops.yaml";
+          sopsFile = self.lib.rootPath "secrets/workstation.sops.yaml";
         };
       };
     };

@@ -32,7 +32,7 @@ in
       sops = {
         useSystemdActivation = true;
 
-        defaultSopsFile = "${self}/secrets/woodpecker-server.sops.yaml";
+        defaultSopsFile = self.lib.rootPath "secrets/woodpecker-server.sops.yaml";
         secrets = {
           "nvmeofKey" = { };
           "nvmeofCtrlKey" = { };

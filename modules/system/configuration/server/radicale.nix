@@ -58,7 +58,7 @@ in
         useSystemdActivation = true;
 
         secrets."radicale/gabriele@krsnik.at/hashedPassword" = {
-          sopsFile = "${self}/secrets/vps.sops.yaml";
+          sopsFile = self.lib.rootPath "secrets/vps.sops.yaml";
         };
 
         templates.radicale-users = {

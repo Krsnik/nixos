@@ -31,7 +31,7 @@ in
       sops = {
         useSystemdActivation = true;
 
-        defaultSopsFile = "${self}/secrets/anki-sync-server.sops.yaml";
+        defaultSopsFile = self.lib.rootPath "secrets/anki-sync-server.sops.yaml";
         secrets = {
           "nvmeofKey" = { };
           "nvmeofCtrlKey" = { };

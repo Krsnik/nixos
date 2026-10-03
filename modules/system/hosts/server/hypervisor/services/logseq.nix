@@ -53,7 +53,7 @@ in
         sops = {
           useSystemdActivation = true;
 
-          defaultSopsFile = "${self}/secrets/logseq.sops.yaml";
+          defaultSopsFile = self.lib.rootPath "secrets/logseq.sops.yaml";
           secrets = {
             "nvmeofKey" = { };
             "nvmeofCtrlKey" = { };

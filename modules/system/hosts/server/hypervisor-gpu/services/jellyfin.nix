@@ -41,7 +41,7 @@ in
         sops = {
           useSystemdActivation = true;
 
-          defaultSopsFile = "${self}/secrets/hypervisor-gpu.sops.yaml";
+          defaultSopsFile = self.lib.rootPath "secrets/hypervisor-gpu.sops.yaml";
           secrets."services/jellyfin/nvmeofKey" = { };
           secrets."services/jellyfin/nvmeofCtrlKey" = { };
         };

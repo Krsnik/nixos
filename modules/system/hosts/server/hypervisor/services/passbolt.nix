@@ -38,7 +38,7 @@ in
         sops = {
           useSystemdActivation = true;
 
-          defaultSopsFile = "${self}/secrets/passbolt.sops.yaml";
+          defaultSopsFile = self.lib.rootPath "secrets/passbolt.sops.yaml";
           secrets = {
             "nvmeofKey" = { };
             "nvmeofCtrlKey" = { };

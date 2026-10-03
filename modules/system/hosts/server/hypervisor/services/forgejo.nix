@@ -38,7 +38,7 @@ in
         sops = {
           useSystemdActivation = true;
 
-          defaultSopsFile = "${self}/secrets/forgejo.sops.yaml";
+          defaultSopsFile = self.lib.rootPath "secrets/forgejo.sops.yaml";
           secrets = {
             "nvmeofKey" = { };
             "nvmeofCtrlKey" = { };
