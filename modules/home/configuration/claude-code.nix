@@ -25,6 +25,16 @@
 
         plugins = [ inputs.ponytail ];
 
+        mcpServers.logseq = {
+          type = "http";
+          url = "https://sync.notes.krsnik.at/mcp";
+          # Keycloak's public `logseq` client; its redirectUris allow this callback port (keycloak.nix).
+          oauth = {
+            clientId = "logseq";
+            callbackPort = 47111;
+          };
+        };
+
         settings = {
           permissions = {
             deny = [
