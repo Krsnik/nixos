@@ -57,6 +57,9 @@ in
                   "http://localhost:47111/callback"
                   # opencode's default.
                   "http://127.0.0.1:19876/mcp/oauth/callback"
+                  # Claude's web/mobile/desktop app connectors (OAuth Client ID "logseq" in the connector's advanced settings).
+                  "https://claude.ai/api/mcp/auth_callback"
+                  "https://claude.com/api/mcp/auth_callback"
                 ];
 
                 webOrigins = [
