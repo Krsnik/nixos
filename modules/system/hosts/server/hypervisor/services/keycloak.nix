@@ -78,6 +78,9 @@ in
                   "logseq/read"
                   "logseq/write"
                 ];
+                # The apps ask for it at sign-in, so they stay signed in for
+                # 30 days unused (offline session) rather than 30 minutes.
+                optionalClientScopes = [ "offline_access" ];
                 protocolMappers = [
                   {
                     name = "logseq-audience";
@@ -138,6 +141,7 @@ in
                 # What the sync worker's REST API and MCP check for.
                 (scope "logseq/read" [ ])
                 (scope "logseq/write" [ ])
+                (scope "offline_access" [ ])
               ];
             users = [
               {
@@ -146,6 +150,9 @@ in
                 lastName = "Krsnik";
                 username = "kristian";
                 email = "kristian@krsnik.at";
+                # For the apps' offline_access. On the user itself: a realm
+                # import ignores composites given in `defaultRole`.
+                realmRoles = [ "offline_access" ];
                 credentials = [
                   {
                     type = "password";
