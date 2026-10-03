@@ -479,11 +479,11 @@
         "rfx-src": "rfx-src"
       },
       "locked": {
-        "lastModified": 1791038382,
-        "narHash": "sha256-U0xRIAdsnDZchS0rKREV+YLJ44sfVIsmMmAdNUqVeio=",
+        "lastModified": 1791056958,
+        "narHash": "sha256-gDaUNBdoIJnNrHK4sVc5hsq0MIJaNieAR4Une62G/EI=",
         "ref": "refs/heads/main",
-        "rev": "d0894435135f68398153e6fbb9ad9b582bdbe81b",
-        "revCount": 12,
+        "rev": "eb29695fd7e68faf4e18a18c800684aad42d4dc9",
+        "revCount": 14,
         "type": "git",
         "url": "https://git.krsnik.at/kristian/logseq-flake"
       },
