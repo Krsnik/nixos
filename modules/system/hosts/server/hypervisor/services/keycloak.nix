@@ -55,8 +55,8 @@ in
                 redirectUris = [
                   # Claude Code, added with --callback-port 47111.
                   "http://localhost:47111/callback"
-                  # opencode's default.
-                  "http://127.0.0.1:19876/mcp/oauth/callback"
+                  # opencode, with the same callbackPort (it keeps its own host and path).
+                  "http://127.0.0.1:47111/mcp/oauth/callback"
                   # Claude's web/mobile/desktop app connectors (OAuth Client ID "logseq" in the connector's advanced settings).
                   "https://claude.ai/api/mcp/auth_callback"
                   "https://claude.com/api/mcp/auth_callback"

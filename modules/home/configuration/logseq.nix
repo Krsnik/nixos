@@ -11,6 +11,18 @@
         # Pointed at our instance (modules/packages/logseq.nix).
         package = self.packages.${pkgs.stdenv.hostPlatform.system}.logseq;
       };
+
+      programs.mcp = {
+        enable = true;
+        servers.logseq = {
+          url = "https://sync.notes.krsnik.at/mcp";
+          # Keycloak's public `logseq` client; its redirectUris allow this callback port (keycloak.nix).
+          oauth = {
+            clientId = "logseq";
+            callbackPort = 47111;
+          };
+        };
+      };
     };
 
     nixosModules.impermanence = {

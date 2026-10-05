@@ -4,13 +4,19 @@
   ];
 
   flake = {
-    homeModules.opencode = { osConfig, ... }: {
+    homeModules.opencode = { config, osConfig, ... }: {
       programs.opencode = {
         enable = true;
 
         enableMcpIntegration = true;
 
         settings = {
+          # home-manager's programs.mcp integration drops `oauth`, so restate the entry.
+          mcp.logseq = {
+            type = "remote";
+            inherit (config.programs.mcp.servers.logseq) url oauth;
+          };
+
           plugin = [
             "opencode-models-discovery@latest"
             "@dietrichgebert/ponytail"
