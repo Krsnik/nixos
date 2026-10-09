@@ -116,7 +116,7 @@
 
               "terminal.integrated.profiles.linux" = {
                 "bash" = {
-                  "path" = "${lib.getExe pkgs.bashInteractive}";
+                  "path" = lib.getExe pkgs.bashInteractive;
                   "args" = [ ];
                 };
               };
@@ -173,13 +173,13 @@
               ######################
 
               # Direnv #
-              "direnv.path.executable" = "${lib.getExe pkgs.direnv}";
+              "direnv.path.executable" = lib.getExe pkgs.direnv;
 
               # Nix #
               "nix.enableLanguageServer" = true;
-              "nix.serverPath" = "${lib.getExe pkgs.nil}";
+              "nix.serverPath" = lib.getExe pkgs.nil;
               "nix.serverSettings" = {
-                nil.formatting.command = [ "${lib.getExe pkgs.nixfmt}" ];
+                nil.formatting.command = [ (lib.getExe pkgs.nixfmt) ];
               };
 
               # Zig #
@@ -188,7 +188,7 @@
 
               # Java #
               "redhat.telemetry.enabled" = false;
-              "java.jdt.ls.java.home" = "${pkgs.jdk21_headless}";
+              "java.jdt.ls.java.home" = pkgs.jdk21_headless;
 
               # LaTeX #
               "latex-workshop.latex.outDir" = "%DIR%/out";
@@ -200,7 +200,7 @@
               "svelte.enable-ts-plugin" = true;
 
               # Godot #
-              "godotTools.editorPath.godot4" = "${lib.getExe pkgs.godot}";
+              "godotTools.editorPath.godot4" = lib.getExe pkgs.godot;
 
               # Common Lisp (OLIVE) #
               "olive.lispCommand" = lib.getExe pkgs.sbcl;
