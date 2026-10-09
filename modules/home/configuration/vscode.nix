@@ -62,6 +62,7 @@
                 ph0enixkm.amber-language
                 ms-vscode.hexeditor
                 rust-lang.rust-analyzer
+                kchanqvq.olive # Common LISP
 
                 # Config/Data Format #
                 mechatroner.rainbow-csv
@@ -200,6 +201,9 @@
 
               # Godot #
               "godotTools.editorPath.godot4" = "${lib.getExe pkgs.godot}";
+
+              # Common Lisp (OLIVE) #
+              "olive.lispCommand" = lib.getExe pkgs.sbcl;
             };
           };
         };
