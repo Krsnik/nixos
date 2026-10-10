@@ -217,6 +217,7 @@
       preservation.preserveAt."/persist".users."kristian" = {
         directories = [
           ".config/Code/User"
+          ".vscode-shared" # trusted folders + recently opened (VS Code >= 1.119)
         ];
       };
     };
