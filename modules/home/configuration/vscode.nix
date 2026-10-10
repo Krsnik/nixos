@@ -65,7 +65,7 @@
                 kchanqvq.olive # Common LISP
 
                 # Config/Data Format #
-                mechatroner.rainbow-csv
+                repreng.csv
                 tamasfe.even-better-toml
 
                 # Markup #
