@@ -66,7 +66,6 @@
               config.flake.homeModules.nix-index-database
               config.flake.homeModules.nixpkgs
               config.flake.homeModules.obs-studio
-              config.flake.homeModules.opencode
               config.flake.homeModules.packages
               config.flake.homeModules.podman
               config.flake.homeModules.prismlauncher
