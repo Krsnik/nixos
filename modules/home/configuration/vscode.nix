@@ -101,7 +101,7 @@
               ###################
               # VSCode Settings #
               ###################
-              "workbench.colorTheme" = "Experimental Dark";
+              "workbench.colorTheme" = "Dark 2026";
 
               "git.enableCommitSigning" = true;
 
