@@ -25,39 +25,11 @@
         LC_TIME = "de_AT.UTF-8";
       };
 
-      # https://nixos.wiki/wiki/Fcitx5
+      # Input sources themselves are set via dconf in homeModules.gnome.
       i18n.inputMethod = {
         enable = true;
-
-        type = "fcitx5";
-        fcitx5 = {
-          waylandFrontend = true;
-
-          addons = with pkgs; [
-            fcitx5-gtk
-            fcitx5-mozc # japanese
-          ];
-
-          # /etc/xdg/fcitx5/profile #
-          settings.inputMethod = {
-            "Groups/0" = {
-              Name = "Default";
-              "Default Layout" = "at";
-              "DefaultIM" = "mozc";
-            };
-            "Groups/0/Items/0" = {
-              Name = "keyboard-at";
-              Layout = "";
-            };
-            "Groups/0/Items/1" = {
-              Name = "mozc";
-              Layout = "";
-            };
-            "GroupOrder" = {
-              "0" = "Default";
-            };
-          };
-        };
+        type = "ibus";
+        ibus.engines = with pkgs.ibus-engines; [ mozc ]; # japanese
       };
 
       # Configure console keyboard layout

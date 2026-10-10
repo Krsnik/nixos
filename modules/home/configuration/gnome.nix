@@ -4,12 +4,11 @@
   ];
 
   flake = {
-    homeModules.gnome = { pkgs, ... }: {
+    homeModules.gnome = { lib, pkgs, ... }: {
       home.packages = with pkgs.gnomeExtensions; [
         quick-settings-audio-panel
         tray-icons-reloaded
         pano
-        kimpanel
         task-widget
       ];
 
@@ -23,10 +22,20 @@
             "launch-new-instance@gnome-shell-extensions.gcampax.github.com"
             "trayIconsReloaded@selfmade.pl"
             "pano@elhan.io"
-            "kimpanel@kde.org"
             "task-widget@juozasmiskinis.gitlab.io"
           ];
         };
+
+        "org/gnome/desktop/input-sources".sources = with lib.hm.gvariant; [
+          (mkTuple [
+            "xkb"
+            "at+nodeadkeys"
+          ])
+          (mkTuple [
+            "ibus"
+            "mozc-jp"
+          ])
+        ];
 
         "org/gnome/desktop/interface" = {
           color-scheme = "prefer-dark";
