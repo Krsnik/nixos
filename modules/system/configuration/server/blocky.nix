@@ -47,6 +47,7 @@
               "sonarr.krsnik.at" = self.inventory.homebase.ip;
               "radarr.krsnik.at" = self.inventory.homebase.ip;
               "prowlarr.krsnik.at" = self.inventory.homebase.ip;
+              "cleanuparr.krsnik.at" = self.inventory.homebase.ip;
               "flaresolverr.krsnik.at" = self.inventory.homebase.ip;
               "track.krsnik.at" = self.inventory.homebase.ip;
               "dmarc.krsnik.at" = self.inventory.homebase.ip;

@@ -170,6 +170,7 @@
             config.flake.nixosModules."anki.krsnik.at"
             config.flake.nixosModules."auth.krsnik.at"
             config.flake.nixosModules."ci.krsnik.at"
+            config.flake.nixosModules."cleanuparr.krsnik.at"
             config.flake.nixosModules."dmarc.krsnik.at"
             config.flake.nixosModules."flaresolverr.krsnik.at"
             config.flake.nixosModules."git.krsnik.at"
