@@ -212,6 +212,8 @@
 
               # Claude Code #
               "claudeCode.claudeProcessWrapper" = lib.getExe pkgs.claude-code;
+              "claudeCode.preferredLocation" = "panel";
+              "claudeCode.hideOnboarding" = true;
 
               # Extensions are managed by nix; a gallery install replaces the whole extensions dir
               "extensions.autoUpdate" = false;
