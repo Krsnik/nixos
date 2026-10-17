@@ -212,6 +212,10 @@
 
               # Claude Code #
               "claudeCode.claudeProcessWrapper" = lib.getExe pkgs.claude-code;
+
+              # Extensions are managed by nix; a gallery install replaces the whole extensions dir
+              "extensions.autoUpdate" = false;
+              "extensions.autoCheckUpdates" = false;
             };
           };
         };
