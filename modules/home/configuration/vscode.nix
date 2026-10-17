@@ -18,11 +18,13 @@
 
         allowedUnfreePackageNames = [
           "vscode"
+          "vscode-extension-anthropic-claude-code"
         ];
 
         nixpkgs.overlays = [
           inputs.nur.overlays.default
           inputs.vscode-extensions.overlays.default
+          inputs.claude-code.overlays.default
         ];
 
         programs.vscode = {
@@ -95,6 +97,9 @@
 
                 # Just #
                 nefrob.vscode-just-syntax
+
+                # Claude Code #
+                anthropic.claude-code
               ];
 
             userSettings = {
@@ -204,6 +209,9 @@
 
               # Common Lisp (OLIVE) #
               "olive.lispCommand" = lib.getExe pkgs.sbcl;
+
+              # Claude Code #
+              "claudeCode.claudeProcessWrapper" = lib.getExe pkgs.claude-code;
             };
           };
         };

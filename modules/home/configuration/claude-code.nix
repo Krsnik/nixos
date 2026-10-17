@@ -26,6 +26,9 @@
         plugins = [ inputs.ponytail ];
 
         settings = {
+          # The vscode extension is managed by nix; don't let the CLI install it from the marketplace
+          env.CLAUDE_CODE_IDE_SKIP_AUTO_INSTALL = "1";
+
           permissions = {
             deny = [
               "Read(./.env)"
