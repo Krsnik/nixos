@@ -72,7 +72,11 @@
                   # Instagram #
                   *.instagram.com
                   *.cdninstagram.com
-                  instagram.*.fbcdn.net
+                  /^instagram\..*\.fbcdn\.net$/
+                  # DM media is served via Messenger infra.
+                  lookaside.fbsbx.com
+                  /^(scontent|video)[^.]*\.xx\.fbcdn\.net$/
+                  www.facebook.com
                 ''
               ];
             };
