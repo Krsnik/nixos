@@ -1,24 +1,44 @@
 # Services
 
-To maximize reproducibility, security and portability services a configured as microvms where possible.
+## 1 Scope
 
-## Configuration
+This document specifies the general architecture that applies to all services of the network.
 
-The service is configured in this NixOS configuration as much as possible.
+## 2 Normative references
 
-## Secrets
+The following documents are referred to in the text in such a way that some or all of their content constitutes requirements of this document.
 
-Secrets are managed by sops and the decryption keys are injected into the service by the hypervisor.
+- [NVMe over Fabrics](../nvme-of.md)
 
-## Runtime State
+## 3 Terms and definitions
 
-The runtime state is saved on network NVMe drives which are served via NVMe-oF.
+### 3.1
 
-The idiomatic storage chain is:
+**runtime state**
 
-- `network-online.target`
-- `${config.nvme-of.targets.jellyfin.serviceName}.service`
-- filesystem mount
-- application service
+data that a service creates while it runs and that is not derived from its configuration
 
-`remote-fs.target` remains the umbrella target that collects remote mounts; it should not be the direct prerequisite for the mount itself.
+## 4 Isolation
+
+For reproducibility, security and portability, services should run as micro VMs.
+
+## 5 Configuration
+
+A service shall be configured in this NixOS configuration as far as possible.
+
+## 6 Secrets
+
+Secrets are managed with sops.
+The hypervisor injects the decryption keys into the service.
+
+## 7 Runtime state
+
+Runtime state is stored on network NVMe drives that are served via NVMe-oF.
+The storage chain shall be ordered as specified in [NVMe over Fabrics](../nvme-of.md), Clause 5:
+
+1. `network-online.target`
+1. `${config.nvme-of.targets.<service>.serviceName}.service`
+1. filesystem mount
+1. application service
+
+NOTE `remote-fs.target` collects remote mounts as an aggregate target and is not the direct prerequisite of the mount.

@@ -1,11 +1,38 @@
 # NVMe over Fabrics
 
-## Module
+## 1 Scope
 
-NVMe-oF connections are handled via the `nvme-of` NixOS module.
-The module creates a Systemd connection service for each target and a general prune service.
-If a dependency of the service has changed then the connection will be re-established or removed if the config entries were removed completely.
-Additional dependencies can be defined like so:
+This document describes the `nvme-of` NixOS module and the manual handling of NVMe over Fabrics (NVMe-oF) devices.
+
+## 2 Normative references
+
+There are no normative references in this document.
+
+## 3 Terms and definitions
+
+### 3.1
+
+**NQN**
+
+NVMe Qualified Name
+
+name that identifies an NVMe host or subsystem
+
+### 3.2
+
+**DHCHAP**
+
+Diffie-Hellman Hash-based Challenge-Handshake Authentication Protocol
+
+protocol with which an NVMe-oF host and controller authenticate each other
+
+## 4 Module
+
+The `nvme-of` NixOS module creates one systemd connection service per target and one prune service.
+When a dependency of a connection service changes, the connection is re-established.
+When the configuration entry of a target is removed, the connection is removed.
+
+Additional dependencies are declared with `restartTriggers`:
 
 ```nix
 nvme-of = {
@@ -26,20 +53,23 @@ nvme-of = {
 };
 ```
 
-## Ordering
+## 5 Ordering
 
-The mount that consumes the NVMe-backed block device should depend on the target connection service, not on `remote-fs.target`.
+The mount that consumes an NVMe-backed block device shall depend on the connection service of its target, not on `remote-fs.target`.
+The dependency shall be declared with `x-systemd.requires` and `x-systemd.after`.
 
-The usual chain is:
+The resulting order is:
 
 1. `network-online.target`
 1. `${nvme-of.targets.<connection-name>.serviceName}.service`
 1. filesystem mount
 1. application service
 
-`remote-fs.target` is still useful as the aggregate target that pulls mount units into boot, but the mount should declare the connection dependency explicitly with `x-systemd.requires` and `x-systemd.after`.
+NOTE `remote-fs.target` still pulls mount units into boot as an aggregate target.
 
-## Connect
+## 6 Manual operation
+
+### 6.1 Connect
 
 ```sh
 nvme connect \
@@ -49,16 +79,16 @@ nvme connect \
     --trsvcid=$port
 ```
 
-## Configure
+### 6.2 Create a filesystem
 
-1. List NVMe devices
+1. List the NVMe devices:
 
    ```sh
    $ lsblk
    nvme3n1     259:13   0   100G  0 disk
    ```
 
-1. Create a filesystem
+1. Create a filesystem:
 
    ```sh
    $ sudo mkfs.ext4 /dev/nvme3n1
@@ -76,40 +106,39 @@ nvme connect \
    Writing superblocks and filesystem accounting information: done
    ```
 
-1. Get UUID of the newly created partition
+1. Read the UUID of the new filesystem:
 
    ```sh
    $ lsblk -f /dev/nvme3n1
-   kristian@truenas:~$ lsblk -f /dev/nvme3n1
    NAME    FSTYPE FSVER LABEL UUID                                 FSAVAIL FSUSE% MOUNTPOINTS
    nvme3n1 ext4   1.0         33c8c271-b3b7-4248-bce0-efa85454a5d8
    ```
 
-## Disconnect
+### 6.3 Disconnect
 
 ```sh
 sudo nvme disconnect --nqn $nqn
 ```
 
-## Authentication via DHCHAP handshake
+## 7 DHCHAP authentication
 
-1. Generate a host NQN
+1. Generate a host NQN:
 
    ```sh
    $ nvme gen-hostnqn
    nqn.2014-08.org.nvmexpress:uuid:77d99c75-0925-4edf-874e-b7d208a3f16b
    ```
 
-1. Add that NQN in the nixos config and NVMe-oF server.
+1. Add the host NQN to the NixOS configuration and to the NVMe-oF server.
 
 1. Generate a DHCHAP key:
 
    ```sh
-   nvme gen-dhchap-key --nqn="YOUR_HOST_NQN"
+   nvme gen-dhchap-key --nqn="<host NQN>"
    ```
 
-1. Add the key in the NVMe-oF server config.
+1. Add the key to the NVMe-oF server configuration.
 
-## References
+## Bibliography
 
-- [Arch Wiki](https://wiki.archlinux.org/title/NVMe_over_Fabrics)
+[1] [NVMe over Fabrics](https://wiki.archlinux.org/title/NVMe_over_Fabrics), ArchWiki

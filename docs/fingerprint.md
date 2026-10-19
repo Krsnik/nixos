@@ -1,7 +1,25 @@
 # Fingerprint
 
-Use `fprintd-enroll` to register your fingerprint.
+## 1 Scope
 
-## References
+This document describes how a fingerprint is enrolled on a workstation.
 
-[NixOS Wiki - Fingerprint scanner](https://wiki.nixos.org/wiki/Fingerprint_scanner)
+## 2 Normative references
+
+There are no normative references in this document.
+
+## 3 Terms and definitions
+
+No terms and definitions are listed in this document.
+
+## 4 Enrolment
+
+Register a fingerprint:
+
+```sh
+fprintd-enroll
+```
+
+## Bibliography
+
+[1] [Fingerprint scanner](https://wiki.nixos.org/wiki/Fingerprint_scanner), NixOS Wiki
