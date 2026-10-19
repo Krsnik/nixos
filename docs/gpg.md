@@ -1,37 +1,23 @@
 # GPG
 
-## 1 Scope
+## Transfer a Key
 
-This document describes how a GPG secret key is transferred from one machine to another.
+On the old machine
 
-## 2 Normative references
+```sh
+gpg --export-secret-keys <KEY> > key.gpg
+```
 
-There are no normative references in this document.
+On new machine
 
-## 3 Terms and definitions
+```sh
+gpg --import key.gpg
+```
 
-No terms and definitions are listed in this document.
+Set the trust level of the new key
 
-## 4 Key transfer
-
-1. Export the secret key on the old machine:
-
-   ```sh
-   gpg --export-secret-keys <KEY> > key.gpg
-   ```
-
-1. Import the key on the new machine:
-
-   ```sh
-   gpg --import key.gpg
-   ```
-
-1. Set the trust level of the imported key:
-
-   ```sh
-   gpg --edit-key <KEY> trust
-     # enter 5<RETURN> (I trust ultimately)
-     # enter y<RETURN> (Really set this key to ultimate trust - Yes)
-   ```
-
-NOTE `key.gpg` contains the secret key and should be deleted from both machines after the import.
+```sh
+gpg --edit-key <KEY> trust
+  # enter 5<RETURN> (I trust ultimately)
+  # enter y<RETURN> (Really set this key to ultimate trust - Yes)
+```

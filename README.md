@@ -1,50 +1,35 @@
 # My Systems Flake
 
-## Foreword
+This flake contains the system configuration of my entire network.
 
-This flake contains the system configuration of the entire network.
-
-The documents in `docs/` are drafted in accordance with the rules given in the ISO/IEC Directives, Part 2.
-
-The following verbal forms are used:
-
-- "shall" indicates a requirement;
-- "should" indicates a recommendation;
-- "may" indicates a permission;
-- "can" indicates a possibility or a capability.
-
-Dates and times are given in accordance with ISO 8601.
-
-## Introduction
-
-### Topology
+## Topology
 
 ![Overview of the system topology](docs/topology/main.svg)
 
 ![Overview of the network topology](docs/topology/network.svg)
 
-### Formatting
+## Notes
 
-All repository code shall be formatted after each change, as specified in [Formatting](docs/formatting.md).
-`nix flake check` treats a formatting mistake as an error.
+- After each change format all repository code (see [Formatting](docs/formatting.md)).
+  Code formatting mistakes are treated as errors by `nix flake check`.
+  > **Note:** this repo's git object format currently breaks bare `nix fmt`/`nix build .#x`/`nix develop` with
+  > `unknown object format 'sha256'`. See [SHA-256](docs/sha-256.md) for the workaround
+  > (`nix fmt` needs a different fix than the rest, since it doesn't take a flakeref argument).
 
-NOTE The git object format of this repository breaks bare `nix fmt`, `nix build .#<attribute>` and `nix develop`.
-See [Git SHA-256](docs/sha-256.md).
-
-## Documents
+## Documentation
 
 - [Setup](docs/setup.md)
-- [Workstation](docs/workstation.md)
-- [Formatting](docs/formatting.md)
-- [Git SHA-256](docs/sha-256.md)
 - [Secrets](docs/secrets.md)
 - [GPG](docs/gpg.md)
-- [Secure Boot](docs/secure-boot.md)
-- [Fingerprint](docs/fingerprint.md)
 - [Micro VMs](docs/microvms.md)
-- [NVMe over Fabrics](docs/nvme-of.md)
 - [VPN](docs/vpn.md)
+- [Workstation](docs/workstation.md)
 - [Mailserver](docs/mailserver.md)
+- [Secure Boot](docs/secure-boot.md)
+- [NVMe over Fabrics](docs/nvme-of.md)
+- [Formatting](docs/formatting.md)
+- [Fingerprint](docs/fingerprint.md)
+- [SHA-256](docs/sha-256.md)
 - [Services](docs/services/README.md)
   - [Jellyfin](docs/services/jellyfin.md)
   - [Keycloak](docs/services/keycloak.md)

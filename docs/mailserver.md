@@ -1,28 +1,10 @@
 # Mailserver
 
-## 1 Scope
+## Imperative Setup
 
-This document describes the imperative steps needed to set up the mailserver, in addition to its NixOS configuration.
+### DNS
 
-## 2 Normative references
-
-There are no normative references in this document.
-
-## 3 Terms and definitions
-
-### 3.1
-
-**rDNS**
-
-reverse DNS
-
-PTR record that maps an IP address to a host name
-
-## 4 DNS
-
-### 4.1 Required records
-
-The following DNS records shall be set:
+Set the following DNS records:
 
 ```txt
 mail 10800 IN A 1.2.3.4
@@ -36,17 +18,15 @@ _dmarc 10800 IN TXT "v=DMARC1; p=none"
 mail._domainkey 10800 IN TXT "v=DKIM1; p=<public-key>"
 ```
 
-`example.com` is replaced with the domain, `1.2.3.4` with the IPv4 address and `::1` with the IPv6 address of the mailserver.
-
-`<public-key>` is found on the mailserver in `/var/dkim/example.com.mail.txt`, which has the following form:
+Replace `example.com` with your domain and `1.2.3.4` with your IPv4 and `::1` is your IPv6.
+`<public-key>` can be found by doing on the mailserver in the following file `/var/dkim/example.com.mail.txt`.
+This will result in an output looking like this:
 
 ```txt
 mail._domainkey IN TXT "v=DKIM1; k=rsa; s=email; p=<public-key>" ; ----- DKIM mail for domain.tld
 ```
 
-### 4.2 Autodiscovery records
-
-The following records may be set to enable autodiscovery \[2\]:
+Additionally you can also set these DNS records to enable [autodiscovery](https://nixos-mailserver.readthedocs.io/en/latest/autodiscovery.html):
 
 ```txt
 _submission._tcp 3600 IN SRV 5 0 587 mail.example.com.
@@ -55,23 +35,21 @@ _imap._tcp 3600 IN SRV 5 0 143 mail.example.com.
 _imaps._tcp 3600 IN SRV 5 0 993 mail.example.com.
 ```
 
-### 4.3 Reverse DNS
+#### rDNS
 
-An rDNS entry for `mail.example.com` should be added at the hosting provider.
-Without it, many spam filters reject or flag the mail.
+Add a `rDNS` entry for `mail.example.com` at your hosting provider
+This will make the email more trustworthy and prevent being filtered out by a lot of spam filters.
 
-## 5 Login passwords
+#### Hash user login passwords
 
-Create a password hash for each mail account:
+Create the password for the corresponding mail accounts:
 
 ```sh
 nix shell nixpkgs#mkpasswd -c mkpasswd -m bcrypt
 ```
 
-The result is set as `mailserver.loginAccounts.<user>.hashedPassword` in the `mailserver` configuration or added to the sops configuration.
+Set the result as `mailserver.loginAccounts.<user>.hashedPassword` in the `mailserver` config or add it to your sops config.
 
-## Bibliography
+## References
 
-[1] [Setup guide](https://nixos-mailserver.readthedocs.io/en/latest/setup-guide.html), Simple NixOS Mailserver
-
-[2] [Autodiscovery](https://nixos-mailserver.readthedocs.io/en/latest/autodiscovery.html), Simple NixOS Mailserver
+- [Use this guide](https://nixos-mailserver.readthedocs.io/en/latest/setup-guide.html)

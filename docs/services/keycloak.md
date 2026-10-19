@@ -1,48 +1,19 @@
 # Keycloak
 
-## 1 Scope
-
-This document describes the Keycloak instance that provides sign-in for the Logseq stack, and how its TOTP secret is managed.
-
-## 2 Normative references
-
-There are no normative references in this document.
-
-## 3 Terms and definitions
-
-### 3.1
-
-**TOTP**
-
-time-based one-time password
-
-### 3.2
-
-**plain secret**
-
-TOTP secret in the form that Keycloak stores and that is kept in sops
-
-### 3.3
-
-**Base32 secret**
-
-Base32 encoding of the bytes of the plain secret (3.2), in the form that authenticator apps use
-
-## 4 General
-
 Keycloak runs in the `keycloak` micro VM and provides sign-in for the Logseq stack (see [Logseq](logseq.md)).
-It keeps no state: the volumes of the VM are wiped on every start, and the realm, its client and its users are imported from `keycloak.nix` each time.
+It keeps no state: the VM's volumes are wiped on every start, and the realm, its client and its users are imported from `keycloak.nix` each time.
 
-## 5 Multi-factor authentication
+## MFA (TOTP)
 
-The user has an `otp` credential in addition to the password, taken from the sops secret `realms/logseq/users/kristian/totp`.
-The default browser login of Keycloak asks for a code whenever a user has an `otp` credential, so every sign-in (the device flow of the Logseq apps, MCP clients) asks for it without changes on the client.
+The user has an `otp` credential next to the password, fed from the sops secret `realms/logseq/users/kristian/totp`.
+Keycloak's default browser login asks for a code whenever a user has one, so every sign-in (the Logseq apps' device flow, MCP clients) asks for it without any change on the client side.
 
-## 6 Secret management
+### Secret
 
-### 6.1 Generating a secret
+Keycloak stores the secret as a plain string and hands authenticator apps the Base32 encoding of its bytes.
+So there are two forms of the same secret: the plain one goes into sops, the Base32 one into the authenticator app.
 
-Generate a random plain secret and its Base32 secret:
+Generate a random plain secret and its Base32 form:
 
 ```sh
 secret=$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 20)
@@ -60,23 +31,22 @@ realms:
         totp: <plain secret>
 ```
 
-### 6.2 Authenticator app
+### Authenticator App
 
-Add the Base32 secret to the authenticator app, either entered manually (TOTP, SHA1, 6 digits, 30 seconds) or as a QR code:
+Add the Base32 form to the authenticator app, either typed in (TOTP, SHA1, 6 digits, 30 seconds)
+or as a QR code:
 
 ```sh
 nix shell nixpkgs#qrencode -c qrencode -t ansiutf8 \
   "otpauth://totp/Keycloak:kristian?secret=<Base32 secret>&issuer=Keycloak&algorithm=SHA1&digits=6&period=30"
 ```
 
-Before deployment, the current code of the app shall match the output of:
+Check that the app and the secret agree before deploying: the app's current code has to match
 
 ```sh
 nix shell nixpkgs#oath-toolkit -c oathtool --totp -b <Base32 secret>
 ```
 
-Afterwards, the secret shall be cleared from the shell (`unset secret`) and from the terminal scrollback.
+Afterwards, clear the secret from the shell (`unset secret`) and the terminal scrollback.
 
-### 6.3 Changing the secret
-
-A changed secret shall be updated in both sops and the authenticator app, followed by a redeployment.
+Changing the secret means updating both sops and the app, then redeploying.

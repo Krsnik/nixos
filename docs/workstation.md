@@ -1,43 +1,25 @@
 # Workstation
 
-## 1 Scope
+After first deployment it suffices to do `nrs` for `sudo nixos-rebuild switch ...` or `nrb` for `sudo nixos-rebuild boot ...`.
+This relies on the flake being saved to `/etc/nixos`.
 
-This document describes the operation of a workstation after its first deployment.
+## GPU Fan Control
 
-## 2 Normative references
+### Enable
 
-There are no normative references in this document.
-
-## 3 Terms and definitions
-
-No terms and definitions are listed in this document.
-
-## 4 Rebuilding
-
-After the first deployment, the following aliases are available:
-
-- `nrs` for `sudo nixos-rebuild switch ...`;
-- `nrb` for `sudo nixos-rebuild boot ...`.
-
-The flake shall be located at `/etc/nixos` for the aliases to work.
-
-## 5 GPU fan control
-
-### 5.1 Enabling
-
-By default, the firmware of Nvidia GPUs controls the fan speed.
-For the fan control script to take over, firmware control shall be switched off:
+By default, Nvidia GPUs manage the fan speed with the firmware.
+To change this setting to allow this script to control your fan speed, use the below command.
+Do not forget to revert this command if disabling this fan control script.
 
 ```sh
 sudo nvidia-settings -a gpufancontrolstate=1
 ```
 
-This shall be reverted when the fan control script is disabled.
+### Disable
 
-### 5.2 Disabling
-
-Pausing or disabling the script leaves the fans at the last speed it set.
-To return fan control to the firmware:
+Pausing or disabling the script will leave the GPU fans spinning at the last set speed.
+Automatic fan control will be disabled.
+To re-enable fan control after pausing or disabling the service, set:
 
 ```sh
 sudo nvidia-settings -a gpufancontrolstate=0

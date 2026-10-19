@@ -1,28 +1,10 @@
 # Secure Boot
 
-## 1 Scope
+## Setup
 
-This document describes how Secure Boot is set up with the Limine bootloader and `sbctl`.
+When using an impermanence setup you need to persist the `/var/lib/sbctl` directory.
 
-## 2 Normative references
-
-There are no normative references in this document.
-
-## 3 Terms and definitions
-
-### 3.1
-
-**setup mode**
-
-firmware state in which Secure Boot keys can be enrolled without authentication
-
-## 4 Prerequisites
-
-On hosts with impermanence, the `/var/lib/sbctl` directory shall be persisted.
-
-## 5 Procedure
-
-1. Enable Secure Boot setup mode in the firmware settings. Verify it:
+1. Enable secure boot _setup mode_ in your BIOS. Setup mode can be verified with:
 
    ```sh
    $ sudo bootctl status
@@ -35,26 +17,26 @@ On hosts with impermanence, the `/var/lib/sbctl` directory shall be persisted.
      Boot into FW: supported
    ```
 
-1. Generate the Secure Boot keys:
+1. Generate the secure boot keys with:
 
    ```sh
    $ sudo sbctl create-keys
    Created Owner UUID 3a1fb28d-6b97-4070-8183-61a9bad6fdcb
-   ✓
+   ✓ 
    Secure boot keys created!
    ```
 
-1. Enroll the keys:
+1. Enroll the keys with
 
    ```sh
    $ sudo sbctl enroll-keys --microsoft --firmware-builtin
    Enrolling keys to EFI variables...
    With vendor keys from microsoft...
-   With vendor certificates built into the firmware...✓
+   With vendor certificates built into the firmware...✓ 
    Enrolled keys to the EFI variables!
    ```
 
-1. Activate the NixOS configuration again, so that the bootloader module signs the boot entries. Verify it:
+1. Reload the NixOS configuration for the bootloader module to sign the relevant entries. This can be verified with:
 
    ```sh
    $ sudo sbctl verify
@@ -66,9 +48,12 @@ On hosts with impermanence, the `/var/lib/sbctl` directory shall be persisted.
    ✗ /boot/limine/kernels/98i6h7v6flxw4xrnqpb22qymlgdjdpmp-linux-6.18.38-bzImage is not signed
    ```
 
-   Only `/boot/EFI/limine/BOOTX64.EFI` needs to be signed.
+   Only the `/boot/EFI/limine/BOOTX64.EFI` entry needs to be signed.
 
-1. Reboot. Secure Boot is then enabled; if not, it shall be enabled in the firmware settings. Verify it:
+1. Reboot.\
+   Secure boot should now be enabled by default.
+   If not check the BIOS if it needs to be enabled manually.
+   This can be verified with:
 
    ```sh
    $ sudo bootctl status
@@ -81,18 +66,15 @@ On hosts with impermanence, the `/var/lib/sbctl` directory shall be persisted.
      Boot into FW: supported
    ```
 
-NOTE Steps 2 and 3 can be skipped when `boot.loader.limine.secureBoot.autoGenerateKeys` [2] and `boot.loader.limine.secureBoot.autoEnrollKeys.enable` [3] are set to `true`. A bug [4] currently prevents this.
+Steps 2 and 3 can be skipped when the [`boot.loader.limine.secureBoot.autoGenerateKeys`](https://search.nixos.org/options?channel=unstable&query=boot.loader.limine.secureBoot&type=options#show=option%253Aboot.loader.limine.secureBoot.autoGenerateKeys) and [`boot.loader.limine.secureBoot.autoEnrollKeys.enable`](https://search.nixos.org/options?channel=unstable&query=boot.loader.limine.secureBoot&type=options#show=option%253Aboot.loader.limine.secureBoot.autoEnrollKeys.enable) options are set to `true`.
+However there is a [bug](https://github.com/NixOS/nixpkgs/issues/514756) which currently prevents this behaviour.
 
-## 6 Additional measures
+## Additional Security Measure
 
-A firmware (BIOS) password should be set, otherwise Secure Boot can be disabled in the firmware settings.
+These are some additional recommended security measures to make secure boot more effective:
 
-## Bibliography
+- Set a BIOS password
 
-[1] [Secure Boot](https://wiki.nixos.org/wiki/Secure_Boot), NixOS Wiki
+## References
 
-[2] [boot.loader.limine.secureBoot.autoGenerateKeys](https://search.nixos.org/options?channel=unstable&query=boot.loader.limine.secureBoot&type=options#show=option%253Aboot.loader.limine.secureBoot.autoGenerateKeys), NixOS options
-
-[3] [boot.loader.limine.secureBoot.autoEnrollKeys.enable](https://search.nixos.org/options?channel=unstable&query=boot.loader.limine.secureBoot&type=options#show=option%253Aboot.loader.limine.secureBoot.autoEnrollKeys.enable), NixOS options
-
-[4] [NixOS/nixpkgs issue 514756](https://github.com/NixOS/nixpkgs/issues/514756)
+- [NixOS Wiki](https://wiki.nixos.org/wiki/Secure_Boot)
