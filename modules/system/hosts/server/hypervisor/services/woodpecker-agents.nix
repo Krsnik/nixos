@@ -67,7 +67,7 @@ in
           volumes = {
             tmp-var = {
               mountPoint = "/var";
-              size = 10 * 1024;
+              size = 20 * 1024;
             };
           };
         };
