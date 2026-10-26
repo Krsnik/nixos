@@ -73,7 +73,7 @@ in
         enable = true;
 
         environment = {
-          WOODPECKER_OPEN = "false";
+          WOODPECKER_OPEN = "true";
           WOODPECKER_ADMIN = "kristian";
 
           WOODPECKER_HOST = "https://${subdomain}.${domain}";
