@@ -189,6 +189,7 @@
             config.flake.nixosModules."syncthing.krsnik.at"
             config.flake.nixosModules."theater.krsnik.at"
             config.flake.nixosModules."track.krsnik.at"
+            config.flake.nixosModules."tv.krsnik.at"
           ];
         };
 
@@ -217,6 +218,7 @@
           ];
           extraSystemConfiguration = [
             config.flake.nixosModules.hypervisor-gpu
+            config.flake.nixosModules.ersatztv
             config.flake.nixosModules.jellyfin
             config.flake.nixosModules.neko
           ];
