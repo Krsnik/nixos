@@ -33,8 +33,9 @@ in
 
         defaultSopsFile = self.lib.rootPath "secrets/anki-sync-server.sops.yaml";
         secrets = {
-          "nvmeofKey" = { };
-          "nvmeofCtrlKey" = { };
+          # Reconnect when a value changes; sops-nix compares the decrypted values, so other edits to the file don't.
+          "nvmeofKey".restartUnits = config.nvme-of.connectUnits;
+          "nvmeofCtrlKey".restartUnits = config.nvme-of.connectUnits;
           "users/kristian/password" = {
             owner = config.users.users.anki-sync.name;
           };
@@ -85,20 +86,17 @@ in
 
       nvme-of = {
         enable = true;
+        hostNqn = "nqn.2014-08.org.nvmexpress:uuid:40d8e51a-a8b1-43ae-82db-164599a61877";
+        dhchapSecretFile = config.sops.secrets."nvmeofKey".path;
+        dhchapCtrlSecretFile = config.sops.secrets."nvmeofCtrlKey".path;
         targets = {
           anki-sync-server = {
             address = self.inventory.nas.ip;
             nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:anki-sync-server";
-            hostNqn = "nqn.2014-08.org.nvmexpress:uuid:40d8e51a-a8b1-43ae-82db-164599a61877";
-            dhchapSecretFile = config.sops.secrets."nvmeofKey".path;
-            dhchapCtrlSecretFile = config.sops.secrets."nvmeofCtrlKey".path;
-            restartTriggers = [
-              config.sops.secrets."nvmeofKey".sopsFileHash
-              config.sops.secrets."nvmeofCtrlKey".sopsFileHash
-            ];
 
             mounts.${config.services.anki-sync-server.baseDirectory} = {
               device = "/dev/disk/by-uuid/44b64997-1ddc-41a7-addd-dde89f0b85a1";
+              services = [ "anki-sync-server" ];
             };
           };
         };

@@ -33,7 +33,7 @@ in
         imports = [
           inputs.sops-nix.nixosModules.default
           self.nixosModules.hypervisor-gpu-hardware-configuration
-          self.nixosModules.filesystem
+          self.nixosModules.jellyfin-filesystem
         ];
 
         nixpkgs.overlays = [ self.overlays.unstable ];
@@ -42,43 +42,9 @@ in
           useSystemdActivation = true;
 
           defaultSopsFile = self.lib.rootPath "secrets/hypervisor-gpu.sops.yaml";
-          secrets."services/jellyfin/nvmeofKey" = { };
-          secrets."services/jellyfin/nvmeofCtrlKey" = { };
         };
 
         networking.firewall.allowedTCPPorts = [ port ];
-
-        # NOTE: The jellyfin module's rules live under the NVMe-oF-backed mounts,
-        # so the normal early-boot tmpfiles pass applies them to the ephemeral root and they are gone once the mounts land.
-        # They must be re-processed afterwards.
-        systemd.services.jellyfin-tmpfiles = {
-          description = "Re-process tmpfiles rules for the jellyfin state directories";
-          requires = [
-            "var-lib-jellyfin.mount"
-          ];
-          after = [
-            "var-lib-jellyfin.mount"
-          ];
-          requiredBy = [
-            "jellyfin.service"
-          ];
-          before = [
-            "jellyfin.service"
-          ];
-          serviceConfig = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-            # Runs as root: the rules chown/chmod to jellyfin, which the services themselves cannot do from their own User= context.
-            ExecStart = ''
-              ${config.systemd.package}/bin/systemd-tmpfiles --create ${
-                with builtins;
-                concatStringsSep " " (
-                  map (name: "--prefix=${name}") (attrNames config.systemd.tmpfiles.settings.jellyfinDirs)
-                )
-              }
-            '';
-          };
-        };
 
         # A library scan against empty media paths can prune items and their metadata,
         # so require the mounts instead of merely ordering after them.
@@ -115,7 +81,7 @@ in
         };
       };
 
-    nixosModules.filesystem = { config, ... }: {
+    nixosModules.jellyfin-filesystem = { config, ... }: {
       imports = [
         self.nixosModules.nvme-of
       ];
@@ -152,16 +118,10 @@ in
           jellyfin = {
             address = self.inventory.nas.ip;
             nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:jellyfin";
-            hostNqn = "nqn.2014-08.org.nvmexpress:uuid:fbfd481d-3f94-49a8-ae86-5ffd7fe62572";
-            dhchapSecretFile = config.sops.secrets."services/jellyfin/nvmeofKey".path;
-            dhchapCtrlSecretFile = config.sops.secrets."services/jellyfin/nvmeofCtrlKey".path;
-            restartTriggers = [
-              config.sops.secrets."services/jellyfin/nvmeofKey".sopsFileHash
-              config.sops.secrets."services/jellyfin/nvmeofCtrlKey".sopsFileHash
-            ];
 
             mounts.${config.services.jellyfin.dataDir} = {
               device = "/dev/disk/by-uuid/3155dddc-dd0e-4a4d-97cc-9478c66e9e53";
+              services = [ "jellyfin" ];
               # The hypervisor is not dedicated to jellyfin - it runs every other
               # microvm too, so a missing media volume must not hold up its boot.
               nofail = true;

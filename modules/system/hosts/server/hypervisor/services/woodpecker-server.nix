@@ -34,8 +34,9 @@ in
 
         defaultSopsFile = self.lib.rootPath "secrets/woodpecker-server.sops.yaml";
         secrets = {
-          "nvmeofKey" = { };
-          "nvmeofCtrlKey" = { };
+          # Reconnect when a value changes; sops-nix compares the decrypted values, so other edits to the file don't.
+          "nvmeofKey".restartUnits = config.nvme-of.connectUnits;
+          "nvmeofCtrlKey".restartUnits = config.nvme-of.connectUnits;
           forgejo-secret = { };
         };
 
@@ -101,20 +102,17 @@ in
 
       nvme-of = {
         enable = true;
+        hostNqn = "nqn.2014-08.org.nvmexpress:uuid:58fb58c6-7177-4f5f-b37f-5d6b79d55daa";
+        dhchapSecretFile = config.sops.secrets."nvmeofKey".path;
+        dhchapCtrlSecretFile = config.sops.secrets."nvmeofCtrlKey".path;
         targets = {
           woodpecker-server = {
             address = self.inventory.nas.ip;
             nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:woodpecker-server";
-            hostNqn = "nqn.2014-08.org.nvmexpress:uuid:58fb58c6-7177-4f5f-b37f-5d6b79d55daa";
-            dhchapSecretFile = config.sops.secrets."nvmeofKey".path;
-            dhchapCtrlSecretFile = config.sops.secrets."nvmeofCtrlKey".path;
-            restartTriggers = [
-              config.sops.secrets."nvmeofKey".sopsFileHash
-              config.sops.secrets."nvmeofCtrlKey".sopsFileHash
-            ];
 
             mounts."/var/lib/woodpecker-server" = {
               device = "/dev/disk/by-uuid/e3d2a097-4733-40c6-8fe2-c651e84f86fe";
+              services = [ "woodpecker-server" ];
             };
           };
         };

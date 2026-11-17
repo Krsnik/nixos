@@ -55,8 +55,9 @@ in
 
           defaultSopsFile = self.lib.rootPath "secrets/logseq.sops.yaml";
           secrets = {
-            "nvmeofKey" = { };
-            "nvmeofCtrlKey" = { };
+            # Reconnect when a value changes; sops-nix compares the decrypted values, so other edits to the file don't.
+            "nvmeofKey".restartUnits = config.nvme-of.connectUnits;
+            "nvmeofCtrlKey".restartUnits = config.nvme-of.connectUnits;
           };
         };
 
@@ -121,20 +122,20 @@ in
 
       nvme-of = {
         enable = true;
+        hostNqn = "nqn.2014-08.org.nvmexpress:uuid:42bf9084-4ef0-4b2a-a48b-86d811451b27";
+        dhchapSecretFile = config.sops.secrets."nvmeofKey".path;
+        dhchapCtrlSecretFile = config.sops.secrets."nvmeofCtrlKey".path;
         targets = {
           logseq = {
             address = self.inventory.nas.ip;
             nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:logseq";
-            hostNqn = "nqn.2014-08.org.nvmexpress:uuid:42bf9084-4ef0-4b2a-a48b-86d811451b27";
-            dhchapSecretFile = config.sops.secrets."nvmeofKey".path;
-            dhchapCtrlSecretFile = config.sops.secrets."nvmeofCtrlKey".path;
-            restartTriggers = [
-              config.sops.secrets."nvmeofKey".sopsFileHash
-              config.sops.secrets."nvmeofCtrlKey".sopsFileHash
-            ];
 
             mounts."${dataRoot}" = {
               device = "/dev/disk/by-uuid/8d02e252-16eb-4925-a184-7ae45f052fe4";
+              services = [
+                "logseq-sync-worker"
+                "logseq-publish"
+              ];
             };
           };
         };

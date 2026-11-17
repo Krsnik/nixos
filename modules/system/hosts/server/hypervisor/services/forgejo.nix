@@ -40,8 +40,9 @@ in
 
           defaultSopsFile = self.lib.rootPath "secrets/forgejo.sops.yaml";
           secrets = {
-            "nvmeofKey" = { };
-            "nvmeofCtrlKey" = { };
+            # Reconnect when a value changes; sops-nix compares the decrypted values, so other edits to the file don't.
+            "nvmeofKey".restartUnits = config.nvme-of.connectUnits;
+            "nvmeofCtrlKey".restartUnits = config.nvme-of.connectUnits;
             "mailer/password" = { };
             "users/kristian/password" = {
               owner = config.services.forgejo.user;
@@ -70,35 +71,6 @@ in
         systemd.tmpfiles.rules = [
           "d ${config.services.postgresql.dataDir} 0700 ${config.users.users.postgres.name} ${config.users.groups.postgres.name} - -"
         ];
-
-        # NOTE: Both the postgresql dataDir rule above and the upstream forgejo module's rules live under the NVMe-oF-backed mounts,
-        # so the normal early-boot tmpfiles pass applies them to the ephemeral root and they are gone once the mounts land.
-        # They must be re-processed afterwards.
-        systemd.services.forgejo-tmpfiles = {
-          description = "Re-process tmpfiles rules for the forgejo and postgresql state directories";
-          requires = [
-            "var-lib-postgresql.mount"
-            "var-lib-forgejo.mount"
-          ];
-          after = [
-            "var-lib-postgresql.mount"
-            "var-lib-forgejo.mount"
-          ];
-          requiredBy = [
-            "postgresql.service"
-            "forgejo-secrets.service"
-          ];
-          before = [
-            "postgresql.service"
-            "forgejo-secrets.service"
-          ];
-          serviceConfig = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-            # Runs as root: the rules chown/chmod to postgres/git, which the services themselves cannot do from their own User= context.
-            ExecStart = "${config.systemd.package}/bin/systemd-tmpfiles --create --prefix=${config.services.forgejo.stateDir} --prefix=${config.services.postgresql.dataDir}";
-          };
-        };
 
         # Using the following snippet, you can declaratively ensure these users will always exist:
         systemd.services.forgejo.preStart =
@@ -178,25 +150,27 @@ in
 
       nvme-of = {
         enable = true;
+        hostNqn = "nqn.2014-08.org.nvmexpress:uuid:cea8da8c-1ee5-46a1-8285-0c5f404746fe";
+        dhchapSecretFile = config.sops.secrets."nvmeofKey".path;
+        dhchapCtrlSecretFile = config.sops.secrets."nvmeofCtrlKey".path;
         targets = {
           forgejo = {
             address = self.inventory.nas.ip;
             nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:forgejo";
-            hostNqn = "nqn.2014-08.org.nvmexpress:uuid:cea8da8c-1ee5-46a1-8285-0c5f404746fe";
-            dhchapSecretFile = config.sops.secrets."nvmeofKey".path;
-            dhchapCtrlSecretFile = config.sops.secrets."nvmeofCtrlKey".path;
-            restartTriggers = [
-              config.sops.secrets."nvmeofKey".sopsFileHash
-              config.sops.secrets."nvmeofCtrlKey".sopsFileHash
-            ];
 
             mounts = {
               ${config.services.forgejo.stateDir} = {
                 device = "/dev/disk/by-uuid/83b37bb1-6740-412e-86a3-091faf35a56f";
+                # forgejo-secrets writes into the state directory before forgejo starts.
+                services = [
+                  "forgejo"
+                  "forgejo-secrets"
+                ];
               };
               ${config.services.postgresql.dataDir} = {
                 device = "${config.services.forgejo.stateDir}/postgresql";
                 extraOptions = [ "bind" ];
+                services = [ "postgresql" ];
               };
             };
           };
