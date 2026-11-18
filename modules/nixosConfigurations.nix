@@ -184,6 +184,7 @@
             config.flake.nixosModules."prowlarr.krsnik.at"
             config.flake.nixosModules."qbittorrent.krsnik.at"
             config.flake.nixosModules."radarr.krsnik.at"
+            config.flake.nixosModules."requests.krsnik.at"
             config.flake.nixosModules."share.krsnik.at"
             config.flake.nixosModules."sonarr.krsnik.at"
             config.flake.nixosModules."syncthing.krsnik.at"
@@ -221,6 +222,7 @@
             config.flake.nixosModules.ersatztv
             config.flake.nixosModules.jellyfin
             config.flake.nixosModules.neko
+            config.flake.nixosModules.seerr
           ];
         };
 
