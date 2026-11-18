@@ -14,10 +14,9 @@ args@{ inputs, self, ... }:
         settings = {
           api = {
             ${config.sops.secrets.cloudflare-api-key.path} = {
+              # Public vhosts are added by the reverse proxy; these are the extras.
               "krsnik.at" = [
                 "@"
-                "manga"
-                "manga.nadja"
                 "share"
                 "track"
               ];
@@ -33,9 +32,7 @@ args@{ inputs, self, ... }:
     };
 
     nixosModules.homebase-secrets = { config, ... }: {
-      imports = [
-        inputs.sops-nix.nixosModules.sops
-      ];
+      imports = [ inputs.sops-nix.nixosModules.sops ];
 
       sops = {
         useSystemdActivation = true;

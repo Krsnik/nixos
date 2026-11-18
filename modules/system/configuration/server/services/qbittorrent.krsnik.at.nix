@@ -2,62 +2,21 @@
   flake = {
     nixosModules."qbittorrent.krsnik.at" =
       let
-        httpConfig = [
-          {
-            addr = "0.0.0.0";
-            port = 80;
-          }
-        ];
-        httpsConfig = [
-          {
-            addr = "0.0.0.0";
-            port = 443;
-            ssl = true;
-          }
-        ];
-        listen = httpConfig ++ (if public then httpsConfig else [ ]);
         public = false;
         port = 6011;
         host = self.inventory.nas.ip;
-        allowedIPs = [
-          "10.0.0.0/8"
-          "100.64.0.0/10"
-        ];
       in
       {
-        config,
-        lib,
-        pkgs,
-        ...
-      }:
-      {
-        networking.firewall.allowedTCPPorts = builtins.map (
-          x: x.port
-        ) config.services.nginx.virtualHosts."qbittorrent.krsnik.at".listen;
-
-        security.acme = lib.mkIf public {
-          acceptTerms = true;
-          defaults.email = "acme@krsnik.at";
-        };
-
         services.nginx = {
           enable = true;
 
           virtualHosts."qbittorrent.krsnik.at" = {
-            inherit listen;
-
-            forceSSL = public;
-            enableACME = public;
+            inherit public;
 
             locations."/" = {
               proxyPass = "http://${host}:${toString port}";
               recommendedProxySettings = true;
             };
-
-            extraConfig = ''
-              ${builtins.foldl' (x: y: x + y + ";\n") "" (builtins.map (x: "allow " + x) allowedIPs)}
-              ${if !public then "deny all;" else ""}
-            '';
           };
         };
       };

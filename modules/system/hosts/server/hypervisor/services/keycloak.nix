@@ -5,27 +5,11 @@ let
   port = 80;
   public = true;
 
-  httpConfig = [
-    {
-      addr = "0.0.0.0";
-      port = 80;
-    }
-  ];
-  httpsConfig = [
-    {
-      addr = "0.0.0.0";
-      port = 443;
-      ssl = true;
-    }
-  ];
-  listen = httpConfig ++ (if public then httpsConfig else [ ]);
 in
 {
   flake = {
-    nixosModules.service-keycloak = { config, lib, ... }: {
-      imports = [
-        inputs.sops-nix.nixosModules.default
-      ];
+    nixosModules.service-keycloak = { config, ... }: {
+      imports = [ inputs.sops-nix.nixosModules.default ];
 
       sops = {
         useSystemdActivation = true;
@@ -220,16 +204,12 @@ in
           proxy-headers = "xforwarded";
         };
 
-        realmFiles = [
-          config.sops.templates."realms/logseq".path
-        ];
+        realmFiles = [ config.sops.templates."realms/logseq".path ];
       };
     };
 
     nixosModules.keycloak = {
-      imports = [
-        self.nixosModules.microvm-services
-      ];
+      imports = [ self.nixosModules.microvm-services ];
 
       microvm-services = {
         keycloak = {
@@ -251,24 +231,12 @@ in
       };
     };
 
-    nixosModules."${subdomain}.${domain}" = { config, lib, ... }: {
-      networking.firewall.allowedTCPPorts = builtins.map (
-        x: x.port
-      ) config.services.nginx.virtualHosts."${subdomain}.${domain}".listen;
-
-      security.acme = lib.mkIf public {
-        acceptTerms = true;
-        defaults.email = "acme@krsnik.at";
-      };
-
+    nixosModules."${subdomain}.${domain}" = {
       services.nginx = {
         enable = true;
 
         virtualHosts."${subdomain}.${domain}" = {
-          inherit listen;
-
-          forceSSL = public;
-          enableACME = public;
+          inherit public;
 
           locations."/" = {
             proxyPass = "http://${self.inventory.keycloak.ip}:${toString port}";
@@ -277,25 +245,9 @@ in
 
           extraConfig = ''
             client_max_body_size 0M;
-            ${builtins.foldl' (x: y: x + y + ";\n") "" (
-              builtins.map (x: "allow " + x) self.inventory.privateSubnets
-            )}
-            ${if !public then "deny all;" else ""}
           '';
         };
       };
-    };
-
-    nixosModules.cloudns = { config, ... }: {
-      imports = [
-        inputs.cloudns.nixosModules.default
-      ];
-
-      cloudns.settings.api.${config.sops.secrets.cloudflare-api-key.path}.${domain} = [ subdomain ];
-    };
-
-    nixosModules.blocky = {
-      services.blocky.settings.customDNS.mapping."${subdomain}.${domain}" = self.inventory.homebase.ip;
     };
   };
 }

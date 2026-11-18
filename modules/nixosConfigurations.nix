@@ -167,6 +167,7 @@
             config.flake.nixosModules.vpn-server
             config.flake.nixosModules.blocky
             config.flake.nixosModules.cloudns
+            config.flake.nixosModules.reverse-proxy
             config.flake.nixosModules."anki.krsnik.at"
             config.flake.nixosModules."auth.krsnik.at"
             config.flake.nixosModules."ci.krsnik.at"

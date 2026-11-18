@@ -15,20 +15,6 @@ let
 
   public = true;
 
-  httpConfig = [
-    {
-      addr = "0.0.0.0";
-      port = 80;
-    }
-  ];
-  httpsConfig = [
-    {
-      addr = "0.0.0.0";
-      port = 443;
-      ssl = true;
-    }
-  ];
-  listen = httpConfig ++ (if public then httpsConfig else [ ]);
 in
 {
   flake = {
@@ -113,9 +99,7 @@ in
       };
 
     nixosModules.service-logseq-filesystem = { config, ... }: {
-      imports = [
-        self.nixosModules.nvme-of
-      ];
+      imports = [ self.nixosModules.nvme-of ];
 
       # Ensure network-online.target is not reached until dhcpcd has an IPv4 lease.
       networking.dhcpcd.wait = "ipv4";
@@ -143,9 +127,7 @@ in
     };
 
     nixosModules.logseq = {
-      imports = [
-        self.nixosModules.microvm-services
-      ];
+      imports = [ self.nixosModules.microvm-services ];
 
       microvm-services = {
         logseq = {
@@ -167,24 +149,12 @@ in
       };
     };
 
-    nixosModules."${webSubdomain}.${domain}" = { config, lib, ... }: {
-      networking.firewall.allowedTCPPorts = builtins.map (
-        x: x.port
-      ) config.services.nginx.virtualHosts."${webSubdomain}.${domain}".listen;
-
-      security.acme = lib.mkIf public {
-        acceptTerms = true;
-        defaults.email = "acme@krsnik.at";
-      };
-
+    nixosModules."${webSubdomain}.${domain}" = {
       services.nginx = {
         enable = true;
 
         virtualHosts."${webSubdomain}.${domain}" = {
-          inherit listen;
-
-          forceSSL = public;
-          enableACME = public;
+          inherit public;
 
           locations."/" = {
             proxyPass = "http://${self.inventory.logseq.ip}:${toString webPort}";
@@ -193,33 +163,17 @@ in
 
           extraConfig = ''
             client_max_body_size 0M;
-            ${builtins.foldl' (x: y: x + y + ";\n") "" (
-              builtins.map (x: "allow " + x) self.inventory.privateSubnets
-            )}
-            ${if !public then "deny all;" else ""}
           '';
         };
       };
     };
 
-    nixosModules."${syncSubdomain}.${domain}" = { config, lib, ... }: {
-      networking.firewall.allowedTCPPorts = builtins.map (
-        x: x.port
-      ) config.services.nginx.virtualHosts."${syncSubdomain}.${domain}".listen;
-
-      security.acme = lib.mkIf public {
-        acceptTerms = true;
-        defaults.email = "acme@krsnik.at";
-      };
-
+    nixosModules."${syncSubdomain}.${domain}" = {
       services.nginx = {
         enable = true;
 
         virtualHosts."${syncSubdomain}.${domain}" = {
-          inherit listen;
-
-          forceSSL = public;
-          enableACME = public;
+          inherit public;
 
           locations."/" = {
             proxyPass = "http://${self.inventory.logseq.ip}:${toString syncPort}";
@@ -234,33 +188,17 @@ in
 
           extraConfig = ''
             client_max_body_size 0M;
-            ${builtins.foldl' (x: y: x + y + ";\n") "" (
-              builtins.map (x: "allow " + x) self.inventory.privateSubnets
-            )}
-            ${if !public then "deny all;" else ""}
           '';
         };
       };
     };
 
-    nixosModules."${publishSubdomain}.${domain}" = { config, lib, ... }: {
-      networking.firewall.allowedTCPPorts = builtins.map (
-        x: x.port
-      ) config.services.nginx.virtualHosts."${publishSubdomain}.${domain}".listen;
-
-      security.acme = lib.mkIf public {
-        acceptTerms = true;
-        defaults.email = "acme@krsnik.at";
-      };
-
+    nixosModules."${publishSubdomain}.${domain}" = {
       services.nginx = {
         enable = true;
 
         virtualHosts."${publishSubdomain}.${domain}" = {
-          inherit listen;
-
-          forceSSL = public;
-          enableACME = public;
+          inherit public;
 
           locations."/" = {
             proxyPass = "http://${self.inventory.logseq.ip}:${toString publishPort}";
@@ -269,32 +207,8 @@ in
 
           extraConfig = ''
             client_max_body_size 0M;
-            ${builtins.foldl' (x: y: x + y + ";\n") "" (
-              builtins.map (x: "allow " + x) self.inventory.privateSubnets
-            )}
-            ${if !public then "deny all;" else ""}
           '';
         };
-      };
-    };
-
-    nixosModules.cloudns = { config, ... }: {
-      imports = [
-        inputs.cloudns.nixosModules.default
-      ];
-
-      cloudns.settings.api.${config.sops.secrets.cloudflare-api-key.path}.${domain} = [
-        webSubdomain
-        syncSubdomain
-        publishSubdomain
-      ];
-    };
-
-    nixosModules.blocky = {
-      services.blocky.settings.customDNS.mapping = {
-        "${webSubdomain}.${domain}" = self.inventory.homebase.ip;
-        "${syncSubdomain}.${domain}" = self.inventory.homebase.ip;
-        "${publishSubdomain}.${domain}" = self.inventory.homebase.ip;
       };
     };
   };

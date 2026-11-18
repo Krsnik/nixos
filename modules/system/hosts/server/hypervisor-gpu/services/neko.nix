@@ -5,20 +5,6 @@ let
   port = 8080;
   public = true;
 
-  httpConfig = [
-    {
-      addr = "0.0.0.0";
-      port = 80;
-    }
-  ];
-  httpsConfig = [
-    {
-      addr = "0.0.0.0";
-      port = 443;
-      ssl = true;
-    }
-  ];
-  listen = httpConfig ++ (if public then httpsConfig else [ ]);
 in
 {
   flake = {
@@ -267,10 +253,8 @@ in
         };
     };
 
-    nixosModules.neko-secrets = { config, pkgs, ... }: {
-      imports = [
-        inputs.sops-nix.nixosModules.sops
-      ];
+    nixosModules.neko-secrets = { config, ... }: {
+      imports = [ inputs.sops-nix.nixosModules.sops ];
 
       sops = {
         useSystemdActivation = true;
@@ -324,11 +308,7 @@ in
       };
     };
 
-    nixosModules."${subdomain}.${domain}" = { config, lib, ... }: {
-      networking.firewall.allowedTCPPorts = builtins.map (
-        x: x.port
-      ) config.services.nginx.virtualHosts."${subdomain}.${domain}".listen;
-
+    nixosModules."${subdomain}.${domain}" = {
       networking.firewall.allowedUDPPortRanges = [
         {
           from = 52000;
@@ -336,19 +316,11 @@ in
         }
       ];
 
-      security.acme = lib.mkIf public {
-        acceptTerms = true;
-        defaults.email = "acme@krsnik.at";
-      };
-
       services.nginx = {
         enable = true;
 
         virtualHosts."${subdomain}.${domain}" = {
-          inherit listen;
-
-          forceSSL = public;
-          enableACME = public;
+          inherit public;
 
           locations."/" = {
             proxyPass = "http://${self.inventory.hypervisor-gpu.ip}:${toString port}";
@@ -365,27 +337,8 @@ in
               proxy_set_header X-Forwarded-Protocol $scheme;
             '';
           };
-
-          extraConfig = ''
-            ${builtins.foldl' (x: y: x + y + ";\n") "" (
-              builtins.map (x: "allow " + x) self.inventory.privateSubnets
-            )}
-            ${if !public then "deny all;" else ""}
-          '';
         };
       };
-    };
-
-    nixosModules.cloudns = { config, ... }: {
-      imports = [
-        inputs.cloudns.nixosModules.default
-      ];
-
-      cloudns.settings.api.${config.sops.secrets.cloudflare-api-key.path}.${domain} = [ subdomain ];
-    };
-
-    nixosModules.blocky = {
-      services.blocky.settings.customDNS.mapping."${subdomain}.${domain}" = self.inventory.homebase.ip;
     };
   };
 }

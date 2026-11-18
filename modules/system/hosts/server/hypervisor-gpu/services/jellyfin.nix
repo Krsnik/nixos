@@ -5,20 +5,6 @@ let
   port = 8096;
   public = true;
 
-  httpConfig = [
-    {
-      addr = "0.0.0.0";
-      port = 80;
-    }
-  ];
-  httpsConfig = [
-    {
-      addr = "0.0.0.0";
-      port = 443;
-      ssl = true;
-    }
-  ];
-  listen = httpConfig ++ (if public then httpsConfig else [ ]);
 in
 {
   flake = {
@@ -82,9 +68,7 @@ in
       };
 
     nixosModules.jellyfin-filesystem = { config, ... }: {
-      imports = [
-        self.nixosModules.nvme-of
-      ];
+      imports = [ self.nixosModules.nvme-of ];
 
       # Ensure network-online.target is not reached until dhcpcd has an IPv4 lease.
       networking.dhcpcd.wait = "ipv4";
@@ -131,97 +115,42 @@ in
       };
     };
 
-    nixosModules."${subdomain}.${domain}" = { config, lib, ... }: {
-      networking.firewall.allowedTCPPorts = builtins.map (
-        x: x.port
-      ) config.services.nginx.virtualHosts."${subdomain}.${domain}".listen;
-
-      security.acme = lib.mkIf public {
-        acceptTerms = true;
-        defaults.email = "acme@krsnik.at";
-      };
-
+    nixosModules."${subdomain}.${domain}" = {
       services.nginx = {
         enable = true;
 
         virtualHosts."${subdomain}.${domain}" = {
-          inherit listen;
+          inherit public;
 
-          forceSSL = public;
-          enableACME = public;
-
+          # https://jellyfin.org/docs/general/post-install/networking/reverse-proxy/nginx
+          # recommendedProxySettings sets the guide's forwarding headers.
           locations = {
-            "= /" = {
-              return = "302 http://$host/web/";
-            };
-
             "/" = {
               proxyPass = "http://${self.inventory.hypervisor-gpu.ip}:${toString port}";
-              extraConfig = ''
-                proxy_set_header Host $host;
-                proxy_set_header X-Real-IP $remote_addr;
-                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-                proxy_set_header X-Forwarded-Proto $scheme;
-                proxy_set_header X-Forwarded-Protocol $scheme;
-                proxy_set_header X-Forwarded-Host $http_host;
-
-                proxy_buffering off;
-              '';
+              recommendedProxySettings = true;
+              extraConfig = "proxy_buffering off;";
             };
 
-            # location block for /web - This is purely for aesthetics so /web/#!/ works instead of having to go to /web/index.html/#!/
-            "= /web/" = {
-              proxyPass = "http://${self.inventory.hypervisor-gpu.ip}:${toString port}/web/index.html";
-              extraConfig = ''
-                proxy_set_header Host $host;
-                proxy_set_header X-Real-IP $remote_addr;
-                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-                proxy_set_header X-Forwarded-Proto $scheme;
-                proxy_set_header X-Forwarded-Protocol $scheme;
-                proxy_set_header X-Forwarded-Host $http_host;
-              '';
-            };
             "/socket" = {
               proxyPass = "http://${self.inventory.hypervisor-gpu.ip}:${toString port}";
-              extraConfig = ''
-                proxy_http_version 1.1;
-                proxy_set_header Upgrade $http_upgrade;
-                proxy_set_header Connection "upgrade";
-                proxy_set_header Host $host;
-                proxy_set_header X-Real-IP $remote_addr;
-                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-                proxy_set_header X-Forwarded-Proto $scheme;
-                proxy_set_header X-Forwarded-Protocol $scheme;
-                proxy_set_header X-Forwarded-Host $http_host;
-              '';
+              recommendedProxySettings = true;
+              proxyWebsockets = true;
             };
           };
 
           extraConfig = ''
             client_max_body_size 20M;
 
-            add_header X-Frame-Options "SAMEORIGIN";
-            add_header X-XSS-Protection "1; mode=block";
             add_header X-Content-Type-Options "nosniff";
-            ${builtins.foldl' (x: y: x + y + ";\n") "" (
-              builtins.map (x: "allow " + x) self.inventory.privateSubnets
-            )}
-            ${if !public then "deny all;" else ""}
+            add_header Permissions-Policy "accelerometer=(), ambient-light-sensor=(), battery=(), bluetooth=(), camera=(), clipboard-read=(), display-capture=(), document-domain=(), encrypted-media=(), gamepad=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), interest-cohort=(), keyboard-map=(), local-fonts=(), magnetometer=(), microphone=(), payment=(), publickey-credentials-get=(), serial=(), sync-xhr=(), usb=(), xr-spatial-tracking=()";
+            # The guide's CSP, plus KefinTweaks (loaded via JavaScript Injector):
+            # - scripts only from the KefinTweaks author's jsDelivr path, since scripts run with the user's session;
+            # - stylesheets and fonts from any https host, since its skins come from many authors and pull in web fonts;
+            # - its update check against the GitHub API.
+            add_header Content-Security-Policy "default-src https: data: blob: ; img-src 'self' https://* ; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com https://www.youtube.com https://cdn.jsdelivr.net/gh/ranaldsgift/ blob:; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net/gh/ranaldsgift/ https://api.github.com/repos/ranaldsgift/; object-src 'none'; font-src 'self' https: data:";
           '';
         };
       };
-    };
-
-    nixosModules.cloudns = { config, ... }: {
-      imports = [
-        inputs.cloudns.nixosModules.default
-      ];
-
-      cloudns.settings.api.${config.sops.secrets.cloudflare-api-key.path}.${domain} = [ subdomain ];
-    };
-
-    nixosModules.blocky = {
-      services.blocky.settings.customDNS.mapping."${subdomain}.${domain}" = self.inventory.homebase.ip;
     };
   };
 }

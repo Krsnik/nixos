@@ -1,4 +1,4 @@
-{ inputs, self, ... }:
+{ self, ... }:
 let
   subdomain = "vpn";
   domain = "krsnik.at";
@@ -37,8 +37,7 @@ in
       };
 
       services.nginx.virtualHosts."${subdomain}.${domain}" = {
-        forceSSL = true;
-        enableACME = true;
+        public = true;
 
         locations."/" = {
           proxyPass = "http://localhost:${toString config.services.headscale.port}";
@@ -47,18 +46,6 @@ in
       };
 
       environment.systemPackages = [ config.services.headscale.package ];
-    };
-
-    nixosModules.cloudns = { config, ... }: {
-      imports = [
-        inputs.cloudns.nixosModules.default
-      ];
-
-      cloudns.settings.api.${config.sops.secrets.cloudflare-api-key.path}.${domain} = [ subdomain ];
-    };
-
-    nixosModules.blocky = {
-      services.blocky.settings.customDNS.mapping."${subdomain}.${domain}" = self.inventory.homebase.ip;
     };
   };
 }

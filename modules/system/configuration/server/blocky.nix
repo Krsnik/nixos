@@ -35,22 +35,10 @@
           };
 
           customDNS = {
-            # TODO: handle this in the service aspects
+            # Names served by the reverse proxy are added there; these are the other machines.
             mapping = {
               "gateway.krsnik.at" = self.inventory.gateway.ip;
               "nas.krsnik.at" = self.inventory.nas.ip;
-              "share.krsnik.at" = self.inventory.homebase.ip;
-              "manga.krsnik.at" = self.inventory.homebase.ip;
-              "manga.nadja.krsnik.at" = self.inventory.homebase.ip;
-              "syncthing.krsnik.at" = self.inventory.homebase.ip;
-              "qbittorrent.krsnik.at" = self.inventory.homebase.ip;
-              "sonarr.krsnik.at" = self.inventory.homebase.ip;
-              "radarr.krsnik.at" = self.inventory.homebase.ip;
-              "prowlarr.krsnik.at" = self.inventory.homebase.ip;
-              "cleanuparr.krsnik.at" = self.inventory.homebase.ip;
-              "flaresolverr.krsnik.at" = self.inventory.homebase.ip;
-              "track.krsnik.at" = self.inventory.homebase.ip;
-              "dmarc.krsnik.at" = self.inventory.homebase.ip;
             };
             filterUnmappedTypes = true;
           };

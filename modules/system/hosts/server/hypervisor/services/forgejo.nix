@@ -5,20 +5,6 @@ let
   port = 3000;
   public = true;
 
-  httpConfig = [
-    {
-      addr = "0.0.0.0";
-      port = 80;
-    }
-  ];
-  httpsConfig = [
-    {
-      addr = "0.0.0.0";
-      port = 443;
-      ssl = true;
-    }
-  ];
-  listen = httpConfig ++ (if public then httpsConfig else [ ]);
 in
 {
   flake = {
@@ -141,9 +127,7 @@ in
       };
 
     nixosModules.service-forgejo-filesystem = { config, ... }: {
-      imports = [
-        self.nixosModules.nvme-of
-      ];
+      imports = [ self.nixosModules.nvme-of ];
 
       # Ensure network-online.target is not reached until dhcpcd has an IPv4 lease.
       networking.dhcpcd.wait = "ipv4";
@@ -179,9 +163,7 @@ in
     };
 
     nixosModules.forgejo = {
-      imports = [
-        self.nixosModules.microvm-services
-      ];
+      imports = [ self.nixosModules.microvm-services ];
 
       microvm-services = {
         forgejo = {
@@ -197,24 +179,12 @@ in
       };
     };
 
-    nixosModules."${subdomain}.${domain}" = { config, lib, ... }: {
-      networking.firewall.allowedTCPPorts = builtins.map (
-        x: x.port
-      ) config.services.nginx.virtualHosts."${subdomain}.${domain}".listen;
-
-      security.acme = lib.mkIf public {
-        acceptTerms = true;
-        defaults.email = "acme@krsnik.at";
-      };
-
+    nixosModules."${subdomain}.${domain}" = {
       services.nginx = {
         enable = true;
 
         virtualHosts."${subdomain}.${domain}" = {
-          inherit listen;
-
-          forceSSL = public;
-          enableACME = public;
+          inherit public;
 
           locations."/" = {
             proxyPass = "http://${self.inventory.forgejo.ip}:${toString port}";
@@ -223,25 +193,9 @@ in
 
           extraConfig = ''
             client_max_body_size 0M;
-            ${builtins.foldl' (x: y: x + y + ";\n") "" (
-              builtins.map (x: "allow " + x) self.inventory.privateSubnets
-            )}
-            ${if !public then "deny all;" else ""}
           '';
         };
       };
-    };
-
-    nixosModules.cloudns = { config, ... }: {
-      imports = [
-        inputs.cloudns.nixosModules.default
-      ];
-
-      cloudns.settings.api.${config.sops.secrets.cloudflare-api-key.path}.${domain} = [ subdomain ];
-    };
-
-    nixosModules.blocky = {
-      services.blocky.settings.customDNS.mapping."${subdomain}.${domain}" = self.inventory.homebase.ip;
     };
   };
 }
