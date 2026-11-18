@@ -124,6 +124,14 @@ in
       };
     };
 
+    nixosModules.cloudns = { config, ... }: {
+      imports = [
+        inputs.cloudns.nixosModules.default
+      ];
+
+      cloudns.settings.api.${config.sops.secrets.cloudflare-api-key.path}.${domain} = [ subdomain ];
+    };
+
     nixosModules.blocky = {
       services.blocky.settings.customDNS.mapping."${subdomain}.${domain}" = self.inventory.homebase.ip;
     };
