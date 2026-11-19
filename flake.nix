@@ -19,6 +19,9 @@
 
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 
+    # https://nixos.org/manual/nixos/stable/#sec-upgrading
+    nixpkgs-small.url = "github:NixOS/nixpkgs/nixos-26.05-small";
+
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
