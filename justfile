@@ -67,3 +67,33 @@ remote HOSTNAME='' *COMMAND='':
     ssh -p "$port" admin@"$host" {{COMMAND}}
 
 get-age-key HOSTNAME='': (remote HOSTNAME "cat /etc/ssh/ssh_host_ed25519_key.pub | ssh-to-age")
+
+# Pin IMAGE ("name:tag", default: every image in docker-images.json) to the current digest of its tag.
+pin-image IMAGE='':
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    images='{{IMAGE}}'
+    for image in ${images:-$(jq -r 'keys[]' docker-images.json)}; do
+        [[ "$image" =~ :[^:/]+$ ]] || { echo "error: '$image' has no tag" >&2; exit 1; }
+        pin=$(nix-prefetch-docker --json --quiet --image-name "${image%:*}" --image-tag "${image##*:}" </dev/null)
+        jq -S --arg i "$image" --argjson pin "$pin" '.[$i] = {digest: $pin.imageDigest, hash: $pin.hash}' docker-images.json > docker-images.json.new
+        mv docker-images.json.new docker-images.json
+        echo "$image"
+    done
+
+# Fail if the tag of any image in docker-images.json has moved away from its pinned digest.
+check-images:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    status=0
+    for image in $(jq -r 'keys[]' docker-images.json); do
+        pinned=$(jq -r --arg i "$image" '.[$i].digest' docker-images.json)
+        current=sha256:$(skopeo inspect --raw "docker://$image" </dev/null | sha256sum | cut -d' ' -f1)
+        if [[ "$current" != "$pinned" ]]; then
+            echo "$image moved: $pinned -> $current (run: just pin-image $image)"
+            status=1
+        fi
+    done
+    exit "$status"

@@ -136,7 +136,8 @@ in
             passbolt-db = {
               podman.user = config.users.users.passbolt.name;
 
-              image = "mariadb:10.11";
+              inherit (self.lib.dockerImage pkgs "mariadb:10.11") image imageFile;
+
               autoStart = true;
 
               networks = [ "passbolt-net" ];
@@ -155,7 +156,8 @@ in
             passbolt = {
               podman.user = config.users.users.passbolt.name;
 
-              image = "passbolt/passbolt:latest-ce-non-root";
+              inherit (self.lib.dockerImage pkgs "passbolt/passbolt:latest-ce-non-root") image imageFile;
+
               autoStart = true;
 
               networks = [ "passbolt-net" ];

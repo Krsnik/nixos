@@ -12,7 +12,7 @@
   systems = lib.systems.flakeExposed;
 
   perSystem = { pkgs, ... }: {
-    devShells.dconf = self.pkgsLib.${pkgs.stdenv.hostPlatform.system}.mkShellWithMeta {
+    devShells.dconf = self.lib.mkShellWithMeta pkgs {
       packages = with pkgs; [
         dconf2nix
       ];

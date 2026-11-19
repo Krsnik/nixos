@@ -11,8 +11,8 @@
 
   systems = lib.systems.flakeExposed;
 
-  perSystem = { pkgs, ... }: {
-    devShells.deploy = self.pkgsLib.${pkgs.stdenv.hostPlatform.system}.mkShellWithMeta {
+  perSystem = { self', pkgs, ... }: {
+    devShells.deploy = self.lib.mkShellWithMeta pkgs {
       packages = with pkgs; [
         deploy-rs
         nixos-anywhere
@@ -20,7 +20,7 @@
         magic-wormhole
         sops
         ssh-to-age
-        just
+        self'.packages.default # just, with the tools its recipes need
       ];
     };
   };

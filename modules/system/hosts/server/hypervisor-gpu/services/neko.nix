@@ -211,7 +211,8 @@ in
             neko = rec {
               podman.user = config.users.users.neko.name;
 
-              image = "ghcr.io/m1k1o/neko/firefox:latest";
+              inherit (self.lib.dockerImage pkgs "ghcr.io/m1k1o/neko/firefox:latest") image imageFile;
+
               autoStart = true;
 
               ports = [

@@ -1,6 +1,11 @@
-{ self, ... }: {
-  perSystem = { pkgs, lib, ... }: {
-    pkgsLib.mkShellWithMeta =
+{ inputs, lib, ... }: {
+  imports = [
+    inputs.flake-parts-lib-module.flakeModule
+  ];
+
+  flake = {
+    lib.mkShellWithMeta =
+      pkgs:
       args@{
         packages ? [ ],
         nativeBuildInputs ? [ ],
@@ -17,11 +22,5 @@
           ) lib.systems.flakeExposed;
         };
       });
-  };
-
-  flake = {
-    overlays.mkShellWithMeta = final: prev: {
-      mkShellWithMeta = self.pkgsLib.${prev.stdenv.hostPlatform.system}.mkShellWithMeta;
-    };
   };
 }

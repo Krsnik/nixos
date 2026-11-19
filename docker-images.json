@@ -1,0 +1,14 @@
+{
+  "ghcr.io/m1k1o/neko/firefox:latest": {
+    "digest": "sha256:415730ef9e3c35d850fdbbb95aa150cb9eda0b9c260c61d1974fb3af39cb71c3",
+    "hash": "sha256-Bu5g8t09Hxn6RB8yCOnbC0gCKbObStMuYe3Ucc58oZM="
+  },
+  "mariadb:10.11": {
+    "digest": "sha256:7d829180b5b2a9ba74f6242876ab401a0d7dd338a807e522ef92bc9698760f20",
+    "hash": "sha256-x24RRuMJCk9U/UbyGbnfkkv14oLteLYNNtY/ItT8NtU="
+  },
+  "passbolt/passbolt:latest-ce-non-root": {
+    "digest": "sha256:4e018d494b0860f23d85bf3eed8a043c582c74b1b17c4f553391a04a7cf54eb8",
+    "hash": "sha256-3uQ21O7CkRtNC+tF7bED+JnMTxJUu69k3cMjxIBvYS4="
+  }
+}

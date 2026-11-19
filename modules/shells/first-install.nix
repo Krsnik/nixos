@@ -12,7 +12,7 @@
   systems = lib.systems.flakeExposed;
 
   perSystem = { pkgs, ... }: {
-    devShells.first-install = self.pkgsLib.${pkgs.stdenv.hostPlatform.system}.mkShellWithMeta {
+    devShells.first-install = self.lib.mkShellWithMeta pkgs {
       packages = with pkgs; [
         disko
       ];
