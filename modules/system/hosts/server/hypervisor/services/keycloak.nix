@@ -186,6 +186,13 @@ in
 
       services.postgresql.enable = true;
 
+      # Startup takes ~2 minutes when every VM boots at once, past systemd's default timeout,
+      # and a failed start would otherwise leave Keycloak (and every sign-in) down until a manual restart.
+      systemd.services.keycloak.serviceConfig = {
+        TimeoutStartSec = "10min";
+        Restart = "on-failure";
+      };
+
       services.keycloak = {
         enable = true;
 
