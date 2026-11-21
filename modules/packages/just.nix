@@ -6,11 +6,13 @@
     packages.default = pkgs.writeShellApplication {
       name = "just";
       runtimeInputs = with pkgs; [
+        attic-server
         just
         jq
         nix-prefetch-docker
         nvme-cli
         openssh
+        openssl
         skopeo
         sops
         ssh-to-age

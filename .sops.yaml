@@ -12,6 +12,7 @@ keys:
       - &vps age1w7ddx72ns0m4vxn7ufudtcl07ke6l9kalkly98pmcf52jj4ufvps9wyhll
   - &microvms '':
       - &anki-sync-server age1yel6gqanwsg4lh07u69zxunk2ftddrw95lcjgrt6s8f8k7cn09mq6w7ue7
+      - &attic age1lg3aqlfzhws497m7p00nnyd2pgm0m0zs6txkg2w38lw8qahlzgdsawsysq
       - &forgejo age1slrh4pfc3la7kkcm877ze9fhmf0c9krjkcxhc4lasdlp0srpua8q6mwez2
       - &keycloak age1qhu7ty3pzz4du77yqws9c9wvq2x4qrzx85hust3v5eq4rpw2vqgq79v9ud
       - &logseq age1k0rksxep93q3mxna05gufxth04etkwy94a79nc9k5rjjchwv93uq2nv364
@@ -19,6 +20,17 @@ keys:
       - &woodpecker-server age1889ekeqtp66vea22mjkzv6r8gvqp8wqt776rw0qfctdm8krazaqqwjx3zw
       - &woodpecker-agents age17qsqddcesv4axc3v30xephnfw2fxq5rag2k4rzyuu2kf6sqs6p4s839g79
 creation_rules:
+  - path_regex: secrets/nix-cache.sops.yaml$
+    key_groups:
+      - age:
+          - *kristian
+          - *pc
+          - *x1
+          - *c13
+          - *t490
+          - *homebase
+          - *hypervisor
+          - *hypervisor-gpu
   - path_regex: secrets/workstation.sops.yaml$
     key_groups:
       - age:
@@ -52,6 +64,11 @@ creation_rules:
       - age:
           - *kristian
           - *anki-sync-server
+  - path_regex: secrets/attic.sops.yaml$
+    key_groups:
+      - age:
+          - *kristian
+          - *attic
   - path_regex: secrets/forgejo.sops.yaml$
     key_groups:
       - age:

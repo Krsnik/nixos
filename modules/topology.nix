@@ -210,6 +210,13 @@
             interfaces.ens2.addresses = address "woodpecker-agents";
             services.woodpecker-agents.name = "Woodpecker Agents";
           };
+          attic = {
+            interfaces.ens2.addresses = address "attic";
+            services.attic = {
+              name = "Attic";
+              info = "https://nix-cache.krsnik.at";
+            };
+          };
 
           # Workstations configure their network at runtime (NetworkManager, tailscale), so declare the interfaces here.
           pc.interfaces = {

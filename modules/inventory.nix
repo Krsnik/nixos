@@ -56,6 +56,10 @@
         ip = "10.0.0.169";
         nixos = true;
       };
+      attic = {
+        ip = "10.0.0.170";
+        nixos = true;
+      };
 
       privateSubnets = [
         "10.0.0.0/8"

@@ -1,0 +1,259 @@
+{ inputs, self, ... }:
+let
+  subdomain = "nix-cache";
+  domain = "krsnik.at";
+  port = 8080;
+  public = false;
+
+  # Created by attic-bootstrap, see docs/nix-cache.md.
+  cache = "main";
+
+  # `nix key convert-secret-to-public < cache-key` of the `attic/cache-key` secret.
+  cachePublicKey = "nix-cache.krsnik.at-1:EMccCp3x7ZFsKMbyScRXd+jo33iuqSlSyQkjdxMuDKg=";
+
+  # Logs the attic client in with the token in the `token` credential.
+  # Written with printf (a builtin) so the token never shows up in a process' arguments.
+  atticLogin = endpoint: ''
+    install -d -m 700 "$HOME/.config/attic"
+    printf 'default-server = "local"\n[servers.local]\nendpoint = "${endpoint}"\ntoken = "%s"\n' \
+      "$(< "$CREDENTIALS_DIRECTORY/token")" > "$HOME/.config/attic/config.toml"
+  '';
+in
+{
+  flake = {
+    # Attic, in its own microvm. Whichever machine builds or fetches a path first pushes it (nix-cache-client).
+    nixosModules.service-nix-cache =
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
+      {
+        imports = [
+          inputs.sops-nix.nixosModules.default
+          self.nixosModules.service-nix-cache-filesystem
+        ];
+
+        sops = {
+          useSystemdActivation = true;
+
+          defaultSopsFile = self.lib.rootPath "secrets/attic.sops.yaml";
+          secrets = {
+            # Reconnect when a value changes; sops-nix compares the decrypted values, so other edits to the file don't.
+            "nvmeofKey".restartUnits = config.nvme-of.connectUnits;
+            "nvmeofCtrlKey".restartUnits = config.nvme-of.connectUnits;
+            # Signs and verifies the tokens, see docs/nix-cache.md.
+            "atticd/environment".restartUnits = [ "atticd.service" ];
+            "attic/bootstrap-token".restartUnits = [ "attic-bootstrap.service" ];
+            "attic/cache-key".restartUnits = [ "attic-bootstrap.service" ];
+          };
+        };
+
+        users = {
+          users.atticd = {
+            isSystemUser = true;
+            group = config.users.groups.atticd.name;
+          };
+          groups.atticd = { };
+        };
+
+        # The state dir is an NVMe-oF mount. DynamicUser would try to move it into /var/lib/private (EBUSY on a mountpoint).
+        systemd.services.atticd.serviceConfig.DynamicUser = lib.mkForce false;
+
+        services.atticd = {
+          enable = true;
+
+          environmentFile = config.sops.secrets."atticd/environment".path;
+
+          # Database and storage stay at the module defaults under /var/lib/atticd.
+          settings = {
+            listen = "[::]:${toString port}";
+            api-endpoint = "https://${subdomain}.${domain}/";
+
+            garbage-collection = {
+              interval = "12 hours";
+              # Roughly one NixOS release cycle; LRU, so paths still in use stay.
+              default-retention-period = "6 months";
+            };
+          };
+        };
+
+        networking.firewall.allowedTCPPorts = [ port ];
+
+        # Creates the cache if it doesn't exist and gives it the signing key from sops, so a wiped volume comes back
+        # with the same key. Attic has no API for setting a key, it only generates one on `cache create`, so the key is
+        # written into its database directly (same format as `nix key generate-secret`).
+        systemd.services.attic-bootstrap = {
+          wantedBy = [ "multi-user.target" ];
+          requires = [ "atticd.service" ];
+          after = [ "atticd.service" ];
+
+          path = [
+            pkgs.attic-client
+            pkgs.curl
+            pkgs.sqlite
+          ];
+          environment.HOME = "/run/attic-bootstrap";
+
+          script = ''
+            ${atticLogin "http://127.0.0.1:${toString port}"}
+
+            # atticd doesn't signal readiness; any HTTP answer means it's listening.
+            for _ in $(seq 30); do
+              curl -s -o /dev/null http://127.0.0.1:${toString port}/ && break
+              sleep 1
+            done
+
+            attic cache info local:${cache} > /dev/null 2>&1 || attic cache create --public local:${cache}
+
+            sqlite3 /var/lib/atticd/server.db \
+              "UPDATE cache SET keypair = trim(CAST(readfile('$CREDENTIALS_DIRECTORY/cache-key') AS TEXT), char(10, 13, 32)) WHERE name = '${cache}';"
+
+            # Fails if attic changed how it stores keys, instead of quietly signing with a key nobody trusts.
+            # `cache info` prints to stderr.
+            attic cache info local:${cache} 2>&1 | grep -qF '${cachePublicKey}'
+          '';
+
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            # The database belongs to atticd.
+            User = config.users.users.atticd.name;
+            RuntimeDirectory = "attic-bootstrap";
+            LoadCredential = [
+              "token:${config.sops.secrets."attic/bootstrap-token".path}"
+              "cache-key:${config.sops.secrets."attic/cache-key".path}"
+            ];
+            UMask = "0077";
+          };
+        };
+      };
+
+    nixosModules.service-nix-cache-filesystem = { config, ... }: {
+      imports = [ self.nixosModules.nvme-of ];
+
+      # Ensure network-online.target is not reached until dhcpcd has an IPv4 lease.
+      networking.dhcpcd.wait = "ipv4";
+
+      nvme-of = {
+        enable = true;
+        hostNqn = "nqn.2014-08.org.nvmexpress:uuid:ab802cbf-dbcb-4797-bd5e-58f46a2bdbc6";
+        dhchapSecretFile = config.sops.secrets."nvmeofKey".path;
+        dhchapCtrlSecretFile = config.sops.secrets."nvmeofCtrlKey".path;
+        targets = {
+          nix-cache = {
+            address = self.inventory.nas.ip;
+            nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:attic";
+
+            mounts."/var/lib/atticd" = {
+              device = "/dev/disk/by-uuid/1fa4ccbc-25b3-4550-977d-4a4e15fe9b83";
+              services = [ "atticd" ];
+            };
+          };
+        };
+      };
+    };
+
+    nixosModules.nix-cache = {
+      imports = [ self.nixosModules.microvm-services ];
+
+      microvm-services = {
+        attic = {
+          memorySize = 1024;
+          mac = "02:00:00:00:00:08";
+          nicLink = "ens2";
+          modules = [
+            self.nixosModules.remote-deploy
+            self.nixosModules.topology
+            self.nixosModules.service-nix-cache
+          ];
+        };
+      };
+    };
+
+    # Every machine that uses the cache also fills it: whatever it builds or fetches is pushed, so the next machine
+    # needing the same path gets it from the LAN.
+    nixosModules.nix-cache-client = { config, pkgs, ... }: {
+      imports = [ inputs.sops-nix.nixosModules.sops ];
+
+      # One token for every machine.
+      sops.secrets."attic/push-token" = {
+        sopsFile = self.lib.rootPath "secrets/nix-cache.sops.yaml";
+        restartUnits = [ "attic-watch-store.service" ];
+      };
+
+      nix.settings = {
+        # Before cache.nixos.org (priority 40), so already built or fetched paths come from the LAN.
+        substituters = [ "https://${subdomain}.${domain}/${cache}?priority=30" ];
+        trusted-public-keys = [ cachePublicKey ];
+        # Without internet, give up on cache.nixos.org quickly instead of hanging.
+        connect-timeout = 3;
+        # Build locally when a substitute can't be fetched.
+        fallback = true;
+      };
+
+      # Pushes every path that appears in the store, including the ones from cache.nixos.org, so deploys don't need
+      # the internet. Paths already in the cache are skipped. Paths added while this isn't running or the cache isn't
+      # reachable (e.g. a laptop away from home without the tailnet) are not pushed later.
+      systemd.services.attic-watch-store = {
+        wantedBy = [ "multi-user.target" ];
+        wants = [ "network-online.target" ];
+        after = [ "network-online.target" ];
+
+        path = [
+          pkgs.attic-client
+          pkgs.curl
+        ];
+        environment.HOME = "/run/attic-watch-store";
+
+        script = ''
+          ${atticLogin "https://${subdomain}.${domain}"}
+
+          # An unreachable cache (no DNS record yet, a laptop away from home) is no error: failing here would fail
+          # every switch, and deploy-rs would roll back. Any HTTP answer means it's there.
+          until curl -s -o /dev/null https://${subdomain}.${domain}/; do
+            sleep 60
+          done
+
+          exec attic watch-store --ignore-upstream-cache-filter local:${cache}
+        '';
+
+        serviceConfig = {
+          DynamicUser = true;
+          RuntimeDirectory = "attic-watch-store";
+          LoadCredential = "token:${config.sops.secrets."attic/push-token".path}";
+          UMask = "0077";
+          Restart = "on-failure";
+          RestartSec = 10;
+        };
+      };
+    };
+
+    nixosModules."${subdomain}.${domain}" = {
+      services.nginx = {
+        enable = true;
+
+        virtualHosts."${subdomain}.${domain}" = {
+          inherit public;
+
+          locations."/" = {
+            proxyPass = "http://${self.inventory.attic.ip}:${toString port}";
+            recommendedProxySettings = true;
+          };
+
+          # Pushes upload whole NARs (GiBs for e.g. cef-binary): no size limit, stream them to attic instead of
+          # buffering them here first (needs HTTP/1.1 for chunked uploads), and give attic time to chunk and compress
+          # before it answers.
+          extraConfig = ''
+            client_max_body_size 0M;
+            proxy_http_version 1.1;
+            proxy_request_buffering off;
+            proxy_read_timeout 10m;
+            proxy_send_timeout 10m;
+          '';
+        };
+      };
+    };
+  };
+}

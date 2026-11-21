@@ -108,6 +108,35 @@ new-nvme-of-key:
     echo "nvmeofKey:     $(nvme gen-dhchap-key --nqn="$nqn")"
     echo "nvmeofCtrlKey: $(nvme gen-dhchap-key --nqn="$nqn")"
 
+# Generate a new attic JWT secret, mint its tokens and write all of them to sops. Invalidates the old tokens.
+new-attic-tokens:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    tmp=$(mktemp -d)
+    trap 'rm -r "$tmp"' EXIT
+
+    # atticadm only parses these sections, it never opens the database or storage.
+    printf '[database]\nurl = "sqlite::memory:"\n[storage]\ntype = "local"\npath = "/nonexistent"\n[chunking]\nnar-size-threshold = 65536\nmin-size = 16384\navg-size = 65536\nmax-size = 262144\n' > "$tmp/mint.toml"
+
+    ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64=$(openssl genrsa -traditional 4096 | base64 -w0)
+    export ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64
+    mint() { atticadm -f "$tmp/mint.toml" make-token --validity 10y "$@"; }
+    set_secret() { sops set "$1" "$2" "$(jq -n --arg v "$3" '$v')"; }
+
+    set_secret secrets/attic.sops.yaml '["atticd"]["environment"]' "ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64=\"$ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64\""
+    set_secret secrets/attic.sops.yaml '["attic"]["bootstrap-token"]' "$(mint --sub attic-bootstrap --pull main --create-cache main)"
+    set_secret secrets/nix-cache.sops.yaml '["attic"]["push-token"]' "$(mint --sub attic-watch-store --pull main --push main)"
+
+# Generate a new attic cache signing key into sops and print the public half for cachePublicKey in nix-cache.nix.
+new-attic-cache-key:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    key=$(nix key generate-secret --key-name nix-cache.krsnik.at-1)
+    sops set secrets/attic.sops.yaml '["attic"]["cache-key"]' "$(jq -n --arg v "$key" '$v')"
+    echo "cachePublicKey: $(nix key convert-secret-to-public <<< "$key")"
+
 # Pin IMAGE ("name:tag", default: every image in docker-images.json) to the current digest of its tag.
 pin-image IMAGE='':
     #!/usr/bin/env bash

@@ -40,6 +40,7 @@
               config.flake.nixosModules.desktop
               config.flake.nixosModules.impermanence
               config.flake.nixosModules.nix
+              config.flake.nixosModules.nix-cache-client
               config.flake.nixosModules.packages
               config.flake.nixosModules.printing
               config.flake.nixosModules.secrets
@@ -164,6 +165,7 @@
           extraSystemConfiguration = [
             # config.flake.nixosModules.outage-detector # TODO: enable and fix evaluation error
             config.flake.nixosModules.homebase
+            config.flake.nixosModules.nix-cache-client
             config.flake.nixosModules.vpn-server
             config.flake.nixosModules.blocky
             config.flake.nixosModules.cloudns
@@ -178,6 +180,7 @@
             config.flake.nixosModules."manga.krsnik.at"
             config.flake.nixosModules."manga.nadja.krsnik.at"
             config.flake.nixosModules."neko.krsnik.at"
+            config.flake.nixosModules."nix-cache.krsnik.at"
             config.flake.nixosModules."notes.krsnik.at"
             config.flake.nixosModules."sync.notes.krsnik.at"
             config.flake.nixosModules."blog.krsnik.at"
@@ -206,6 +209,8 @@
             config.flake.nixosModules.forgejo
             config.flake.nixosModules.keycloak
             config.flake.nixosModules.logseq
+            config.flake.nixosModules.nix-cache
+            config.flake.nixosModules.nix-cache-client
             config.flake.nixosModules.passbolt
             config.flake.nixosModules.woodpecker-agents
             config.flake.nixosModules.woodpecker-server
@@ -223,6 +228,7 @@
             config.flake.nixosModules.ersatztv
             config.flake.nixosModules.jellyfin
             config.flake.nixosModules.neko
+            config.flake.nixosModules.nix-cache-client
             config.flake.nixosModules.seerr
           ];
         };
