@@ -1,6 +1,6 @@
 { self, ... }: {
   flake = {
-    nixosModules."dmarc.krsnik.at" =
+    nixosModules."mail-reports.krsnik.at" =
       let
         public = false;
         port = 50085;
@@ -10,7 +10,7 @@
         services.nginx = {
           enable = true;
 
-          virtualHosts."dmarc.krsnik.at" = {
+          virtualHosts."mail-reports.krsnik.at" = {
             inherit public;
 
             locations."/" = {
