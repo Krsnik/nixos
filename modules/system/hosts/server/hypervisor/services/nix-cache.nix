@@ -237,6 +237,9 @@ in
         connect-timeout = 3;
         # Build locally when a substitute can't be fetched.
         fallback = true;
+        # Nix remembers a missing path for an hour by default. This cache fills while machines use it, so a path that
+        # was missing a minute ago may well be there now; asking again over the LAN is cheap.
+        narinfo-cache-negative-ttl = 60;
       };
 
       # Pushes every path that appears in the store, including the ones from cache.nixos.org, so deploys don't need

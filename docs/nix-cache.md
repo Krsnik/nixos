@@ -59,6 +59,7 @@ That's why the cache is public in attic: pulling needs no token, only pushing do
 Pushes go through homebase's nginx, which streams them to attic (`proxy_request_buffering off`, with HTTP/1.1 because the uploads are chunked) with a 10-minute timeout, because single NARs can be GiBs.
 
 Clients put the cache before cache.nixos.org with `?priority=30` (attic advertises 41, cache.nixos.org 40), use `connect-timeout = 3` so a missing internet connection fails fast, and `fallback = true` to build when nothing can be fetched.
+`narinfo-cache-negative-ttl = 60` (default 3600): Nix remembers a missing path, and this cache fills while machines use it, so a miss from a minute ago is retried instead of going to cache.nixos.org for an hour.
 
 ## Trust
 
