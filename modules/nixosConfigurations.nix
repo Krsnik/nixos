@@ -171,13 +171,11 @@
             config.flake.nixosModules.blocky
             config.flake.nixosModules.cloudns
             config.flake.nixosModules.reverse-proxy
+            config.flake.nixosModules.external-services
             config.flake.nixosModules."anki.krsnik.at"
             config.flake.nixosModules."auth.krsnik.at"
             config.flake.nixosModules."ci.krsnik.at"
-            config.flake.nixosModules."cleanuparr.krsnik.at"
-            config.flake.nixosModules."flaresolverr.krsnik.at"
             config.flake.nixosModules."git.krsnik.at"
-            config.flake.nixosModules."mail-reports.krsnik.at"
             config.flake.nixosModules."manga.krsnik.at"
             config.flake.nixosModules."manga.nadja.krsnik.at"
             config.flake.nixosModules."neko.krsnik.at"
@@ -186,15 +184,9 @@
             config.flake.nixosModules."sync.notes.krsnik.at"
             config.flake.nixosModules."blog.krsnik.at"
             config.flake.nixosModules."pass.krsnik.at"
-            config.flake.nixosModules."prowlarr.krsnik.at"
-            config.flake.nixosModules."qbittorrent.krsnik.at"
-            config.flake.nixosModules."radarr.krsnik.at"
             config.flake.nixosModules."requests.krsnik.at"
             config.flake.nixosModules."share.krsnik.at"
-            config.flake.nixosModules."sonarr.krsnik.at"
-            config.flake.nixosModules."syncthing.krsnik.at"
             config.flake.nixosModules."theater.krsnik.at"
-            config.flake.nixosModules."track.krsnik.at"
             config.flake.nixosModules."tv.krsnik.at"
           ];
         };
