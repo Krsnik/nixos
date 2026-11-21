@@ -68,6 +68,46 @@ remote HOSTNAME='' *COMMAND='':
 
 get-age-key HOSTNAME='': (remote HOSTNAME "cat /etc/ssh/ssh_host_ed25519_key.pub | ssh-to-age")
 
+# Generate the ssh host key of microvm NAME into secrets/hypervisor.sops.yaml and print its age key for .sops.yaml.
+new-microvm-host-key NAME:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    # The name becomes part of the sops path, so keep it to characters that need no quoting.
+    [[ '{{NAME}}' =~ ^[a-z0-9-]+$ ]] || {
+        echo "error: '{{NAME}}' is not a valid microvm name: use only lowercase letters, digits and '-' (e.g. 'anki-sync-server')" >&2
+        exit 1
+    }
+
+    # Same file and path as the defaults of microvm-services' sopsFile and hostKeySecret.
+    file=secrets/hypervisor.sops.yaml
+    path='["services"]["{{NAME}}"]["ssh_host_ed25519"]'
+
+    # Replacing a host key breaks every secret encrypted for the old one, so never overwrite.
+    if sops decrypt --extract "$path" "$file" >/dev/null 2>&1; then
+        echo "error: $file already has a host key for '{{NAME}}'" >&2
+        exit 1
+    fi
+
+    tmp=$(mktemp -d)
+    trap 'rm -r "$tmp"' EXIT
+    ssh-keygen -q -t ed25519 -N "" -C '{{NAME}}' -f "$tmp/key"
+
+    sops set "$file" "$path" "$(jq -Rs . < "$tmp/key")"
+
+    echo "public key: $(cat "$tmp/key.pub")"
+    echo "age key:    $(ssh-to-age < "$tmp/key.pub")"
+
+# Print a new NVMe-oF host NQN and DHCHAP keys.
+new-nvme-of-key:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    nqn=$(nvme gen-hostnqn)
+    echo "hostNqn:       $nqn"
+    echo "nvmeofKey:     $(nvme gen-dhchap-key --nqn="$nqn")"
+    echo "nvmeofCtrlKey: $(nvme gen-dhchap-key --nqn="$nqn")"
+
 # Pin IMAGE ("name:tag", default: every image in docker-images.json) to the current digest of its tag.
 pin-image IMAGE='':
     #!/usr/bin/env bash

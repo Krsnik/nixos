@@ -9,8 +9,10 @@
         just
         jq
         nix-prefetch-docker
+        nvme-cli
         openssh
         skopeo
+        sops
         ssh-to-age
       ];
       text = ''exec just "$@"'';

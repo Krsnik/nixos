@@ -93,6 +93,9 @@ sudo nvme disconnect --nqn $nqn
 
 ## Authentication via DHCHAP handshake
 
+`just new-nvme-of-key` prints a host NQN and both DHCHAP keys.
+Or by hand:
+
 1. Generate a host NQN
 
    ```sh
