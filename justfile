@@ -64,9 +64,10 @@ remote HOSTNAME='' *COMMAND='':
     host=$(nix eval --no-warn-dirty --raw path:.#inventory.'{{HOSTNAME}}'.ip)
     port=22
 
-    ssh -p "$port" admin@"$host" {{COMMAND}}
+    ssh -p "$port" admin@"$host" {{quote(COMMAND)}}
 
-get-age-key HOSTNAME='': (remote HOSTNAME "cat /etc/ssh/ssh_host_ed25519_key.pub | ssh-to-age")
+get-age-key HOSTNAME:
+    just remote '{{HOSTNAME}}' cat /etc/ssh/ssh_host_ed25519_key.pub | ssh-to-age
 
 # Generate the ssh host key of microvm NAME into secrets/hypervisor.sops.yaml and print its age key for .sops.yaml.
 new-microvm-host-key NAME:
