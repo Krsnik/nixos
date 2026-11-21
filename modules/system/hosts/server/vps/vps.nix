@@ -21,6 +21,11 @@
           max-free = 8 * 1024 * 1024 * 1024;
         };
       };
+
+      # IPv6 is off on purpose: Gandi hands out addresses from a /64 shared with other customers,
+      # and Spamhaus lists IPv6 per /64, so a neighbour's spam lands our mail in spam folders.
+      services.postfix.settings.main.inet_protocols = "ipv4";
+
       boot.loader.grub.configurationLimit = 10;
       services.journald.extraConfig = "SystemMaxUse=200M";
       # rspamd and a deploy's nix-daemon can peak together; without swap that ends in the OOM killer.
