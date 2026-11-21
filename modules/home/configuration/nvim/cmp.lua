@@ -58,7 +58,8 @@ cmp.setup.cmdline(":", {
 
 -- Set up lspconfig.
 local capabilities = require("cmp_nvim_lsp").default_capabilities()
--- Replace <YOUR_LSP_SERVER> with each lsp server you've enabled.
-require("lspconfig")["pyright"].setup({
+-- nvim-lspconfig only provides the server defaults now; Neovim's own vim.lsp.config/enable sets them up.
+vim.lsp.config("pyright", {
 	capabilities = capabilities,
 })
+vim.lsp.enable("pyright")
