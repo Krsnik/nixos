@@ -69,8 +69,17 @@ in
             hashedPasswordFile = config.sops.secrets."mailserver/fritzbox@krsnik.at/hashedPassword".path;
           };
 
-          "dmarc@krsnik.at" = {
-            hashedPasswordFile = config.sops.secrets."mailserver/dmarc@krsnik.at/hashedPassword".path;
+          # Machine-generated reports (DMARC and SMTP TLS reports from one mailbox).
+          # The aliases are the addresses published in the `_dmarc` and `_smtp._tls` records.
+          "reports@krsnik.at" = {
+            hashedPasswordFile = config.sops.secrets."mailserver/reports@krsnik.at/hashedPassword".path;
+
+            aliases = [
+              "dmarc@krsnik.at"
+              "dmarc@krezzlu.com"
+              "tlsrpt@krsnik.at"
+              "tlsrpt@krezzlu.com"
+            ];
           };
 
           "passbolt@krsnik.at" = {
@@ -86,7 +95,6 @@ in
           "truenas@krsnik.at" = "kristian@krsnik.at";
           "forgejo@krsnik.at" = "kristian@krsnik.at";
           "fritzbox@krsnik.at" = "kristian@krsnik.at";
-          "dmarc@krezzlu.com" = "dmarc@krsnik.at";
           "passbolt@krsnik.at" = "kristian@krsnik.at";
         };
 
@@ -123,7 +131,7 @@ in
           "mailserver/delta.kristian@krsnik.at/hashedPassword" = { };
           "mailserver/forgejo@krsnik.at/hashedPassword" = { };
           "mailserver/fritzbox@krsnik.at/hashedPassword" = { };
-          "mailserver/dmarc@krsnik.at/hashedPassword" = { };
+          "mailserver/reports@krsnik.at/hashedPassword" = { };
           "mailserver/passbolt@krsnik.at/hashedPassword" = { };
           "mailserver/share@krsnik.at/hashedPassword" = { };
         };
