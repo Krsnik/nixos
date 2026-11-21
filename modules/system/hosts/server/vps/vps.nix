@@ -9,6 +9,28 @@
         };
       };
 
+      nix = {
+        gc = {
+          automatic = true;
+          dates = "weekly";
+          options = "--delete-older-than 14d";
+        };
+        # Collect garbage while copying a deploy instead of filling the disk.
+        settings = {
+          min-free = 3 * 1024 * 1024 * 1024;
+          max-free = 8 * 1024 * 1024 * 1024;
+        };
+      };
+      boot.loader.grub.configurationLimit = 10;
+      services.journald.extraConfig = "SystemMaxUse=200M";
+      # rspamd and a deploy's nix-daemon can peak together; without swap that ends in the OOM killer.
+      swapDevices = [
+        {
+          device = "/var/lib/swapfile";
+          size = 1024;
+        }
+      ];
+
       time.timeZone = "Europe/Vienna";
 
       i18n.defaultLocale = "en_US.UTF-8";
