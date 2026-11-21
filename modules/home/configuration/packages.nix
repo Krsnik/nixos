@@ -5,71 +5,74 @@
   ];
 
   flake = {
-    homeModules.packages =
-      { pkgs, ... }:
-      {
-        imports = [
-          self.homeModules.unfree
-        ];
+    homeModules.packages = { pkgs, ... }: {
+      imports = [
+        self.homeModules.insecure
+        self.homeModules.unfree
+      ];
 
-        allowedUnfreePackageNames = [
-          "steam" # Lutris
-          "steam-unwrapped" # Lutris
-          "osu-lazer-bin"
-        ];
+      allowedInsecurePackages = [
+        "electron-41.10.7" # Delta Chat
+      ];
 
-        home.packages = with pkgs; [
-          ############################
-          # Basic command-line utils #
-          ############################
-          magic-wormhole
+      allowedUnfreePackageNames = [
+        "steam" # Lutris
+        "steam-unwrapped" # Lutris
+        "osu-lazer-bin"
+      ];
 
-          ############################
-          # Office-type Applications #
-          ############################
-          xournalpp
-          rnote
-          onlyoffice-desktopeditors
-          gnome-decoder
+      home.packages = with pkgs; [
+        ############################
+        # Basic command-line utils #
+        ############################
+        magic-wormhole
 
-          #################
-          # Communication #
-          #################
-          vesktop
-          telegram-desktop
-          signal-desktop
-          element-desktop
-          deltachat-desktop
+        ############################
+        # Office-type Applications #
+        ############################
+        xournalpp
+        rnote
+        onlyoffice-desktopeditors
+        gnome-decoder
 
-          #####################
-          # Creative Software #
-          #####################
-          gimp
-          kdePackages.kdenlive
+        #################
+        # Communication #
+        #################
+        vesktop
+        telegram-desktop
+        signal-desktop
+        element-desktop
+        deltachat-desktop
 
-          ###############
-          # Audio/Music #
-          ###############
-          easyeffects
+        #####################
+        # Creative Software #
+        #####################
+        gimp
+        kdePackages.kdenlive
 
-          #########
-          # Games #
-          #########
-          lutris
-          osu-lazer-bin
-          # rhythia # TODO
+        ###############
+        # Audio/Music #
+        ###############
+        easyeffects
 
-          ########
-          # Misc #
-          ########
-          nix-output-monitor
-          tor-browser
-          rustdesk-flutter
-          wireshark
-          mullvad-vpn
-          anki
-        ];
-      };
+        #########
+        # Games #
+        #########
+        lutris
+        osu-lazer-bin
+        # rhythia # TODO
+
+        ########
+        # Misc #
+        ########
+        nix-output-monitor
+        tor-browser
+        rustdesk-flutter
+        wireshark
+        mullvad-vpn
+        anki
+      ];
+    };
 
     nixosModules.impermanence = {
       imports = [

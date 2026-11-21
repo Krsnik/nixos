@@ -66,10 +66,19 @@ in
 
           environmentFile = config.sops.secrets."atticd/environment".path;
 
-          # Database and storage stay at the module defaults under /var/lib/atticd.
+          # Storage stays at the module default under /var/lib/atticd.
           settings = {
             listen = "[::]:${toString port}";
             api-endpoint = "https://${subdomain}.${domain}/";
+            # SQLite allows one writer at a time: concurrent pushes and narinfo lookups ran into pool timeouts (500s).
+            # Peer authentication over the socket, as the atticd user.
+            database.url = "postgresql:///atticd?host=/run/postgresql&user=${config.users.users.atticd.name}";
+
+            # zstd's default level 8 is several times slower than 3, for slightly smaller NARs.
+            compression = {
+              type = "zstd";
+              level = 3;
+            };
 
             garbage-collection = {
               interval = "12 hours";
@@ -78,6 +87,30 @@ in
             };
           };
         };
+
+        services.postgresql = {
+          enable = true;
+          dataDir = "/var/lib/postgresql";
+          settings = {
+            # attic commits every chunkref row on its own, and each commit waited for a WAL fsync over NVMe-oF: pushes
+            # queued on WALWrite with the disk mostly idle. A crash loses at most the last few hundred ms of commits,
+            # which only leaves chunk files nothing references (files are written before their rows).
+            synchronous_commit = "off";
+            # The chunk table and its indexes outgrew the default 128MB, so lookups read from disk.
+            shared_buffers = "512MB";
+          };
+          ensureDatabases = [ "atticd" ];
+          ensureUsers = [
+            {
+              name = config.users.users.atticd.name;
+              ensureDBOwnership = true;
+            }
+          ];
+        };
+
+        systemd.tmpfiles.rules = [
+          "d ${config.services.postgresql.dataDir} 0700 ${config.users.users.postgres.name} ${config.users.groups.postgres.name} - -"
+        ];
 
         networking.firewall.allowedTCPPorts = [ port ];
 
@@ -92,7 +125,7 @@ in
           path = [
             pkgs.attic-client
             pkgs.curl
-            pkgs.sqlite
+            config.services.postgresql.package
           ];
           environment.HOME = "/run/attic-bootstrap";
 
@@ -107,8 +140,11 @@ in
 
             attic cache info local:${cache} > /dev/null 2>&1 || attic cache create --public local:${cache}
 
-            sqlite3 /var/lib/atticd/server.db \
-              "UPDATE cache SET keypair = trim(CAST(readfile('$CREDENTIALS_DIRECTORY/cache-key') AS TEXT), char(10, 13, 32)) WHERE name = '${cache}';"
+            # psql reads the key itself (backticks), so it never shows up in a process' arguments.
+            psql -v ON_ERROR_STOP=1 atticd <<'EOF'
+            \set key `cat "$CREDENTIALS_DIRECTORY/cache-key"`
+            UPDATE cache SET keypair = btrim(:'key', E' \r\n') WHERE name = '${cache}';
+            EOF
 
             # Fails if attic changed how it stores keys, instead of quietly signing with a key nobody trusts.
             # `cache info` prints to stderr.
@@ -146,9 +182,16 @@ in
             address = self.inventory.nas.ip;
             nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:attic";
 
-            mounts."/var/lib/atticd" = {
-              device = "/dev/disk/by-uuid/1fa4ccbc-25b3-4550-977d-4a4e15fe9b83";
-              services = [ "atticd" ];
+            mounts = {
+              "/var/lib/atticd" = {
+                device = "/dev/disk/by-uuid/1fa4ccbc-25b3-4550-977d-4a4e15fe9b83";
+                services = [ "atticd" ];
+              };
+              ${config.services.postgresql.dataDir} = {
+                device = "/var/lib/atticd/postgresql";
+                extraOptions = [ "bind" ];
+                services = [ "postgresql" ];
+              };
             };
           };
         };
@@ -160,7 +203,10 @@ in
 
       microvm-services = {
         attic = {
-          memorySize = 1024;
+          # Compressing uploads is CPU-bound. On one vCPU concurrent pushes held their database connections until the
+          # pool timed out (500s) and their buffered data got atticd OOM-killed. With zstd level 3, 2 are enough.
+          vcpu = 2;
+          memorySize = 2560;
           mac = "02:00:00:00:00:08";
           nicLink = "ens2";
           modules = [

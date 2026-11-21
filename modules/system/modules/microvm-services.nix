@@ -29,6 +29,12 @@
                     description = "Additional systemd restart triggers for microvm@<name>.service (same pattern as nvme-of restartTriggers).";
                   };
 
+                  vcpu = lib.mkOption {
+                    type = lib.types.ints.positive;
+                    description = "Number of virtual CPUs of the VM.";
+                    default = 1;
+                  };
+
                   memorySize = lib.mkOption {
                     type = lib.types.ints.positive;
                     description = "Memory size of the VM in MiB.";
@@ -212,6 +218,7 @@
                   };
 
                   mem = service.memorySize;
+                  inherit (service) vcpu;
 
                   shares = [
                     {

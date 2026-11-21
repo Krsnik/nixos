@@ -6,6 +6,7 @@
     packages.default = pkgs.writeShellApplication {
       name = "just";
       runtimeInputs = with pkgs; [
+        attic-client
         attic-server
         just
         jq

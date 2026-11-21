@@ -55,6 +55,9 @@ in
 
       microvm-services = {
         woodpecker-agents = {
+          # A container pipeline takes about 1–2 CPUs. Together with attic's 2, this fills the hypervisor's 6 cores
+          # when both are busy; the other VMs share what is left.
+          vcpu = 4;
           memorySize = 2560;
           mac = "02:00:00:00:00:07";
           nicLink = "ens2";

@@ -138,6 +138,31 @@ new-attic-cache-key:
     sops set secrets/attic.sops.yaml '["attic"]["cache-key"]' "$(jq -n --arg v "$key" '$v')"
     echo "cachePublicKey: $(nix key convert-secret-to-public <<< "$key")"
 
+# Build every nixosConfiguration (substituted from the cache where possible). attic-watch-store pushes the new paths.
+build-all *ARGS:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    hosts=$(nix eval --raw path:.#nixosConfigurations --apply 'x: builtins.concatStringsSep " " (builtins.attrNames x)')
+    nix build --no-link --keep-going {{ARGS}} $(for host in $hosts; do echo "path:.#nixosConfigurations.$host.config.system.build.toplevel"; done)
+
+# Build every nixosConfiguration and push the whole closures, also paths attic-watch-store skipped as not new.
+push-all *ARGS:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    # A plain assignment, so set -e stops here if sops fails.
+    token=$(sops decrypt --extract '["attic"]["push-token"]' secrets/nix-cache.sops.yaml)
+
+    # Logged in only for this run, and only attic gets the temporary config dir (sops needs the real one for its key).
+    # printf is a builtin, so the token never shows up in a process' arguments.
+    config=$(mktemp -d)
+    trap 'rm -r "$config"' EXIT
+    mkdir "$config/attic"
+    printf 'default-server = "local"\n[servers.local]\nendpoint = "https://nix-cache.krsnik.at"\ntoken = "%s"\n' "$token" > "$config/attic/config.toml"
+
+    just build-all --print-out-paths {{ARGS}} | XDG_CONFIG_HOME="$config" attic push main --stdin --ignore-upstream-cache-filter
+
 # Pin IMAGE ("name:tag", default: every image in docker-images.json) to the current digest of its tag.
 pin-image IMAGE='':
     #!/usr/bin/env bash

@@ -26,7 +26,10 @@ The machines' own stores are cleaned up as before; once a path is pushed, attic 
 
 In the `attic` microvm (`nix-cache` on the hypervisor):
 
-- `atticd`: the cache, database and storage under `/var/lib/atticd` (NVMe-oF).
+- `atticd`: the cache, storage under `/var/lib/atticd` (NVMe-oF).
+  Its database is PostgreSQL, with the data directory bind-mounted from `/var/lib/atticd/postgresql`.
+  SQLite allows one writer at a time, and concurrent pushes plus narinfo lookups ran into pool timeouts (HTTP 500).
+  The VM has 2 vCPUs and compresses with zstd level 3 (default 8): on one vCPU, compression was so slow that concurrent pushes held every database connection until the pool timed out, and their buffered data got atticd OOM-killed.
   Runs as a static `atticd` user because `DynamicUser` can't handle a mount point as its state directory.
 
 - `attic-bootstrap`: one-shot after `atticd`, makes the cache reproducible from sops:
@@ -37,7 +40,7 @@ In the `attic` microvm (`nix-cache` on the hypervisor):
   1. fails unless `attic cache info` shows `cachePublicKey`.
 
   Attic has no API to set a cache's key, it only generates one on `cache create`.
-  It stores the key as a plain string in the `cache` table, in the same format as `nix key generate-secret`, so the key is written there with `sqlite3`.
+  It stores the key as a plain string in the `cache` table, in the same format as `nix key generate-secret`, so the key is written there with `psql`.
   If attic changes that, the last step makes the service fail instead of signing with a key no client trusts.
   It runs on every boot and is idempotent; a wiped volume comes back as an empty cache with the same key.
 
