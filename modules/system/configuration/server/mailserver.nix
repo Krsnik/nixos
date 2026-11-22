@@ -29,6 +29,7 @@ in
           inputs.mailserver.nixosModule
           self.nixosModules.dns-zones
           self.nixosModules.vps-secrets
+          self.nixosModules.mailserver-dane
         ];
 
         mailserver = {
@@ -156,6 +157,10 @@ in
                     }
                   ];
                   TXT.values = [ "v=spf1 mx -all" ];
+                };
+                # DANE, see nixosModules.mailserver-dane.
+                "_25._tcp.${subdomain}" = lib.mkIf (config.mailserver-dane.tlsa != [ ]) {
+                  TLSA.values = config.mailserver-dane.tlsa;
                 };
                 # Relaxed SPF alignment, as on the live record.
                 "_dmarc.srs.${subdomain}".TXT.values = [

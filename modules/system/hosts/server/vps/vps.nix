@@ -40,6 +40,12 @@
         ];
       };
 
+      # This host's TLS key, pinned by DANE. Changing it is a key rollover, see docs/mailserver.md.
+      mailserver-dane = {
+        tlsKey = 1;
+        csrDir = "modules/system/hosts/server/vps/tls";
+      };
+
       boot.loader.grub.configurationLimit = 10;
       services.journald.extraConfig = "SystemMaxUse=200M";
       # rspamd and a deploy's nix-daemon can peak together; without swap that ends in the OOM killer.

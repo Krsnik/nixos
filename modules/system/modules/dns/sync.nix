@@ -179,6 +179,8 @@
                 class = "dns_sync.DynamicIpv4";
                 inherit placeholder;
               };
+              # Also from octodns/dns_sync.py: TLSA only if it includes the key the mailserver serves.
+              dane-guard.class = "dns_sync.DaneGuard";
             };
             zones = lib.genAttrs (map (zone: "${zone}.") cfg.zones) (zone: {
               sources = [ "config" ];
@@ -186,6 +188,7 @@
                 "acme-challenge"
                 "root-ns"
                 "dynamic-ipv4"
+                "dane-guard"
               ];
               targets = [ "cloudflare" ];
             });
@@ -243,6 +246,8 @@
               (pkgs.octodns.withProviders (_: [
                 pkgs.octodns-providers.cloudflare
               ]))
+              # dane-guard reads the served key's hash.
+              pkgs.openssl
             ];
             text = ''
               # Our own octodns processors.

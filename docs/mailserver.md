@@ -3,7 +3,8 @@
 The mailserver is [simple-nixos-mailserver](https://nixos-mailserver.readthedocs.io/) (Postfix, Dovecot, rspamd) with Radicale and Roundcube.
 
 - `modules/system/configuration/server/mailserver.nix`: the service, the same on every mailserver: accounts, aliases, MTA-STS.
-- The host module (e.g. `modules/system/hosts/server/vps/vps.nix`): everything that only applies to that machine, like turning off IPv6 because of its provider.
+- `modules/system/modules/mailserver-dane/`: DANE, the module and its shell helpers (`dane.sh`).
+- The host module (e.g. `modules/system/hosts/server/vps/vps.nix`): everything that only applies to that machine, like its TLS key number or turning off IPv6 because of its provider.
 
 The examples use `example.com` as the mail domain, `mail.example.com` as the mailserver (MX), `1.2.3.4` as its IPv4 and `<host>` as its name in `nixosConfigurations`.
 All DNS records are "DNS only" when the zone is on Cloudflare; mail can't be proxied.
@@ -33,6 +34,7 @@ For the domain the mailserver is named after (`example.com`):
 | `_smtp._tls`      | TXT  | `v=TLSRPTv1; rua=mailto:tlsrpt@example.com`            | TLS reports, see [TLS-RPT](#tls-rpt)                                                        |
 | `mta-sts`         | A    | `1.2.3.4`                                              | serves the MTA-STS policy                                                                   |
 | `_mta-sts`        | TXT  | `v=STSv1; id=<policy hash>`                            | turns MTA-STS on, see [MTA-STS](#mta-sts)                                                   |
+| `_25._tcp.mail`   | TLSA | `3 1 1 <hash>`, one per key from `tlsKey` on           | DANE, see [DANE](#dane)                                                                     |
 
 Autodiscovery, so mail clients find the server:
 
@@ -43,14 +45,15 @@ Autodiscovery, so mail clients find the server:
 | `_imaps._tcp`       | SRV  | `5 0 993 mail.example.com.` |
 | `_imap._tcp`        | SRV  | `5 0 143 mail.example.com.` |
 
-DNSSEC must be on for the zone.
+DNSSEC must be on for the zone; DANE doesn't work without it.
 
 ### Additional domains
 
 Every other domain in `mailserver.domains` uses the **same** mailserver name: MX, SRV records and the MTA-STS policy point to `mail.example.com`, not to `mail.<other domain>`.
-The certificate only covers the mailserver's own name, and MTA-STS checks exactly that name.
+The certificate only covers the mailserver's own name, and MTA-STS and DANE check exactly that name.
 
 Per additional domain: MX, SPF, DKIM (its own key), DMARC, CAA, `_smtp._tls`, `mta-sts` A and `_mta-sts` TXT, pointing to that domain's own report addresses.
+No TLSA records: they belong to the MX name, not to the domain.
 
 ### Cloudflare
 
@@ -121,7 +124,7 @@ internet.nl's IPv6 check stays red; that's accepted. With a provider that routes
 ## MTA-STS
 
 Tells sending servers to deliver only over TLS with a valid certificate for the listed MX, instead of falling back to plaintext.
-Protects from the second delivery on: the sender has to fetch and cache the policy first.
+Protects from the second delivery on (the sender caches the policy); DANE protects from the first.
 
 `mailserver.nix` serves the policy at `https://mta-sts.<domain>/.well-known/mta-sts.txt` for every domain in `mailserver.domains`:
 
@@ -154,14 +157,115 @@ Rolling back: `mode: none`, deploy. Senders that don't check the `id` drop the o
 ## TLS-RPT
 
 `_smtp._tls TXT "v=TLSRPTv1; rua=mailto:tlsrpt@<domain>"`: large senders (Google, Microsoft, ...) send a daily report about TLS connections to the domain, successful and failed, with reasons.
-Works without MTA-STS, and is its early warning: a failing certificate shows up here before people notice bounces.
+Works without MTA-STS and DANE, and is the early warning for both: a failing certificate or TLSA record shows up here before people notice bounces.
 Reports arrive in the [reports mailbox](#reports).
+
+## DANE
+
+### What it does
+
+`_25._tcp.mail.example.com TLSA 3 1 1 <hash>`, signed with DNSSEC, tells sending servers that `mail.example.com` must be reached over TLS and that its key has this hash.
+DANE senders (Microsoft, Posteo, mailbox.org, GMX/Web.de, ...) then refuse plaintext and every other key, from the first connection on.
+
+| Field         | Value                     | Meaning                                                                            |
+| ------------- | ------------------------- | ---------------------------------------------------------------------------------- |
+| usage         | `3`, DANE-EE              | pins the server's own key; CA, expiry and name are not checked (RFC 7672).         |
+| selector      | `1`, SubjectPublicKeyInfo | hashes only the public key, so renewed certificates with the same key still match. |
+| matching type | `1`, SHA-256              | the record holds the SHA-256 of the key.                                           |
+
+Two records are published, the key in use and the next one, so a key change never leaves a gap (internet.nl checks this as "rollover scheme").
+
+What breaks delivery is a **wrong** record: a valid, signed TLSA that doesn't match the served key makes DANE senders hold mail back and eventually bounce it.
+A **missing** record is safe (senders fall back to normal STARTTLS); broken DNSSEC breaks all validating senders, with or without DANE.
+
+### How the key stays fixed
+
+lego, the ACME client, generates a new key whenever a certificate's ACME options change (key type, flags, server, DNS provider).
+So the key doesn't come from lego: `nixosModules.mailserver-dane` passes lego a key from sops and a CSR (`security.acme.certs.<fqdn>.csr`/`csrKey`), and lego only gets that key signed, on every renewal.
+
+Each mailserver has numbered keys:
+
+- private key: `mailserver/tls-key-<N>` in `secrets/<host>.sops.yaml`,
+- CSR (public): `<csrDir>/key-<N>.csr`, next to the host module (e.g. `modules/system/hosts/server/vps/tls/`),
+- in the host module: `mailserver-dane = { tlsKey = <N>; csrDir = "<path from the project root>"; };`.
+
+`just new-mail-tls-key <host> <N>` generates a key, stores it in sops and writes the CSR and the record data (`key-<N>.tlsa`). It refuses to replace an existing key.
+`checks.<system>.mailserver-dane` verifies that every `key-<N>.tlsa` belongs to the CSR next to it.
+
+The key only changes when `tlsKey` changes, which is a rollover.
+
+### The TLSA records
+
+The mailserver module declares `_25._tcp.<mail name> TLSA` for every key from `tlsKey` on that has a `key-<N>.tlsa`: the key in use and the prepared next one.
+Older keys drop out once `tlsKey` has moved past them. `dns-sync` publishes them from **homebase's deployed** configuration, so a change reaches DNS when homebase is deployed, not vps.
+
+The order is what keeps mail flowing: a record must never point only at keys the server doesn't serve.
+So vps (the served key) is deployed **before** homebase (the published records) whenever `tlsKey` moves.
+
+Guards, because a wrong record locks DANE senders out:
+
+- **Key files** (both hosts refuse to evaluate otherwise): every `key-<N>.csr` has its `.tlsa` and vice versa, `key-<tlsKey>` exists, at least one next key exists, and nothing below `tlsKey` is left. Numbers only go up: `just new-mail-tls-key` refuses numbers below `tlsKey`, so a retired key can't come back.
+- **Deploy order** (`DaneGuard` in `modules/system/modules/dns/octodns/dns_sync.py`): before publishing, the sync reads the key the mailserver serves (on port 465, same certificate as 25, which home connections block outgoing). New TLSA records are only published if they include it; otherwise, or if the server can't be reached, the published ones stay and the sync logs a warning. Removing all records is always allowed.
+
+### Monitoring
+
+`dane-check` runs daily on the mailserver: it connects to its own port 25 like a sender, hashes the key it gets, and compares it with the TLSA records through the server's DNSSEC-validating resolver.
+On a mismatch, or when the records can't be resolved, it mails `postmaster@`. That mail is delivered locally, so it arrives while DANE blocks outside senders.
+
+Run it by hand: `just remote <host> 'sudo systemctl start dane-check && systemctl status dane-check --no-pager'`.
+
+The record computation and the parsing of `dig` output live in `dane.sh`, shared by `dane-check` and `just new-mail-tls-key`.
+`checks.<system>.mailserver-dane` (part of `nix flake check`) tests them against a fixed key with an independently computed hash, and checks that key, CSR and certificate give the same record.
+
+### Setting up
+
+1. Generate the key in use and the next one, and commit the CSRs and `.tlsa` files:
+
+   ```sh
+   just new-mail-tls-key <host> 1
+   just new-mail-tls-key <host> 2
+   ```
+
+1. `mailserver-dane = { tlsKey = 1; csrDir = "..."; };` in the host module, deploy the mailserver. It now serves key 1; without TLSA records, DANE senders still use normal STARTTLS.
+
+1. Check that the served key is key 1 (the hash must equal `key-1.tlsa`). Port 465 serves the same certificate as 25, and home connections usually block outgoing 25:
+
+   ```sh
+   echo | openssl s_client -connect mail.example.com:465 -servername mail.example.com 2>/dev/null \
+     | openssl x509 -noout -pubkey | openssl pkey -pubin -outform DER | sha256sum
+   ```
+
+1. Deploy homebase: the next sync publishes both records.
+
+1. Check with [internet.nl](https://internet.nl/test-mail/): DANE existence, validity and rollover scheme.
+
+### Rollover to the next key
+
+For a planned change, or when the key in use may be compromised. The next key is already published, so no waiting is needed.
+
+1. In one commit: `mailserver-dane.tlsKey = <N + 1>;` in the host module, `just new-mail-tls-key <host> <N + 2>`, and remove `key-<N>.*` (the guards refuse anything older than `tlsKey`).
+1. Deploy the mailserver, check the served key (setting up, step 3).
+1. Deploy homebase: key `N` drops out, `N + 2` is published.
+1. Remove `mailserver/tls-key-<N>` from sops.
+
+### When both keys are unusable
+
+If the next key is lost or compromised too, there is no published key to switch to:
+
+1. Delete both keys' files (`key-<N>.*`), deploy homebase. DANE senders fall back to normal STARTTLS once the records' TTL has passed (5 minutes).
+1. Generate two new keys, switch `tlsKey` to the first, deploy the mailserver.
+1. Deploy homebase: both new records are published.
+
+### Second mailserver
+
+Every mailserver has its own MX name and its own keys: `mailserver-dane` (with its own `csrDir`) in its host module, then `just new-mail-tls-key <other host> 1` and `2`, and its records under `_25._tcp.<its fqdn>` follow, declared by the mailserver module like the first one's.
+Its MX name also goes into the MTA-STS policy's `mx` lines (with a new `id`) **before** its MX record is published.
 
 ## Checking
 
 After every change:
 
-- [internet.nl mail test](https://internet.nl/test-mail/) for every domain (IPv6, DNSSEC, certificate),
+- [internet.nl mail test](https://internet.nl/test-mail/) for every domain (DANE details, IPv6, DNSSEC, certificate),
 - [MECSA](https://mecsa.jrc.ec.europa.eu) (also MTA-STS),
 - a test mail to Gmail and Outlook, checking `spf=pass dkim=pass dmarc=pass` in the headers,
 - the TLS reports in the [reports mailbox](#reports).
@@ -170,6 +274,8 @@ After every change:
 
 - [simple-nixos-mailserver setup guide](https://nixos-mailserver.readthedocs.io/en/latest/setup-guide.html)
 - [simple-nixos-mailserver autodiscovery](https://nixos-mailserver.readthedocs.io/en/latest/autodiscovery.html)
+- [RFC 7672: SMTP security via opportunistic DANE TLS](https://www.rfc-editor.org/rfc/rfc7672)
 - [RFC 8461: MTA-STS](https://www.rfc-editor.org/rfc/rfc8461)
 - [RFC 8460: SMTP TLS Reporting](https://www.rfc-editor.org/rfc/rfc8460)
 - [Spamhaus CSS (IPv6 listings per /64)](https://www.spamhaus.org/css/)
+- [NixOS ACME: `csr`/`csrKey`](https://search.nixos.org/options?query=security.acme.certs.%3Cname%3E.csr)

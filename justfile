@@ -172,6 +172,50 @@ dns *ARGS='plan':
     export CLOUDFLARE_TOKEN
     nix run 'path:.#nixosConfigurations.homebase.config.dns.sync.package' -- {{ARGS}}
 
+# Generate TLS key N (default: the next free one) of mailserver HOST into secrets/HOST.sops.yaml and write its CSR and TLSA record data (DANE).
+new-mail-tls-key HOST N='':
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    config='path:.#nixosConfigurations.{{HOST}}.config'
+    fqdn=$(nix eval --raw "$config.mailserver.fqdn")
+    tlsKey=$(nix eval "$config.mailserver-dane.tlsKey")
+    # Same file, secret and CSR path as nixosModules.mailserver-dane (modules/system/modules/mailserver-dane).
+    file=secrets/{{HOST}}.sops.yaml
+    dir=$(nix eval --raw "$config.mailserver-dane.csrDir")
+
+    # Numbers only go up: above tlsKey and every key that exists, in the repo or still in sops.
+    used=$( { ls "$dir" 2>/dev/null | sed -n 's/^key-\([0-9]*\)\..*/\1/p'
+              sops decrypt --extract '["mailserver"]' "$file" 2>/dev/null | jq -r 'keys[]' | sed -n 's/^tls-key-//p'
+              echo $((tlsKey - 1)); } | sort -n | tail -1 )
+    next=$((used + 1))
+    n='{{N}}'
+    n=${n:-$next}
+
+    [[ "$n" =~ ^[0-9]+$ ]] || { echo "error: '$n' is not a key number (next free: $next)" >&2; exit 1; }
+    # A TLSA record may pin an existing key, and a key below tlsKey was retired: never reuse either.
+    if (( n < next )); then
+        echo "error: key $n of {{HOST}} exists or is below tlsKey $tlsKey (next free: $next)" >&2
+        exit 1
+    fi
+
+    path="[\"mailserver\"][\"tls-key-$n\"]"
+    csr=$dir/key-$n.csr
+
+    tmp=$(mktemp -d)
+    trap 'rm -r "$tmp"' EXIT
+    openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out "$tmp/key.pem"
+    openssl req -new -key "$tmp/key.pem" -subj "/CN=$fqdn" -addext "subjectAltName=DNS:$fqdn" -out "$tmp/key.csr"
+
+    sops set "$file" "$path" "$(jq -Rs . < "$tmp/key.pem")"
+    mkdir -p "$(dirname "$csr")"
+    mv "$tmp/key.csr" "$csr"
+
+    # Published by dns-sync once homebase is deployed (every key from tlsKey on, see mailserver-dane.nix).
+    source modules/system/modules/mailserver-dane/dane.sh
+    pubkey_of_key < "$tmp/key.pem" | tlsa_of_pubkey > "${csr%.csr}.tlsa"
+    echo "_25._tcp.$fqdn. TLSA $(< "${csr%.csr}.tlsa")"
+
 # Pin IMAGE ("name:tag", default: every image in docker-images.json) to the current digest of its tag.
 pin-image IMAGE='':
     #!/usr/bin/env bash
