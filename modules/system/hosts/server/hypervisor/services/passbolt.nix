@@ -234,7 +234,10 @@ in
     };
 
     nixosModules.passbolt = {
-      imports = [ self.nixosModules.microvm-services ];
+      imports = [
+        self.nixosModules.microvm-services
+        self.nixosModules.reverse-proxy-vhosts
+      ];
 
       microvm-services = {
         passbolt = {
@@ -254,24 +257,18 @@ in
           };
         };
       };
-    };
 
-    nixosModules."${subdomain}.${domain}" = {
-      services.nginx = {
-        enable = true;
+      reverse-proxy.virtualHosts."${subdomain}.${domain}" = {
+        inherit public;
 
-        virtualHosts."${subdomain}.${domain}" = {
-          inherit public;
-
-          locations."/" = {
-            proxyPass = "http://${self.inventory.passbolt.ip}:${toString port}";
-            recommendedProxySettings = true;
-          };
-
-          extraConfig = ''
-            client_max_body_size 0M;
-          '';
+        locations."/" = {
+          proxyPass = "http://${self.inventory.passbolt.ip}:${toString port}";
+          recommendedProxySettings = true;
         };
+
+        extraConfig = ''
+          client_max_body_size 0M;
+        '';
       };
     };
   };

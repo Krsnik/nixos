@@ -172,21 +172,7 @@
             self.nixosModules.blocky
             self.nixosModules.reverse-proxy
             self.nixosModules.external-services
-            self.nixosModules."anki.krsnik.at"
-            self.nixosModules."auth.krsnik.at"
-            self.nixosModules."ci.krsnik.at"
-            self.nixosModules."git.krsnik.at"
-            self.nixosModules."manga.krsnik.at"
-            self.nixosModules."manga.nadja.krsnik.at"
-            self.nixosModules."neko.krsnik.at"
-            self.nixosModules."nix-cache.krsnik.at"
-            self.nixosModules."notes.krsnik.at"
-            self.nixosModules."sync.notes.krsnik.at"
-            self.nixosModules."blog.krsnik.at"
-            self.nixosModules."pass.krsnik.at"
-            self.nixosModules."requests.krsnik.at"
-            self.nixosModules."theater.krsnik.at"
-            self.nixosModules."tv.krsnik.at"
+            self.nixosModules."neko.krsnik.at-homebase-firewall"
           ];
         };
 

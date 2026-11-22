@@ -122,13 +122,25 @@
           ) (lib.filterAttrs (_: record: record != null) records)
         );
 
-        # The IP is looked up on this host, so only this host's records can be dynamic.
-        otherDynamicHosts = lib.filter (
-          host:
-          lib.any (names: lib.any (types: lib.any isDynamic (types.A.values or [ ])) (lib.attrValues names)) (
-            lib.attrValues host.config.dns.zones or { }
-          )
-        ) (lib.attrValues (removeAttrs self.nixosConfigurations [ config.networking.hostName ]));
+        # The IP is looked up on this host, so dynamic values may only come from hosts behind the same connection
+        # (the same `site` in the inventory).
+        site = self.inventory.${config.networking.hostName}.site or null;
+        otherDynamicHosts =
+          lib.filter
+            (
+              host:
+              lib.any (names: lib.any (types: lib.any isDynamic (types.A.values or [ ])) (lib.attrValues names)) (
+                lib.attrValues host.config.dns.zones or { }
+              )
+            )
+            (
+              lib.attrValues (
+                lib.filterAttrs (
+                  name: _:
+                  name != config.networking.hostName && (site == null || self.inventory.${name}.site or null != site)
+                ) self.nixosConfigurations
+              )
+            );
 
         zonesDir = pkgs.linkFarm "dns-sync-zones" (
           map (zone: {
@@ -221,7 +233,7 @@
               assertion = otherDynamicHosts == [ ];
               message = "dynamic A values are declared on ${
                 lib.concatMapStringsSep ", " (host: host.config.networking.hostName) otherDynamicHosts
-              }, but the IP is looked up on ${config.networking.hostName}, which runs dns-sync.";
+              }, but the IP is looked up on ${config.networking.hostName}, which runs dns-sync and isn't on the same `site` (inventory).";
             }
           ];
 

@@ -13,6 +13,7 @@ in
         inputs.sops-nix.nixosModules.default
         self.nixosModules.hypervisor-gpu-hardware-configuration
         self.nixosModules.seerr-filesystem
+        self.nixosModules.reverse-proxy-vhosts
       ];
 
       sops = {
@@ -46,6 +47,19 @@ in
         # Pinned so the stateVersion-dependent default (/var/lib/jellyseerr/config before 26.05) can't move it off the mount.
         configDir = "/var/lib/seerr";
       };
+
+      reverse-proxy.virtualHosts."${subdomain}.${domain}" = {
+        inherit public;
+
+        locations."/" = {
+          proxyPass = "http://${self.inventory.hypervisor-gpu.ip}:${toString port}";
+          recommendedProxySettings = true;
+        };
+
+        extraConfig = ''
+          client_max_body_size 0M;
+        '';
+      };
     };
 
     nixosModules.seerr-filesystem = { config, ... }: {
@@ -69,25 +83,6 @@ in
               nofail = true;
             };
           };
-        };
-      };
-    };
-
-    nixosModules."${subdomain}.${domain}" = {
-      services.nginx = {
-        enable = true;
-
-        virtualHosts."${subdomain}.${domain}" = {
-          inherit public;
-
-          locations."/" = {
-            proxyPass = "http://${self.inventory.hypervisor-gpu.ip}:${toString port}";
-            recommendedProxySettings = true;
-          };
-
-          extraConfig = ''
-            client_max_body_size 0M;
-          '';
         };
       };
     };

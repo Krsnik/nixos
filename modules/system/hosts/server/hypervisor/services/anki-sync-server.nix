@@ -88,7 +88,10 @@ in
     };
 
     nixosModules.anki-sync-server = {
-      imports = [ self.nixosModules.microvm-services ];
+      imports = [
+        self.nixosModules.microvm-services
+        self.nixosModules.reverse-proxy-vhosts
+      ];
 
       microvm-services = {
         anki-sync-server = {
@@ -101,19 +104,13 @@ in
           ];
         };
       };
-    };
 
-    nixosModules."${subdomain}.${domain}" = {
-      services.nginx = {
-        enable = true;
+      reverse-proxy.virtualHosts."${subdomain}.${domain}" = {
+        inherit public;
 
-        virtualHosts."${subdomain}.${domain}" = {
-          inherit public;
-
-          locations."/" = {
-            proxyPass = "http://${self.inventory.anki-sync-server.ip}:${toString port}";
-            recommendedProxySettings = true;
-          };
+        locations."/" = {
+          proxyPass = "http://${self.inventory.anki-sync-server.ip}:${toString port}";
+          recommendedProxySettings = true;
         };
       };
     };

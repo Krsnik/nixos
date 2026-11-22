@@ -8,7 +8,6 @@ let
   # The name within the zone `domain`, "@" for its apex.
   sshName = "@";
   sshDomain = if sshName == "@" then domain else "${sshName}.${domain}";
-
 in
 {
   flake = {
@@ -166,8 +165,14 @@ in
       };
     };
 
-    nixosModules.forgejo = {
-      imports = [ self.nixosModules.microvm-services ];
+    # The service, on the host running its VM: the VM, homebase's reverse proxy entry and the SSH domain's
+    # record. Removing this import removes all three.
+    nixosModules.forgejo = { lib, ... }: {
+      imports = [
+        self.nixosModules.microvm-services
+        self.nixosModules.dns-zones
+        self.nixosModules.reverse-proxy-vhosts
+      ];
 
       microvm-services = {
         forgejo = {
@@ -181,36 +186,21 @@ in
           ];
         };
       };
-    };
 
-    # On homebase: the reverse proxy entry, and the SSH domain's record.
-    nixosModules."${subdomain}.${domain}" = { lib, ... }: {
-      imports = [ self.nixosModules.dns-zones ];
+      reverse-proxy.virtualHosts."${subdomain}.${domain}" = {
+        inherit public;
 
-      # Only while the VM is deployed somewhere, so removing the service removes the record too.
-      dns.zones = lib.mkIf (
-        public
-        && lib.any (host: host.config.microvm-services or { } ? forgejo) (
-          lib.attrValues self.nixosConfigurations
-        )
-      ) { ${domain}.${sshName}.A.values = [ { dynamic = true; } ]; };
-
-      services.nginx = {
-        enable = true;
-
-        virtualHosts."${subdomain}.${domain}" = {
-          inherit public;
-
-          locations."/" = {
-            proxyPass = "http://${self.inventory.forgejo.ip}:${toString port}";
-            recommendedProxySettings = true;
-          };
-
-          extraConfig = ''
-            client_max_body_size 0M;
-          '';
+        locations."/" = {
+          proxyPass = "http://${self.inventory.forgejo.ip}:${toString port}";
+          recommendedProxySettings = true;
         };
+
+        extraConfig = ''
+          client_max_body_size 0M;
+        '';
       };
+
+      dns.zones = lib.mkIf public { ${domain}.${sshName}.A.values = [ { dynamic = true; } ]; };
     };
   };
 }

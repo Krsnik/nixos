@@ -127,7 +127,10 @@ in
     };
 
     nixosModules.logseq = {
-      imports = [ self.nixosModules.microvm-services ];
+      imports = [
+        self.nixosModules.microvm-services
+        self.nixosModules.reverse-proxy-vhosts
+      ];
 
       microvm-services = {
         logseq = {
@@ -147,13 +150,10 @@ in
           };
         };
       };
-    };
 
-    nixosModules."${webSubdomain}.${domain}" = {
-      services.nginx = {
-        enable = true;
+      reverse-proxy.virtualHosts = {
 
-        virtualHosts."${webSubdomain}.${domain}" = {
+        "${webSubdomain}.${domain}" = {
           inherit public;
 
           locations."/" = {
@@ -165,14 +165,7 @@ in
             client_max_body_size 0M;
           '';
         };
-      };
-    };
-
-    nixosModules."${syncSubdomain}.${domain}" = {
-      services.nginx = {
-        enable = true;
-
-        virtualHosts."${syncSubdomain}.${domain}" = {
+        "${syncSubdomain}.${domain}" = {
           inherit public;
 
           locations."/" = {
@@ -190,14 +183,7 @@ in
             client_max_body_size 0M;
           '';
         };
-      };
-    };
-
-    nixosModules."${publishSubdomain}.${domain}" = {
-      services.nginx = {
-        enable = true;
-
-        virtualHosts."${publishSubdomain}.${domain}" = {
+        "${publishSubdomain}.${domain}" = {
           inherit public;
 
           locations."/" = {

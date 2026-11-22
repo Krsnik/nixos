@@ -102,7 +102,10 @@ in
     };
 
     nixosModules.woodpecker-server = {
-      imports = [ self.nixosModules.microvm-services ];
+      imports = [
+        self.nixosModules.microvm-services
+        self.nixosModules.reverse-proxy-vhosts
+      ];
 
       microvm-services = {
         woodpecker-server = {
@@ -116,24 +119,18 @@ in
           ];
         };
       };
-    };
 
-    nixosModules."${subdomain}.${domain}" = {
-      services.nginx = {
-        enable = true;
+      reverse-proxy.virtualHosts."${subdomain}.${domain}" = {
+        inherit public;
 
-        virtualHosts."${subdomain}.${domain}" = {
-          inherit public;
-
-          locations."/" = {
-            proxyPass = "http://${self.inventory.woodpecker-server.ip}:${toString port}";
-            recommendedProxySettings = true;
-          };
-
-          extraConfig = ''
-            client_max_body_size 0M;
-          '';
+        locations."/" = {
+          proxyPass = "http://${self.inventory.woodpecker-server.ip}:${toString port}";
+          recommendedProxySettings = true;
         };
+
+        extraConfig = ''
+          client_max_body_size 0M;
+        '';
       };
     };
   };

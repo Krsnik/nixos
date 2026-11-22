@@ -199,7 +199,10 @@ in
     };
 
     nixosModules.nix-cache = {
-      imports = [ self.nixosModules.microvm-services ];
+      imports = [
+        self.nixosModules.microvm-services
+        self.nixosModules.reverse-proxy-vhosts
+      ];
 
       microvm-services = {
         attic = {
@@ -215,6 +218,26 @@ in
             self.nixosModules.service-nix-cache
           ];
         };
+      };
+
+      reverse-proxy.virtualHosts."${subdomain}.${domain}" = {
+        inherit public;
+
+        locations."/" = {
+          proxyPass = "http://${self.inventory.attic.ip}:${toString port}";
+          recommendedProxySettings = true;
+        };
+
+        # Pushes upload whole NARs (GiBs for e.g. cef-binary): no size limit, stream them to attic instead of
+        # buffering them here first (needs HTTP/1.1 for chunked uploads), and give attic time to chunk and compress
+        # before it answers.
+        extraConfig = ''
+          client_max_body_size 0M;
+          proxy_http_version 1.1;
+          proxy_request_buffering off;
+          proxy_read_timeout 10m;
+          proxy_send_timeout 10m;
+        '';
       };
     };
 
@@ -275,32 +298,6 @@ in
           UMask = "0077";
           Restart = "on-failure";
           RestartSec = 10;
-        };
-      };
-    };
-
-    nixosModules."${subdomain}.${domain}" = {
-      services.nginx = {
-        enable = true;
-
-        virtualHosts."${subdomain}.${domain}" = {
-          inherit public;
-
-          locations."/" = {
-            proxyPass = "http://${self.inventory.attic.ip}:${toString port}";
-            recommendedProxySettings = true;
-          };
-
-          # Pushes upload whole NARs (GiBs for e.g. cef-binary): no size limit, stream them to attic instead of
-          # buffering them here first (needs HTTP/1.1 for chunked uploads), and give attic time to chunk and compress
-          # before it answers.
-          extraConfig = ''
-            client_max_body_size 0M;
-            proxy_http_version 1.1;
-            proxy_request_buffering off;
-            proxy_read_timeout 10m;
-            proxy_send_timeout 10m;
-          '';
         };
       };
     };

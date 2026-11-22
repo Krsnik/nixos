@@ -20,6 +20,7 @@ in
           inputs.sops-nix.nixosModules.default
           self.nixosModules.hypervisor-gpu-hardware-configuration
           self.nixosModules.jellyfin-filesystem
+          self.nixosModules.reverse-proxy-vhosts
         ];
 
         nixpkgs.overlays = [ self.overlays.unstable ];
@@ -64,6 +65,39 @@ in
           };
 
           transcoding.enableHardwareEncoding = true;
+        };
+
+        reverse-proxy.virtualHosts."${subdomain}.${domain}" = {
+          inherit public;
+
+          # https://jellyfin.org/docs/general/post-install/networking/reverse-proxy/nginx
+          # recommendedProxySettings sets the guide's forwarding headers.
+          locations = {
+            "/" = {
+              proxyPass = "http://${self.inventory.hypervisor-gpu.ip}:${toString port}";
+              recommendedProxySettings = true;
+              extraConfig = "proxy_buffering off;";
+            };
+
+            "/socket" = {
+              proxyPass = "http://${self.inventory.hypervisor-gpu.ip}:${toString port}";
+              recommendedProxySettings = true;
+              proxyWebsockets = true;
+            };
+          };
+
+          extraConfig = ''
+            client_max_body_size 20M;
+
+            add_header X-Content-Type-Options "nosniff";
+            add_header Permissions-Policy "accelerometer=(), ambient-light-sensor=(), battery=(), bluetooth=(), camera=(), clipboard-read=(), display-capture=(), document-domain=(), encrypted-media=(), gamepad=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), interest-cohort=(), keyboard-map=(), local-fonts=(), magnetometer=(), microphone=(), payment=(), publickey-credentials-get=(), serial=(), sync-xhr=(), usb=(), xr-spatial-tracking=()";
+            # The guide's CSP, plus KefinTweaks (loaded via JavaScript Injector):
+            # - scripts only from the KefinTweaks author's jsDelivr path, since scripts run with the user's session;
+            # - stylesheets and fonts from any https host, since its skins come from many authors and pull in web fonts;
+            # - its update check against the GitHub API;
+            # - the IMDb Top 250 list its home screen banner is built from.
+            add_header Content-Security-Policy "default-src https: data: blob: ; img-src 'self' https://* ; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com https://www.youtube.com https://cdn.jsdelivr.net/gh/ranaldsgift/ blob:; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net/gh/ranaldsgift/ https://api.github.com/repos/ranaldsgift/ https://raw.githubusercontent.com/theapache64/top250/; object-src 'none'; font-src 'self' https: data:";
+          '';
         };
       };
 
@@ -111,45 +145,6 @@ in
               nofail = true;
             };
           };
-        };
-      };
-    };
-
-    nixosModules."${subdomain}.${domain}" = {
-      services.nginx = {
-        enable = true;
-
-        virtualHosts."${subdomain}.${domain}" = {
-          inherit public;
-
-          # https://jellyfin.org/docs/general/post-install/networking/reverse-proxy/nginx
-          # recommendedProxySettings sets the guide's forwarding headers.
-          locations = {
-            "/" = {
-              proxyPass = "http://${self.inventory.hypervisor-gpu.ip}:${toString port}";
-              recommendedProxySettings = true;
-              extraConfig = "proxy_buffering off;";
-            };
-
-            "/socket" = {
-              proxyPass = "http://${self.inventory.hypervisor-gpu.ip}:${toString port}";
-              recommendedProxySettings = true;
-              proxyWebsockets = true;
-            };
-          };
-
-          extraConfig = ''
-            client_max_body_size 20M;
-
-            add_header X-Content-Type-Options "nosniff";
-            add_header Permissions-Policy "accelerometer=(), ambient-light-sensor=(), battery=(), bluetooth=(), camera=(), clipboard-read=(), display-capture=(), document-domain=(), encrypted-media=(), gamepad=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), interest-cohort=(), keyboard-map=(), local-fonts=(), magnetometer=(), microphone=(), payment=(), publickey-credentials-get=(), serial=(), sync-xhr=(), usb=(), xr-spatial-tracking=()";
-            # The guide's CSP, plus KefinTweaks (loaded via JavaScript Injector):
-            # - scripts only from the KefinTweaks author's jsDelivr path, since scripts run with the user's session;
-            # - stylesheets and fonts from any https host, since its skins come from many authors and pull in web fonts;
-            # - its update check against the GitHub API;
-            # - the IMDb Top 250 list its home screen banner is built from.
-            add_header Content-Security-Policy "default-src https: data: blob: ; img-src 'self' https://* ; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com https://www.youtube.com https://cdn.jsdelivr.net/gh/ranaldsgift/ blob:; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net/gh/ranaldsgift/ https://api.github.com/repos/ranaldsgift/ https://raw.githubusercontent.com/theapache64/top250/; object-src 'none'; font-src 'self' https: data:";
-          '';
         };
       };
     };

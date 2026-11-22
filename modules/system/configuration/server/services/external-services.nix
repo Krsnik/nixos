@@ -2,7 +2,7 @@
   flake = {
     # Services this flake doesn't configure (e.g. TrueNAS apps), served by homebase's reverse proxy as `<name>.krsnik.at`,
     # private (LAN and tailnet only) unless `public = true`, which also publishes the name (dynamic DNS).
-    # Services that need more than a plain proxy keep their own file next to this one.
+    # Services that need more than a plain proxy (and `extraConfig` in its location) keep their own file next to this one.
     nixosModules.external-services = { lib, ... }: {
       services.nginx = {
         enable = true;
@@ -15,6 +15,7 @@
                 node,
                 port,
                 public ? false,
+                extraConfig ? "",
               }:
               lib.nameValuePair "${name}.krsnik.at" {
                 inherit public;
@@ -22,6 +23,7 @@
                 locations."/" = {
                   proxyPass = "http://${self.inventory.${node}.ip}:${toString port}";
                   recommendedProxySettings = true;
+                  inherit extraConfig;
                 };
               }
             )
@@ -33,6 +35,19 @@
               flaresolverr = {
                 node = "nas";
                 port = 8191;
+              };
+              # Uploads (chapters, covers) need more than nginx's default 1M.
+              manga = {
+                node = "nas";
+                port = 9456;
+                public = true;
+                extraConfig = "client_max_body_size 512M;";
+              };
+              "manga.nadja" = {
+                node = "nas";
+                port = 9457;
+                public = true;
+                extraConfig = "client_max_body_size 512M;";
               };
               mail-reports = {
                 node = "nas";

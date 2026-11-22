@@ -12,6 +12,7 @@ in
       imports = [
         self.nixosModules.hypervisor-gpu-hardware-configuration
         self.nixosModules.neko-secrets
+        self.nixosModules.reverse-proxy-vhosts
       ];
 
       users = {
@@ -252,6 +253,26 @@ in
             };
           };
         };
+
+      reverse-proxy.virtualHosts."${subdomain}.${domain}" = {
+        inherit public;
+
+        locations."/" = {
+          proxyPass = "http://${self.inventory.hypervisor-gpu.ip}:${toString port}";
+          extraConfig = ''
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection "upgrade";
+            proxy_read_timeout 86400;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $remote_addr;
+            proxy_set_header X-Forwarded-Host $host;
+            proxy_set_header X-Forwarded-Port $server_port;
+            proxy_set_header X-Forwarded-Protocol $scheme;
+          '';
+        };
+      };
     };
 
     nixosModules.neko-secrets = { config, ... }: {
@@ -309,37 +330,15 @@ in
       };
     };
 
-    nixosModules."${subdomain}.${domain}" = {
+    # On homebase. Probably a leftover from when neko ran there: hypervisor-gpu opens these ports itself and WebRTC
+    # media goes to NEKO_WEBRTC_NAT1TO1. Kept until that is confirmed.
+    nixosModules."${subdomain}.${domain}-homebase-firewall" = {
       networking.firewall.allowedUDPPortRanges = [
         {
           from = 52000;
           to = 52100;
         }
       ];
-
-      services.nginx = {
-        enable = true;
-
-        virtualHosts."${subdomain}.${domain}" = {
-          inherit public;
-
-          locations."/" = {
-            proxyPass = "http://${self.inventory.hypervisor-gpu.ip}:${toString port}";
-            extraConfig = ''
-              proxy_http_version 1.1;
-              proxy_set_header Upgrade $http_upgrade;
-              proxy_set_header Connection "upgrade";
-              proxy_read_timeout 86400;
-              proxy_set_header Host $host;
-              proxy_set_header X-Real-IP $remote_addr;
-              proxy_set_header X-Forwarded-For $remote_addr;
-              proxy_set_header X-Forwarded-Host $host;
-              proxy_set_header X-Forwarded-Port $server_port;
-              proxy_set_header X-Forwarded-Protocol $scheme;
-            '';
-          };
-        };
-      };
     };
   };
 }

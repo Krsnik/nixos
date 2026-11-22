@@ -17,14 +17,18 @@
 
       homebase = {
         ip = "10.0.0.100";
+        # Behind the home connection, so its public IPv4 is the dynamic one (dns: dynamic A values).
+        site = "home";
         nixos = true;
       };
       hypervisor = {
         ip = "10.0.0.113";
+        site = "home";
         nixos = true;
       };
       hypervisor-gpu = {
         ip = "10.0.0.177";
+        site = "home";
         nixos = true;
       };
 

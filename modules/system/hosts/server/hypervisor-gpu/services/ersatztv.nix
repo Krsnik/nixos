@@ -20,6 +20,7 @@ in
           inputs.sops-nix.nixosModules.default
           self.nixosModules.hypervisor-gpu-hardware-configuration
           self.nixosModules.ersatztv-filesystem
+          self.nixosModules.reverse-proxy-vhosts
         ];
 
         nixpkgs.overlays = [ self.overlays.unstable ];
@@ -46,6 +47,19 @@ in
             ETV_STREAMING_PORT = port + 1;
           };
         };
+
+        reverse-proxy.virtualHosts."${subdomain}.${domain}" = {
+          inherit public;
+
+          locations."/" = {
+            proxyPass = "http://${self.inventory.hypervisor-gpu.ip}:${toString port}";
+            recommendedProxySettings = true;
+          };
+
+          extraConfig = ''
+            client_max_body_size 0M;
+          '';
+        };
       };
 
     nixosModules.ersatztv-filesystem = {
@@ -69,25 +83,6 @@ in
               nofail = true;
             };
           };
-        };
-      };
-    };
-
-    nixosModules."${subdomain}.${domain}" = {
-      services.nginx = {
-        enable = true;
-
-        virtualHosts."${subdomain}.${domain}" = {
-          inherit public;
-
-          locations."/" = {
-            proxyPass = "http://${self.inventory.hypervisor-gpu.ip}:${toString port}";
-            recommendedProxySettings = true;
-          };
-
-          extraConfig = ''
-            client_max_body_size 0M;
-          '';
         };
       };
     };
