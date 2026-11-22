@@ -165,34 +165,51 @@ in
             after = [ "sops-install-secrets.service" ];
           };
 
-          # A key that no longer matches the TLSA records makes DANE senders refuse delivery without telling anyone.
-          # Compares the key Postfix serves with the published records daily and mails the postmaster on a mismatch.
+          # A key that no longer matches the TLSA records, or a certificate whose renewal keeps failing, breaks delivery
+          # without telling anyone. Checks both daily on what Postfix serves and mails the postmaster.
           # The mail is delivered locally, so it arrives even while DANE blocks outside senders.
           systemd.services.dane-check = {
             startAt = "daily";
+            # `systemctl start` waits for the result.
+            serviceConfig.Type = "oneshot";
             path = with pkgs; [
               dig
+              gawk
               openssl
             ];
             script = ''
               source ${dane}
 
-              served=$(served_cert ${fqdn} | pubkey_of_cert | tlsa_of_pubkey)
-              published=$(published_tlsa ${fqdn})
-              grep -qxF "$served" <<< "$published" && exit 0
-
-              ${config.services.postfix.package}/bin/sendmail -t <<EOF
+              failed=0
+              report() {
+                failed=1
+                ${config.services.postfix.package}/bin/sendmail -t <<EOF
               From: postmaster@${config.mailserver.systemDomain}
               To: postmaster@${config.mailserver.systemDomain}
-              Subject: DANE mismatch on ${fqdn}
+              Subject: $1 on ${fqdn}
 
-              The key served on ${fqdn}:25 matches none of the TLSA records of _25._tcp.${fqdn}.
+              $2
+              EOF
+              }
+
+              # Unreachable is reported below (no valid certificate), not an abort under `set -e`.
+              cert=$(served_cert ${fqdn}) || true
+
+              # Renewal normally runs about 30 days ahead, so 14 days left means it has been failing for two weeks.
+              if ! openssl x509 -noout -checkend $((14 * 24 * 3600)) <<< "$cert" >/dev/null; then
+                report "Certificate expiring" "The certificate served on ${fqdn}:25 expires within 14 days ($(openssl x509 -noout -enddate <<< "$cert")).
+              Its renewal (acme-order-renew-${fqdn}.service) is failing. Once it expires, MTA-STS senders and mail clients reject it."
+              fi
+
+              served=$(pubkey_of_cert <<< "$cert" | tlsa_of_pubkey)
+              published=$(published_tlsa ${fqdn})
+              grep -qxF "$served" <<< "$published" || report "DANE mismatch" "The key served on ${fqdn}:25 matches none of the TLSA records of _25._tcp.${fqdn}.
               DANE senders (Microsoft, Posteo, mailbox.org, GMX, ...) refuse to deliver until this is fixed.
 
               Served:    $served
-              Published: ''${published:-none, or DNSSEC validation failed}
-              EOF
-              exit 1
+              Published: ''${published:-none, or DNSSEC validation failed}"
+
+              exit $failed
             '';
           };
         };
