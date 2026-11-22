@@ -185,7 +185,6 @@
             self.nixosModules."blog.krsnik.at"
             self.nixosModules."pass.krsnik.at"
             self.nixosModules."requests.krsnik.at"
-            self.nixosModules."share.krsnik.at"
             self.nixosModules."theater.krsnik.at"
             self.nixosModules."tv.krsnik.at"
           ];
