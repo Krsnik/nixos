@@ -8,7 +8,11 @@ in
     nixosModules.radicale = { config, ... }: {
       imports = [
         args.config.flake.nixosModules.vps-radicale-secrets
+        self.nixosModules.dns-zones
       ];
+
+      # Public, served from this host (its certificate is issued over HTTP-01).
+      dns.zones.${domain}.${subdomain}.A.values = [ self.inventory.${config.networking.hostName}.ip ];
 
       services = {
         radicale = {

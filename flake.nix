@@ -66,13 +66,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    cloudns = {
-      url = "git+http://git.krsnik.at/kristian/cloudns";
-      inputs.import-tree.follows = "import-tree";
-      inputs.flake-parts.follows = "flake-parts";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     nix-index-database = {
       url = "github:Mic92/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";

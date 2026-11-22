@@ -7,7 +7,7 @@ in
     # The front door for every krsnik.at service on this host. A service module only declares its nginx vhost
     # and whether it is `public`; everything else is derived here:
     # - every vhost gets https (forceSSL) from one wildcard cert and a LAN DNS record (blocky);
-    # - public vhosts also get a public DNS record (cloudns);
+    # - public vhosts also get a public DNS record (a dynamic A record with this host's current public IP);
     # - local vhosts only allow private subnets.
     #
     # The cert has to be DNS-01: wildcards require it, and local names have no public record anyway.
@@ -22,7 +22,7 @@ in
       {
         imports = [
           inputs.sops-nix.nixosModules.sops
-          inputs.cloudns.nixosModules.default
+          self.nixosModules.dns-zones
           {
             options.services.nginx.virtualHosts = lib.mkOption {
               type = lib.types.attrsOf (
@@ -62,7 +62,7 @@ in
           443
         ];
 
-        # IPv4 only: blocky answers no AAAA for these names and cloudns only publishes A records.
+        # IPv4 only: blocky answers no AAAA for these names and the dynamic record is A only.
         services.nginx = {
           enable = true;
           defaultListenAddresses = [ "0.0.0.0" ];
@@ -72,8 +72,10 @@ in
           _: self.inventory.homebase.ip
         );
 
-        cloudns.settings.api.${config.sops.secrets.cloudflare-api-key.path}.${domain} =
-          map (lib.removeSuffix ".${domain}") publicNames;
+        # This host's public IP is dynamic: every public vhost gets an A record with the current IP.
+        dns.zones.${domain} = lib.genAttrs (map (lib.removeSuffix ".${domain}") publicNames) (_: {
+          A.values = [ { dynamic = true; } ];
+        });
 
         security.acme = {
           acceptTerms = true;

@@ -4,6 +4,10 @@ let
   domain = "krsnik.at";
   port = 3000;
   public = true;
+  # Clone URLs `forgejo@<sshDomain>:…`; the home connection forwards the SSH port to the VM.
+  # The name within the zone `domain`, "@" for its apex.
+  sshName = "@";
+  sshDomain = if sshName == "@" then domain else "${sshName}.${domain}";
 
 in
 {
@@ -98,7 +102,7 @@ in
               HTTP_PORT = port;
               START_SSH_SERVER = false;
               SSH_USER = config.services.forgejo.user;
-              SSH_DOMAIN = domain;
+              SSH_DOMAIN = sshDomain;
               SSH_PORT = lib.head config.services.openssh.ports;
             };
 
@@ -179,7 +183,18 @@ in
       };
     };
 
-    nixosModules."${subdomain}.${domain}" = {
+    # On homebase: the reverse proxy entry, and the SSH domain's record.
+    nixosModules."${subdomain}.${domain}" = { lib, ... }: {
+      imports = [ self.nixosModules.dns-zones ];
+
+      # Only while the VM is deployed somewhere, so removing the service removes the record too.
+      dns.zones = lib.mkIf (
+        public
+        && lib.any (host: host.config.microvm-services or { } ? forgejo) (
+          lib.attrValues self.nixosConfigurations
+        )
+      ) { ${domain}.${sshName}.A.values = [ { dynamic = true; } ]; };
+
       services.nginx = {
         enable = true;
 

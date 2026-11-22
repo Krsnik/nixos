@@ -17,19 +17,22 @@ All DNS records are "DNS only" when the zone is on Cloudflare; mail can't be pro
 
 ## DNS records
 
+The mailserver module declares these records for every domain in `mailserver.domains` (see [DNS](dns.md)); the tables show what ends up in each zone.
+For zones that `dns-sync` doesn't manage yet, they still have to be set by hand.
+
 For the domain the mailserver is named after (`example.com`):
 
-| Name              | Type | Content                                                | Purpose                                   |
-| ----------------- | ---- | ------------------------------------------------------ | ----------------------------------------- |
-| `mail`            | A    | `1.2.3.4`                                              | the mailserver                            |
-| `@`               | MX   | `10 mail.example.com.`                                 | where mail for the domain goes            |
-| `@`               | TXT  | `v=spf1 mx -all`                                       | only the MX may send for the domain       |
-| `mail._domainkey` | TXT  | `v=DKIM1; k=rsa; p=<public key>`                       | DKIM, see [DKIM](#dkim)                   |
-| `_dmarc`          | TXT  | `v=DMARC1; p=reject; ... rua=mailto:dmarc@example.com` | DMARC, see [Reports](#reports)            |
-| `@`               | CAA  | `0 issue "letsencrypt.org"`                            | only Let's Encrypt may issue certificates |
-| `_smtp._tls`      | TXT  | `v=TLSRPTv1; rua=mailto:tlsrpt@example.com`            | TLS reports, see [TLS-RPT](#tls-rpt)      |
-| `mta-sts`         | A    | `1.2.3.4`                                              | serves the MTA-STS policy                 |
-| `_mta-sts`        | TXT  | `v=STSv1; id=<date>`                                   | turns MTA-STS on, see [MTA-STS](#mta-sts) |
+| Name              | Type | Content                                                | Purpose                                                                                     |
+| ----------------- | ---- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `mail`            | A    | `1.2.3.4`                                              | the mailserver                                                                              |
+| `@`               | MX   | `10 mail.example.com.`                                 | where mail for the domain goes                                                              |
+| `@`               | TXT  | `v=spf1 mx -all`                                       | only the MX may send for the domain                                                         |
+| `mail._domainkey` | TXT  | `v=DKIM1; k=rsa; p=<public key>`                       | DKIM, see [DKIM](#dkim)                                                                     |
+| `_dmarc`          | TXT  | `v=DMARC1; p=reject; ... rua=mailto:dmarc@example.com` | DMARC, see [Reports](#reports)                                                              |
+| `@`               | CAA  | `0 issue "letsencrypt.org"`                            | only Let's Encrypt may issue certificates (from the ACME config, see [DNS](dns.md#records)) |
+| `_smtp._tls`      | TXT  | `v=TLSRPTv1; rua=mailto:tlsrpt@example.com`            | TLS reports, see [TLS-RPT](#tls-rpt)                                                        |
+| `mta-sts`         | A    | `1.2.3.4`                                              | serves the MTA-STS policy                                                                   |
+| `_mta-sts`        | TXT  | `v=STSv1; id=<policy hash>`                            | turns MTA-STS on, see [MTA-STS](#mta-sts)                                                   |
 
 Autodiscovery, so mail clients find the server:
 
@@ -135,17 +138,18 @@ max_age: 86400
 | `mx`      | MX names senders may deliver to; must match the MX records and the certificate.                                     |
 | `max_age` | how long senders cache the policy, in seconds. Raise to `604800` (a week) once it has run cleanly.                  |
 
-The `_mta-sts` TXT record turns it on. Its `id` (up to 32 letters and digits, by convention the date of the change) tells senders whether the policy changed; without a new `id` they keep the cached one until `max_age` runs out.
+The `_mta-sts` TXT record turns it on. Its `id` (up to 32 letters and digits) tells senders whether the policy changed; without a new `id` they keep the cached one until `max_age` runs out.
+`mailserver.nix` derives it from the policy (the first 20 hex digits of its SHA-256), so it changes exactly when the policy does.
 
 Setting up, in this order (the certificate needs the A record, a failed certificate makes deploy-rs roll back):
 
 1. `mta-sts` A record for every domain.
 1. Deploy.
 1. Check: `curl https://mta-sts.example.com/.well-known/mta-sts.txt`.
-1. `_mta-sts TXT "v=STSv1; id=<date>"` for every domain.
+1. `_mta-sts TXT "v=STSv1; id=<policy hash>"` for every domain (generated, see [DNS](dns.md)).
 
-Changing the policy: change it in `mailserver.nix`, deploy, then set a new `id` in every `_mta-sts` record.
-Rolling back: `mode: none`, deploy, new `id`. Senders that don't check the `id` drop the old policy within `max_age`.
+Changing the policy: change it in `mailserver.nix` and deploy; the `id` follows (by hand in zones `dns-sync` doesn't manage).
+Rolling back: `mode: none`, deploy. Senders that don't check the `id` drop the old policy within `max_age`.
 
 ## TLS-RPT
 

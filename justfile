@@ -163,6 +163,15 @@ push-all *ARGS:
 
     just build-all --print-out-paths {{ARGS}} | XDG_CONFIG_HOME="$config" attic push main --stdin --ignore-upstream-cache-filter
 
+# Run dns-sync locally with homebase's config and Cloudflare token: plan (default), validate, dump <zone> <dir>; apply writes.
+dns *ARGS='plan':
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    CLOUDFLARE_TOKEN=$(sops decrypt --extract '["cloudflare-api-key"]' secrets/homebase.sops.yaml)
+    export CLOUDFLARE_TOKEN
+    nix run 'path:.#nixosConfigurations.homebase.config.dns.sync.package' -- {{ARGS}}
+
 # Pin IMAGE ("name:tag", default: every image in docker-images.json) to the current digest of its tag.
 pin-image IMAGE='':
     #!/usr/bin/env bash

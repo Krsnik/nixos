@@ -25,6 +25,7 @@ This flake contains the system configuration of my entire network.
 - [VPN](docs/vpn.md)
 - [Workstation](docs/workstation.md)
 - [Mailserver](docs/mailserver.md)
+- [DNS](docs/dns.md)
 - [Secure Boot](docs/secure-boot.md)
 - [NVMe over Fabrics](docs/nvme-of.md)
 - [Formatting](docs/formatting.md)

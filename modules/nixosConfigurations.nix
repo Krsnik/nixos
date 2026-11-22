@@ -166,10 +166,10 @@
           extraSystemConfiguration = [
             # config.flake.nixosModules.outage-detector # TODO: enable and fix evaluation error
             config.flake.nixosModules.homebase
+            config.flake.nixosModules.dns-sync
             config.flake.nixosModules.nix-cache-client
             config.flake.nixosModules.vpn-server
             config.flake.nixosModules.blocky
-            config.flake.nixosModules.cloudns
             config.flake.nixosModules.reverse-proxy
             config.flake.nixosModules.external-services
             config.flake.nixosModules."anki.krsnik.at"

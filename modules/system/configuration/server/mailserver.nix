@@ -12,9 +12,22 @@ in
         pkgs,
         ...
       }:
+      let
+        fqdn = config.mailserver.fqdn;
+        ip = self.inventory.${config.networking.hostName}.ip;
+
+        # MTA-STS (RFC 8461), the same for every domain. The RFC's ABNF uses CRLF line endings.
+        mtaStsPolicy = lib.concatMapStrings (line: line + "\r\n") [
+          "version: STSv1"
+          "mode: enforce"
+          "mx: ${fqdn}"
+          "max_age: 86400"
+        ];
+      in
       {
         imports = [
           inputs.mailserver.nixosModule
+          args.config.flake.nixosModules.dns-zones
           args.config.flake.nixosModules.vps-secrets
         ];
 
@@ -114,23 +127,88 @@ in
           virtualHosts = {
             ${config.mailserver.fqdn}.enableACME = true;
           }
-          # MTA-STS (RFC 8461): senders fetch this policy for each domain and then require valid TLS to the listed MX.
-          # Inert until the domain publishes `_mta-sts` TXT. The `mta-sts.<domain>` A records must exist before
-          # deploying, or the certificate can't be issued.
+          # Senders fetch the MTA-STS policy for each domain and then require valid TLS to the listed MX.
+          # The `mta-sts.<domain>` A records must exist before deploying, or the certificate can't be issued.
           // lib.genAttrs (map (domain: "mta-sts.${domain}") config.mailserver.domains) (_: {
             enableACME = true;
             forceSSL = true;
-            locations."= /.well-known/mta-sts.txt".alias = pkgs.writeText "mta-sts.txt" (
-              # The RFC's ABNF uses CRLF line endings.
-              lib.concatMapStrings (line: line + "\r\n") [
-                "version: STSv1"
-                "mode: enforce"
-                "mx: ${config.mailserver.fqdn}"
-                "max_age: 86400"
-              ]
-            );
+            locations."= /.well-known/mta-sts.txt".alias = pkgs.writeText "mta-sts.txt" mtaStsPolicy;
           });
         };
+
+        # The DNS records of the mailserver and every mail domain, see docs/mailserver.md.
+        # The DKIM keys are generated on the server; the host module publishes them.
+        dns.zones = lib.mkMerge (
+          [
+            {
+              ${domain} = {
+                ${subdomain} = {
+                  A.values = [ ip ];
+                  # HELO SPF record: SPF for the server's own name (HELO, bounces with an empty sender).
+                  TXT.values = [ "v=spf1 a -all" ];
+                };
+                # SRS: forwarded mail is sent from this domain (its DKIM key is published by the host module).
+                "srs.${subdomain}" = {
+                  MX.values = [
+                    {
+                      preference = 10;
+                      exchange = "${fqdn}.";
+                    }
+                  ];
+                  TXT.values = [ "v=spf1 mx -all" ];
+                };
+                # Relaxed SPF alignment, as on the live record.
+                "_dmarc.srs.${subdomain}".TXT.values = [
+                  "v=DMARC1; p=reject; aspf=r; adkim=s; rua=mailto:dmarc@${domain}; ruf=mailto:dmarc@${domain}; fo=1"
+                ];
+              };
+            }
+          ]
+          ++ map (mailDomain: {
+            ${mailDomain} = {
+              "@" = {
+                MX.values = [
+                  {
+                    preference = 10;
+                    exchange = "${fqdn}.";
+                  }
+                ];
+                TXT.values = [ "v=spf1 mx -all" ];
+              };
+              _dmarc.TXT.values = [
+                "v=DMARC1; p=reject; sp=reject; aspf=s; adkim=s; rua=mailto:dmarc@${mailDomain}; ruf=mailto:dmarc@${mailDomain}; fo=1"
+              ];
+              "_smtp._tls".TXT.values = [ "v=TLSRPTv1; rua=mailto:tlsrpt@${mailDomain}" ];
+              mta-sts.A.values = [ ip ];
+              # The id tells senders the policy changed, so it is derived from the policy.
+              _mta-sts.TXT.values = [
+                "v=STSv1; id=${builtins.substring 0 20 (builtins.hashString "sha256" mtaStsPolicy)}"
+              ];
+            }
+            # Autodiscovery for mail clients.
+            //
+              lib.mapAttrs'
+                (
+                  service: port:
+                  lib.nameValuePair "_${service}._tcp" {
+                    SRV.values = [
+                      {
+                        priority = 5;
+                        weight = 0;
+                        inherit port;
+                        target = "${fqdn}.";
+                      }
+                    ];
+                  }
+                )
+                {
+                  imaps = 993;
+                  imap = 143;
+                  submissions = 465;
+                  submission = 587;
+                };
+          }) config.mailserver.domains
+        );
 
         security.acme = {
           acceptTerms = true;
