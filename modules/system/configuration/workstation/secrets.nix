@@ -1,10 +1,10 @@
-{ inputs, config, ... }:
+{ inputs, self, ... }:
 {
   flake = {
     nixosModules.secrets = {
       imports = [
         inputs.sops-nix.nixosModules.sops
-        config.flake.nixosModules.ssh-server
+        self.nixosModules.ssh-server
       ];
 
       sops = {

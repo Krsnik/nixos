@@ -1,10 +1,4 @@
-{
-  inputs,
-  self,
-  config,
-  ...
-}:
-{
+{ inputs, self, ... }: {
   imports = [
     inputs.flake-parts-lib-module.flakeModule
   ];
@@ -42,16 +36,16 @@
           ++ extraSystemConfiguration
           ++ [
             # Common Desktop System Configuration Modules #
-            config.flake.nixosModules.audio
-            config.flake.nixosModules.common
-            config.flake.nixosModules.desktop
-            config.flake.nixosModules.impermanence
-            config.flake.nixosModules.nix
-            config.flake.nixosModules.packages
-            config.flake.nixosModules.printing
-            config.flake.nixosModules.syncthing
-            config.flake.nixosModules.virtualisation
-            config.flake.nixosModules.vpn
+            self.nixosModules.audio
+            self.nixosModules.common
+            self.nixosModules.desktop
+            self.nixosModules.impermanence
+            self.nixosModules.nix
+            self.nixosModules.packages
+            self.nixosModules.printing
+            self.nixosModules.syncthing
+            self.nixosModules.virtualisation
+            self.nixosModules.vpn
 
             # Home Manager
             {

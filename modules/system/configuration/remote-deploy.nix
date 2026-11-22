@@ -1,8 +1,8 @@
-args: {
+{ self, ... }: {
   flake = {
     nixosModules.remote-deploy = { config, pkgs, ... }: {
       imports = [
-        args.config.flake.nixosModules.ssh-server
+        self.nixosModules.ssh-server
       ];
 
       # System user for SSH access

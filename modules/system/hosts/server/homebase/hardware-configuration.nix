@@ -1,9 +1,9 @@
-args: {
+{ self, ... }: {
   flake = {
     nixosModules.homebase-hardware-configuration = { modulesPath, config, ... }: {
       imports = [
         (modulesPath + "/profiles/qemu-guest.nix")
-        args.config.flake.nixosModules.qemu-vm-guest
+        self.nixosModules.qemu-vm-guest
       ];
 
       boot.initrd.availableKernelModules = [

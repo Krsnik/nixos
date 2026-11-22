@@ -1,4 +1,4 @@
-args@{ inputs, self, ... }:
+{ inputs, self, ... }:
 let
   subdomain = "cal";
   domain = "krsnik.at";
@@ -7,7 +7,7 @@ in
   flake = {
     nixosModules.radicale = { config, ... }: {
       imports = [
-        args.config.flake.nixosModules.vps-radicale-secrets
+        self.nixosModules.vps-radicale-secrets
         self.nixosModules.dns-zones
       ];
 

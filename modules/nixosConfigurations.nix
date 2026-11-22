@@ -1,4 +1,4 @@
-{ inputs, config, ... }: {
+{ inputs, self, ... }: {
   flake = {
     nixosConfigurations =
       let
@@ -9,9 +9,9 @@
           }:
           inputs.nixpkgs.lib.nixosSystem {
             modules = [
-              config.flake.nixosModules.topology
-              config.flake.nixosModules.nixpkgs
-              config.flake.nixosModules.remote-deploy
+              self.nixosModules.topology
+              self.nixosModules.nixpkgs
+              self.nixosModules.remote-deploy
             ]
             ++ hardwareConfiguration
             ++ systemConfiguration;
@@ -35,48 +35,48 @@
           }:
           let
             systemConfiguration = extraSystemConfiguration ++ [
-              config.flake.nixosModules.audio
-              config.flake.nixosModules.common
-              config.flake.nixosModules.desktop
-              config.flake.nixosModules.impermanence
-              config.flake.nixosModules.nix
-              config.flake.nixosModules.nix-cache-client
-              config.flake.nixosModules.packages
-              config.flake.nixosModules.printing
-              config.flake.nixosModules.secrets
-              config.flake.nixosModules.syncthing
-              config.flake.nixosModules.users
-              config.flake.nixosModules.virtualisation
-              config.flake.nixosModules.vpn-client
+              self.nixosModules.audio
+              self.nixosModules.common
+              self.nixosModules.desktop
+              self.nixosModules.impermanence
+              self.nixosModules.nix
+              self.nixosModules.nix-cache-client
+              self.nixosModules.packages
+              self.nixosModules.printing
+              self.nixosModules.secrets
+              self.nixosModules.syncthing
+              self.nixosModules.users
+              self.nixosModules.virtualisation
+              self.nixosModules.vpn-client
             ];
             homeConfiguration = extraHomeConfiguration ++ [
-              config.flake.homeModules.nvim
-              config.flake.homeModules.bash
-              config.flake.homeModules.citrix
-              config.flake.homeModules.claude-code
-              config.flake.homeModules.default
-              config.flake.homeModules.direnv
-              config.flake.homeModules.firefox
-              config.flake.homeModules.fonts
-              config.flake.homeModules.git
-              config.flake.homeModules.gnome
-              config.flake.homeModules.gpg
-              config.flake.homeModules.jj
-              config.flake.homeModules.keepassxc
-              config.flake.homeModules.logseq
-              config.flake.homeModules.mpv
-              config.flake.homeModules.nix-index-database
-              config.flake.homeModules.nixpkgs
-              config.flake.homeModules.obs-studio
-              config.flake.homeModules.packages
-              config.flake.homeModules.podman
-              config.flake.homeModules.prismlauncher
-              config.flake.homeModules.spicetify
-              config.flake.homeModules.ssh
-              config.flake.homeModules.starship
-              config.flake.homeModules.thunderbird
-              config.flake.homeModules.vscode
-              config.flake.homeModules.zed
+              self.homeModules.nvim
+              self.homeModules.bash
+              self.homeModules.citrix
+              self.homeModules.claude-code
+              self.homeModules.default
+              self.homeModules.direnv
+              self.homeModules.firefox
+              self.homeModules.fonts
+              self.homeModules.git
+              self.homeModules.gnome
+              self.homeModules.gpg
+              self.homeModules.jj
+              self.homeModules.keepassxc
+              self.homeModules.logseq
+              self.homeModules.mpv
+              self.homeModules.nix-index-database
+              self.homeModules.nixpkgs
+              self.homeModules.obs-studio
+              self.homeModules.packages
+              self.homeModules.podman
+              self.homeModules.prismlauncher
+              self.homeModules.spicetify
+              self.homeModules.ssh
+              self.homeModules.starship
+              self.homeModules.thunderbird
+              self.homeModules.vscode
+              self.homeModules.zed
             ];
           in
           makeNixosSystem {
@@ -101,140 +101,140 @@
       {
         pc = makeWorkstationNixosSystem {
           hardwareConfiguration = [
-            config.flake.nixosModules.pc-hardware-configuration
-            config.flake.nixosModules.pc-disko
-            config.flake.nixosModules.pc-gpu
+            self.nixosModules.pc-hardware-configuration
+            self.nixosModules.pc-disko
+            self.nixosModules.pc-gpu
           ];
           extraSystemConfiguration = [
-            config.flake.nixosModules.pc
-            config.flake.nixosModules.secure-boot
+            self.nixosModules.pc
+            self.nixosModules.secure-boot
           ];
           extraHomeConfiguration = [
-            config.flake.homeModules.pc
+            self.homeModules.pc
           ];
         };
 
         x1 = makeWorkstationNixosSystem {
           hardwareConfiguration = [
             inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x1-7th-gen
-            config.flake.nixosModules.x1-hardware-configuration
-            config.flake.nixosModules.x1-disko
+            self.nixosModules.x1-hardware-configuration
+            self.nixosModules.x1-disko
           ];
           extraSystemConfiguration = [
-            config.flake.nixosModules.x1
-            config.flake.nixosModules.secure-boot
+            self.nixosModules.x1
+            self.nixosModules.secure-boot
           ];
           extraHomeConfiguration = [
-            config.flake.homeModules.x1
+            self.homeModules.x1
           ];
         };
 
         c13 = makeWorkstationNixosSystem {
           hardwareConfiguration = [
             inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x13-amd
-            config.flake.nixosModules.c13-hardware-configuration
-            config.flake.nixosModules.c13-disko
+            self.nixosModules.c13-hardware-configuration
+            self.nixosModules.c13-disko
           ];
           extraSystemConfiguration = [
-            config.flake.nixosModules.c13
+            self.nixosModules.c13
           ];
           extraHomeConfiguration = [
-            config.flake.homeModules.c13
+            self.homeModules.c13
           ];
         };
 
         t490 = makeWorkstationNixosSystem {
           hardwareConfiguration = [
             inputs.nixos-hardware.nixosModules.lenovo-thinkpad-t490
-            config.flake.nixosModules.t490-hardware-configuration
-            config.flake.nixosModules.t490-disko
+            self.nixosModules.t490-hardware-configuration
+            self.nixosModules.t490-disko
           ];
           extraSystemConfiguration = [
-            config.flake.nixosModules.t490
-            config.flake.nixosModules.secure-boot
+            self.nixosModules.t490
+            self.nixosModules.secure-boot
           ];
           extraHomeConfiguration = [
-            config.flake.homeModules.t490
+            self.homeModules.t490
           ];
         };
 
         homebase = makeServerNixosSystem {
           hardwareConfiguration = [
-            config.flake.nixosModules.homebase-hardware-configuration
-            config.flake.nixosModules.homebase-disko
+            self.nixosModules.homebase-hardware-configuration
+            self.nixosModules.homebase-disko
           ];
           extraSystemConfiguration = [
-            # config.flake.nixosModules.outage-detector # TODO: enable and fix evaluation error
-            config.flake.nixosModules.homebase
-            config.flake.nixosModules.dns-sync
-            config.flake.nixosModules.nix-cache-client
-            config.flake.nixosModules.vpn-server
-            config.flake.nixosModules.blocky
-            config.flake.nixosModules.reverse-proxy
-            config.flake.nixosModules.external-services
-            config.flake.nixosModules."anki.krsnik.at"
-            config.flake.nixosModules."auth.krsnik.at"
-            config.flake.nixosModules."ci.krsnik.at"
-            config.flake.nixosModules."git.krsnik.at"
-            config.flake.nixosModules."manga.krsnik.at"
-            config.flake.nixosModules."manga.nadja.krsnik.at"
-            config.flake.nixosModules."neko.krsnik.at"
-            config.flake.nixosModules."nix-cache.krsnik.at"
-            config.flake.nixosModules."notes.krsnik.at"
-            config.flake.nixosModules."sync.notes.krsnik.at"
-            config.flake.nixosModules."blog.krsnik.at"
-            config.flake.nixosModules."pass.krsnik.at"
-            config.flake.nixosModules."requests.krsnik.at"
-            config.flake.nixosModules."share.krsnik.at"
-            config.flake.nixosModules."theater.krsnik.at"
-            config.flake.nixosModules."tv.krsnik.at"
+            # self.nixosModules.outage-detector # TODO: enable and fix evaluation error
+            self.nixosModules.homebase
+            self.nixosModules.dns-sync
+            self.nixosModules.nix-cache-client
+            self.nixosModules.vpn-server
+            self.nixosModules.blocky
+            self.nixosModules.reverse-proxy
+            self.nixosModules.external-services
+            self.nixosModules."anki.krsnik.at"
+            self.nixosModules."auth.krsnik.at"
+            self.nixosModules."ci.krsnik.at"
+            self.nixosModules."git.krsnik.at"
+            self.nixosModules."manga.krsnik.at"
+            self.nixosModules."manga.nadja.krsnik.at"
+            self.nixosModules."neko.krsnik.at"
+            self.nixosModules."nix-cache.krsnik.at"
+            self.nixosModules."notes.krsnik.at"
+            self.nixosModules."sync.notes.krsnik.at"
+            self.nixosModules."blog.krsnik.at"
+            self.nixosModules."pass.krsnik.at"
+            self.nixosModules."requests.krsnik.at"
+            self.nixosModules."share.krsnik.at"
+            self.nixosModules."theater.krsnik.at"
+            self.nixosModules."tv.krsnik.at"
           ];
         };
 
         hypervisor = makeServerNixosSystem {
           hardwareConfiguration = [
-            config.flake.nixosModules.homebase-hardware-configuration
-            config.flake.nixosModules.hypervisor-disko
+            self.nixosModules.homebase-hardware-configuration
+            self.nixosModules.hypervisor-disko
           ];
           extraSystemConfiguration = [
-            config.flake.nixosModules.hypervisor
-            config.flake.nixosModules.anki-sync-server
-            config.flake.nixosModules.forgejo
-            config.flake.nixosModules.keycloak
-            config.flake.nixosModules.logseq
-            config.flake.nixosModules.nix-cache
-            config.flake.nixosModules.nix-cache-client
-            config.flake.nixosModules.passbolt
-            config.flake.nixosModules.woodpecker-agents
-            config.flake.nixosModules.woodpecker-server
+            self.nixosModules.hypervisor
+            self.nixosModules.anki-sync-server
+            self.nixosModules.forgejo
+            self.nixosModules.keycloak
+            self.nixosModules.logseq
+            self.nixosModules.nix-cache
+            self.nixosModules.nix-cache-client
+            self.nixosModules.passbolt
+            self.nixosModules.woodpecker-agents
+            self.nixosModules.woodpecker-server
           ];
         };
 
         hypervisor-gpu = makeServerNixosSystem {
           hardwareConfiguration = [
-            config.flake.nixosModules.homebase-hardware-configuration
-            config.flake.nixosModules.hypervisor-gpu-hardware-configuration
-            config.flake.nixosModules.hypervisor-gpu-disko
+            self.nixosModules.homebase-hardware-configuration
+            self.nixosModules.hypervisor-gpu-hardware-configuration
+            self.nixosModules.hypervisor-gpu-disko
           ];
           extraSystemConfiguration = [
-            config.flake.nixosModules.hypervisor-gpu
-            config.flake.nixosModules.ersatztv
-            config.flake.nixosModules.jellyfin
-            config.flake.nixosModules.neko
-            config.flake.nixosModules.nix-cache-client
-            config.flake.nixosModules.seerr
+            self.nixosModules.hypervisor-gpu
+            self.nixosModules.ersatztv
+            self.nixosModules.jellyfin
+            self.nixosModules.neko
+            self.nixosModules.nix-cache-client
+            self.nixosModules.seerr
           ];
         };
 
         vps = makeServerNixosSystem {
           hardwareConfiguration = [
-            config.flake.nixosModules.gandicloud-hardware-configuration
+            self.nixosModules.gandicloud-hardware-configuration
           ];
           extraSystemConfiguration = [
-            config.flake.nixosModules.vps
-            config.flake.nixosModules.mailserver
-            config.flake.nixosModules.radicale
-            config.flake.nixosModules.webmail
+            self.nixosModules.vps
+            self.nixosModules.mailserver
+            self.nixosModules.radicale
+            self.nixosModules.webmail
           ];
         };
       };

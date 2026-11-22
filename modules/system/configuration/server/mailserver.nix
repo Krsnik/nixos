@@ -1,4 +1,4 @@
-args@{ inputs, self, ... }:
+{ inputs, self, ... }:
 let
   subdomain = "mail";
   domain = "krsnik.at";
@@ -27,8 +27,8 @@ in
       {
         imports = [
           inputs.mailserver.nixosModule
-          args.config.flake.nixosModules.dns-zones
-          args.config.flake.nixosModules.vps-secrets
+          self.nixosModules.dns-zones
+          self.nixosModules.vps-secrets
         ];
 
         mailserver = {
