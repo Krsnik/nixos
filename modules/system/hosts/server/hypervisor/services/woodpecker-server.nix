@@ -122,6 +122,7 @@ in
 
       reverse-proxy.virtualHosts."${subdomain}.${domain}" = {
         inherit public;
+        topologyService = "woodpecker-server";
 
         locations."/" = {
           proxyPass = "http://${self.inventory.woodpecker-server.ip}:${toString port}";

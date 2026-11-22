@@ -69,6 +69,7 @@ in
 
         reverse-proxy.virtualHosts."${subdomain}.${domain}" = {
           inherit public;
+          topologyService = "jellyfin";
 
           # https://jellyfin.org/docs/general/post-install/networking/reverse-proxy/nginx
           # recommendedProxySettings sets the guide's forwarding headers.

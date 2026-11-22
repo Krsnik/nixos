@@ -242,6 +242,7 @@ in
 
       reverse-proxy.virtualHosts."${subdomain}.${domain}" = {
         inherit public;
+        topologyService = "keycloak";
 
         locations."/" = {
           proxyPass = "http://${self.inventory.keycloak.ip}:${toString port}";

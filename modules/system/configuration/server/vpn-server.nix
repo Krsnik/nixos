@@ -38,6 +38,7 @@ in
 
       services.nginx.virtualHosts."${subdomain}.${domain}" = {
         public = true;
+        topologyService = "headscale";
 
         locations."/" = {
           proxyPass = "http://localhost:${toString config.services.headscale.port}";

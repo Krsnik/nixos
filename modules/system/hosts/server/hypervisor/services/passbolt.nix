@@ -260,6 +260,7 @@ in
 
       reverse-proxy.virtualHosts."${subdomain}.${domain}" = {
         inherit public;
+        topologyService = "passbolt";
 
         locations."/" = {
           proxyPass = "http://${self.inventory.passbolt.ip}:${toString port}";

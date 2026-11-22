@@ -50,6 +50,7 @@ in
 
       reverse-proxy.virtualHosts."${subdomain}.${domain}" = {
         inherit public;
+        topologyService = "seerr";
 
         locations."/" = {
           proxyPass = "http://${self.inventory.hypervisor-gpu.ip}:${toString port}";

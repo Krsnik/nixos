@@ -18,22 +18,6 @@
         inherit (config.lib.topology) mkConnection mkInternet mkRouter;
         inherit (self) inventory;
 
-        # homebase's reverse proxy is the record of what runs on the NAS.
-        nasServices =
-          lib.mapAttrs'
-            (vhost: _: rec {
-              name = lib.replaceStrings [ "." ] [ "-" ] (lib.removeSuffix ".krsnik.at" vhost);
-              value = {
-                inherit name;
-                info = "https://${vhost}";
-              };
-            })
-            (
-              lib.filterAttrs (
-                _: vhost: lib.hasInfix "//${inventory.nas.ip}:" (toString (vhost.locations."/".proxyPass or null))
-              ) self.nixosConfigurations.homebase.config.services.nginx.virtualHosts
-            );
-
         address = node: [ inventory.${node}.ip ];
       in
       {
@@ -109,7 +93,6 @@
               };
               enp7s0 = { };
             };
-            services = nasServices;
           };
 
           vps = {
@@ -156,55 +139,28 @@
             guestType = "vm";
             interfaces.ens2.addresses = address "hypervisor-gpu";
             services = {
-              jellyfin.info = "https://theater.krsnik.at";
-              seerr.info = "https://requests.krsnik.at";
-              neko = {
-                name = "Neko";
-                info = "https://neko.krsnik.at";
-              };
-              ersatztv = {
-                name = "ErsatzTV";
-                info = "https://tv.krsnik.at";
-              };
+              neko.name = "Neko";
+              ersatztv.name = "ErsatzTV";
             };
           };
 
-          anki-sync-server = {
-            interfaces.ens2.addresses = address "anki-sync-server";
-            services.anki.info = "https://anki.krsnik.at";
-          };
+          anki-sync-server.interfaces.ens2.addresses = address "anki-sync-server";
           forgejo.interfaces.ens2.addresses = address "forgejo";
           keycloak = {
             interfaces.ens2.addresses = address "keycloak";
-            services.keycloak = {
-              name = "Keycloak";
-              info = "https://auth.krsnik.at";
-            };
+            services.keycloak.name = "Keycloak";
           };
           logseq = {
             interfaces.ens2.addresses = address "logseq";
-            services.logseq = {
-              name = "Logseq";
-              info = "https://notes.krsnik.at";
-              details = {
-                sync.text = "https://sync.notes.krsnik.at";
-                publish.text = "https://blog.krsnik.at";
-              };
-            };
+            services.logseq.name = "Logseq";
           };
           passbolt = {
             interfaces.ens2.addresses = address "passbolt";
-            services.passbolt = {
-              name = "Passbolt";
-              info = "https://pass.krsnik.at";
-            };
+            services.passbolt.name = "Passbolt";
           };
           woodpecker-server = {
             interfaces.ens2.addresses = address "woodpecker-server";
-            services.woodpecker-server = {
-              name = "Woodpecker";
-              info = "https://ci.krsnik.at";
-            };
+            services.woodpecker-server.name = "Woodpecker";
           };
           woodpecker-agents = {
             interfaces.ens2.addresses = address "woodpecker-agents";
@@ -212,10 +168,7 @@
           };
           attic = {
             interfaces.ens2.addresses = address "attic";
-            services.attic = {
-              name = "Attic";
-              info = "https://nix-cache.krsnik.at";
-            };
+            services.attic.name = "Attic";
           };
 
           # Workstations configure their network at runtime (NetworkManager, tailscale), so declare the interfaces here.
@@ -242,6 +195,39 @@
             };
           };
         };
+      }
+    )
+
+    # Derived: every vhost of the reverse proxies, on the service of the node it proxies to.
+    (
+      { lib, ... }:
+      let
+        hosts = removeAttrs self.inventory [ "privateSubnets" ];
+        nodeOf =
+          proxy: target:
+          let
+            address = lib.head (builtins.match "[a-z]+://([^:/]+).*" target);
+          in
+          lib.findFirst (node: hosts.${node}.ip or null == address) proxy (lib.attrNames hosts);
+        proxies = lib.filterAttrs (_: host: host.options ? reverse-proxy.domains) self.nixosConfigurations;
+      in
+      {
+        nodes = lib.mkMerge (
+          lib.concatLists (
+            lib.mapAttrsToList (
+              proxy: host:
+              lib.mapAttrsToList (
+                name: vhost:
+                lib.optionalAttrs (vhost.locations."/".proxyPass or null != null) {
+                  ${
+                    nodeOf proxy vhost.locations."/".proxyPass
+                  }.services.${vhost.topologyService}.details."https://${name}".text =
+                    if vhost.public then "public" else "LAN/tailnet only";
+                }
+              ) host.config.services.nginx.virtualHosts
+            ) proxies
+          )
+        );
       }
     )
   ];

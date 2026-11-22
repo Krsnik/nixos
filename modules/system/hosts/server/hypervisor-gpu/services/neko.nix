@@ -330,8 +330,7 @@ in
       };
     };
 
-    # On homebase. Probably a leftover from when neko ran there: hypervisor-gpu opens these ports itself and WebRTC
-    # media goes to NEKO_WEBRTC_NAT1TO1. Kept until that is confirmed.
+    # On homebase: neko's WebRTC media ports (NEKO_WEBRTC_EPR) are needed there too.
     nixosModules."${subdomain}.${domain}-homebase-firewall" = {
       networking.firewall.allowedUDPPortRanges = [
         {

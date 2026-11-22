@@ -155,6 +155,7 @@ in
 
         "${webSubdomain}.${domain}" = {
           inherit public;
+          topologyService = "logseq";
 
           locations."/" = {
             proxyPass = "http://${self.inventory.logseq.ip}:${toString webPort}";
@@ -167,6 +168,7 @@ in
         };
         "${syncSubdomain}.${domain}" = {
           inherit public;
+          topologyService = "logseq";
 
           locations."/" = {
             proxyPass = "http://${self.inventory.logseq.ip}:${toString syncPort}";
@@ -185,6 +187,7 @@ in
         };
         "${publishSubdomain}.${domain}" = {
           inherit public;
+          topologyService = "logseq";
 
           locations."/" = {
             proxyPass = "http://${self.inventory.logseq.ip}:${toString publishPort}";

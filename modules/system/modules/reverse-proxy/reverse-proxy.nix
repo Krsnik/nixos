@@ -65,6 +65,19 @@
                   { name, config, ... }: {
                     options.public = lib.mkEnableOption "access from outside the private subnets";
 
+                    options.topologyService = lib.mkOption {
+                      type = lib.types.str;
+                      # The name within its domain, dots as dashes (manga.nadja -> manga-nadja).
+                      default = lib.replaceStrings [ "." ] [ "-" ] (
+                        if domainOf name == null || domainOf name == name then name else nameIn (domainOf name) name
+                      );
+                      defaultText = "the name within its domain, dots as dashes";
+                      description = ''
+                        The nix-topology service this vhost belongs to, on the node it proxies to; set it where
+                        nix-topology names the service differently (e.g. `jellyfin` for theater.example.com).
+                      '';
+                    };
+
                     config = {
                       # The other SSL modes are mutually exclusive with forceSSL, so leave vhosts that set them alone.
                       forceSSL = lib.mkDefault (!config.onlySSL && !config.addSSL && !config.rejectSSL);

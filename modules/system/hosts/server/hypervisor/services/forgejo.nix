@@ -189,6 +189,7 @@ in
 
       reverse-proxy.virtualHosts."${subdomain}.${domain}" = {
         inherit public;
+        topologyService = "forgejo";
 
         locations."/" = {
           proxyPass = "http://${self.inventory.forgejo.ip}:${toString port}";

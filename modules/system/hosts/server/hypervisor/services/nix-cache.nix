@@ -222,6 +222,7 @@ in
 
       reverse-proxy.virtualHosts."${subdomain}.${domain}" = {
         inherit public;
+        topologyService = "attic";
 
         locations."/" = {
           proxyPass = "http://${self.inventory.attic.ip}:${toString port}";
