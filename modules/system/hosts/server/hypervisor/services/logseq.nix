@@ -19,7 +19,12 @@ in
 {
   flake = {
     nixosModules.service-logseq =
-      { config, ... }:
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
       let
         oidc = rec {
           oidcIssuer = "https://auth.krsnik.at/realms/logseq";
@@ -35,6 +40,9 @@ in
           inputs.logseq.nixosModules.logseq-publish
           self.nixosModules.service-logseq-filesystem
         ];
+
+        # 4.132.0 is the wrangler the logseq input's own nixpkgs has, see the NOTE on the input in flake.nix.
+        warnings = lib.optional (lib.versionAtLeast pkgs.wrangler.version "4.132.0") "logseq.nix: nixpkgs' wrangler is ${pkgs.wrangler.version} (>= 4.132.0), try letting the logseq input follow nixpkgs in flake.nix.";
 
         sops = {
           useSystemdActivation = true;

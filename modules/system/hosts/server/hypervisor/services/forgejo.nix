@@ -61,7 +61,7 @@ in
           "d ${config.services.postgresql.dataDir} 0700 ${config.users.users.postgres.name} ${config.users.groups.postgres.name} - -"
         ];
 
-        # Using the following snippet, you can declaratively ensure these users will always exist:
+        # Ensure the admin user exists.
         systemd.services.forgejo.preStart =
           let
             forgejoUserCommand = "${lib.getExe config.services.forgejo.package} admin user";

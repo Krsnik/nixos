@@ -69,7 +69,6 @@
               ];
             };
 
-            # TODO: Will be renamed to 'denylists' in v0.24
             denylists =
               # Lists from https://firebog.net/
               {

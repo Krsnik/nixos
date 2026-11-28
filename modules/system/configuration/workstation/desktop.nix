@@ -8,18 +8,14 @@
         gnome-tour
         gnome-photos
         gedit # text editor
-        # cheese # webcam tool
         gnome-music
-        # gnome-terminal
-        # eog # image viewer
         epiphany # web browser
         geary # email reader
-        # evince # document viewer
         gnome-characters
         totem # video player
-        tali # poker game
-        iagno # go game
-        hitori # sudoku game
+        tali # dice game
+        iagno # reversi game
+        hitori # logic puzzle
         atomix # puzzle game
       ];
 
@@ -39,9 +35,8 @@
         };
       };
 
-      # Workaround for GNOME crashing (https://github.com/NixOS/nixpkgs/issues/103746)
-      systemd.services."getty@tty1".enable = false;
-      systemd.services."autovt@tty1".enable = false;
+      # gpg-agent is the SSH agent (homeModules.gpg); GNOME's own would take over SSH_AUTH_SOCK.
+      services.gnome.gcr-ssh-agent.enable = false;
     };
   };
 }

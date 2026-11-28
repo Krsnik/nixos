@@ -52,7 +52,6 @@
                 # Python #
                 ms-python.python
                 ms-python.debugpy
-                # ms-python.vscode-pylance
                 ms-python.pylint
                 ms-python.autopep8
 

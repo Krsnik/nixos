@@ -184,13 +184,13 @@
             };
           };
           c13.interfaces = {
-            wlp0s20f3 = { }; # TODO: right name
+            wlp1s0 = { };
             tailscale0 = { };
           };
           t490 = {
             hardware.info = "ThinkPad T490";
             interfaces = {
-              wlp0s20f3 = { }; # TODO: right name
+              wlp0s20f3 = { };
               tailscale0 = { };
             };
           };

@@ -53,6 +53,8 @@ in
           "char-nvidia-uvm"
         ];
 
+        warnings = lib.optional (lib.versionAtLeast pkgs.jellyfin.version "12.4") "jellyfin.nix: stable jellyfin is ${pkgs.jellyfin.version} (>= 12.4), drop the pkgs.unstable.jellyfin override.";
+
         services.jellyfin = {
           enable = true;
 

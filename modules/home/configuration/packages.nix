@@ -84,7 +84,7 @@
           # Mullvad VPN #
           ".config/Mullvad VPN"
 
-          # Lustris #
+          # Lutris #
           ".local/share/lutris"
 
           # osu! #

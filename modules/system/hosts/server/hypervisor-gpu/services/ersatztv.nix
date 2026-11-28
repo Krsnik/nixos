@@ -35,6 +35,8 @@ in
         # so use the module's static user instead. StateDirectory= then chowns the mounted dir to it recursively on every start.
         systemd.services.ersatztv.serviceConfig.DynamicUser = lib.mkForce false;
 
+        warnings = lib.optional (lib.versionAtLeast pkgs.ersatztv.version "26.11.6") "ersatztv.nix: stable ersatztv is ${pkgs.ersatztv.version} (>= 26.11.6), drop the pkgs.unstable.ersatztv override.";
+
         services.ersatztv = {
           enable = true;
 

@@ -37,14 +37,6 @@
           maxCacheTtl = oneDay;
           maxCacheTtlSsh = oneDay;
         };
-
-      # Disable gnome-keyring-ssh for gpg-agent to work
-      # https://github.com/NixOS/nixpkgs/issues/101616
-      xdg.configFile."autostart/gnome-keyring-ssh.desktop".text = ''
-        [Desktop Entry]
-        Type=Application
-        Hidden=true
-      '';
     };
 
     nixosModules.impermanence = {

@@ -76,7 +76,6 @@
               self.homeModules.starship
               self.homeModules.thunderbird
               self.homeModules.vscode
-              self.homeModules.zed
             ];
           in
           makeNixosSystem {
