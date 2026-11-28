@@ -1,17 +1,15 @@
 { inputs, ... }: {
   flake = {
-    nixosModules.hypervisor-disko = {
+    nixosModules.server-disko = {
       imports = [
         inputs.disko.nixosModules.default
       ];
 
-      # TODO: make modular with lib
       disko.devices =
         let
           device = "/dev/vda";
         in
         {
-          # TODO: make modular with lib
           disk = {
             "main" = {
               inherit device;

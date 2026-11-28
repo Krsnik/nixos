@@ -60,7 +60,6 @@
         #########
         lutris
         osu-lazer-bin
-        # rhythia # TODO
 
         ########
         # Misc #

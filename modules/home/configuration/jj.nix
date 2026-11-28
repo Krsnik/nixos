@@ -10,7 +10,11 @@
 
         settings = {
           inherit (config.programs.git.settings) user;
-          # TODO: commit signing
+          signing = {
+            behavior = "own";
+            backend = "gpg";
+            inherit (config.programs.git.signing) key;
+          };
         };
       };
     };
