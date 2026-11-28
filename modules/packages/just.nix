@@ -8,9 +8,11 @@
       runtimeInputs = with pkgs; [
         attic-client
         attic-server
+        flake-edit
         just
         jq
         nix-prefetch-docker
+        nixfmt
         nvme-cli
         openssh
         openssl

@@ -164,7 +164,6 @@
             self.nixosModules.homebase-disko
           ];
           extraSystemConfiguration = [
-            # self.nixosModules.outage-detector # TODO: enable and fix evaluation error
             self.nixosModules.homebase
             self.nixosModules.dns-sync
             self.nixosModules.nix-cache-client

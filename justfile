@@ -6,6 +6,13 @@ default:
 format: generate-topology
     nix fmt
 
+# Add or remove follows for nested inputs named like one of ours (exceptions: flake-edit.toml), then relock.
+follow:
+    nix flake lock path:.
+    flake-edit --no-lock --non-interactive --no-cache --config flake-edit.toml follow
+    nixfmt flake.nix
+    nix flake lock path:. --offline
+
 generate-topology:
     #!/usr/bin/env bash
     set -euo pipefail
