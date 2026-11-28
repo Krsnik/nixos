@@ -1,5 +1,4 @@
-{ self, ... }:
-{
+{ self, ... }: {
   flake = {
     nixosModules.audio = { pkgs, ... }: {
       nixpkgs.overlays = [ self.overlays.unstable ];
