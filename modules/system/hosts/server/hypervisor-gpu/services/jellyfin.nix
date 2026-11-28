@@ -97,7 +97,7 @@ in
             # - stylesheets and fonts from any https host, since its skins come from many authors and pull in web fonts;
             # - its update check against the GitHub API;
             # - the IMDb Top 250 list its home screen banner is built from.
-            add_header Content-Security-Policy "default-src https: data: blob: ; img-src 'self' https://* ; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com https://www.youtube.com https://cdn.jsdelivr.net/gh/ranaldsgift/ blob:; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net/gh/ranaldsgift/ https://api.github.com/repos/ranaldsgift/ https://raw.githubusercontent.com/theapache64/top250/; object-src 'none'; font-src 'self' https: data:";
+            add_header Content-Security-Policy "default-src https: data: blob: ; img-src 'self' https://* blob: ; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com https://www.youtube.com https://cdn.jsdelivr.net/gh/ranaldsgift/ blob:; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net/gh/ranaldsgift/ https://api.github.com/repos/ranaldsgift/ https://raw.githubusercontent.com/theapache64/top250/; object-src 'none'; font-src 'self' https: data:";
           '';
         };
       };
