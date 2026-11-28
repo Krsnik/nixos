@@ -4,6 +4,6 @@
   ];
 
   flake = {
-    homeModules.insecure = self.lib.mkInsecureModule;
+    homeModules.insecure = self.modules.generic.insecure;
   };
 }

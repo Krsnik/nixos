@@ -1,5 +1,5 @@
 { self, ... }: {
   flake = {
-    nixosModules.insecure = self.lib.mkInsecureModule;
+    nixosModules.insecure = self.modules.generic.insecure;
   };
 }

@@ -1,11 +1,11 @@
 { inputs, ... }: {
   imports = [
-    inputs.flake-parts-lib-module.flakeModule
+    inputs.flake-parts.flakeModules.modules
   ];
 
   flake = {
-    lib.mkUnfreeModule = { config, lib, ... }: {
-      key = __curPos.file;
+    modules.generic.unfree = { config, lib, ... }: {
+      key = "unfree";
       options = {
         allowedUnfreePackageNames = lib.mkOption {
           type = lib.types.listOf lib.types.str;

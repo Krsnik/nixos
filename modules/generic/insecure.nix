@@ -1,12 +1,12 @@
 { inputs, ... }: {
   imports = [
-    inputs.flake-parts-lib-module.flakeModule
+    inputs.flake-parts.flakeModules.modules
   ];
 
   flake = {
     # nixpkgs.config is merged with recursiveUpdate, so permittedInsecurePackages set in two modules would not add up.
-    lib.mkInsecureModule = { config, lib, ... }: {
-      key = __curPos.file;
+    modules.generic.insecure = { config, lib, ... }: {
+      key = "insecure";
       options = {
         allowedInsecurePackages = lib.mkOption {
           type = lib.types.listOf lib.types.str;

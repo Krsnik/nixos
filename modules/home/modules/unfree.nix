@@ -4,6 +4,6 @@
   ];
 
   flake = {
-    homeModules.unfree = self.lib.mkUnfreeModule;
+    homeModules.unfree = self.modules.generic.unfree;
   };
 }

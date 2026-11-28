@@ -1,5 +1,5 @@
 { self, ... }: {
   flake = {
-    nixosModules.unfree = self.lib.mkUnfreeModule;
+    nixosModules.unfree = self.modules.generic.unfree;
   };
 }
