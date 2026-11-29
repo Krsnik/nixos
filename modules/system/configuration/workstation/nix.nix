@@ -3,11 +3,6 @@
     nixosModules.nix = {
       nix = {
         settings = {
-          experimental-features = [
-            "nix-command"
-            "flakes"
-          ];
-
           # Reduce the space the nix store takes up
           auto-optimise-store = true;
         };
