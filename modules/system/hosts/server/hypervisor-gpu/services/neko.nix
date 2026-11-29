@@ -227,7 +227,7 @@ in
                 NEKO_SERVER_METRICS = "true";
                 NEKO_WEBRTC_EPR = "52000-52100";
                 NEKO_WEBRTC_ICELITE = "1";
-                NEKO_WEBRTC_NAT1TO1 = self.inventory.hypervisor.ip;
+                NEKO_WEBRTC_NAT1TO1 = self.inventory.hypervisor-gpu.ip;
                 NEKO_DESKTOP_SCREEN = "1920x1080@30";
                 NEKO_MEMBER_PROVIDER = "file";
                 NEKO_MEMBER_FILE_PATH = "/opt/neko/members.json";
