@@ -22,7 +22,6 @@
       devShells.deploy = self.lib.mkShellWithMeta pkgs {
         packages = with pkgs; [
           nixos-anywhere
-          wireguard-tools
           magic-wormhole
           sops
           ssh-to-age

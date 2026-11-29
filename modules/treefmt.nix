@@ -12,7 +12,6 @@
         nixfmt.enable = true;
         mdformat.enable = true;
         yamlfmt.enable = true;
-        stylua.enable = true;
       };
     };
   };
