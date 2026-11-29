@@ -17,16 +17,6 @@
             ++ systemConfiguration;
           };
 
-        makeServerNixosSystem =
-          {
-            hardwareConfiguration, # list[attrSet]
-            extraSystemConfiguration ? [ ],
-          }:
-          makeNixosSystem {
-            inherit hardwareConfiguration;
-            systemConfiguration = extraSystemConfiguration ++ [ ];
-          };
-
         makeWorkstationNixosSystem =
           {
             hardwareConfiguration, # list[attrSet]
@@ -157,12 +147,12 @@
           ];
         };
 
-        homebase = makeServerNixosSystem {
+        homebase = makeNixosSystem {
           hardwareConfiguration = [
             self.nixosModules.homebase-hardware-configuration
             self.nixosModules.server-disko
           ];
-          extraSystemConfiguration = [
+          systemConfiguration = [
             self.nixosModules.homebase
             self.nixosModules.dns-sync
             self.nixosModules.nix-cache-client
@@ -174,12 +164,12 @@
           ];
         };
 
-        hypervisor = makeServerNixosSystem {
+        hypervisor = makeNixosSystem {
           hardwareConfiguration = [
             self.nixosModules.homebase-hardware-configuration
             self.nixosModules.server-disko
           ];
-          extraSystemConfiguration = [
+          systemConfiguration = [
             self.nixosModules.hypervisor
             self.nixosModules.anki-sync-server
             self.nixosModules.forgejo
@@ -193,13 +183,13 @@
           ];
         };
 
-        hypervisor-gpu = makeServerNixosSystem {
+        hypervisor-gpu = makeNixosSystem {
           hardwareConfiguration = [
             self.nixosModules.homebase-hardware-configuration
             self.nixosModules.hypervisor-gpu-hardware-configuration
             self.nixosModules.server-disko
           ];
-          extraSystemConfiguration = [
+          systemConfiguration = [
             self.nixosModules.hypervisor-gpu
             self.nixosModules.ersatztv
             self.nixosModules.jellyfin
@@ -209,11 +199,11 @@
           ];
         };
 
-        vps = makeServerNixosSystem {
+        vps = makeNixosSystem {
           hardwareConfiguration = [
             self.nixosModules.gandicloud-hardware-configuration
           ];
-          extraSystemConfiguration = [
+          systemConfiguration = [
             self.nixosModules.vps
             self.nixosModules.mailserver
             self.nixosModules.radicale
