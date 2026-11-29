@@ -329,15 +329,5 @@ in
         };
       };
     };
-
-    # On homebase: neko's WebRTC media ports (NEKO_WEBRTC_EPR) are needed there too.
-    nixosModules."${subdomain}.${domain}-homebase-firewall" = {
-      networking.firewall.allowedUDPPortRanges = [
-        {
-          from = 52000;
-          to = 52100;
-        }
-      ];
-    };
   };
 }

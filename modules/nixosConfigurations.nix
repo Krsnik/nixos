@@ -160,7 +160,6 @@
             self.nixosModules.blocky
             self.nixosModules.reverse-proxy
             self.nixosModules.external-services
-            self.nixosModules."neko.krsnik.at-homebase-firewall"
           ];
         };
 
