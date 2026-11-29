@@ -34,7 +34,7 @@ sudo disko --mode destroy,format,mount --flake path:.#<system>
 Example:
 
 ```sh
-disko-install --flake path:.#hypervisor --disk main /dev/vda
+disko-install --flake path:.#x1 --disk main /dev/nvme0n1
 ```
 
 While formatting you will be asked for a password which is used for disk encryption with LUKS.
@@ -42,7 +42,7 @@ Make sure you have the correct keyboard layout set.
 
 ## Installation (Server, remote via nixos-anywhere)
 
-For headless/remote hosts reachable only over SSH (no physical/console access needed), use [nixos-anywhere](https://github.com/nix-community/nixos-anywhere) instead: it kexecs the target into a NixOS installer over the network, then partitions (via each host's `disko.nix`) and installs directly.
+For headless/remote hosts reachable only over SSH (no physical/console access needed), use [nixos-anywhere](https://github.com/nix-community/nixos-anywhere) instead: it kexecs the target into a NixOS installer over the network, then partitions (via the host's disko module, `server-disko` for the servers) and installs directly.
 `nixos-anywhere` is available in the default dev shell.
 
 ```sh

@@ -39,8 +39,8 @@ On the node offering the subnet routes do
 
 - `sudo tailscale set --advertise-routes 10.0.0.0/24`
 - Check that the route exists with
-  `sudo headscale routes list`
-- `sudo headscale routes enable -r <ID>`
+  `sudo headscale nodes list-routes`
+- `sudo headscale nodes approve-routes -i <ID> -r 10.0.0.0/24`
 - On the other nodes enable the routes with
   `sudo tailscale set --accept-routes`
 
