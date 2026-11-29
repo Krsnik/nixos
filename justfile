@@ -26,34 +26,12 @@ remote HOSTNAME='' *COMMAND='':
     #!/usr/bin/env bash
     set -euo pipefail
 
-    get_flake_nodes() {
-        nix eval --no-warn-dirty --raw path:.#inventory --apply 'x: builtins.concatStringsSep " " (builtins.attrNames x)'
-    }
-
-    get_all_hosts() {
-        local flake_nodes
-        flake_nodes=$(get_flake_nodes)
-        for node in $flake_nodes; do echo "$node"; done
-        for key in "${!overrides[@]}"; do echo "$key"; done
-    }
-
-    is_valid() {
-        local hostname="$1"
-        local flake_nodes
-        flake_nodes=$(get_flake_nodes)
-        for node in $flake_nodes; do
-        [[ "$node" == "$hostname" ]] && return 0;
-        done
-        return 1
-    }
+    # Inventory entries with an IP (privateSubnets has none).
+    hosts=$(nix eval --no-warn-dirty --raw path:.#inventory --apply 'x: builtins.concatStringsSep " " (builtins.filter (n: builtins.isAttrs x.${n} && x.${n} ? ip) (builtins.attrNames x))')
 
     print_help() {
         echo "Available hosts:"
-        local flake_nodes
-        flake_nodes=$(get_flake_nodes)
-        for node in $flake_nodes; do
-        echo "  $node";
-        done
+        for node in $hosts; do echo "  $node"; done
     }
 
     if [[ -z '{{HOSTNAME}}' ]]; then
@@ -61,17 +39,14 @@ remote HOSTNAME='' *COMMAND='':
         exit 0
     fi
 
-    if ! is_valid '{{HOSTNAME}}'; then
+    if [[ " $hosts " != *' {{HOSTNAME}} '* ]]; then
         echo "error: unknown host '{{HOSTNAME}}'" >&2
         echo "" >&2
         print_help >&2
         exit 1
     fi
 
-    host=$(nix eval --no-warn-dirty --raw path:.#inventory.'{{HOSTNAME}}'.ip)
-    port=22
-
-    ssh -p "$port" admin@"$host" {{quote(COMMAND)}}
+    ssh admin@"$(nix eval --no-warn-dirty --raw path:.#inventory.'{{HOSTNAME}}'.ip)" {{quote(COMMAND)}}
 
 get-age-key HOSTNAME:
     just remote '{{HOSTNAME}}' cat /etc/ssh/ssh_host_ed25519_key.pub | ssh-to-age
