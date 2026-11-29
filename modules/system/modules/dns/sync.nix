@@ -1,13 +1,7 @@
 { self, ... }: {
   flake = {
-    # The dynamic DNS lookup (api.ipify.org, see octodns/dns_sync.py) is on blocky's blocklists; dns-sync's host
-    # resolves through blocky.
-    nixosModules.blocky = { config, lib, ... }: {
-      # Inline list: blocky reads a source with a newline as entries, not a file or URL.
-      services.blocky.settings.blocking.allowlists = lib.mkAfter (
-        lib.mapAttrs (_: _: [ "api.ipify.org\n" ]) config.services.blocky.settings.blocking.denylists
-      );
-    };
+    # The dynamic DNS lookup (api.ipify.org, see octodns/dns_sync.py) is on blocky's blocklists; dns-sync's host resolves through blocky.
+    nixosModules.blocky.blocky.allowlist = [ "api.ipify.org" ];
 
     # Syncs the managed zones with Cloudflare through octodns: whatever is not declared gets deleted.
     nixosModules.dns-sync =
