@@ -89,10 +89,10 @@
       };
     };
 
-    # NOTE: Don't overwrite nixpkgs to ensure stability
     mailserver = {
       url = "gitlab:simple-nixos-mailserver/nixos-mailserver/nixos-26.05";
       inputs = {
+        nixpkgs.follows = "nixpkgs";
         # Only used for its own checks and non-flake use; "" points them at this flake instead of fetching them.
         git-hooks.follows = "";
         flake-compat.follows = "";

@@ -1,9 +1,8 @@
 # Config for `just follow` (flake-edit follow): nested inputs it must not touch.
 [follow]
 ignore = [
-  # Deliberately not following our nixpkgs, see the NOTEs in flake.nix.
+  # Deliberately not following our nixpkgs, see the NOTE in flake.nix.
   "logseq.nixpkgs",
-  "mailserver.nixpkgs",
   # Hand-written follows in flake.nix.
   "flake-parts.nixpkgs-lib",
   "wallpaper.pre-commit-hooks",
