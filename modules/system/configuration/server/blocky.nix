@@ -69,7 +69,8 @@
               ];
             };
 
-            denylists =
+            # Merged per category: both sources have advertising, tracking and porn lists.
+            denylists = lib.zipAttrsWith (_: lib.concatLists) [
               # Lists from https://firebog.net/
               {
                 suspicious = [
@@ -124,7 +125,6 @@
                   ''
                 ];
               }
-              //
               # Lists from https://github.com/blocklistproject/Lists
               {
                 # Lists of sites created to deceive
@@ -183,7 +183,8 @@
 
                 # Sites dedicated to tracking and gathering visitor info
                 tracking = [ "https://blocklistproject.github.io/Lists/tracking.txt" ];
-              };
+              }
+            ];
 
             clientGroupsBlock = {
               default = lib.lists.unique (
