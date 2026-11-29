@@ -72,7 +72,7 @@
               "LAN 3" = mkConnection "pc" "enp6s0";
               Wi-Fi = [
                 (mkConnection "x1" "wlp0s20f3")
-                (mkConnection "c13" "wlp0s20f3")
+                (mkConnection "c13" "wlp1s0")
                 (mkConnection "t490" "wlp0s20f3")
               ];
             };

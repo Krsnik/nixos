@@ -23,27 +23,27 @@ For zones that `dns-sync` doesn't manage yet, they still have to be set by hand.
 
 For the domain the mailserver is named after (`example.com`):
 
-| Name              | Type | Content                                                | Purpose                                                                                     |
+| Name | Type | Content | Purpose |
 | ----------------- | ---- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| `mail`            | A    | `1.2.3.4`                                              | the mailserver                                                                              |
-| `@`               | MX   | `10 mail.example.com.`                                 | where mail for the domain goes                                                              |
-| `@`               | TXT  | `v=spf1 mx -all`                                       | only the MX may send for the domain                                                         |
-| `mail._domainkey` | TXT  | `v=DKIM1; k=rsa; p=<public key>`                       | DKIM, see [DKIM](#dkim)                                                                     |
-| `_dmarc`          | TXT  | `v=DMARC1; p=reject; ... rua=mailto:dmarc@example.com` | DMARC, see [Reports](#reports)                                                              |
-| `@`               | CAA  | `0 issue "letsencrypt.org"`                            | only Let's Encrypt may issue certificates (from the ACME config, see [DNS](dns.md#records)) |
-| `_smtp._tls`      | TXT  | `v=TLSRPTv1; rua=mailto:tlsrpt@example.com`            | TLS reports, see [TLS-RPT](#tls-rpt)                                                        |
-| `mta-sts`         | A    | `1.2.3.4`                                              | serves the MTA-STS policy                                                                   |
-| `_mta-sts`        | TXT  | `v=STSv1; id=<policy hash>`                            | turns MTA-STS on, see [MTA-STS](#mta-sts)                                                   |
-| `_25._tcp.mail`   | TLSA | `3 1 1 <hash>`, one per key from `tlsKey` on           | DANE, see [DANE](#dane)                                                                     |
+| `mail` | A | `1.2.3.4` | the mailserver |
+| `@` | MX | `10 mail.example.com.` | where mail for the domain goes |
+| `@` | TXT | `v=spf1 mx -all` | only the MX may send for the domain |
+| `mail._domainkey` | TXT | `v=DKIM1; k=rsa; p=<public key>` | DKIM, see [DKIM](#dkim) |
+| `_dmarc` | TXT | `v=DMARC1; p=reject; ... rua=mailto:dmarc@example.com` | DMARC, see [Reports](#reports) |
+| `@` | CAA | `0 issue "letsencrypt.org"` | only Let's Encrypt may issue certificates (from the ACME config, see [DNS](dns.md#records)) |
+| `_smtp._tls` | TXT | `v=TLSRPTv1; rua=mailto:tlsrpt@example.com` | TLS reports, see [TLS-RPT](#tls-rpt) |
+| `mta-sts` | A | `1.2.3.4` | serves the MTA-STS policy |
+| `_mta-sts` | TXT | `v=STSv1; id=<policy hash>` | turns MTA-STS on, see [MTA-STS](#mta-sts) |
+| `_25._tcp.mail` | TLSA | `3 1 1 <hash>`, one per key from `tlsKey` on | DANE, see [DANE](#dane) |
 
 Autodiscovery, so mail clients find the server:
 
-| Name                | Type | Content                     |
+| Name | Type | Content |
 | ------------------- | ---- | --------------------------- |
-| `_submissions._tcp` | SRV  | `5 0 465 mail.example.com.` |
-| `_submission._tcp`  | SRV  | `5 0 587 mail.example.com.` |
-| `_imaps._tcp`       | SRV  | `5 0 993 mail.example.com.` |
-| `_imap._tcp`        | SRV  | `5 0 143 mail.example.com.` |
+| `_submissions._tcp` | SRV | `5 0 465 mail.example.com.` |
+| `_submission._tcp` | SRV | `5 0 587 mail.example.com.` |
+| `_imaps._tcp` | SRV | `5 0 993 mail.example.com.` |
+| `_imap._tcp` | SRV | `5 0 143 mail.example.com.` |
 
 DNSSEC must be on for the zone; DANE doesn't work without it.
 
@@ -135,11 +135,11 @@ mx: mail.example.com
 max_age: 86400
 ```
 
-| Line      | Meaning                                                                                                             |
+| Line | Meaning |
 | --------- | ------------------------------------------------------------------------------------------------------------------- |
-| `mode`    | `enforce`: no TLS, no delivery (the sender retries, then bounces). `testing`: deliver and only report. `none`: off. |
-| `mx`      | MX names senders may deliver to; must match the MX records and the certificate.                                     |
-| `max_age` | how long senders cache the policy, in seconds. Raise to `604800` (a week) once it has run cleanly.                  |
+| `mode` | `enforce`: no TLS, no delivery (the sender retries, then bounces). `testing`: deliver and only report. `none`: off. |
+| `mx` | MX names senders may deliver to; must match the MX records and the certificate. |
+| `max_age` | how long senders cache the policy, in seconds. Raise to `604800` (a week) once it has run cleanly. |
 
 The `_mta-sts` TXT record turns it on. Its `id` (up to 32 letters and digits) tells senders whether the policy changed; without a new `id` they keep the cached one until `max_age` runs out.
 `mailserver.nix` derives it from the policy (the first 20 hex digits of its SHA-256), so it changes exactly when the policy does.
@@ -167,11 +167,11 @@ Reports arrive in the [reports mailbox](#reports).
 `_25._tcp.mail.example.com TLSA 3 1 1 <hash>`, signed with DNSSEC, tells sending servers that `mail.example.com` must be reached over TLS and that its key has this hash.
 DANE senders (Microsoft, Posteo, mailbox.org, GMX/Web.de, ...) then refuse plaintext and every other key, from the first connection on.
 
-| Field         | Value                     | Meaning                                                                            |
+| Field | Value | Meaning |
 | ------------- | ------------------------- | ---------------------------------------------------------------------------------- |
-| usage         | `3`, DANE-EE              | pins the server's own key; CA, expiry and name are not checked (RFC 7672).         |
-| selector      | `1`, SubjectPublicKeyInfo | hashes only the public key, so renewed certificates with the same key still match. |
-| matching type | `1`, SHA-256              | the record holds the SHA-256 of the key.                                           |
+| usage | `3`, DANE-EE | pins the server's own key; CA, expiry and name are not checked (RFC 7672). |
+| selector | `1`, SubjectPublicKeyInfo | hashes only the public key, so renewed certificates with the same key still match. |
+| matching type | `1`, SHA-256 | the record holds the SHA-256 of the key. |
 
 Two records are published, the key in use and the next one, so a key change never leaves a gap (internet.nl checks this as "rollover scheme").
 

@@ -14,7 +14,7 @@ This flake contains the system configuration of my entire network.
   Code formatting mistakes are treated as errors by `nix flake check`.
   > **Note:** this repo's git object format currently breaks bare `nix fmt`/`nix build .#x`/`nix develop` with
   > `unknown object format 'sha256'`. See [SHA-256](docs/sha-256.md) for the workaround
-  > (`nix fmt` needs a different fix than the rest, since it doesn't take a flakeref argument).
+  > (for formatting, use `just fmt` instead of `nix fmt`).
 
 ## Documentation
 

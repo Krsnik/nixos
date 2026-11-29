@@ -4,7 +4,7 @@ default:
   @just --list
 
 format: generate-topology
-    nix fmt
+    nix run path:.#formatter.$(nix eval --raw --impure --expr builtins.currentSystem)
 
 # Add or remove follows for nested inputs named like one of ours (exceptions: flake-edit.toml), then relock.
 follow:
