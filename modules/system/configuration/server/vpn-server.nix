@@ -20,12 +20,11 @@ in
       services.headscale = {
         enable = true;
 
-        address = "0.0.0.0";
+        address = "127.0.0.1"; # only nginx talks to it
         port = 8080;
 
         settings = {
           server_url = "https://${subdomain}.${domain}";
-          ip_prefixes = [ "100.64.0.0/10" ];
 
           # Add our custom DNS with blocky.
           dns = {
@@ -41,7 +40,7 @@ in
         topologyService = "headscale";
 
         locations."/" = {
-          proxyPass = "http://localhost:${toString config.services.headscale.port}";
+          proxyPass = "http://${config.services.headscale.address}:${toString config.services.headscale.port}";
           proxyWebsockets = true;
         };
       };
