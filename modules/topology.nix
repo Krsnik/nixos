@@ -94,6 +94,20 @@
               };
               enp7s0 = { };
             };
+            # TrueNAS apps, found through the reverse proxy (external-services) under their subdomain.
+            services = {
+              cleanuparr.name = "Cleanuparr";
+              flaresolverr.name = "FlareSolverr";
+              mail-reports.name = "DMARC Report Viewer";
+              manga.name = "Suwayomi";
+              manga-nadja.name = "Suwayomi";
+              prowlarr.name = "Prowlarr";
+              qbittorrent.name = "qBittorrent";
+              radarr.name = "Radarr";
+              sonarr.name = "Sonarr";
+              syncthing.name = "Syncthing";
+              track.name = "Dawarich";
+            };
           };
 
           vps = {
@@ -195,6 +209,55 @@
               tailscale0 = { };
             };
           };
+        };
+      }
+    )
+
+    # Icons nix-topology doesn't ship: every service without an icon uses icons.services.<its id>.
+    # From dashboard-icons (pinned), the project itself, or Lucide where there is no logo.
+    (
+      { lib, pkgs, ... }:
+      let
+        dashboardIcon = file: hash: {
+          url = "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/a3b1928ca23eb004d33577c7473474aeb0d58bef/${lib.last (lib.splitString "." file)}/${file}";
+          inherit hash;
+        };
+        # The white web UI logo
+        woodpecker = {
+          url = "https://raw.githubusercontent.com/woodpecker-ci/woodpecker/3f041edb04d0bae4266a090f072aa317e918dd12/web/src/assets/logo.svg";
+          hash = "sha256-/Wxjh1LP0A1rH6xBzFd3fgmLp0+fKb31COf1fLIfHmg=";
+        };
+        # Generic icons for projects without a logo.
+        lucideIcon = name: hash: {
+          url = "https://unpkg.com/lucide-static@0.460.0/icons/${name}.svg";
+          postFetch = "sed -i -e 's/currentColor/#e3e6eb/' -e 's/^<svg$/<svg /' $out";
+          inherit hash;
+        };
+        suwayomi = dashboardIcon "suwayomi.svg" "sha256-sKUvVz6WbQya/HEMckGYc/FNGwovGSEaq3hJoNx9O5o=";
+      in
+      {
+        icons.services = lib.mapAttrs (_: source: { file = pkgs.fetchurl source; }) {
+          attic = lucideIcon "package" "sha256-KjDQvOZ7kEExmTHPCPOua5+4sVhuryNCuW2y7jOB9zI=";
+          mail-reports = lucideIcon "mail-check" "sha256-g9RV7vV2B9L3X4JjSV3mlpxE7NrZ4nRqdZeuf+7bvwY=";
+          cleanuparr = dashboardIcon "cleanuparr.png" "sha256-WzIlMvq9WIdj98+DVLHoAUxhHJfzPBeH4Z2ug70ucG0=";
+          ersatztv = dashboardIcon "ersatztv.svg" "sha256-uwBmM/aAYdR78WO3jEQOqDo/jwCR4mOlI4D8o3+inn4=";
+          flaresolverr = dashboardIcon "flaresolverr.svg" "sha256-wSrYWY9PqpJoVXtRlwssQsOUYbgXiuiPrvOggIjkTbs=";
+          keycloak = dashboardIcon "keycloak.svg" "sha256-jVlka3lXb7wUKO8fmmnWqVVf/zGt3TxIFMAfN4CrG5Y=";
+          logseq = dashboardIcon "logseq.svg" "sha256-EvPItrYd6zYOPdUqdrVNOLvP+Cwm+kFYaGczocp8PDs=";
+          mailserver = {
+            url = "https://gitlab.com/simple-nixos-mailserver/nixos-mailserver/-/raw/2b861e9647772607810df270d7a69de448b2a8de/docs/logo.png";
+            hash = "sha256-eAhCNWfkTELHSAqa2lVUIy6raOGRRj/51ehE/2cAEFA=";
+          };
+          manga = suwayomi;
+          manga-nadja = suwayomi;
+          neko = dashboardIcon "neko-light.svg" "sha256-bXJr/tZtP6pbpFR3rL1k6umWaz2j4f7mQuhox0x3G/8=";
+          passbolt = dashboardIcon "passbolt.svg" "sha256-tWJM7tnkmfcYgonjmCaFnlD/OPes68XsNZ5ZTp4e43Q=";
+          qbittorrent = dashboardIcon "qbittorrent.svg" "sha256-3GpeIIea03tuk2fMyRQ/35A1H0DrCMIAzX0AP/GxwnU=";
+          roundcube = dashboardIcon "roundcube.svg" "sha256-g/2/CnGic7OKXwh041ZfCgAK5dADEBW5c9Q6tdpRPaw=";
+          syncthing = dashboardIcon "syncthing.svg" "sha256-ZdFDD3UivqBQclmSnwAz18YlOdFHV9fG9bYldOtNotM=";
+          track = dashboardIcon "dawarich.svg" "sha256-FldcLGj8BoOcxe9F7r6alyxbM6kfpiE0BjVsqHownUM=";
+          woodpecker-agents = woodpecker;
+          woodpecker-server = woodpecker;
         };
       }
     )
