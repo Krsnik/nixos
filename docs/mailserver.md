@@ -36,14 +36,15 @@ For the domain the mailserver is named after (`example.com`):
 | `_mta-sts` | TXT | `v=STSv1; id=<policy hash>` | turns MTA-STS on, see [MTA-STS](#mta-sts) |
 | `_25._tcp.mail` | TLSA | `3 1 1 <hash>`, one per key from `tlsKey` on | DANE, see [DANE](#dane) |
 
-Autodiscovery, so mail clients find the server:
+Autodiscovery (RFC 6186), so mail clients find the server.
+The records are derived from `mailserver.listeners`: only enabled listeners get one, with their port.
+Submission on 587 and IMAP on 143 (STARTTLS) are off, as the mailserver's default since 25.11: RFC 8314 deprecates them, and a STARTTLS connection starts in plaintext, where an attacker in the path can strip the upgrade.
+Clients use implicit TLS on 465 and 993:
 
 | Name | Type | Content |
 | ------------------- | ---- | --------------------------- |
 | `_submissions._tcp` | SRV | `5 0 465 mail.example.com.` |
-| `_submission._tcp` | SRV | `5 0 587 mail.example.com.` |
 | `_imaps._tcp` | SRV | `5 0 993 mail.example.com.` |
-| `_imap._tcp` | SRV | `5 0 143 mail.example.com.` |
 
 DNSSEC must be on for the zone; DANE doesn't work without it.
 

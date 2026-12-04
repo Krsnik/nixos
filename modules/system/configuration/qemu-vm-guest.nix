@@ -7,8 +7,6 @@
         systemd-boot.enable = true;
       };
 
-      boot.initrd.systemd.enable = true;
-
       # Ensure boot logs are visible on serial console and keep VGA as fallback.
       boot.kernelParams = [
         "console=tty0"

@@ -215,7 +215,9 @@
               "claudeCode.hideOnboarding" = true;
 
               # Extensions are managed by nix; a gallery install replaces the whole extensions dir
-              "extensions.autoUpdate" = false;
+              # 1.125 replaced the boolean with "on"/"off"; a stale value gets migrated and VS Code fails writing it back.
+              "extensions.autoUpdate" =
+                if lib.versionAtLeast config.programs.vscode.package.version "1.125" then "off" else false;
               "extensions.autoCheckUpdates" = false;
             };
           };

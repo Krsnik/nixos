@@ -50,6 +50,8 @@ On every machine that uses the cache (`nix-cache-client`):
   Paths already in the cache are skipped.
   Until the cache answers, it waits instead of failing, so a switch doesn't fail (and deploy-rs doesn't roll back) just because the cache isn't reachable.
   Paths added while it isn't running or the cache isn't reachable (a laptop away from home without the tailnet) are not pushed later.
+  Its nix-daemon connection never closes, which blocks a new Nix's store migration (exclusive lock) in the bootloader step of a switch forever.
+  So when a switch brings a different Nix, the pre-switch check `attic-watch-store-release-store` stops it and adds it to `/run/nixos/start-list`, from where switch-to-configuration starts it again (after `boot`, the reboot does).
 
 Both services log in by writing `~/.config/attic/config.toml` with `printf`, a shell builtin, so tokens never show up in process arguments.
 

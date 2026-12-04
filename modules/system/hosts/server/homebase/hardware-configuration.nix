@@ -1,6 +1,6 @@
 { self, ... }: {
   flake = {
-    nixosModules.homebase-hardware-configuration = { modulesPath, config, ... }: {
+    nixosModules.homebase-hardware-configuration = { modulesPath, ... }: {
       imports = [
         (modulesPath + "/profiles/qemu-guest.nix")
         self.nixosModules.qemu-vm-guest
@@ -22,10 +22,6 @@
       boot.extraModulePackages = [ ];
 
       nixpkgs.hostPlatform = "x86_64-linux";
-
-      # NOTE: Get rid of the evaluation warning about system.stateVersion not being set.
-      # Since this is an impermanent vm, the state version does not have any significance.
-      system.stateVersion = config.system.nixos.release;
     };
   };
 }

@@ -62,12 +62,6 @@ in
           ];
         };
 
-        virtualisation.podman.autoPrune = {
-          enable = config.virtualisation.podman.enable;
-          dates = "daily";
-          flags = [ "--all" ];
-        };
-
         environment.etc."cdi/nvidia-container-toolkit.json".source =
           "/run/cdi/nvidia-container-toolkit.json";
 

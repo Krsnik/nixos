@@ -19,6 +19,7 @@ This flake contains the system configuration of my entire network.
 ## Documentation
 
 - [Setup](docs/setup.md)
+- [Upgrading NixOS releases](docs/upgrading.md)
 - [Secrets](docs/secrets.md)
 - [GPG](docs/gpg.md)
 - [Micro VMs](docs/microvms.md)

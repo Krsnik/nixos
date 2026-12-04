@@ -197,9 +197,8 @@
             lib.mkIf service.enable {
               config = {
                 imports = service.modules ++ [
-                  # NOTE: Get rid of the evaluation warning about system.stateVersion not being set.
-                  # Since this is an impermanent microvm, the state version does not have any significance.
-                  ({ config, ... }: { system.stateVersion = config.system.nixos.release; })
+                  { system.stateVersion = self.inventory.${name}.stateVersion; }
+                  self.nixosModules.podman-prune
 
                   # NOTE: Add the user supplied host key to the micro vm to mitigate MITM attacks and decrypt secrets
                   ({

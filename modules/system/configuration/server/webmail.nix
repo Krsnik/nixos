@@ -12,7 +12,7 @@
           $config['smtp_user'] = "%u";
           $config['smtp_pass'] = "%p";
           $config['plugins'] = [
-            ${if config.mailserver.enableManageSieve then "'managesieve'" else ""}
+            ${if config.mailserver.listeners.manageSieve.enable then "'managesieve'" else ""}
           ];
         '';
       };

@@ -29,7 +29,9 @@
 
           enableMcpIntegration = true;
 
-          plugins = [ inputs.ponytail ];
+          plugins = {
+            ponytail = inputs.ponytail;
+          };
 
           settings = {
             # The vscode extension is managed by nix; don't let the CLI install it from the marketplace

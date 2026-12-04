@@ -266,6 +266,17 @@ in
         narinfo-cache-negative-ttl = 60;
       };
 
+      # A new Nix migrates the store database under an exclusive lock, the first time it runs as root: during a switch,
+      # in the bootloader step. watch-store's daemon connection never closes, so that step would wait forever (Nix 2.35).
+      # Pre-switch checks run before the bootloader step; the start-list makes switch-to-configuration start it again.
+      system.preSwitchChecks.attic-watch-store-release-store = ''
+        if [ "$(readlink -f /run/current-system/sw/bin/nix)" != "$(readlink -f "$1/sw/bin/nix")" ]; then
+          systemctl stop attic-watch-store.service
+          mkdir -p /run/nixos
+          echo attic-watch-store.service >> /run/nixos/start-list
+        fi
+      '';
+
       # Pushes every path that appears in the store, including the ones from cache.nixos.org, so deploys don't need
       # the internet. Paths already in the cache are skipped. Paths added while this isn't running or the cache isn't
       # reachable (e.g. a laptop away from home without the tailnet) are not pushed later.

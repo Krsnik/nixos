@@ -8,8 +8,7 @@
       home.packages = with pkgs.gnomeExtensions; [
         quick-settings-audio-panel
         tray-icons-reloaded
-        pano
-        task-widget
+        clipboard-indicator
       ];
 
       dconf.settings = {
@@ -21,8 +20,7 @@
             "places-menu@gnome-shell-extensions.gcampax.github.com"
             "launch-new-instance@gnome-shell-extensions.gcampax.github.com"
             "trayIconsReloaded@selfmade.pl"
-            "pano@elhan.io"
-            "task-widget@juozasmiskinis.gitlab.io"
+            "clipboard-indicator@tudmotu.com"
           ];
         };
 
@@ -109,19 +107,8 @@
           text-dpi = 300;
         };
 
-        "org/gnome/shell/extensions/pano" = {
-          play-audio-on-copy = false;
-          # This solves the stuttering issue for me.
-          # https://github.com/oae/gnome-shell-pano/issues/79
-          send-notification-on-copy = false;
-        };
-
         "org/gnome/nautilus/preferences" = {
           show-image-thumbnails = "always";
-        };
-
-        "org/gnome/shell/extensions/task-widget" = {
-          last-active = "merge";
         };
 
         "org/gnome/desktop/peripherals/mouse" = {

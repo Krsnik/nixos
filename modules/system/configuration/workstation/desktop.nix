@@ -6,7 +6,6 @@
       # Remove unwanted gnome applications
       environment.gnome.excludePackages = with pkgs; [
         gnome-tour
-        gnome-photos
         gedit # text editor
         gnome-music
         epiphany # web browser

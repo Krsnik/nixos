@@ -12,6 +12,10 @@
               self.nixosModules.topology
               self.nixosModules.nixpkgs
               self.nixosModules.remote-deploy
+              self.nixosModules.podman-prune
+              ({ config, ... }: {
+                system.stateVersion = self.inventory.${config.networking.hostName}.stateVersion;
+              })
             ]
             ++ hardwareConfiguration
             ++ systemConfiguration;
@@ -154,6 +158,7 @@
           ];
           systemConfiguration = [
             self.nixosModules.homebase
+            self.nixosModules.server-nix
             self.nixosModules.dns-sync
             self.nixosModules.nix-cache-client
             self.nixosModules.vpn-server
@@ -170,6 +175,7 @@
           ];
           systemConfiguration = [
             self.nixosModules.hypervisor
+            self.nixosModules.server-nix
             self.nixosModules.anki-sync-server
             self.nixosModules.forgejo
             self.nixosModules.keycloak
@@ -190,6 +196,7 @@
           ];
           systemConfiguration = [
             self.nixosModules.hypervisor-gpu
+            self.nixosModules.server-nix
             self.nixosModules.ersatztv
             self.nixosModules.jellyfin
             self.nixosModules.neko
@@ -204,6 +211,7 @@
           ];
           systemConfiguration = [
             self.nixosModules.vps
+            self.nixosModules.server-nix
             self.nixosModules.mailserver
             self.nixosModules.radicale
             self.nixosModules.webmail

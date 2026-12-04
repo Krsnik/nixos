@@ -23,8 +23,6 @@ in
           self.nixosModules.reverse-proxy-vhosts
         ];
 
-        nixpkgs.overlays = [ self.overlays.unstable ];
-
         sops = {
           useSystemdActivation = true;
 
@@ -53,12 +51,8 @@ in
           "char-nvidia-uvm"
         ];
 
-        warnings = lib.optional (lib.versionAtLeast pkgs.jellyfin.version "12.4") "jellyfin.nix: stable jellyfin is ${pkgs.jellyfin.version} (>= 12.4), drop the pkgs.unstable.jellyfin override.";
-
         services.jellyfin = {
           enable = true;
-
-          package = pkgs.unstable.jellyfin;
 
           hardwareAcceleration = {
             enable = true;

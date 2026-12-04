@@ -4,7 +4,7 @@
   ];
 
   flake = {
-    # The tarball can't be fetched (Citrix EULA), see the requireFile message of citrix_workspace for how to add it
+    # The tarball can't be fetched (Citrix EULA), see the requireFile message of citrix-workspace for how to add it
     # to the store before building.
     homeModules.citrix = { pkgs, ... }: {
       imports = [
@@ -14,13 +14,15 @@
 
       allowedUnfreePackageNames = [
         "citrix-workspace"
+        # 26.11 checks the license on the Citrix tarball (requireFile) separately.
+        "linuxx64"
       ];
 
       allowedInsecurePackages = [
         "libsoup-2.74.3"
       ];
 
-      home.packages = [ pkgs.citrix_workspace ];
+      home.packages = [ pkgs.citrix-workspace ];
     };
 
     nixosModules.impermanence = {

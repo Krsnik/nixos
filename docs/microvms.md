@@ -4,6 +4,12 @@
 
 The Hypervisor backend cannot handle volumes that are exactly `2GiB` in size.
 
+## Inventory
+
+Every microvm needs an entry in [`modules/inventory.nix`](../modules/inventory.nix) with its `ip` and `stateVersion`.
+Set `stateVersion` to the current release when the microvm is created and never raise it with a release upgrade: its persistent state (e.g. the PostgreSQL major) depends on it.
+See [Upgrading](upgrading.md).
+
 ## Host Key
 
 Every microvm gets its ssh host key from `services/<name>/ssh_host_ed25519` in `secrets/hypervisor.sops.yaml`.

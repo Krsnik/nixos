@@ -23,7 +23,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -53,7 +53,7 @@
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -90,7 +90,7 @@
     };
 
     mailserver = {
-      url = "gitlab:simple-nixos-mailserver/nixos-mailserver/nixos-26.05";
+      url = "gitlab:simple-nixos-mailserver/nixos-mailserver/nixos-26.11";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         # Only used for its own checks and non-flake use; "" points them at this flake instead of fetching them.
@@ -118,7 +118,7 @@
       inputs = {
         import-tree.follows = "import-tree";
         flake-parts.follows = "flake-parts";
-        # NOTE: Not following nixpkgs (nor nixpkgs-unstable, its pipeline tests its own lock): the sync worker needs a wrangler whose workerd supports its compatibility date, and 26.05's is too old.
+        nixpkgs.follows = "nixpkgs";
       };
     };
 

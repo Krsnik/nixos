@@ -26,11 +26,14 @@ in
       in
       {
         imports = [
-          inputs.mailserver.nixosModule
+          inputs.mailserver.nixosModules.default
           self.nixosModules.dns-zones
           self.nixosModules.vps-secrets
           self.nixosModules.mailserver-dane
         ];
+
+        # The mailserver asserts a local caching, DNSSEC-validating resolver (needed for DANE).
+        services.unbound.enable = true;
 
         mailserver = {
           enable = true;
@@ -119,7 +122,7 @@ in
             "passbolt@krsnik.at" = "kristian@krsnik.at";
           };
 
-          enableManageSieve = true;
+          listeners.manageSieve.enable = true;
         };
 
         # Enable ACME HTTP-01 challenge with nginx
@@ -190,28 +193,20 @@ in
                 "v=STSv1; id=${builtins.substring 0 20 (builtins.hashString "sha256" mtaStsPolicy)}"
               ];
             }
-            # Autodiscovery for mail clients.
-            //
-              lib.mapAttrs'
-                (
-                  service: port:
-                  lib.nameValuePair "_${service}._tcp" {
-                    SRV.values = [
-                      {
-                        priority = 5;
-                        weight = 0;
-                        inherit port;
-                        target = "${fqdn}.";
-                      }
-                    ];
+            # Autodiscovery (RFC 6186) for the enabled listeners: 465 and 993; STARTTLS (587, 143) is off, per RFC 8314.
+            // lib.concatMapAttrs (
+              service: listener:
+              lib.optionalAttrs listener.enable {
+                "_${service}._tcp".SRV.values = [
+                  {
+                    priority = 5;
+                    weight = 0;
+                    inherit (listener) port;
+                    target = "${fqdn}.";
                   }
-                )
-                {
-                  imaps = 993;
-                  imap = 143;
-                  submissions = 465;
-                  submission = 587;
-                };
+                ];
+              }
+            ) (lib.getAttrs [ "imaps" "imap" "submissions" "submission" ] config.mailserver.listeners);
           }) config.mailserver.domains
         );
 

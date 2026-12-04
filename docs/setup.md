@@ -22,6 +22,12 @@ nixos-generate-config --root /tmp/config --no-filesystems
 
 and take note of `/tmp/config/etc/nixos/hardware-configuration.nix`.
 
+## Inventory entry
+
+Every host needs an entry in [`modules/inventory.nix`](../modules/inventory.nix), keyed by its `networking.hostName`, with at least `stateVersion`: the release it is installed with.
+Servers also get their `ip`.
+Never raise `stateVersion` with a release upgrade, see [Upgrading](upgrading.md).
+
 ## Installation (Workstation)
 
 ```sh
