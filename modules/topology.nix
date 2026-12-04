@@ -31,6 +31,7 @@
             name = "VPN Network";
             cidrv4 = "100.64.0.0/10";
           };
+          storage.name = "NVMe-oF Storage";
         };
 
         nodes = {
@@ -227,6 +228,45 @@
               ) host.config.services.nginx.virtualHosts
             ) proxies
           )
+        );
+      }
+    )
+
+    # Derived: the NVMe-oF targets of every host and microvm, as a storage link from the node serving them.
+    (
+      { config, lib, ... }:
+      let
+        hosts = removeAttrs self.inventory [ "privateSubnets" ];
+        nodeOf =
+          address: lib.findFirst (node: hosts.${node}.ip or null == address) address (lib.attrNames hosts);
+        systems = lib.concatMap (
+          host:
+          [ host.config ] ++ lib.mapAttrsToList (_: vm: vm.config.config) (host.config.microvm.vms or { })
+        ) (lib.attrValues self.nixosConfigurations);
+        targets = lib.concatMap (
+          system:
+          lib.optionals system.nvme-of.enable (
+            map (target: target // { consumer = system.networking.hostName; }) (
+              lib.filter (target: target.enable) (lib.attrValues system.nvme-of.targets)
+            )
+          )
+        ) (lib.filter (system: system ? nvme-of) systems);
+      in
+      {
+        nodes = lib.mkMerge (
+          map (target: {
+            ${nodeOf target.address}.interfaces.nvme-of = {
+              network = "storage";
+              virtual = true;
+              physicalConnections = [ (config.lib.topology.mkConnection target.consumer "nvme-of") ];
+            };
+            ${target.consumer}.interfaces.nvme-of = {
+              network = "storage";
+              virtual = true;
+              addresses = lib.attrNames target.mounts;
+              addressFormatter = lib.concatStringsSep ", ";
+            };
+          }) targets
         );
       }
     )

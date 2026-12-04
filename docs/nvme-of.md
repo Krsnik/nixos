@@ -91,6 +91,12 @@ nvme connect \
 sudo nvme disconnect --nqn $nqn
 ```
 
+## Topology
+
+`modules/topology.nix` draws every enabled target of every host and microvm as a link on the "NVMe-oF Storage" network.
+The link runs from the node whose inventory IP matches the target's `address` (the NAS) to the consumer's virtual `nvme-of` interface, labelled with the mount points.
+Nothing has to be declared per target; regenerate with `just generate-topology`.
+
 ## Authentication via DHCHAP handshake
 
 `just new-nvme-of-key` prints a host NQN and both DHCHAP keys.
