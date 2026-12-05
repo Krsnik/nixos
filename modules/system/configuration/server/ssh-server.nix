@@ -1,4 +1,4 @@
-{ inputs, ... }: {
+{ inputs, self, ... }: {
   flake = {
     nixosModules.ssh-server = { config, lib, ... }: {
       services.openssh = {
@@ -14,9 +14,8 @@
         enable = config.services.openssh.enable;
 
         bantime = "10m";
-        ignoreIP = [
-          "10.0.0.0/8"
-          "100.64.0.0/10"
+        # Our own networks, plus the other private ranges.
+        ignoreIP = self.inventory.privateSubnets ++ [
           "172.16.0.0/12"
           "192.168.0.0/16"
         ];
