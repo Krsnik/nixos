@@ -1,12 +1,7 @@
 {
   flake = {
     nixosModules.vps = {
-      networking = {
-        firewall = {
-          enable = true;
-          allowPing = false;
-        };
-      };
+      networking.firewall.allowPing = false;
 
       # IPv6 is off on purpose: Gandi hands out addresses from a /64 shared with other customers,
       # and Spamhaus lists IPv6 per /64, so a neighbour's spam lands our mail in spam folders.

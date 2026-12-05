@@ -3,7 +3,6 @@
     nixosModules.common = { pkgs, ... }: {
       networking = {
         networkmanager.enable = true;
-        firewall.enable = true;
         firewall.allowPing = false;
       };
 

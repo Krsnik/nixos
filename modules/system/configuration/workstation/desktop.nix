@@ -27,11 +27,6 @@
         gdm = {
           enable = true;
         };
-
-        autoLogin = {
-          enable = false;
-          user = "kristian";
-        };
       };
 
       # gpg-agent is the SSH agent (homeModules.gpg); GNOME's own would take over SSH_AUTH_SOCK.

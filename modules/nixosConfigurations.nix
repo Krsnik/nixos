@@ -12,7 +12,6 @@
           inputs.nixpkgs.lib.nixosSystem {
             modules = [
               self.nixosModules.topology
-              self.nixosModules.nixpkgs
               self.nixosModules.remote-deploy
               self.nixosModules.podman-prune
               {
@@ -63,7 +62,6 @@
               self.homeModules.logseq
               self.homeModules.mpv
               self.homeModules.nix-index-database
-              self.homeModules.nixpkgs
               self.homeModules.obs-studio
               self.homeModules.packages
               self.homeModules.podman

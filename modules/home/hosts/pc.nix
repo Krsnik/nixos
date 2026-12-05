@@ -5,8 +5,6 @@
 
   flake = {
     homeModules.pc = {
-      targets.genericLinux.enable = false;
-
       dconf.settings = {
         "org/gnome/settings-daemon/plugins/power" = {
           sleep-inactive-ac-type = "nothing"; # Automatic suspend/hibernation creates a suspend/hibernation loop
