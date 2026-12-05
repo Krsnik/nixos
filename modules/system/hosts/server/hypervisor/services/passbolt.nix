@@ -222,7 +222,6 @@ in
       microvm-services = {
         passbolt = {
           memorySize = 1024;
-          mac = "02:00:00:00:00:02";
           modules = [
             self.nixosModules.service-passbolt
           ];

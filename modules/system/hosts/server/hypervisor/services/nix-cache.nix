@@ -210,7 +210,6 @@ in
           # pool timed out (500s) and their buffered data got atticd OOM-killed. With zstd level 3, 2 are enough.
           vcpu = 2;
           memorySize = 2560;
-          mac = "02:00:00:00:00:08";
           modules = [
             self.nixosModules.service-nix-cache
           ];

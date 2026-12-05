@@ -224,7 +224,6 @@ in
       microvm-services = {
         keycloak = {
           memorySize = 2560;
-          mac = "02:00:00:00:00:04";
           modules = [
             self.nixosModules.service-keycloak
           ];

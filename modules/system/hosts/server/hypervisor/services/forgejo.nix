@@ -177,7 +177,6 @@ in
       microvm-services = {
         forgejo = {
           memorySize = 1024;
-          mac = "02:00:00:00:00:05";
           modules = [
             self.nixosModules.service-forgejo
           ];

@@ -140,7 +140,6 @@ in
       microvm-services = {
         logseq = {
           memorySize = 2560;
-          mac = "02:00:00:00:00:03";
           modules = [
             self.nixosModules.service-logseq
           ];

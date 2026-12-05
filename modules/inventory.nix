@@ -3,6 +3,7 @@
     # stateVersion: the NixOS release a machine's state (data dirs, database majors, ...) was created with;
     # set as `system.stateVersion` for hosts (nixosConfigurations.nix) and microvms (microvm-services.nix).
     # Never follow the running release: on 26.11 that moved PostgreSQL 17 -> 18 under attic, forgejo and keycloak.
+    # mac: the microvms' NIC (microvm-services.nix); the router's static DHCP lease maps it to ip.
     inventory = {
       privateSubnets = [
         "10.0.0.0/8"
@@ -49,34 +50,42 @@
 
       anki-sync-server = {
         ip = "10.0.0.163";
+        mac = "02:00:00:00:00:01";
         stateVersion = "26.05";
       };
       passbolt = {
         ip = "10.0.0.164";
+        mac = "02:00:00:00:00:02";
         stateVersion = "26.05";
       };
       logseq = {
         ip = "10.0.0.165";
+        mac = "02:00:00:00:00:03";
         stateVersion = "26.05";
       };
       keycloak = {
         ip = "10.0.0.166";
+        mac = "02:00:00:00:00:04";
         stateVersion = "26.05";
       };
       forgejo = {
         ip = "10.0.0.167";
+        mac = "02:00:00:00:00:05";
         stateVersion = "26.05";
       };
       woodpecker-server = {
         ip = "10.0.0.168";
+        mac = "02:00:00:00:00:06";
         stateVersion = "26.05";
       };
       woodpecker-agents = {
         ip = "10.0.0.169";
+        mac = "02:00:00:00:00:07";
         stateVersion = "26.05";
       };
       attic = {
         ip = "10.0.0.170";
+        mac = "02:00:00:00:00:08";
         stateVersion = "26.05";
       };
     };

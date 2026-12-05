@@ -75,6 +75,8 @@
 
                   mac = lib.mkOption {
                     type = lib.types.str;
+                    default = self.inventory.${name}.mac;
+                    defaultText = "self.inventory.<name>.mac";
                     description = "MAC address of the VM's network interface. Useful for static DHCP leases.";
                   };
 

@@ -59,7 +59,6 @@ in
           # when both are busy; the other VMs share what is left.
           vcpu = 4;
           memorySize = 2560;
-          mac = "02:00:00:00:00:07";
           nicId = "nic-wp-agents";
           modules = [
             self.nixosModules.service-woodpecker-agents

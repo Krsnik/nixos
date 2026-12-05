@@ -110,7 +110,6 @@ in
       microvm-services = {
         woodpecker-server = {
           memorySize = 1024;
-          mac = "02:00:00:00:00:06";
           modules = [
             self.nixosModules.service-woodpecker-server
           ];
