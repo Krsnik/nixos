@@ -68,7 +68,8 @@ in
           GRPC_ADDR = ":${toString grpc_port}";
 
           WOODPECKER_FORGEJO = "true";
-          WOODPECKER_FORGEJO_URL = "https://git.krsnik.at";
+          WOODPECKER_FORGEJO_URL = lib.removeSuffix "/" (self.lib.configOf "forgejo")
+          .services.forgejo.settings.server.ROOT_URL;
           WOODPECKER_FORGEJO_CLIENT = "79e01a33-1e03-47ab-abc7-4863a547e8c8";
         };
 

@@ -116,7 +116,7 @@
             services = {
               mailserver = {
                 name = "Mailserver";
-                info = "mail.krsnik.at";
+                info = (self.lib.configOf "vps").mailserver.fqdn;
               };
               radicale.info = "https://cal.krsnik.at";
               roundcube = {

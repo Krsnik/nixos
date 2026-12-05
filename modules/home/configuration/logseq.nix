@@ -15,7 +15,7 @@
       programs.mcp = {
         enable = true;
         servers.logseq = {
-          url = "https://sync.notes.krsnik.at/mcp";
+          url = "${(self.lib.configOf "logseq").services.logseq-sync-worker.publicUrl}/mcp";
           # Keycloak's public `logseq` client; its redirectUris allow this callback port (keycloak.nix).
           oauth = {
             clientId = "logseq";

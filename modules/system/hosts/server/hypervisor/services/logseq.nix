@@ -27,7 +27,7 @@ in
       }:
       let
         oidc = rec {
-          oidcIssuer = "https://auth.krsnik.at/realms/logseq";
+          oidcIssuer = "https://${(self.lib.configOf "keycloak").services.keycloak.settings.hostname}/realms/logseq";
           oidcClientId = "logseq";
           oidcJwksUrl = "${oidcIssuer}/protocol/openid-connect/certs";
         };

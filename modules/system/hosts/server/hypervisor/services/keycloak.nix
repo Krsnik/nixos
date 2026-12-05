@@ -47,7 +47,7 @@ in
                 ];
 
                 webOrigins = [
-                  "https://notes.krsnik.at"
+                  "https://${(self.lib.configOf "logseq").services.logseq-webapp.clientConfig.apiDomain}"
                   "lsp://logseq.com" # the desktop app's page origin
                   "http://localhost" # the Android app's (Capacitor, androidScheme http)
                 ];

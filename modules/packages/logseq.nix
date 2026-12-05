@@ -8,7 +8,7 @@
     packages.logseq = inputs'.logseq.packages.logseq.override {
       clientConfig =
         lib.filterAttrs (_: value: value != null)
-          self.nixosConfigurations.hypervisor.config.microvm.vms.logseq.config.config.services.logseq-webapp.clientConfig;
+          (self.lib.configOf "logseq").services.logseq-webapp.clientConfig;
     };
   };
 }
