@@ -115,6 +115,7 @@
           ];
           extraSystemConfiguration = [
             self.nixosModules.x1
+            self.nixosModules.fingerprint
             self.nixosModules.secure-boot
           ];
           extraHomeConfiguration = [
@@ -130,6 +131,7 @@
           ];
           extraSystemConfiguration = [
             self.nixosModules.c13
+            self.nixosModules.fingerprint
           ];
           extraHomeConfiguration = [
             self.homeModules.c13
@@ -144,6 +146,7 @@
           ];
           extraSystemConfiguration = [
             self.nixosModules.t490
+            self.nixosModules.fingerprint
             self.nixosModules.secure-boot
           ];
           extraHomeConfiguration = [
