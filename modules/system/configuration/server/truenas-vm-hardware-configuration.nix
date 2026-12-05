@@ -1,6 +1,7 @@
 { self, ... }: {
   flake = {
-    nixosModules.homebase-hardware-configuration = { modulesPath, ... }: {
+    # The VMs running on TrueNAS: homebase and the hypervisors (AMD host, nested KVM for the microVMs).
+    nixosModules.truenas-vm-hardware-configuration = { modulesPath, ... }: {
       imports = [
         (modulesPath + "/profiles/qemu-guest.nix")
         self.nixosModules.qemu-vm-guest

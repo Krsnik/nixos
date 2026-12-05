@@ -153,7 +153,7 @@
 
         homebase = makeNixosSystem {
           hardwareConfiguration = [
-            self.nixosModules.homebase-hardware-configuration
+            self.nixosModules.truenas-vm-hardware-configuration
             self.nixosModules.server-disko
           ];
           systemConfiguration = [
@@ -170,7 +170,7 @@
 
         hypervisor = makeNixosSystem {
           hardwareConfiguration = [
-            self.nixosModules.homebase-hardware-configuration
+            self.nixosModules.truenas-vm-hardware-configuration
             self.nixosModules.server-disko
           ];
           systemConfiguration = [
@@ -190,7 +190,7 @@
 
         hypervisor-gpu = makeNixosSystem {
           hardwareConfiguration = [
-            self.nixosModules.homebase-hardware-configuration
+            self.nixosModules.truenas-vm-hardware-configuration
             self.nixosModules.hypervisor-gpu-hardware-configuration
             self.nixosModules.server-disko
           ];
