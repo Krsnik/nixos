@@ -32,6 +32,7 @@
             cidrv4 = "100.64.0.0/10";
           };
           storage.name = "NVMe-oF Storage";
+          nfs.name = "NFS Shares";
         };
 
         nodes = {
@@ -256,6 +257,7 @@
           roundcube = dashboardIcon "roundcube.svg" "sha256-g/2/CnGic7OKXwh041ZfCgAK5dADEBW5c9Q6tdpRPaw=";
           syncthing = dashboardIcon "syncthing.svg" "sha256-ZdFDD3UivqBQclmSnwAz18YlOdFHV9fG9bYldOtNotM=";
           track = dashboardIcon "dawarich.svg" "sha256-FldcLGj8BoOcxe9F7r6alyxbM6kfpiE0BjVsqHownUM=";
+          volumes = lucideIcon "hard-drive" "sha256-S24yRQz+OOjGm/GhdeoiE5Wtb3s8CfCzkIe6xx7I4zc=";
           woodpecker-agents = woodpecker;
           woodpecker-server = woodpecker;
         };
@@ -295,7 +297,8 @@
       }
     )
 
-    # Derived: the NVMe-oF targets of every host and microvm, as a storage link from the node serving them.
+    # Derived: the NVMe-oF targets and NFS mounts of every host and microvm, as a storage link from the node serving
+    # them, and the microvms' volumes.
     (
       { config, lib, ... }:
       let
@@ -304,32 +307,69 @@
           address: lib.findFirst (node: hosts.${node}.ip or null == address) address (lib.attrNames hosts);
         systems = lib.concatMap (
           host:
-          [ host.config ] ++ lib.mapAttrsToList (_: vm: vm.config.config) (host.config.microvm.vms or { })
+          [ host.config ] ++ map (vm: vm.config.config) (lib.attrValues (host.config.microvm.vms or { }))
         ) (lib.attrValues self.nixosConfigurations);
-        targets = lib.concatMap (
+
+        # A link from the serving node to the consumer, with the consumer's mount points as its addresses.
+        link = interface: network: consumer: server: mountPoints: {
+          ${nodeOf server}.interfaces.${interface} = {
+            inherit network;
+            virtual = true;
+            physicalConnections = [ (config.lib.topology.mkConnection consumer interface) ];
+          };
+          ${consumer}.interfaces.${interface} = {
+            inherit network;
+            virtual = true;
+            addresses = mountPoints;
+            addressFormatter = lib.concatStringsSep ", ";
+          };
+        };
+
+        linksOf =
           system:
-          lib.optionals system.nvme-of.enable (
-            map (target: target // { consumer = system.networking.hostName; }) (
+          let
+            host = system.networking.hostName;
+            nfs = lib.filterAttrs (
+              _: fs:
+              lib.elem fs.fsType [
+                "nfs"
+                "nfs4"
+              ]
+            ) system.fileSystems;
+          in
+          lib.optionals (system.nvme-of.enable or false) (
+            map (target: link "nvme-of" "storage" host target.address (lib.attrNames target.mounts)) (
               lib.filter (target: target.enable) (lib.attrValues system.nvme-of.targets)
             )
           )
-        ) (lib.filter (system: system ? nvme-of) systems);
+          # One NFS link per server, with all mounts from it.
+          ++ lib.mapAttrsToList (link "nfs" "nfs" host) (
+            lib.groupBy (mountPoint: lib.head (lib.splitString ":" nfs.${mountPoint}.device)) (
+              lib.attrNames nfs
+            )
+          );
+
+        # Volume images on the VM's node, no link; the /nix/store share every VM has is left out.
+        volumesOf =
+          name: vm:
+          lib.optionalAttrs (vm.enable && vm.volumes != { }) {
+            ${name}.services.volumes = {
+              name = "Volumes";
+              details = lib.mapAttrs' (
+                _: volume:
+                lib.nameValuePair volume.mountPoint {
+                  text = "${toString (volume.size / 1024)} GiB image${lib.optionalString vm.resetVolumesOnRestart ", reset on restart"}";
+                }
+              ) vm.volumes;
+            };
+          };
       in
       {
         nodes = lib.mkMerge (
-          map (target: {
-            ${nodeOf target.address}.interfaces.nvme-of = {
-              network = "storage";
-              virtual = true;
-              physicalConnections = [ (config.lib.topology.mkConnection target.consumer "nvme-of") ];
-            };
-            ${target.consumer}.interfaces.nvme-of = {
-              network = "storage";
-              virtual = true;
-              addresses = lib.attrNames target.mounts;
-              addressFormatter = lib.concatStringsSep ", ";
-            };
-          }) targets
+          lib.concatMap linksOf systems
+          ++ lib.concatMap (host: lib.mapAttrsToList volumesOf (host.config.microvm-services or { })) (
+            lib.attrValues self.nixosConfigurations
+          )
         );
       }
     )
