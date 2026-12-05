@@ -57,6 +57,8 @@ in
         users = {
           users.passbolt = {
             isSystemUser = true;
+            # Fixed, so rootless podman's RequiresMountsFor=/run/user/<uid>/containers gets a uid; the value it had.
+            uid = 997;
             description = "Passbolt user";
             group = config.users.groups.passbolt.name;
             linger = true;
@@ -78,7 +80,7 @@ in
             ];
           };
 
-          groups.passbolt = { };
+          groups.passbolt.gid = 996;
         };
 
         networking.firewall.allowedTCPPorts = [ port ];

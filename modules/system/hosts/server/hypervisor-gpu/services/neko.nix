@@ -28,6 +28,8 @@ in
         users = {
           users.neko = {
             isSystemUser = true;
+            # Fixed, so rootless podman's RequiresMountsFor=/run/user/<uid>/containers gets a uid; the value it had.
+            uid = 994;
             description = "Neko user";
             group = config.users.groups.neko.name;
             linger = true;
@@ -49,7 +51,7 @@ in
             ];
           };
 
-          groups.neko = { };
+          groups.neko.gid = 992;
         };
 
         networking.firewall = {
