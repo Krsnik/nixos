@@ -4,118 +4,123 @@
   ];
 
   flake = {
-    homeModules.gnome = { lib, pkgs, ... }: {
-      home.packages = with pkgs.gnomeExtensions; [
-        quick-settings-audio-panel
-        tray-icons-reloaded
-        clipboard-indicator
-      ];
-
-      dconf.settings = {
-        # Use `dconf watch /` to track stateful changes you are doing, then set them here.
-        "org/gnome/shell" = {
-          disable-user-extensions = false;
-          enabled-extensions = [
-            "quick-settings-audio-panel@rayzeq.github.io"
-            "places-menu@gnome-shell-extensions.gcampax.github.com"
-            "launch-new-instance@gnome-shell-extensions.gcampax.github.com"
-            "trayIconsReloaded@selfmade.pl"
-            "clipboard-indicator@tudmotu.com"
-          ];
-        };
-
-        "org/gnome/desktop/input-sources".sources = with lib.hm.gvariant; [
-          (mkTuple [
-            "xkb"
-            "at+nodeadkeys"
-          ])
-          (mkTuple [
-            "ibus"
-            "mozc-jp"
-          ])
+    homeModules.gnome =
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
+      {
+        home.packages = with pkgs.gnomeExtensions; [
+          quick-settings-audio-panel
+          tray-icons-reloaded
+          clipboard-indicator
         ];
 
-        "org/gnome/desktop/interface" = {
-          color-scheme = "prefer-dark";
-          gtk-theme = "Adwaita-dark";
-        };
-
-        "org/gnome/desktop/background" =
-          let
-            width = 3840;
-            height = 2160;
-            wallpaper = inputs.wallpaper.packages.${pkgs.stdenv.hostPlatform.system}.default;
-          in
-          {
-            picture-uri = "file://${
-              wallpaper.override {
-                preset = "nord-snow-aurora";
-                inherit width height;
-              }
-            }/share/wallpapers/nixos-wallpaper.png";
-
-            picture-uri-dark = "file://${
-              wallpaper.override {
-                preset = "nord-night-aurora";
-                inherit width height;
-              }
-            }/share/wallpapers/nixos-wallpaper.png";
+        dconf.settings = {
+          # Use `dconf watch /` to track stateful changes you are doing, then set them here.
+          "org/gnome/shell" = {
+            disable-user-extensions = false;
+            enabled-extensions = [
+              "quick-settings-audio-panel@rayzeq.github.io"
+              "places-menu@gnome-shell-extensions.gcampax.github.com"
+              "launch-new-instance@gnome-shell-extensions.gcampax.github.com"
+              "trayIconsReloaded@selfmade.pl"
+              "clipboard-indicator@tudmotu.com"
+            ];
           };
 
-        "org/gnome/desktop/wm/keybindings" = {
-          switch-to-workspace-left = [ "<Alt>1" ];
-          switch-to-workspace-right = [ "<Alt>2" ];
-          move-to-workspace-left = [ "<Shift><Alt>1" ];
-          move-to-workspace-right = [ "<Shift><Alt>2" ];
-        };
-
-        "org/gnome/settings-daemon/plugins/media-keys" = {
-          mic-mute = [ "<Shift>AudioMute" ];
-        };
-
-        "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0" = {
-          binding = "<Shift><Alt>a";
-          command = "kgx";
-          name = "Console";
-        };
-
-        "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom1" = {
-          binding = "<Shift><Alt>f";
-          command = "nautilus";
-          name = "File Manager";
-        };
-
-        "org/gnome/settings-daemon/plugins/media-keys" = {
-          custom-keybindings = [
-            "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/"
-            "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom1/"
-            "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom2/"
+          "org/gnome/desktop/input-sources".sources = with lib.hm.gvariant; [
+            (mkTuple [
+              "xkb"
+              "at+nodeadkeys"
+            ])
+            (mkTuple [
+              "ibus"
+              "mozc-jp"
+            ])
           ];
-        };
 
-        "org/gnome/mutter" = {
-          edge-tiling = true;
-          dynamic-workspaces = true;
-          workspaces-only-on-primary = true;
-        };
+          "org/gnome/desktop/interface" = {
+            color-scheme = "prefer-dark";
+            gtk-theme = "Adwaita-dark";
+          };
 
-        "org/gnome/Console" = {
-          theme = "auto";
-        };
+          "org/gnome/desktop/background" =
+            let
+              width = 3840;
+              height = 2160;
+              wallpaper = inputs.wallpaper.packages.${pkgs.stdenv.hostPlatform.system}.default;
+            in
+            {
+              picture-uri = "file://${
+                wallpaper.override {
+                  preset = "nord-snow-aurora";
+                  inherit width height;
+                }
+              }/share/wallpapers/nixos-wallpaper.png";
 
-        "org/gnome/simple-scan" = {
-          text-dpi = 300;
-        };
+              picture-uri-dark = "file://${
+                wallpaper.override {
+                  preset = "nord-night-aurora";
+                  inherit width height;
+                }
+              }/share/wallpapers/nixos-wallpaper.png";
+            };
 
-        "org/gnome/nautilus/preferences" = {
-          show-image-thumbnails = "always";
-        };
+          "org/gnome/desktop/wm/keybindings" = {
+            switch-to-workspace-left = [ "<Alt>1" ];
+            switch-to-workspace-right = [ "<Alt>2" ];
+            move-to-workspace-left = [ "<Shift><Alt>1" ];
+            move-to-workspace-right = [ "<Shift><Alt>2" ];
+          };
 
-        "org/gnome/desktop/peripherals/mouse" = {
-          accel-profile = "flat";
+          "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0" = {
+            binding = "<Shift><Alt>a";
+            command = "kgx";
+            name = "Console";
+          };
+
+          "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom1" = {
+            binding = "<Shift><Alt>f";
+            command = "nautilus";
+            name = "File Manager";
+          };
+
+          "org/gnome/settings-daemon/plugins/media-keys" = {
+            mic-mute = [ "<Shift>AudioMute" ];
+            # Every custom-keybindings/* entry defined above.
+            custom-keybindings = map (path: "/${path}/") (
+              lib.filter (lib.hasPrefix "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/") (
+                lib.attrNames config.dconf.settings
+              )
+            );
+          };
+
+          "org/gnome/mutter" = {
+            edge-tiling = true;
+            dynamic-workspaces = true;
+            workspaces-only-on-primary = true;
+          };
+
+          "org/gnome/Console" = {
+            theme = "auto";
+          };
+
+          "org/gnome/simple-scan" = {
+            text-dpi = 300;
+          };
+
+          "org/gnome/nautilus/preferences" = {
+            show-image-thumbnails = "always";
+          };
+
+          "org/gnome/desktop/peripherals/mouse" = {
+            accel-profile = "flat";
+          };
         };
       };
-    };
 
     nixosModules.impermanence = {
       imports = [
