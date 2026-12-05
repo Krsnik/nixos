@@ -9,6 +9,8 @@
 
       networking.hostName = "hypervisor-gpu";
 
+      sops.useSystemdActivation = true;
+
       sops.secrets = {
         # Reconnect when a value changes; sops-nix compares the decrypted values, so other edits to the file don't.
         "nvmeofKey" = {

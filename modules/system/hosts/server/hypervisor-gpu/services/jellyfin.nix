@@ -1,4 +1,4 @@
-{ inputs, self, ... }:
+{ self, ... }:
 let
   subdomain = "theater";
   domain = "krsnik.at";
@@ -17,17 +17,10 @@ in
       }:
       {
         imports = [
-          inputs.sops-nix.nixosModules.default
           self.nixosModules.hypervisor-gpu-hardware-configuration
           self.nixosModules.jellyfin-filesystem
           self.nixosModules.reverse-proxy-vhosts
         ];
-
-        sops = {
-          useSystemdActivation = true;
-
-          defaultSopsFile = self.lib.rootPath "secrets/hypervisor-gpu.sops.yaml";
-        };
 
         networking.firewall.allowedTCPPorts = [ port ];
 

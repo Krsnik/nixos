@@ -1,4 +1,4 @@
-{ inputs, self, ... }:
+{ self, ... }:
 let
   subdomain = "requests";
   domain = "krsnik.at";
@@ -10,17 +10,10 @@ in
   flake = {
     nixosModules.seerr = { config, lib, ... }: {
       imports = [
-        inputs.sops-nix.nixosModules.default
         self.nixosModules.hypervisor-gpu-hardware-configuration
         self.nixosModules.seerr-filesystem
         self.nixosModules.reverse-proxy-vhosts
       ];
-
-      sops = {
-        useSystemdActivation = true;
-
-        defaultSopsFile = self.lib.rootPath "secrets/hypervisor-gpu.sops.yaml";
-      };
 
       users = {
         users.seerr = {

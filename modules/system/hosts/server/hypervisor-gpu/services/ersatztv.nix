@@ -1,4 +1,4 @@
-{ inputs, self, ... }:
+{ self, ... }:
 let
   subdomain = "tv";
   domain = "krsnik.at";
@@ -17,17 +17,10 @@ in
       }:
       {
         imports = [
-          inputs.sops-nix.nixosModules.default
           self.nixosModules.hypervisor-gpu-hardware-configuration
           self.nixosModules.ersatztv-filesystem
           self.nixosModules.reverse-proxy-vhosts
         ];
-
-        sops = {
-          useSystemdActivation = true;
-
-          defaultSopsFile = self.lib.rootPath "secrets/hypervisor-gpu.sops.yaml";
-        };
 
         # The state dir is an NVMe-oF mount. DynamicUser would try to move it into /var/lib/private (EBUSY on a mountpoint),
         # so use the module's static user instead. StateDirectory= then chowns the mounted dir to it recursively on every start.
