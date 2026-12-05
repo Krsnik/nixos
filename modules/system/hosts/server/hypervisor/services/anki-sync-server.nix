@@ -65,9 +65,6 @@ in
     nixosModules.service-anki-sync-server-filesystem = { config, ... }: {
       imports = [ self.nixosModules.nvme-of ];
 
-      # Ensure network-online.target is not reached until dhcpcd has an IPv4 lease.
-      networking.dhcpcd.wait = "ipv4";
-
       nvme-of = {
         enable = true;
         hostNqn = "nqn.2014-08.org.nvmexpress:uuid:40d8e51a-a8b1-43ae-82db-164599a61877";

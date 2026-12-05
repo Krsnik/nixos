@@ -79,9 +79,6 @@ in
     nixosModules.service-woodpecker-server-filesystem = { config, ... }: {
       imports = [ self.nixosModules.nvme-of ];
 
-      # Ensure network-online.target is not reached until dhcpcd has an IPv4 lease.
-      networking.dhcpcd.wait = "ipv4";
-
       nvme-of = {
         enable = true;
         hostNqn = "nqn.2014-08.org.nvmexpress:uuid:58fb58c6-7177-4f5f-b37f-5d6b79d55daa";

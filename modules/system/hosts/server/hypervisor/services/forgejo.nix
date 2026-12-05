@@ -132,9 +132,6 @@ in
     nixosModules.service-forgejo-filesystem = { config, ... }: {
       imports = [ self.nixosModules.nvme-of ];
 
-      # Ensure network-online.target is not reached until dhcpcd has an IPv4 lease.
-      networking.dhcpcd.wait = "ipv4";
-
       nvme-of = {
         enable = true;
         hostNqn = "nqn.2014-08.org.nvmexpress:uuid:cea8da8c-1ee5-46a1-8285-0c5f404746fe";

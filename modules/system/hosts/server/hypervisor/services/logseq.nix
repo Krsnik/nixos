@@ -106,9 +106,6 @@ in
     nixosModules.service-logseq-filesystem = { config, ... }: {
       imports = [ self.nixosModules.nvme-of ];
 
-      # Ensure network-online.target is not reached until dhcpcd has an IPv4 lease.
-      networking.dhcpcd.wait = "ipv4";
-
       nvme-of = {
         enable = true;
         hostNqn = "nqn.2014-08.org.nvmexpress:uuid:42bf9084-4ef0-4b2a-a48b-86d811451b27";

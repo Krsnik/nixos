@@ -188,9 +188,6 @@ in
     nixosModules.service-passbolt-filesystem = { config, ... }: {
       imports = [ self.nixosModules.nvme-of ];
 
-      # Ensure network-online.target is not reached until dhcpcd has an IPv4 lease.
-      networking.dhcpcd.wait = "ipv4";
-
       nvme-of = {
         enable = true;
         hostNqn = "nqn.2014-08.org.nvmexpress:uuid:32b3bfef-8f26-45c8-8144-00f94e2ab566";

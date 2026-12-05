@@ -101,9 +101,6 @@ in
     nixosModules.jellyfin-filesystem = { config, ... }: {
       imports = [ self.nixosModules.nvme-of ];
 
-      # Ensure network-online.target is not reached until dhcpcd has an IPv4 lease.
-      networking.dhcpcd.wait = "ipv4";
-
       fileSystems = {
         "/media/Anime" = {
           device = "${self.inventory.nas.ip}:/mnt/TITAN/Media/Anime";

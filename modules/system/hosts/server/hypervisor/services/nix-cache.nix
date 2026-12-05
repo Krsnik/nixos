@@ -169,9 +169,6 @@ in
     nixosModules.service-nix-cache-filesystem = { config, ... }: {
       imports = [ self.nixosModules.nvme-of ];
 
-      # Ensure network-online.target is not reached until dhcpcd has an IPv4 lease.
-      networking.dhcpcd.wait = "ipv4";
-
       nvme-of = {
         enable = true;
         hostNqn = "nqn.2014-08.org.nvmexpress:uuid:ab802cbf-dbcb-4797-bd5e-58f46a2bdbc6";
