@@ -7,7 +7,7 @@
 
       # darling erasure
       boot.initrd.systemd = {
-        services.impermance-btrfs-rolling-root = {
+        services.impermanence-btrfs-rolling-root = {
           description = "Archiving existing BTRFS root subvolume and creating a fresh one";
           # Specify dependencies explicitly
           unitConfig.DefaultDependencies = false;
