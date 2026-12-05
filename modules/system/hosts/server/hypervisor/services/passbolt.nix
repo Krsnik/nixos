@@ -84,26 +84,6 @@ in
         networking.firewall.allowedTCPPorts = [ port ];
 
         systemd.services = {
-          ${config.virtualisation.oci-containers.containers.passbolt-db.serviceName} = {
-            # Don't start if the backing config filesystem is unavailable
-            requires = [ "mnt-services-passbolt.mount" ];
-
-            # Wait for it to be ready before starting
-            after = [ "mnt-services-passbolt.mount" ];
-
-            # Restart/Stop if the dependency restarts/stops
-            bindsTo = [ "mnt-services-passbolt.mount" ];
-          };
-          ${config.virtualisation.oci-containers.containers.passbolt.serviceName} = {
-            # Don't start if the backing config filesystem is unavailable
-            requires = [ "mnt-services-passbolt.mount" ];
-
-            # Wait for it to be ready before starting
-            after = [ "mnt-services-passbolt.mount" ];
-
-            # Restart/Stop if the dependency restarts/stops
-            bindsTo = [ "mnt-services-passbolt.mount" ];
-          };
           podman-network-passbolt = {
             description = "Create passbolt network for rootless podman";
             wantedBy = [ "multi-user.target" ];
