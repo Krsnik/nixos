@@ -269,7 +269,9 @@ in
       # A new Nix migrates the store database under an exclusive lock, the first time it runs as root: during a switch,
       # in the bootloader step. watch-store's daemon connection never closes, so that step would wait forever (Nix 2.35).
       # Pre-switch checks run before the bootloader step; the start-list makes switch-to-configuration start it again.
+      # The checks run with systemd-run's PATH, which has no NixOS tools. Each check runs in its own subshell, so setting PATH here only affects this one.
       system.preSwitchChecks.attic-watch-store-release-store = ''
+        PATH=${pkgs.coreutils}/bin:${config.systemd.package}/bin
         if [ "$(readlink -f /run/current-system/sw/bin/nix)" != "$(readlink -f "$1/sw/bin/nix")" ]; then
           systemctl stop attic-watch-store.service
           mkdir -p /run/nixos
