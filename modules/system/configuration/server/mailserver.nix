@@ -59,12 +59,10 @@ in
 
           dmarcReporting.enable = true;
 
-          # A list of all accounts. To create the password hashes, use:
+          # A list of all accounts; vps-secrets gives each one its password hash. To create the password hashes, use:
           # nix shell nixpkgs#mkpasswd -c mkpasswd -m bcrypt
           accounts = {
             "kristian@krsnik.at" = {
-              hashedPasswordFile = config.sops.secrets."mailserver/kristian@krsnik.at/hashedPassword".path;
-
               aliases = [
                 "postmaster@krsnik.at"
                 "abuse@krsnik.at"
@@ -76,28 +74,13 @@ in
                 "@krezzlu.com"
               ];
             };
-
-            "truenas@krsnik.at" = {
-              hashedPasswordFile = config.sops.secrets."mailserver/truenas@krsnik.at/hashedPassword".path;
-            };
-
-            "delta.kristian@krsnik.at" = {
-              hashedPasswordFile = config.sops.secrets."mailserver/delta.kristian@krsnik.at/hashedPassword".path;
-            };
-
-            "forgejo@krsnik.at" = {
-              hashedPasswordFile = config.sops.secrets."mailserver/forgejo@krsnik.at/hashedPassword".path;
-            };
-
-            "fritzbox@krsnik.at" = {
-              hashedPasswordFile = config.sops.secrets."mailserver/fritzbox@krsnik.at/hashedPassword".path;
-            };
-
+            "truenas@krsnik.at" = { };
+            "delta.kristian@krsnik.at" = { };
+            "forgejo@krsnik.at" = { };
+            "fritzbox@krsnik.at" = { };
             # Machine-generated reports (DMARC and SMTP TLS reports from one mailbox).
             # The aliases are the addresses published in the `_dmarc` and `_smtp._tls` records.
             "reports@krsnik.at" = {
-              hashedPasswordFile = config.sops.secrets."mailserver/reports@krsnik.at/hashedPassword".path;
-
               aliases = [
                 "dmarc@krsnik.at"
                 "dmarc@krezzlu.com"
@@ -105,14 +88,8 @@ in
                 "tlsrpt@krezzlu.com"
               ];
             };
-
-            "passbolt@krsnik.at" = {
-              hashedPasswordFile = config.sops.secrets."mailserver/passbolt@krsnik.at/hashedPassword".path;
-            };
-
-            "share@krsnik.at" = {
-              hashedPasswordFile = config.sops.secrets."mailserver/share@krsnik.at/hashedPassword".path;
-            };
+            "passbolt@krsnik.at" = { };
+            "share@krsnik.at" = { };
           };
 
           forwards = {
@@ -220,24 +197,28 @@ in
         ) config.services.nginx.virtualHosts."${config.mailserver.fqdn}".listen;
       };
 
-    nixosModules.vps-secrets = {
+    nixosModules.vps-secrets = { config, lib, ... }: {
       imports = [
         inputs.sops-nix.nixosModules.sops
       ];
 
-      sops = {
+      # Every mail account's password hash is the secret "mailserver/<address>/hashedPassword".
+      options.mailserver.accounts = lib.mkOption {
+        type = lib.types.attrsOf (
+          lib.types.submodule (
+            { name, ... }: {
+              hashedPasswordFile = lib.mkDefault config.sops.secrets."mailserver/${name}/hashedPassword".path;
+            }
+          )
+        );
+      };
+
+      config.sops = {
         useSystemdActivation = true;
         defaultSopsFile = self.lib.rootPath "secrets/vps.sops.yaml";
-        secrets = {
-          "mailserver/kristian@krsnik.at/hashedPassword" = { };
-          "mailserver/truenas@krsnik.at/hashedPassword" = { };
-          "mailserver/delta.kristian@krsnik.at/hashedPassword" = { };
-          "mailserver/forgejo@krsnik.at/hashedPassword" = { };
-          "mailserver/fritzbox@krsnik.at/hashedPassword" = { };
-          "mailserver/reports@krsnik.at/hashedPassword" = { };
-          "mailserver/passbolt@krsnik.at/hashedPassword" = { };
-          "mailserver/share@krsnik.at/hashedPassword" = { };
-        };
+        secrets = lib.mapAttrs' (
+          address: _: lib.nameValuePair "mailserver/${address}/hashedPassword" { }
+        ) config.mailserver.accounts;
       };
     };
 
