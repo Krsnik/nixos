@@ -211,10 +211,7 @@ in
           vcpu = 2;
           memorySize = 2560;
           mac = "02:00:00:00:00:08";
-          nicLink = "ens2";
           modules = [
-            self.nixosModules.remote-deploy
-            self.nixosModules.topology
             self.nixosModules.service-nix-cache
           ];
         };

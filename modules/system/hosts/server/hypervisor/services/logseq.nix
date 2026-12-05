@@ -141,10 +141,7 @@ in
         logseq = {
           memorySize = 2560;
           mac = "02:00:00:00:00:03";
-          nicLink = "ens2";
           modules = [
-            self.nixosModules.remote-deploy
-            self.nixosModules.topology
             self.nixosModules.service-logseq
           ];
           volumes = {

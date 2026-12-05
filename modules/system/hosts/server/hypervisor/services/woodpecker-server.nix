@@ -111,10 +111,7 @@ in
         woodpecker-server = {
           memorySize = 1024;
           mac = "02:00:00:00:00:06";
-          nicLink = "ens2";
           modules = [
-            self.nixosModules.remote-deploy
-            self.nixosModules.topology
             self.nixosModules.service-woodpecker-server
           ];
         };

@@ -223,10 +223,7 @@ in
         passbolt = {
           memorySize = 1024;
           mac = "02:00:00:00:00:02";
-          nicLink = "ens2";
           modules = [
-            self.nixosModules.remote-deploy
-            self.nixosModules.topology
             self.nixosModules.service-passbolt
           ];
           volumes = {

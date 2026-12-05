@@ -80,6 +80,8 @@
 
                   nicLink = lib.mkOption {
                     type = lib.types.str;
+                    # The virtio NIC of the TrueNAS VMs.
+                    default = "ens2";
                     description = "The network interface to which the VM's NIC will be linked.";
                   };
 
@@ -199,6 +201,8 @@
                 imports = service.modules ++ [
                   { system.stateVersion = self.inventory.${name}.stateVersion; }
                   self.nixosModules.podman-prune
+                  self.nixosModules.remote-deploy
+                  self.nixosModules.topology
 
                   # NOTE: Add the user supplied host key to the micro vm to mitigate MITM attacks and decrypt secrets
                   ({

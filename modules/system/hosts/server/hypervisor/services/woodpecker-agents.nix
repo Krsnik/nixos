@@ -60,11 +60,8 @@ in
           vcpu = 4;
           memorySize = 2560;
           mac = "02:00:00:00:00:07";
-          nicLink = "ens2";
           nicId = "nic-wp-agents";
           modules = [
-            self.nixosModules.remote-deploy
-            self.nixosModules.topology
             self.nixosModules.service-woodpecker-agents
           ];
           volumes = {

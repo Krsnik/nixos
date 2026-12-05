@@ -96,10 +96,7 @@ in
       microvm-services = {
         anki-sync-server = {
           mac = "02:00:00:00:00:01";
-          nicLink = "ens2";
           modules = [
-            self.nixosModules.remote-deploy
-            self.nixosModules.topology
             self.nixosModules.service-anki-sync-server
           ];
         };
