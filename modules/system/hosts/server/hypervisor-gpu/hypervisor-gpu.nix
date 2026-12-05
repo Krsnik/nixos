@@ -7,8 +7,6 @@
         self.nixosModules.nvme-of
       ];
 
-      networking.hostName = "hypervisor-gpu";
-
       sops.useSystemdActivation = true;
 
       sops.secrets = {

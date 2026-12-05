@@ -2,7 +2,6 @@
   flake = {
     nixosModules.vps = {
       networking = {
-        hostName = "vps";
         firewall = {
           enable = true;
           allowPing = false;

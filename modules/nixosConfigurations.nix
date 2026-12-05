@@ -7,15 +7,18 @@
             hardwareConfiguration, # list[attrSet]
             systemConfiguration ? [ ],
           }:
+          # The configuration's name is the hostname.
+          name:
           inputs.nixpkgs.lib.nixosSystem {
             modules = [
               self.nixosModules.topology
               self.nixosModules.nixpkgs
               self.nixosModules.remote-deploy
               self.nixosModules.podman-prune
-              ({ config, ... }: {
-                system.stateVersion = self.inventory.${config.networking.hostName}.stateVersion;
-              })
+              {
+                networking.hostName = name;
+                system.stateVersion = self.inventory.${name}.stateVersion;
+              }
             ]
             ++ hardwareConfiguration
             ++ systemConfiguration;
@@ -91,7 +94,7 @@
             ];
           };
       in
-      {
+      builtins.mapAttrs (name: makeSystem: makeSystem name) {
         pc = makeWorkstationNixosSystem {
           hardwareConfiguration = [
             self.nixosModules.pc-hardware-configuration
@@ -99,7 +102,6 @@
             self.nixosModules.pc-gpu
           ];
           extraSystemConfiguration = [
-            self.nixosModules.pc
             self.nixosModules.secure-boot
           ];
           extraHomeConfiguration = [
@@ -114,7 +116,6 @@
             self.nixosModules.x1-disko
           ];
           extraSystemConfiguration = [
-            self.nixosModules.x1
             self.nixosModules.fingerprint
             self.nixosModules.secure-boot
           ];
@@ -130,7 +131,6 @@
             self.nixosModules.c13-disko
           ];
           extraSystemConfiguration = [
-            self.nixosModules.c13
             self.nixosModules.fingerprint
           ];
           extraHomeConfiguration = [
@@ -145,7 +145,6 @@
             self.nixosModules.t490-disko
           ];
           extraSystemConfiguration = [
-            self.nixosModules.t490
             self.nixosModules.fingerprint
             self.nixosModules.secure-boot
           ];

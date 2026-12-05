@@ -4,8 +4,6 @@
     nixosModules.homebase = { config, ... }: {
       imports = [ inputs.sops-nix.nixosModules.sops ];
 
-      networking.hostName = "homebase";
-
       # Used by dns.sync and the reverse proxy's DNS-01 certificate.
       sops = {
         useSystemdActivation = true;
