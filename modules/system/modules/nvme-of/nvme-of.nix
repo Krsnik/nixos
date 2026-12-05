@@ -1,4 +1,4 @@
-{
+{ self, ... }: {
   flake = {
     nixosModules.nvme-of =
       {
@@ -29,7 +29,7 @@
             pkgs.nvme-cli
             config.systemd.package
           ];
-          text = builtins.readFile ./disconnect.sh;
+          text = builtins.readFile (self.lib.rootPath "modules/system/modules/nvme-of/disconnect.sh");
         };
         connectScript = pkgs.writeShellApplication {
           name = "nvme-of-connect";
@@ -38,12 +38,12 @@
             pkgs.jq
             disconnectScript
           ];
-          text = builtins.readFile ./connect.sh;
+          text = builtins.readFile (self.lib.rootPath "modules/system/modules/nvme-of/connect.sh");
         };
         pruneScript = pkgs.writeShellApplication {
           name = "nvme-of-prune";
           runtimeInputs = [ disconnectScript ];
-          text = builtins.readFile ./prune.sh;
+          text = builtins.readFile (self.lib.rootPath "modules/system/modules/nvme-of/prune.sh");
         };
       in
       {
