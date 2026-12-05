@@ -1,52 +1,56 @@
 { inputs, self, ... }:
-let
-  grpc_port = 9000;
-in
 {
   flake = {
-    nixosModules.service-woodpecker-agents = { config, ... }: {
-      imports = [
-        inputs.sops-nix.nixosModules.default
-      ];
+    nixosModules.service-woodpecker-agents =
+      { config, ... }:
+      let
+        # The server's microVM configuration.
+        server = self.nixosConfigurations.hypervisor.config.microvm.vms.woodpecker-server.config.config;
+      in
+      {
+        imports = [
+          inputs.sops-nix.nixosModules.default
+        ];
 
-      sops = {
-        useSystemdActivation = true;
+        sops = {
+          useSystemdActivation = true;
 
-        defaultSopsFile = self.lib.rootPath "secrets/woodpecker-agents.sops.yaml";
-        secrets = {
-          "agents/container/agent-secret" = { };
-        };
-
-        templates.woodpecker-agents-container = {
-          content = ''
-            WOODPECKER_AGENT_SECRET=${config.sops.placeholder."agents/container/agent-secret"}
-          '';
-        };
-      };
-
-      virtualisation.podman = {
-        enable = true;
-      };
-
-      services.woodpecker-agents.agents = {
-        container = {
-          enable = true;
-
-          extraGroups = [ "podman" ];
-
-          environment = {
-            WOODPECKER_SERVER = "${self.inventory.woodpecker-server.ip}:${toString grpc_port}";
-            WOODPECKER_BACKEND = "docker";
-            WOODPECKER_MAX_WORKFLOWS = "5";
-            DOCKER_HOST = "unix:///run/podman/podman.sock";
+          defaultSopsFile = self.lib.rootPath "secrets/woodpecker-agents.sops.yaml";
+          secrets = {
+            "agents/container/agent-secret" = { };
           };
 
-          environmentFile = [
-            config.sops.templates.woodpecker-agents-container.path
-          ];
+          templates.woodpecker-agents-container = {
+            content = ''
+              WOODPECKER_AGENT_SECRET=${config.sops.placeholder."agents/container/agent-secret"}
+            '';
+          };
+        };
+
+        virtualisation.podman = {
+          enable = true;
+        };
+
+        services.woodpecker-agents.agents = {
+          container = {
+            enable = true;
+
+            extraGroups = [ "podman" ];
+
+            environment = {
+              # GRPC_ADDR is ":<port>".
+              WOODPECKER_SERVER = "${self.inventory.woodpecker-server.ip}${server.services.woodpecker-server.environment.GRPC_ADDR}";
+              WOODPECKER_BACKEND = "docker";
+              WOODPECKER_MAX_WORKFLOWS = "5";
+              DOCKER_HOST = "unix:///run/podman/podman.sock";
+            };
+
+            environmentFile = [
+              config.sops.templates.woodpecker-agents-container.path
+            ];
+          };
         };
       };
-    };
 
     nixosModules.woodpecker-agents = {
       imports = [
