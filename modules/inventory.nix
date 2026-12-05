@@ -5,6 +5,9 @@
     # Never follow the running release: on 26.11 that moved PostgreSQL 17 -> 18 under attic, forgejo and keycloak.
     # mac: the microvms' NIC (microvm-services.nix); the router's static DHCP lease maps it to ip.
     inventory = {
+      authorizedKeys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOOJdNsrWZBhwsDBNUwUlMy+po/TzaKYIGHdYagRajK2"
+      ];
       privateSubnets = [
         "10.0.0.0/8"
         "100.64.0.0/10"

@@ -13,9 +13,7 @@
           group = config.users.groups.admin.name;
           extraGroups = [ config.users.groups.wheel.name ];
           shell = pkgs.bashInteractive;
-          openssh.authorizedKeys.keys = [
-            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOOJdNsrWZBhwsDBNUwUlMy+po/TzaKYIGHdYagRajK2"
-          ];
+          openssh.authorizedKeys.keys = self.inventory.authorizedKeys;
         };
         groups.admin = { };
       };

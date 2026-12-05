@@ -8,9 +8,7 @@
           isNormalUser = true;
           description = "Kristian";
           hashedPasswordFile = config.sops.secrets."users/kristian/hashed-password".path;
-          openssh.authorizedKeys.keys = [
-            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOOJdNsrWZBhwsDBNUwUlMy+po/TzaKYIGHdYagRajK2"
-          ];
+          openssh.authorizedKeys.keys = self.inventory.authorizedKeys;
           extraGroups = [
             "networkmanager"
             "wheel"

@@ -18,9 +18,7 @@
 
             nixpkgs.hostPlatform = system;
 
-            users.users.root.openssh.authorizedKeys.keys = [
-              "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOOJdNsrWZBhwsDBNUwUlMy+po/TzaKYIGHdYagRajK2"
-            ];
+            users.users.root.openssh.authorizedKeys.keys = self.inventory.authorizedKeys;
             services.openssh.settings.PasswordAuthentication = false;
 
             # Ensure boot logs are visible on serial console and keep VGA as fallback.
