@@ -22,7 +22,6 @@
         ];
 
         nixpkgs.overlays = [
-          inputs.nur.overlays.default
           inputs.vscode-extensions.overlays.default
           inputs.claude-code.overlays.default
         ];
