@@ -302,18 +302,10 @@ in
 
           locations."/" = {
             proxyPass = "http://${self.inventory.hypervisor-gpu.ip}:${toString port}";
-            extraConfig = ''
-              proxy_http_version 1.1;
-              proxy_set_header Upgrade $http_upgrade;
-              proxy_set_header Connection "upgrade";
-              proxy_read_timeout 86400;
-              proxy_set_header Host $host;
-              proxy_set_header X-Real-IP $remote_addr;
-              proxy_set_header X-Forwarded-For $remote_addr;
-              proxy_set_header X-Forwarded-Host $host;
-              proxy_set_header X-Forwarded-Port $server_port;
-              proxy_set_header X-Forwarded-Protocol $scheme;
-            '';
+            recommendedProxySettings = true;
+            proxyWebsockets = true;
+            # Keep the long-lived websocket open while the session is idle.
+            extraConfig = "proxy_read_timeout 86400;";
           };
         };
       };
