@@ -1,14 +1,9 @@
 {
-  inputs,
   config,
   lib,
   ...
 }:
 {
-  imports = [
-    inputs.flake-parts-lib-module.flakeModule
-  ];
-
   flake = {
     lib.filterShellBySupportedSystems = system: {
       any = shell: {

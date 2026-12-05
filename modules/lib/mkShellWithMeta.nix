@@ -1,8 +1,4 @@
-{ inputs, lib, ... }: {
-  imports = [
-    inputs.flake-parts-lib-module.flakeModule
-  ];
-
+{ lib, ... }: {
   flake = {
     lib.mkShellWithMeta =
       pkgs:

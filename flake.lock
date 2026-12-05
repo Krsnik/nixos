@@ -167,26 +167,6 @@
         "type": "github"
       }
     },
-    "flake-parts-lib-module": {
-      "inputs": {
-        "flake-parts": [
-          "flake-parts"
-        ]
-      },
-      "locked": {
-        "lastModified": 1779394480,
-        "narHash": "sha256-JA4U4TXMgHMZDpoy5ymAqu9ef9Q4KiYQ/0F/xVhHacE=",
-        "owner": "meallia",
-        "repo": "flake-parts-lib-module",
-        "rev": "722fe304b84b2feace786b9206155ac3ef795832",
-        "type": "github"
-      },
-      "original": {
-        "owner": "meallia",
-        "repo": "flake-parts-lib-module",
-        "type": "github"
-      }
-    },
     "flake-utils": {
       "inputs": {
         "systems": "systems_4"
@@ -580,7 +560,6 @@
         "deploy-rs": "deploy-rs",
         "disko": "disko",
         "flake-parts": "flake-parts",
-        "flake-parts-lib-module": "flake-parts-lib-module",
         "home-manager": "home-manager",
         "import-tree": "import-tree",
         "logseq": "logseq",

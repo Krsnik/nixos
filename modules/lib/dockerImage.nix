@@ -1,8 +1,4 @@
-{ inputs, self, ... }: {
-  imports = [
-    inputs.flake-parts-lib-module.flakeModule
-  ];
-
+{ self, ... }: {
   flake = {
     # Container images pinned in docker-images.json, keyed by "name:tag" (update with `just pin-image`).
     # Nix fetches the image at build time, so podman never pulls from a registry.

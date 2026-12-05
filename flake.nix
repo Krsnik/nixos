@@ -13,11 +13,6 @@
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
 
-    flake-parts-lib-module = {
-      url = "github:meallia/flake-parts-lib-module";
-      inputs.flake-parts.follows = "flake-parts";
-    };
-
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
