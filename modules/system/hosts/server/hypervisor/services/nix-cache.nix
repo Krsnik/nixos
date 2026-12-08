@@ -263,9 +263,10 @@ in
       # in the bootloader step. watch-store's daemon connection never closes, so that step would wait forever (Nix 2.35).
       # Pre-switch checks run before the bootloader step; the start-list makes switch-to-configuration start it again.
       # The checks run with systemd-run's PATH, which has no NixOS tools. Each check runs in its own subshell, so setting PATH here only affects this one.
+      # Only a running watch-store holds the lock; on a host switching to its first config with the service, it isn't loaded and `stop` would fail.
       system.preSwitchChecks.attic-watch-store-release-store = ''
         PATH=${pkgs.coreutils}/bin:${config.systemd.package}/bin
-        if [ "$(readlink -f /run/current-system/sw/bin/nix)" != "$(readlink -f "$1/sw/bin/nix")" ]; then
+        if systemctl is-active --quiet attic-watch-store.service && [ "$(readlink -f /run/current-system/sw/bin/nix)" != "$(readlink -f "$1/sw/bin/nix")" ]; then
           systemctl stop attic-watch-store.service
           mkdir -p /run/nixos
           echo attic-watch-store.service >> /run/nixos/start-list
