@@ -31,6 +31,11 @@
             ];
           };
 
+          # GNOME only shows the mic slider while an app is recording.
+          "org/gnome/shell/extensions/quick-settings-audio-panel" = {
+            always-show-input-volume-slider = true;
+          };
+
           "org/gnome/desktop/input-sources".sources = with lib.hm.gvariant; [
             (mkTuple [
               "xkb"

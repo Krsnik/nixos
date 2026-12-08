@@ -129,6 +129,7 @@
             self.nixosModules.c13-disko
           ];
           extraSystemConfiguration = [
+            self.nixosModules.c13-keyboard
             self.nixosModules.fingerprint
           ];
           extraHomeConfiguration = [
