@@ -22,16 +22,29 @@
       };
     };
 
-    nixosModules.impermanence = {
+    nixosModules.impermanence = { config, lib, ... }: {
       imports = [
         inputs.preservation.nixosModules.default
       ];
 
-      preservation.preserveAt."/persist" = {
-        directories = [
-          "/etc/ssh"
-        ];
-      };
+      services.openssh.hostKeys = [
+        {
+          path = "/etc/ssh/ssh_host_ed25519_key";
+          type = "ed25519";
+        }
+      ];
+
+      preservation.preserveAt."/persist".files = lib.concatMap (key: [
+        {
+          file = key.path;
+          how = "symlink";
+          configureParent = true;
+        }
+        {
+          file = "${key.path}.pub";
+          how = "symlink";
+        }
+      ]) config.services.openssh.hostKeys;
     };
   };
 }
