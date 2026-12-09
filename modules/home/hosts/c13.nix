@@ -25,8 +25,6 @@
           power-button-action = "nothing";
         };
       };
-
-      home.stateVersion = "26.05";
     };
   };
 }

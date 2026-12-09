@@ -3,6 +3,7 @@
     # stateVersion: the NixOS release a machine's state (data dirs, database majors, ...) was created with;
     # set as `system.stateVersion` for hosts (nixosConfigurations.nix) and microvms (microvm-services.nix).
     # Never follow the running release: on 26.11 that moved PostgreSQL 17 -> 18 under attic, forgejo and keycloak.
+    # homeStateVersion: the Home Manager release a workstation's home was created with; set as `home.stateVersion`
     # mac: the microvms' NIC (microvm-services.nix); the router's static DHCP lease maps it to ip.
     # syncthingId: the machine's Syncthing device ID (syncthing-mesh).
     inventory = {
@@ -29,18 +30,22 @@
       pc = {
         syncthingId = "GTKFGDU-Y3XMBLL-XSLMJDN-HJI47F6-LSU5FU2-CRVE3GY-RBCQOWW-H2YYKQE";
         stateVersion = "24.11";
+        homeStateVersion = "26.05";
       };
       x1 = {
         syncthingId = "FNRY3HZ-UZKLFX3-7ZX3LVL-ZAYCET6-MPSNBGZ-22HABOX-5PZYL3V-IFSHLAN";
         stateVersion = "23.11";
+        homeStateVersion = "26.05";
       };
       c13 = {
         syncthingId = "ELQOE4F-MJ7C4FY-466A3TY-KZP5IJO-UL2EPYR-S72PETA-FEHA3M6-4ENK7A3";
         stateVersion = "24.05";
+        homeStateVersion = "26.05";
       };
       t490 = {
         syncthingId = "TQ2PNWG-QPYGDQX-UCLMN3G-N2FZ7L2-XX4CMBZ-W5JSXOI-NYWRBVH-KZVIEAO";
         stateVersion = "25.05";
+        homeStateVersion = "26.05";
       };
       homebase = {
         ip = "10.0.0.100";

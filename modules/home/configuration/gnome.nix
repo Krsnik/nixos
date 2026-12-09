@@ -31,6 +31,12 @@
             ];
           };
 
+          # Idle suspend on AC; the power button hibernates.
+          "org/gnome/settings-daemon/plugins/power" = {
+            sleep-inactive-ac-type = lib.mkDefault "suspend";
+            power-button-action = lib.mkDefault "hibernate";
+          };
+
           # GNOME only shows the mic slider while an app is recording.
           "org/gnome/shell/extensions/quick-settings-audio-panel" = {
             always-show-input-volume-slider = true;

@@ -76,19 +76,25 @@
           makeNixosSystem {
             inherit hardwareConfiguration;
             systemConfiguration = systemConfiguration ++ [
-              {
-                # Home Manager
-                imports = [
-                  inputs.home-manager.nixosModules.home-manager
-                ];
+              (
+                { config, ... }:
+                {
+                  # Home Manager
+                  imports = [
+                    inputs.home-manager.nixosModules.home-manager
+                  ];
 
-                home-manager = {
-                  useGlobalPkgs = false;
-                  useUserPackages = true;
-                  users.kristian.imports = homeConfiguration;
-                  backupFileExtension = "bak";
-                };
-              }
+                  home-manager = {
+                    useGlobalPkgs = false;
+                    useUserPackages = true;
+                    users.kristian = {
+                      imports = homeConfiguration;
+                      home.stateVersion = self.inventory.${config.networking.hostName}.homeStateVersion;
+                    };
+                    backupFileExtension = "bak";
+                  };
+                }
+              )
             ];
           };
       in
@@ -117,9 +123,6 @@
             self.nixosModules.fingerprint
             self.nixosModules.secure-boot
           ];
-          extraHomeConfiguration = [
-            self.homeModules.x1
-          ];
         };
 
         c13 = makeWorkstationNixosSystem {
@@ -147,9 +150,6 @@
           extraSystemConfiguration = [
             self.nixosModules.fingerprint
             self.nixosModules.secure-boot
-          ];
-          extraHomeConfiguration = [
-            self.homeModules.t490
           ];
         };
 
