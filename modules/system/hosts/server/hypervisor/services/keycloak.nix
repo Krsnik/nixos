@@ -9,6 +9,8 @@ in
 {
   flake = {
     nixosModules.service-keycloak = { config, ... }: {
+      topology.self.services.keycloak.name = "Keycloak";
+
       imports = [ inputs.sops-nix.nixosModules.default ];
 
       sops = {

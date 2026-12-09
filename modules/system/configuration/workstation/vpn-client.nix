@@ -1,6 +1,10 @@
 { inputs, ... }: {
   flake = {
-    nixosModules.vpn-client = {
+    nixosModules.vpn-client = { config, ... }: {
+      topology.self.interfaces.tailscale0.physicalConnections = [
+        (config.lib.topology.mkConnection "homebase" "tailscale0")
+      ];
+
       services.tailscale = {
         enable = true;
 

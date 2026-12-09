@@ -33,6 +33,8 @@ in
         };
       in
       {
+        topology.self.services.logseq.name = "Logseq";
+
         imports = [
           inputs.sops-nix.nixosModules.default
           inputs.logseq.nixosModules.logseq-webapp

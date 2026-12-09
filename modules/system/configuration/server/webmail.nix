@@ -1,6 +1,11 @@
 {
   flake = {
     nixosModules.webmail = { config, ... }: {
+      topology.self.services.roundcube = {
+        name = "Roundcube";
+        info = "Webmail";
+      };
+
       services.roundcube = {
         enable = true;
         # this is the url of the vhost, not necessarily the same as the fqdn of

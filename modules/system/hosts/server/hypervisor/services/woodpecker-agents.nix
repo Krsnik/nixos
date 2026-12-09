@@ -1,6 +1,8 @@
 { inputs, self, ... }: {
   flake = {
     nixosModules.service-woodpecker-agents = { config, ... }: {
+      topology.self.services.woodpecker-agents.name = "Woodpecker Agents";
+
       imports = [
         inputs.sops-nix.nixosModules.default
       ];

@@ -30,6 +30,8 @@ in
         ...
       }:
       {
+        topology.self.services.attic.name = "Attic";
+
         imports = [
           inputs.sops-nix.nixosModules.default
           self.nixosModules.service-nix-cache-filesystem

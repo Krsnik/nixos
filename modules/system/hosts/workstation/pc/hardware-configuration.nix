@@ -12,6 +12,11 @@
           (modulesPath + "/installer/scan/not-detected.nix")
         ];
 
+        # NetworkManager and tailscale configure the interfaces at runtime, so the topology can't extract them.
+        topology.self = {
+          interfaces.enp6s0.physicalConnections = [ (config.lib.topology.mkConnection "gateway" "LAN 3") ];
+        };
+
         boot.loader = {
           efi.canTouchEfiVariables = true;
 

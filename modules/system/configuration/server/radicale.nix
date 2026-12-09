@@ -14,6 +14,8 @@ in
       # Public, served from this host (its certificate is issued over HTTP-01).
       dns.zones.${domain}.${subdomain}.A.values = [ self.inventory.${config.networking.hostName}.ip ];
 
+      topology.self.services.radicale.info = "https://${subdomain}.${domain}";
+
       services = {
         radicale = {
           enable = true;

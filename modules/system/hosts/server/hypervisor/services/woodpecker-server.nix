@@ -10,6 +10,8 @@ in
 {
   flake = {
     nixosModules.service-woodpecker-server = { config, lib, ... }: {
+      topology.self.services.woodpecker-server.name = "Woodpecker";
+
       imports = [
         inputs.sops-nix.nixosModules.default
         self.nixosModules.service-woodpecker-server-filesystem

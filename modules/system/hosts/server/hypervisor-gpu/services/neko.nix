@@ -18,6 +18,8 @@ in
         ...
       }:
       {
+        topology.self.services.neko.name = "Neko";
+
         imports = [
           self.nixosModules.hypervisor-gpu-hardware-configuration
           self.nixosModules.neko-secrets

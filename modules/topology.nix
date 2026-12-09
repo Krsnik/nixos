@@ -12,6 +12,70 @@
 
   # Everything that is not extracted from a host: networks, non-NixOS devices, cabling, addresses and services nix-topology does not know.
   perSystem.topology.modules = [
+    # nix-topology checks connections and networks, not parents: an unknown one would draw an empty node.
+    (
+      { config, lib, ... }:
+      {
+        assertions = lib.mapAttrsToList (_: node: {
+          assertion = node.parent == null || config.nodes ? ${node.parent};
+          message = "topology: nodes.${node.id}.parent refers to an unknown node '${node.parent}'";
+        }) config.nodes;
+      }
+    )
+
+    # nix-topology's ELK renderer, with more room between ports in the network view:
+    # there it places them closer than their labels (name, addresses) need, so the labels of a node with several interfaces overlap.
+    # A node is as tall as its image, so a taller one spreads its ports. Replaces the renderer module, so `output` stays the result (it is read-only, a second definition can't change it).
+    (
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }@args:
+      let
+        elk = "${inputs.nix-topology}/topology/renderers/elk";
+        network = (import "${elk}/network.nix" args).diagram;
+        spaced = network // {
+          children = map (
+            child:
+            # elk-to-svg makes the node's image its minimum size and keeps an explicit height; one or two ports
+            # fit next to any image, and a smaller height would squash it.
+            if lib.hasPrefix "children.node:" child.id && lib.length child.ports or [ ] > 2 then
+              child // { height = 45 * lib.length child.ports; }
+            else
+              child
+          ) network.children;
+        };
+      in
+      {
+        disabledModules = [ elk ];
+
+        # The replaced module's options.
+        options.renderers.elk = {
+          overviews = {
+            services.enable = lib.mkEnableOption "a services overview in the main output" // {
+              default = true;
+            };
+            networks.enable = lib.mkEnableOption "a networks overview in the main output" // {
+              default = true;
+            };
+          };
+          output = lib.mkOption {
+            type = lib.types.path;
+            readOnly = true;
+            description = "The derivation containing the rendered output";
+          };
+        };
+
+        config.renderers.elk.output = pkgs.runCommand "topology-diagrams" { } ''
+          mkdir -p $out
+          cp ${(import "${elk}/main.nix" args).render} $out/main.svg
+          cp ${(import "${elk}/lib.nix" args).mkRender "network" spaced} $out/network.svg
+        '';
+      }
+    )
+
     (
       { config, lib, ... }:
       let
@@ -19,47 +83,107 @@
         inherit (self) inventory;
 
         address = node: [ inventory.${node}.ip ];
+        # nix-topology needs a network's whole style, it has no defaults for the parts.
+        style = primaryColor: pattern: {
+          inherit primaryColor pattern;
+          secondaryColor = null;
+        };
       in
       {
+        # Fixed colours (nix-topology's palette where it has the tone), so a new network doesn't shift the others.
+        # Zones follow the traffic-light convention: the warmer, the less trusted.
+        # Red is the internet, warm tones the carriers outside, green the trusted LAN and VPN (orange is the convention's DMZ; there is none here).
+        # Real networks are solid, shares (storage, sync) dashed.
         networks = {
-          internet.name = "Internet";
+          internet = {
+            name = "Internet";
+            style = style "#e05f65" "solid";
+          };
+          # A network per provider, so the network view shows the way out: device -> provider -> internet.
+          magenta = {
+            name = "Magenta";
+            style = style "#e46fc4" "solid";
+          };
+          drei = {
+            name = "3";
+            style = style "#f9a872" "solid";
+          };
           home = {
             name = "Home Network";
             cidrv4 = "10.0.0.0/8";
+            style = style "#9dd68d" "solid";
           };
           vpn = {
             name = "VPN Network";
             cidrv4 = "100.64.0.0/10";
+            style = style "#78dba9" "solid";
           };
-          storage.name = "NVMe-oF Storage";
-          nfs.name = "NFS Shares";
+          storage = {
+            name = "NVMe-oF Storage";
+            style = style "#9378de" "dashed";
+          };
+          nfs = {
+            name = "NFS Shares";
+            style = style "#f1cf8a" "dashed";
+          };
         };
 
+        # Hosts declare their own node (topology.self): this is what lies outside the flake.
         nodes = {
           internet = mkInternet {
             connections = [
-              (mkConnection "gateway" "WAN")
+              (mkConnection "magenta" "upstream")
+              (mkConnection "drei" "upstream")
               (mkConnection "vps" "enX0")
             ];
           };
 
+          magenta = {
+            name = "Magenta";
+            deviceType = "provider";
+            hardware.info = "ISP, mobile carrier";
+            interfaces = {
+              upstream.network = "internet";
+              access = {
+                network = "magenta";
+                physicalConnections = [
+                  (mkConnection "gateway" "WAN")
+                  (mkConnection "phone" "SIM")
+                ];
+              };
+            };
+          };
+          drei = {
+            name = "3";
+            deviceType = "provider";
+            hardware.info = "Mobile carrier";
+            interfaces = {
+              upstream.network = "internet";
+              access = {
+                network = "drei";
+                physicalConnections = [ (mkConnection "phone" "eSIM") ];
+              };
+            };
+          };
+
           gateway = mkRouter "Gateway" {
             info = "GL-MT6000";
+            # A group shares its network. The free ports are a group of their own, so they show without one: in the network view a port with a network draws a line to it.
             interfaceGroups = [
-              [
-                "WAN"
-                "WAN/LAN 1"
-              ]
+              [ "WAN" ]
               [
                 "LAN 2"
                 "LAN 3"
+              ]
+              [
+                "WAN/LAN 1"
                 "LAN 4"
                 "LAN 5"
               ]
               [ "Wi-Fi" ]
             ];
             interfaces = {
-              WAN.network = "internet";
+              WAN.network = "magenta";
               "LAN 2" = {
                 network = "home";
                 addresses = address "gateway";
@@ -71,12 +195,7 @@
             };
             connections = {
               "LAN 2" = mkConnection "nas" "enp6s0";
-              "LAN 3" = mkConnection "pc" "enp6s0";
-              Wi-Fi = [
-                (mkConnection "x1" "wlp0s20f3")
-                (mkConnection "c13" "wlp1s0")
-                (mkConnection "t490" "wlp0s20f3")
-              ];
+              Wi-Fi = mkConnection "phone" "wlan0";
             };
           };
 
@@ -84,15 +203,8 @@
             deviceType = "device";
             hardware.info = "TrueNAS";
             interfaces = {
-              enp6s0 = {
-                addresses = address "nas";
-                # The bridge the NAS's VMs sit on.
-                physicalConnections = [
-                  (mkConnection "homebase" "ens2")
-                  (mkConnection "hypervisor" "ens2")
-                  (mkConnection "hypervisor-gpu" "ens2")
-                ];
-              };
+              # Also the bridge its VMs sit on (truenas-vm-hardware-configuration).
+              enp6s0.addresses = address "nas";
               enp7s0 = { };
             };
             # TrueNAS apps, found through the reverse proxy (external-services) under their subdomain.
@@ -111,104 +223,16 @@
             };
           };
 
-          vps = {
-            hardware.info = "Gandi Cloud VPS";
-            interfaces.enX0.addresses = address "vps";
-            services = {
-              mailserver = {
-                name = "Mailserver";
-                info = (self.lib.configOf "vps").mailserver.fqdn;
-              };
-              radicale.info = "https://cal.krsnik.at";
-              roundcube = {
-                name = "Roundcube";
-                info = "Webmail";
-              };
-            };
-          };
-
-          homebase = {
-            parent = "nas";
-            guestType = "vm";
+          phone = {
+            name = "Phone";
+            deviceType = "phone";
+            hardware.info = "Google Pixel 6a";
             interfaces = {
-              ens2.addresses = address "homebase";
-              tailscale0 = {
-                network = "vpn";
-                physicalConnections = map (host: mkConnection host "tailscale0") [
-                  "pc"
-                  "x1"
-                  "c13"
-                  "t490"
-                ];
-              };
+              wlan0 = { };
+              SIM.network = "magenta";
+              eSIM.network = "drei";
             };
-          };
-
-          hypervisor = {
-            parent = "nas";
-            guestType = "vm";
-            interfaces.ens2.addresses = address "hypervisor";
-          };
-
-          hypervisor-gpu = {
-            parent = "nas";
-            guestType = "vm";
-            interfaces.ens2.addresses = address "hypervisor-gpu";
-            services = {
-              neko.name = "Neko";
-              ersatztv.name = "ErsatzTV";
-            };
-          };
-
-          anki-sync-server.interfaces.ens2.addresses = address "anki-sync-server";
-          forgejo.interfaces.ens2.addresses = address "forgejo";
-          keycloak = {
-            interfaces.ens2.addresses = address "keycloak";
-            services.keycloak.name = "Keycloak";
-          };
-          logseq = {
-            interfaces.ens2.addresses = address "logseq";
-            services.logseq.name = "Logseq";
-          };
-          passbolt = {
-            interfaces.ens2.addresses = address "passbolt";
-            services.passbolt.name = "Passbolt";
-          };
-          woodpecker-server = {
-            interfaces.ens2.addresses = address "woodpecker-server";
-            services.woodpecker-server.name = "Woodpecker";
-          };
-          woodpecker-agents = {
-            interfaces.ens2.addresses = address "woodpecker-agents";
-            services.woodpecker-agents.name = "Woodpecker Agents";
-          };
-          attic = {
-            interfaces.ens2.addresses = address "attic";
-            services.attic.name = "Attic";
-          };
-
-          # Workstations configure their network at runtime (NetworkManager, tailscale), so declare the interfaces here.
-          pc.interfaces = {
-            enp6s0 = { };
-            tailscale0 = { };
-          };
-          x1 = {
-            hardware.info = "ThinkPad X1 Carbon Gen 7";
-            interfaces = {
-              wlp0s20f3 = { };
-              tailscale0 = { };
-            };
-          };
-          c13.interfaces = {
-            wlp1s0 = { };
-            tailscale0 = { };
-          };
-          t490 = {
-            hardware.info = "ThinkPad T490";
-            interfaces = {
-              wlp0s20f3 = { };
-              tailscale0 = { };
-            };
+            services.syncthing.name = "Syncthing";
           };
         };
       }
@@ -237,8 +261,16 @@
         suwayomi = dashboardIcon "suwayomi.svg" "sha256-sKUvVz6WbQya/HEMckGYc/FNGwovGSEaq3hJoNx9O5o=";
       in
       {
+        icons.devices.provider.file = pkgs.fetchurl (
+          lucideIcon "radio-tower" "sha256-pDBPyDE72IQw29J+P9LbrZ/ESK3P9UAnjxXPZ5OGW84="
+        );
+        icons.devices.phone.file = pkgs.fetchurl (
+          lucideIcon "smartphone" "sha256-HGgRU3hztxkQNAIIKuqpii3cUdLlpHQzC5mUDbWsXzA="
+        );
+
         icons.services = lib.mapAttrs (_: source: { file = pkgs.fetchurl source; }) {
           attic = lucideIcon "package" "sha256-KjDQvOZ7kEExmTHPCPOua5+4sVhuryNCuW2y7jOB9zI=";
+          dns = lucideIcon "globe" "sha256-lf2Cb0vMZyr7sc2syhR6capE11h38Xxaq5mSKEoJarE=";
           mail-reports = lucideIcon "mail-check" "sha256-g9RV7vV2B9L3X4JjSV3mlpxE7NrZ4nRqdZeuf+7bvwY=";
           cleanuparr = dashboardIcon "cleanuparr.png" "sha256-WzIlMvq9WIdj98+DVLHoAUxhHJfzPBeH4Z2ug70ucG0=";
           ersatztv = dashboardIcon "ersatztv.svg" "sha256-uwBmM/aAYdR78WO3jEQOqDo/jwCR4mOlI4D8o3+inn4=";
@@ -261,6 +293,90 @@
           woodpecker-agents = woodpecker;
           woodpecker-server = woodpecker;
         };
+      }
+    )
+
+    # Derived: the public DNS records (dns.zones), one line per name with its types.
+    # An A record is on the machine it points at (a dynamic one, the home connection's IP, on the gateway, which forwards the traffic);
+    # every other type (MX, SRV, TXT, TLSA, ...) on the host declaring it.
+    (
+      { lib, ... }:
+      let
+        hosts = removeAttrs self.inventory [ "privateSubnets" ];
+        nodeOf =
+          value:
+          if lib.isAttrs value then
+            "gateway"
+          else
+            lib.findFirst (node: hosts.${node}.ip or null == value) null (lib.attrNames hosts);
+        recordsOf =
+          host: zone: name: type: record:
+          let
+            fqdn =
+              if
+                lib.elem name [
+                  "@"
+                  ""
+                ]
+              then
+                zone
+              else
+                "${name}.${zone}";
+          in
+          if type == "A" then
+            map (value: {
+              node = nodeOf value;
+              inherit fqdn;
+              label = if lib.isAttrs value then "A (dynamic)" else "A";
+            }) record.values
+          else
+            [
+              {
+                node = host.config.networking.hostName;
+                inherit fqdn;
+                label = type;
+              }
+            ];
+        records = lib.concatMap (
+          host:
+          lib.concatLists (
+            lib.mapAttrsToList (
+              zone: names:
+              lib.concatLists (
+                lib.mapAttrsToList (
+                  name: types:
+                  lib.concatLists (
+                    lib.mapAttrsToList (recordsOf host zone name) (lib.filterAttrs (_: record: record != null) types)
+                  )
+                ) names
+              )
+            ) (host.config.dns.zones or { })
+          )
+        ) (lib.attrValues self.nixosConfigurations);
+      in
+      {
+        nodes = lib.mkMerge (
+          lib.mapAttrsToList
+            (
+              _: same:
+              let
+                inherit (lib.head same) node fqdn;
+              in
+              {
+                ${node}.services.dns = {
+                  name = "DNS records";
+                  details.${fqdn}.text = lib.concatStringsSep ", " (
+                    lib.sort lib.lessThan (lib.unique (map (record: record.label) same))
+                  );
+                };
+              }
+            )
+            (
+              lib.groupBy (record: "${record.node} ${record.fqdn}") (
+                lib.filter (record: record.node != null) records
+              )
+            )
+        );
       }
     )
 
@@ -310,8 +426,8 @@
           [ host.config ] ++ map (vm: vm.config.config) (lib.attrValues (host.config.microvm.vms or { }))
         ) (lib.attrValues self.nixosConfigurations);
 
-        # A link from the serving node to the consumer, with the consumer's mount points as its addresses.
-        link = interface: network: consumer: server: mountPoints: {
+        # A link from the serving node to the consumer, with the names of the consumer's shares as its addresses.
+        link = interface: network: consumer: server: shares: {
           ${nodeOf server}.interfaces.${interface} = {
             inherit network;
             virtual = true;
@@ -320,7 +436,7 @@
           ${consumer}.interfaces.${interface} = {
             inherit network;
             virtual = true;
-            addresses = mountPoints;
+            addresses = shares;
             addressFormatter = lib.concatStringsSep ", ";
           };
         };
@@ -338,16 +454,25 @@
             ) system.fileSystems;
           in
           lib.optionals (system.nvme-of.enable or false) (
-            map (target: link "nvme-of" "storage" host target.address (lib.attrNames target.mounts)) (
-              lib.filter (target: target.enable) (lib.attrValues system.nvme-of.targets)
+            lib.mapAttrsToList (name: target: link "nvme-of" "storage" host target.address [ name ]) (
+              lib.filterAttrs (_: target: target.enable) system.nvme-of.targets
             )
           )
           # One NFS link per server, with all mounts from it.
-          ++ lib.mapAttrsToList (link "nfs" "nfs" host) (
-            lib.groupBy (mountPoint: lib.head (lib.splitString ":" nfs.${mountPoint}.device)) (
-              lib.attrNames nfs
-            )
-          );
+          ++
+            lib.mapAttrsToList
+              (
+                server: mountPoints:
+                link "nfs" "nfs" host server (
+                  # The export's last directory.
+                  lib.unique (map (mountPoint: baseNameOf nfs.${mountPoint}.device) mountPoints)
+                )
+              )
+              (
+                lib.groupBy (mountPoint: lib.head (lib.splitString ":" nfs.${mountPoint}.device)) (
+                  lib.attrNames nfs
+                )
+              );
 
         # Volume images on the VM's node, no link; the /nix/store share every VM has is left out.
         volumesOf =

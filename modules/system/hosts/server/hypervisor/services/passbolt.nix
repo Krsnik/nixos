@@ -16,6 +16,8 @@ in
         ...
       }:
       {
+        topology.self.services.passbolt.name = "Passbolt";
+
         imports = [
           inputs.sops-nix.nixosModules.default
           self.nixosModules.service-passbolt-filesystem

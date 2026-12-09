@@ -12,6 +12,12 @@
           (modulesPath + "/installer/scan/not-detected.nix")
         ];
 
+        # NetworkManager and tailscale configure the interfaces at runtime, so the topology can't extract them.
+        topology.self = {
+          hardware.info = "ThinkPad X1 Carbon Gen 7";
+          interfaces.wlp0s20f3.physicalConnections = [ (config.lib.topology.mkConnection "gateway" "Wi-Fi") ];
+        };
+
         boot.loader = {
           efi.canTouchEfiVariables = true;
 

@@ -25,6 +25,11 @@ in
         ];
       in
       {
+        topology.self.services.mailserver = {
+          name = "Mailserver";
+          info = fqdn;
+        };
+
         imports = [
           inputs.mailserver.nixosModules.default
           self.nixosModules.dns-zones

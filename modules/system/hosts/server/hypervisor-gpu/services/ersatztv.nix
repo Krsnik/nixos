@@ -16,6 +16,8 @@ in
         ...
       }:
       {
+        topology.self.services.ersatztv.name = "ErsatzTV";
+
         imports = [
           self.nixosModules.hypervisor-gpu-hardware-configuration
           self.nixosModules.ersatztv-filesystem

@@ -15,6 +15,8 @@ in
         useRoutingFeatures = "server";
       };
 
+      topology.self.interfaces.tailscale0.network = "vpn";
+
       networking.firewall.allowedUDPPorts = [ config.services.tailscale.port ];
 
       services.headscale = {

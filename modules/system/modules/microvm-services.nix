@@ -202,6 +202,7 @@
               config = {
                 imports = service.modules ++ [
                   { system.stateVersion = self.inventory.${name}.stateVersion; }
+                  { topology.self.interfaces.ens2.addresses = [ self.inventory.${name}.ip ]; }
                   self.nixosModules.podman-prune
                   self.nixosModules.remote-deploy
                   self.nixosModules.topology
