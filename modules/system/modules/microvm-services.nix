@@ -101,8 +101,8 @@
 
                   sopsFile = lib.mkOption {
                     type = lib.types.path;
-                    default = self.lib.rootPath "secrets/hypervisor.sops.yaml";
-                    defaultText = "<flake>/secrets/hypervisor.sops.yaml";
+                    default = self.lib.rootPath "secrets/hosts/hypervisor.sops.yaml";
+                    defaultText = "<flake>/secrets/hosts/hypervisor.sops.yaml";
                     description = "Store path of the SOPS file this VM decrypts its own secrets from.";
                   };
 

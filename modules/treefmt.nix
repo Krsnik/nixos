@@ -6,7 +6,7 @@
   perSystem = {
     treefmt = {
       # sops writes these itself, on every edit.
-      settings.global.excludes = [ "secrets/*.sops.yaml" ];
+      settings.global.excludes = [ "secrets/**/*.sops.yaml" ];
 
       programs = {
         nixfmt.enable = true;

@@ -12,7 +12,7 @@ See [Upgrading](upgrading.md).
 
 ## Host Key
 
-Every microvm gets its ssh host key from `services/<name>/ssh_host_ed25519` in `secrets/hypervisor.sops.yaml`.
+Every microvm gets its ssh host key from `services/<name>/ssh_host_ed25519` in `secrets/hosts/hypervisor.sops.yaml`.
 The key also decrypts the microvm's own secrets.
 Generate it with:
 

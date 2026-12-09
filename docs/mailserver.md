@@ -85,9 +85,9 @@ Renaming an account moves its mailbox:
 1. Rename the secret in sops (the hash stays, so does the password):
 
    ```sh
-   h=$(sops decrypt --extract '["mailserver"]["old@example.com"]["hashedPassword"]' secrets/<host>.sops.yaml)
-   sops set secrets/<host>.sops.yaml '["mailserver"]["new@example.com"]["hashedPassword"]' "$(jq -n --arg v "$h" '$v')"
-   sops unset secrets/<host>.sops.yaml '["mailserver"]["old@example.com"]'
+   h=$(sops decrypt --extract '["mailserver"]["old@example.com"]["hashedPassword"]' secrets/hosts/<host>.sops.yaml)
+   sops set secrets/hosts/<host>.sops.yaml '["mailserver"]["new@example.com"]["hashedPassword"]' "$(jq -n --arg v "$h" '$v')"
+   sops unset secrets/hosts/<host>.sops.yaml '["mailserver"]["old@example.com"]'
    ```
 
 1. Rename the account in `mailserver.nix`, keep the old address as an alias if it is published anywhere, deploy.
@@ -186,7 +186,7 @@ So the key doesn't come from lego: `nixosModules.mailserver-dane` passes lego a 
 
 Each mailserver has numbered keys:
 
-- private key: `mailserver/tls-key-<N>` in `secrets/<host>.sops.yaml`,
+- private key: `mailserver/tls-key-<N>` in `secrets/hosts/<host>.sops.yaml`,
 - CSR (public): `<csrDir>/key-<N>.csr`, next to the host module (e.g. `modules/system/hosts/server/vps/tls/`),
 - in the host module: `mailserver-dane = { tlsKey = <N>; csrDir = "<path from the project root>"; };`.
 

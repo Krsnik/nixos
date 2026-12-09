@@ -71,13 +71,13 @@ If a machine is lost, rotate the JWT secret and mint new tokens.
 
 ## Secrets
 
-`secrets/hypervisor.sops.yaml`:
+`secrets/hosts/hypervisor.sops.yaml`:
 
 | Key | Content |
 | --------------------------------- | ------------------------------------------------------------------ |
 | `services/attic/ssh_host_ed25519` | the microvm's ssh host key, `just new-microvm-host-key attic` |
 
-`secrets/attic.sops.yaml`, encrypted for the `attic` microvm:
+`secrets/services/attic.sops.yaml`, encrypted for the `attic` microvm:
 
 | Key | Content |
 | ----------------------- | ------------------------------------------------------------------------- |
@@ -87,7 +87,7 @@ If a machine is lost, rotate the JWT secret and mint new tokens.
 | `attic/cache-key` | the cache's signing key (`nix-cache.krsnik.at-1:...`) |
 | `attic/bootstrap-token` | token for `attic-bootstrap`: pull and create `main` |
 
-`secrets/nix-cache.sops.yaml`, encrypted for every machine with `nix-cache-client`:
+`secrets/shared/nix-cache.sops.yaml`, encrypted for every machine with `nix-cache-client`:
 
 | Key | Content |
 | ------------------ | --------------------------------------------------- |
@@ -111,8 +111,8 @@ That rotates the secret and invalidates every existing token.
 
 1. Prepare the NVMe-oF volume (~250 GB, ext4) as in [NVMe over Fabrics](nvme-of.md) and fill in `service-nix-cache-filesystem`.
 
-1. Generate the microvm's host key with `just new-microvm-host-key attic`, add its age key to `.sops.yaml` with a creation rule for `secrets/attic.sops.yaml`.
-   `secrets/nix-cache.sops.yaml` needs a rule with the age key of every machine with `nix-cache-client`.
+1. Generate the microvm's host key with `just new-microvm-host-key attic`, add its age key to `.sops.yaml` with a creation rule for `secrets/services/attic.sops.yaml`.
+   `secrets/shared/nix-cache.sops.yaml` needs a rule with the age key of every machine with `nix-cache-client`.
 
 1. Generate the keys (see [Generate the keys](#generate-the-keys)) and fill in `cachePublicKey`.
 

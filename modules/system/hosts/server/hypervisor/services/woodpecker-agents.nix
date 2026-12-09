@@ -10,7 +10,7 @@
       sops = {
         useSystemdActivation = true;
 
-        defaultSopsFile = self.lib.rootPath "secrets/woodpecker-agents.sops.yaml";
+        defaultSopsFile = self.lib.rootPath "secrets/services/woodpecker-agents.sops.yaml";
         secrets = {
           "agents/container/agent-secret" = { };
         };

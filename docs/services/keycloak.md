@@ -21,7 +21,7 @@ printf '%s' "$secret" | base32 | tr -d '='
 echo "$secret"
 ```
 
-Put the plain secret into the sops file (`sops secrets/keycloak.sops.yaml`):
+Put the plain secret into the sops file (`sops secrets/services/keycloak.sops.yaml`):
 
 ```yaml
 realms:

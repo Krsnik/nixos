@@ -19,7 +19,7 @@ in
       sops = {
         useSystemdActivation = true;
 
-        defaultSopsFile = self.lib.rootPath "secrets/keycloak.sops.yaml";
+        defaultSopsFile = self.lib.rootPath "secrets/services/keycloak.sops.yaml";
         secrets = {
           "database/password" = { };
           "realms/logseq/users/kristian/password" = { };

@@ -21,7 +21,7 @@ in
       sops = {
         useSystemdActivation = true;
 
-        defaultSopsFile = self.lib.rootPath "secrets/woodpecker-server.sops.yaml";
+        defaultSopsFile = self.lib.rootPath "secrets/services/woodpecker-server.sops.yaml";
         secrets = {
           # Reconnect when a value changes; sops-nix compares the decrypted values, so other edits to the file don't.
           "nvmeofKey".restartUnits = config.nvme-of.connectUnits;

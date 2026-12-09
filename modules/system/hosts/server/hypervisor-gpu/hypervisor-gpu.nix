@@ -12,11 +12,11 @@
       sops.secrets = {
         # Reconnect when a value changes; sops-nix compares the decrypted values, so other edits to the file don't.
         "nvmeofKey" = {
-          sopsFile = self.lib.rootPath "secrets/hypervisor-gpu.sops.yaml";
+          sopsFile = self.lib.rootPath "secrets/hosts/hypervisor-gpu.sops.yaml";
           restartUnits = config.nvme-of.connectUnits;
         };
         "nvmeofCtrlKey" = {
-          sopsFile = self.lib.rootPath "secrets/hypervisor-gpu.sops.yaml";
+          sopsFile = self.lib.rootPath "secrets/hosts/hypervisor-gpu.sops.yaml";
           restartUnits = config.nvme-of.connectUnits;
         };
       };

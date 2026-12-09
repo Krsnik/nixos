@@ -220,7 +220,7 @@ in
 
       config.sops = {
         useSystemdActivation = true;
-        defaultSopsFile = self.lib.rootPath "secrets/vps.sops.yaml";
+        defaultSopsFile = self.lib.rootPath "secrets/hosts/vps.sops.yaml";
         secrets = lib.mapAttrs' (
           address: _: lib.nameValuePair "mailserver/${address}/hashedPassword" { }
         ) config.mailserver.accounts;

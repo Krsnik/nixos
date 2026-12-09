@@ -41,7 +41,7 @@ in
         sops = {
           useSystemdActivation = true;
 
-          defaultSopsFile = self.lib.rootPath "secrets/attic.sops.yaml";
+          defaultSopsFile = self.lib.rootPath "secrets/services/attic.sops.yaml";
           secrets = {
             # Reconnect when a value changes; sops-nix compares the decrypted values, so other edits to the file don't.
             "nvmeofKey".restartUnits = config.nvme-of.connectUnits;
@@ -246,7 +246,7 @@ in
 
       # One token for every machine.
       sops.secrets."attic/push-token" = {
-        sopsFile = self.lib.rootPath "secrets/nix-cache.sops.yaml";
+        sopsFile = self.lib.rootPath "secrets/shared/nix-cache.sops.yaml";
         restartUnits = [ "attic-watch-store.service" ];
       };
 

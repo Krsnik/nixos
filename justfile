@@ -51,7 +51,7 @@ remote HOSTNAME='' *COMMAND='':
 get-age-key HOSTNAME:
     just remote '{{HOSTNAME}}' cat /etc/ssh/ssh_host_ed25519_key.pub | ssh-to-age
 
-# Generate the ssh host key of microvm NAME into secrets/hypervisor.sops.yaml and print its age key for .sops.yaml.
+# Generate the ssh host key of microvm NAME into secrets/hosts/hypervisor.sops.yaml and print its age key for .sops.yaml.
 new-microvm-host-key NAME:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -63,7 +63,7 @@ new-microvm-host-key NAME:
     }
 
     # Same file and path as the defaults of microvm-services' sopsFile and hostKeySecret.
-    file=secrets/hypervisor.sops.yaml
+    file=secrets/hosts/hypervisor.sops.yaml
     path='["services"]["{{NAME}}"]["ssh_host_ed25519"]'
 
     # Replacing a host key breaks every secret encrypted for the old one, so never overwrite.
@@ -91,20 +91,20 @@ new-nvme-of-key:
     echo "nvmeofKey:     $(nvme gen-dhchap-key --nqn="$nqn")"
     echo "nvmeofCtrlKey: $(nvme gen-dhchap-key --nqn="$nqn")"
 
-# A host's file keeps it under syncthing/{cert,key}; the server VM's own file (secrets/syncthing.sops.yaml) at the top level.
-# Generate the Syncthing identity of device NAME into FILE (default: secrets/NAME.sops.yaml) and print its device ID; --rotate replaces one.
+# A host's file keeps it under syncthing/{cert,key}; the server VM's own file (secrets/services/syncthing.sops.yaml) at the top level.
+# Generate the Syncthing identity of device NAME into FILE (default: secrets/hosts/NAME.sops.yaml) and print its device ID; --rotate replaces one.
 new-syncthing-key NAME FILE='' *FLAGS:
     #!/usr/bin/env bash
     set -euo pipefail
 
     [[ '{{NAME}}' =~ ^[a-z0-9-]+$ ]] || { echo "error: '{{NAME}}' is not a valid device name" >&2; exit 1; }
     file='{{FILE}}'
-    file=${file:-secrets/{{NAME}}.sops.yaml}
+    file=${file:-secrets/hosts/{{NAME}}.sops.yaml}
     [[ -f "$file" ]] || { echo "error: $file does not exist (create it with sops first, so .sops.yaml decides who can read it)" >&2; exit 1; }
 
     # Same paths as the sops secrets that services.syncthing.{cert,key} read.
     prefix='["syncthing"]'
-    [[ "$file" == secrets/syncthing.sops.yaml ]] && prefix=''
+    [[ "$file" == secrets/services/syncthing.sops.yaml ]] && prefix=''
     cert="$prefix[\"cert\"]"
     key="$prefix[\"key\"]"
 
@@ -142,9 +142,9 @@ new-attic-tokens:
     # Through stdin and the builtin printf: a secret in an argument shows up in /proc/*/cmdline while the command runs.
     set_secret() { printf '%s' "$3" | jq -Rs . | sops set --value-stdin "$1" "$2"; }
 
-    set_secret secrets/attic.sops.yaml '["atticd"]["environment"]' "ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64=\"$ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64\""
-    set_secret secrets/attic.sops.yaml '["attic"]["bootstrap-token"]' "$(mint --sub attic-bootstrap --pull main --create-cache main)"
-    set_secret secrets/nix-cache.sops.yaml '["attic"]["push-token"]' "$(mint --sub attic-watch-store --pull main --push main)"
+    set_secret secrets/services/attic.sops.yaml '["atticd"]["environment"]' "ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64=\"$ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64\""
+    set_secret secrets/services/attic.sops.yaml '["attic"]["bootstrap-token"]' "$(mint --sub attic-bootstrap --pull main --create-cache main)"
+    set_secret secrets/shared/nix-cache.sops.yaml '["attic"]["push-token"]' "$(mint --sub attic-watch-store --pull main --push main)"
 
 # Generate a new attic cache signing key into sops and print the public half for cachePublicKey in nix-cache.nix.
 new-attic-cache-key:
@@ -152,7 +152,7 @@ new-attic-cache-key:
     set -euo pipefail
 
     key=$(nix key generate-secret --key-name nix-cache.krsnik.at-1)
-    printf '%s' "$key" | jq -Rs . | sops set --value-stdin secrets/attic.sops.yaml '["attic"]["cache-key"]'
+    printf '%s' "$key" | jq -Rs . | sops set --value-stdin secrets/services/attic.sops.yaml '["attic"]["cache-key"]'
     echo "cachePublicKey: $(nix key convert-secret-to-public <<< "$key")"
 
 # Build every nixosConfiguration (substituted from the cache where possible). attic-watch-store pushes the new paths.
@@ -169,7 +169,7 @@ push-all *ARGS:
     set -euo pipefail
 
     # A plain assignment, so set -e stops here if sops fails.
-    token=$(sops decrypt --extract '["attic"]["push-token"]' secrets/nix-cache.sops.yaml)
+    token=$(sops decrypt --extract '["attic"]["push-token"]' secrets/shared/nix-cache.sops.yaml)
 
     # Logged in only for this run, and only attic gets the temporary config dir (sops needs the real one for its key).
     # printf is a builtin, so the token never shows up in a process' arguments.
@@ -185,11 +185,11 @@ dns *ARGS='plan':
     #!/usr/bin/env bash
     set -euo pipefail
 
-    CLOUDFLARE_TOKEN=$(sops decrypt --extract '["cloudflare-api-key"]' secrets/homebase.sops.yaml)
+    CLOUDFLARE_TOKEN=$(sops decrypt --extract '["cloudflare-api-key"]' secrets/hosts/homebase.sops.yaml)
     export CLOUDFLARE_TOKEN
     nix run 'path:.#nixosConfigurations.homebase.config.dns.sync.package' -- {{ARGS}}
 
-# Generate TLS key N (default: the next free one) of mailserver HOST into secrets/HOST.sops.yaml and write its CSR and TLSA record data (DANE).
+# Generate TLS key N (default: the next free one) of mailserver HOST into secrets/hosts/HOST.sops.yaml and write its CSR and TLSA record data (DANE).
 new-mail-tls-key HOST N='':
     #!/usr/bin/env bash
     set -euo pipefail
@@ -198,7 +198,7 @@ new-mail-tls-key HOST N='':
     fqdn=$(nix eval --raw "$config.mailserver.fqdn")
     tlsKey=$(nix eval "$config.mailserver-dane.tlsKey")
     # Same file, secret and CSR path as nixosModules.mailserver-dane (modules/system/modules/mailserver-dane).
-    file=secrets/{{HOST}}.sops.yaml
+    file=secrets/hosts/{{HOST}}.sops.yaml
     dir=$(nix eval --raw "$config.mailserver-dane.csrDir")
 
     # Numbers only go up: above tlsKey and every key that exists, in the repo or still in sops.

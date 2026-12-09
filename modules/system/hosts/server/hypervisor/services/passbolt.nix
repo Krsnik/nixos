@@ -27,7 +27,7 @@ in
         sops = {
           useSystemdActivation = true;
 
-          defaultSopsFile = self.lib.rootPath "secrets/passbolt.sops.yaml";
+          defaultSopsFile = self.lib.rootPath "secrets/services/passbolt.sops.yaml";
           secrets = {
             # Reconnect when a value changes; sops-nix compares the decrypted values, so other edits to the file don't.
             "nvmeofKey".restartUnits = config.nvme-of.connectUnits;

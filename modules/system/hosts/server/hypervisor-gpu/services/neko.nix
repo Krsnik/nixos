@@ -326,10 +326,10 @@ in
 
         secrets = {
           "services/neko/admin-password" = {
-            sopsFile = self.lib.rootPath "secrets/hypervisor-gpu.sops.yaml";
+            sopsFile = self.lib.rootPath "secrets/hosts/hypervisor-gpu.sops.yaml";
           };
           "services/neko/user-password" = {
-            sopsFile = self.lib.rootPath "secrets/hypervisor-gpu.sops.yaml";
+            sopsFile = self.lib.rootPath "secrets/hosts/hypervisor-gpu.sops.yaml";
           };
         };
 

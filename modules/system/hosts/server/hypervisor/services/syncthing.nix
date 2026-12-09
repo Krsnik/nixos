@@ -21,7 +21,7 @@ in
       sops = {
         useSystemdActivation = true;
 
-        defaultSopsFile = self.lib.rootPath "secrets/syncthing.sops.yaml";
+        defaultSopsFile = self.lib.rootPath "secrets/services/syncthing.sops.yaml";
         secrets =
           let
             inherit (config.services.syncthing) user;

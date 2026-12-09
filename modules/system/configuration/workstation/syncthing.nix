@@ -15,7 +15,7 @@
         # The device identity, from this host's own secrets file (just new-syncthing-key <host>): decrypted with the host
         # key at boot, readable by the user whose home-manager service copies it in at start.
         sops.secrets = lib.genAttrs [ "syncthing/cert" "syncthing/key" ] (_: {
-          sopsFile = self.lib.rootPath "secrets/${hostName}.sops.yaml";
+          sopsFile = self.lib.rootPath "secrets/hosts/${hostName}.sops.yaml";
           owner = user;
         });
 

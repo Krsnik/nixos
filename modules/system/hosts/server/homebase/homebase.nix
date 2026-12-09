@@ -7,7 +7,7 @@
       # Used by dns.sync and the reverse proxy's DNS-01 certificate.
       sops = {
         useSystemdActivation = true;
-        secrets.cloudflare-api-key.sopsFile = self.lib.rootPath "secrets/homebase.sops.yaml";
+        secrets.cloudflare-api-key.sopsFile = self.lib.rootPath "secrets/hosts/homebase.sops.yaml";
       };
 
       # Syncs the DNS records of all hosts to Cloudflare, see docs/dns.md. Only plans until `apply` is on.
