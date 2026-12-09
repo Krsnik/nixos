@@ -21,6 +21,7 @@ in
         topology.self.services.neko.name = "Neko";
 
         imports = [
+          self.nixosModules.firewall-from
           self.nixosModules.hypervisor-gpu-hardware-configuration
           self.nixosModules.neko-secrets
           self.nixosModules.reverse-proxy-vhosts
@@ -57,7 +58,8 @@ in
         };
 
         networking.firewall = {
-          allowedTCPPorts = [ port ];
+          # The web UI only for homebase's reverse proxy (firewall-from); WebRTC media comes from the browsers.
+          allowedTCPPortsFrom.${self.inventory.homebase.ip} = [ port ];
           allowedUDPPortRanges = [
             {
               from = 52000;
@@ -232,7 +234,6 @@ in
                 environment = {
                   NEKO_SERVER_BIND = "0.0.0.0:${toString port}";
                   NEKO_SERVER_PROXY = "true";
-                  NEKO_SERVER_METRICS = "true";
                   NEKO_WEBRTC_EPR = "52000-52100";
                   NEKO_WEBRTC_ICELITE = "1";
                   NEKO_WEBRTC_IP_RETRIEVAL_URL = ipRetrievalUrl;

@@ -33,6 +33,7 @@ in
         topology.self.services.attic.name = "Attic";
 
         imports = [
+          self.nixosModules.firewall-from
           inputs.sops-nix.nixosModules.default
           self.nixosModules.service-nix-cache-filesystem
         ];
@@ -114,7 +115,8 @@ in
           "d ${config.services.postgresql.dataDir} 0700 ${config.users.users.postgres.name} ${config.users.groups.postgres.name} - -"
         ];
 
-        networking.firewall.allowedTCPPorts = [ port ];
+        # Only for homebase's reverse proxy (firewall-from).
+        networking.firewall.allowedTCPPortsFrom.${self.inventory.homebase.ip} = [ port ];
 
         # Creates the cache if it doesn't exist and gives it the signing key from sops, so a wiped volume comes back
         # with the same key. Attic has no API for setting a key, it only generates one on `cache create`, so the key is

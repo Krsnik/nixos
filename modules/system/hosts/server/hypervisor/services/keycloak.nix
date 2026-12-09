@@ -11,7 +11,10 @@ in
     nixosModules.service-keycloak = { config, ... }: {
       topology.self.services.keycloak.name = "Keycloak";
 
-      imports = [ inputs.sops-nix.nixosModules.default ];
+      imports = [
+        inputs.sops-nix.nixosModules.default
+        self.nixosModules.firewall-from
+      ];
 
       sops = {
         useSystemdActivation = true;
@@ -27,6 +30,8 @@ in
           content = builtins.toJSON {
             realm = "logseq";
             enabled = true;
+            # Locks an account for a while after repeated failed logins.
+            bruteForceProtected = true;
             clients = [
               {
                 clientId = "logseq";
@@ -174,7 +179,8 @@ in
         };
       };
 
-      networking.firewall.allowedTCPPorts = [ port ];
+      # Only for homebase's reverse proxy (firewall-from).
+      networking.firewall.allowedTCPPortsFrom.${self.inventory.homebase.ip} = [ port ];
 
       users = {
         users.keycloak = {
@@ -211,6 +217,8 @@ in
           http-port = port;
 
           proxy-headers = "xforwarded";
+          # Only homebase's reverse proxy may set the client address; a direct LAN client can't fake it.
+          proxy-trusted-addresses = self.inventory.homebase.ip;
         };
 
         realmFiles = [ config.sops.templates."realms/logseq".path ];

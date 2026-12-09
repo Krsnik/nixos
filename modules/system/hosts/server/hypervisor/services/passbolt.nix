@@ -19,6 +19,7 @@ in
         topology.self.services.passbolt.name = "Passbolt";
 
         imports = [
+          self.nixosModules.firewall-from
           inputs.sops-nix.nixosModules.default
           self.nixosModules.service-passbolt-filesystem
         ];
@@ -85,7 +86,8 @@ in
           groups.passbolt.gid = 996;
         };
 
-        networking.firewall.allowedTCPPorts = [ port ];
+        # Only for homebase's reverse proxy (firewall-from).
+        networking.firewall.allowedTCPPortsFrom.${self.inventory.homebase.ip} = [ port ];
 
         systemd.services = {
           podman-network-passbolt = {

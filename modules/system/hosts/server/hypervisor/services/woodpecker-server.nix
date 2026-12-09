@@ -13,6 +13,7 @@ in
       topology.self.services.woodpecker-server.name = "Woodpecker";
 
       imports = [
+        self.nixosModules.firewall-from
         inputs.sops-nix.nixosModules.default
         self.nixosModules.service-woodpecker-server-filesystem
       ];
@@ -35,10 +36,11 @@ in
         };
       };
 
-      networking.firewall.allowedTCPPorts = [
-        port
-        grpc_port
-      ];
+      # The UI only for homebase's reverse proxy, the agents' gRPC only for the agents' VM (firewall-from).
+      networking.firewall.allowedTCPPortsFrom = {
+        ${self.inventory.homebase.ip} = [ port ];
+        ${self.inventory.woodpecker-agents.ip} = [ grpc_port ];
+      };
 
       users = {
         users.woodpecker = {

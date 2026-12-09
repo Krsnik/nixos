@@ -12,6 +12,7 @@ in
   flake = {
     nixosModules.service-syncthing = { config, ... }: {
       imports = [
+        self.nixosModules.firewall-from
         inputs.sops-nix.nixosModules.default
         self.nixosModules.syncthing-mesh
         self.nixosModules.service-syncthing-filesystem
@@ -36,7 +37,8 @@ in
 
       topology.self.services.syncthing.name = "Syncthing";
 
-      networking.firewall.allowedTCPPorts = [ guiPort ];
+      # The GUI only for homebase's reverse proxy (HTTPS there): nobody else on the LAN reaches it in plain HTTP.
+      networking.firewall.allowedTCPPortsFrom.${self.inventory.homebase.ip} = [ guiPort ];
 
       syncthing-mesh = {
         enable = true;

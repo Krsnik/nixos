@@ -36,6 +36,7 @@ in
         topology.self.services.logseq.name = "Logseq";
 
         imports = [
+          self.nixosModules.firewall-from
           inputs.sops-nix.nixosModules.default
           inputs.logseq.nixosModules.logseq-webapp
           inputs.logseq.nixosModules.logseq-sync-worker
@@ -64,11 +65,17 @@ in
           groups.logseq = { };
         };
 
+        # Only for homebase's reverse proxy (firewall-from).
+        networking.firewall.allowedTCPPortsFrom.${self.inventory.homebase.ip} = [
+          webPort
+          syncPort
+          publishPort
+        ];
+
         services.logseq-webapp = {
           enable = true;
 
           port = webPort;
-          openFirewall = true;
           clientConfig = {
             inherit (oidc) oidcIssuer;
 
@@ -86,7 +93,6 @@ in
           inherit (oidc) oidcIssuer oidcClientId oidcJwksUrl;
 
           port = syncPort;
-          openFirewall = true;
           user = config.users.users.logseq.name;
           dataDir = "${dataRoot}/sync-worker";
           # MCP clients check the OAuth metadata against the URL they use.
@@ -99,7 +105,6 @@ in
           inherit (oidc) oidcIssuer oidcClientId oidcJwksUrl;
 
           port = publishPort;
-          openFirewall = true;
           user = config.users.users.logseq.name;
           dataDir = "${dataRoot}/publish-worker";
         };

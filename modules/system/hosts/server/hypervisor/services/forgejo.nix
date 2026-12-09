@@ -20,6 +20,7 @@ in
       }:
       {
         imports = [
+          self.nixosModules.firewall-from
           inputs.sops-nix.nixosModules.default
           self.nixosModules.service-forgejo-filesystem
         ];
@@ -39,7 +40,8 @@ in
           };
         };
 
-        networking.firewall.allowedTCPPorts = [ port ];
+        # Only for homebase's reverse proxy (firewall-from).
+        networking.firewall.allowedTCPPortsFrom.${self.inventory.homebase.ip} = [ port ];
 
         users = {
           users.${config.services.forgejo.user} = {

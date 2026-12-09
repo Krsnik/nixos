@@ -10,6 +10,7 @@ in
   flake = {
     nixosModules.seerr = { config, lib, ... }: {
       imports = [
+        self.nixosModules.firewall-from
         self.nixosModules.hypervisor-gpu-hardware-configuration
         self.nixosModules.seerr-filesystem
         self.nixosModules.reverse-proxy-vhosts
@@ -30,12 +31,13 @@ in
         Group = config.users.users.seerr.group;
       };
 
+      # Only for homebase's reverse proxy (firewall-from).
+      networking.firewall.allowedTCPPortsFrom.${self.inventory.homebase.ip} = [ port ];
+
       services.seerr = {
         enable = true;
 
         inherit port;
-
-        openFirewall = true;
 
         # Pinned so the stateVersion-dependent default (/var/lib/jellyseerr/config before 26.05) can't move it off the mount.
         configDir = "/var/lib/seerr";

@@ -10,6 +10,7 @@ in
   flake = {
     nixosModules.service-anki-sync-server = { config, lib, ... }: {
       imports = [
+        self.nixosModules.firewall-from
         inputs.sops-nix.nixosModules.default
         self.nixosModules.service-anki-sync-server-filesystem
       ];
@@ -43,13 +44,15 @@ in
         User = config.users.users.anki-sync.name;
       };
 
+      # Only for homebase's reverse proxy (firewall-from).
+      networking.firewall.allowedTCPPortsFrom.${self.inventory.homebase.ip} = [ port ];
+
       services.anki-sync-server = {
         enable = true;
 
         inherit port;
 
         address = "::";
-        openFirewall = true;
 
         baseDirectory = "/var/lib/anki-sync-server";
 

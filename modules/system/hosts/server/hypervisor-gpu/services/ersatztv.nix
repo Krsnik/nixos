@@ -19,6 +19,7 @@ in
         topology.self.services.ersatztv.name = "ErsatzTV";
 
         imports = [
+          self.nixosModules.firewall-from
           self.nixosModules.hypervisor-gpu-hardware-configuration
           self.nixosModules.ersatztv-filesystem
           self.nixosModules.reverse-proxy-vhosts
@@ -28,10 +29,11 @@ in
         # so use the module's static user instead. StateDirectory= then chowns the mounted dir to it recursively on every start.
         systemd.services.ersatztv.serviceConfig.DynamicUser = lib.mkForce false;
 
+        # Only for homebase's reverse proxy (firewall-from).
+        networking.firewall.allowedTCPPortsFrom.${self.inventory.homebase.ip} = [ port ];
+
         services.ersatztv = {
           enable = true;
-
-          openFirewall = true;
 
           environment = {
             ETV_UI_PORT = port;

@@ -76,7 +76,7 @@ new-microvm-host-key NAME:
     trap 'rm -r "$tmp"' EXIT
     ssh-keygen -q -t ed25519 -N "" -C '{{NAME}}' -f "$tmp/key"
 
-    sops set "$file" "$path" "$(jq -Rs . < "$tmp/key")"
+    jq -Rs . < "$tmp/key" | sops set --value-stdin "$file" "$path"
 
     echo "public key: $(cat "$tmp/key.pub")"
     echo "age key:    $(ssh-to-age < "$tmp/key.pub")"
@@ -119,8 +119,8 @@ new-syncthing-key NAME FILE='' *FLAGS:
     syncthing generate --home "$tmp" >/dev/null 2>&1
     id=$(syncthing device-id --home "$tmp")
 
-    sops set "$file" "$cert" "$(jq -Rs . < "$tmp/cert.pem")"
-    sops set "$file" "$key" "$(jq -Rs . < "$tmp/key.pem")"
+    jq -Rs . < "$tmp/cert.pem" | sops set --value-stdin "$file" "$cert"
+    jq -Rs . < "$tmp/key.pem" | sops set --value-stdin "$file" "$key"
 
     echo "device ID: $id"
     echo "set inventory.{{NAME}}.syncthingId = \"$id\"; in modules/inventory.nix, then deploy {{NAME}} and its peers."
@@ -139,7 +139,8 @@ new-attic-tokens:
     ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64=$(openssl genrsa -traditional 4096 | base64 -w0)
     export ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64
     mint() { atticadm -f "$tmp/mint.toml" make-token --validity 10y "$@"; }
-    set_secret() { sops set "$1" "$2" "$(jq -n --arg v "$3" '$v')"; }
+    # Through stdin and the builtin printf: a secret in an argument shows up in /proc/*/cmdline while the command runs.
+    set_secret() { printf '%s' "$3" | jq -Rs . | sops set --value-stdin "$1" "$2"; }
 
     set_secret secrets/attic.sops.yaml '["atticd"]["environment"]' "ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64=\"$ATTIC_SERVER_TOKEN_RS256_SECRET_BASE64\""
     set_secret secrets/attic.sops.yaml '["attic"]["bootstrap-token"]' "$(mint --sub attic-bootstrap --pull main --create-cache main)"
@@ -151,7 +152,7 @@ new-attic-cache-key:
     set -euo pipefail
 
     key=$(nix key generate-secret --key-name nix-cache.krsnik.at-1)
-    sops set secrets/attic.sops.yaml '["attic"]["cache-key"]' "$(jq -n --arg v "$key" '$v')"
+    printf '%s' "$key" | jq -Rs . | sops set --value-stdin secrets/attic.sops.yaml '["attic"]["cache-key"]'
     echo "cachePublicKey: $(nix key convert-secret-to-public <<< "$key")"
 
 # Build every nixosConfiguration (substituted from the cache where possible). attic-watch-store pushes the new paths.
@@ -223,7 +224,7 @@ new-mail-tls-key HOST N='':
     openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out "$tmp/key.pem"
     openssl req -new -key "$tmp/key.pem" -subj "/CN=$fqdn" -addext "subjectAltName=DNS:$fqdn" -out "$tmp/key.csr"
 
-    sops set "$file" "$path" "$(jq -Rs . < "$tmp/key.pem")"
+    jq -Rs . < "$tmp/key.pem" | sops set --value-stdin "$file" "$path"
     mkdir -p "$(dirname "$csr")"
     mv "$tmp/key.csr" "$csr"
 

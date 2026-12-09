@@ -17,12 +17,14 @@ in
       }:
       {
         imports = [
+          self.nixosModules.firewall-from
           self.nixosModules.hypervisor-gpu-hardware-configuration
           self.nixosModules.jellyfin-filesystem
           self.nixosModules.reverse-proxy-vhosts
         ];
 
-        networking.firewall.allowedTCPPorts = [ port ];
+        # Only for homebase's reverse proxy (firewall-from).
+        networking.firewall.allowedTCPPortsFrom.${self.inventory.homebase.ip} = [ port ];
 
         # A library scan against empty media paths can prune items and their metadata,
         # so require the mounts instead of merely ordering after them.
