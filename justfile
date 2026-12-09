@@ -91,6 +91,40 @@ new-nvme-of-key:
     echo "nvmeofKey:     $(nvme gen-dhchap-key --nqn="$nqn")"
     echo "nvmeofCtrlKey: $(nvme gen-dhchap-key --nqn="$nqn")"
 
+# A host's file keeps it under syncthing/{cert,key}; the server VM's own file (secrets/syncthing.sops.yaml) at the top level.
+# Generate the Syncthing identity of device NAME into FILE (default: secrets/NAME.sops.yaml) and print its device ID; --rotate replaces one.
+new-syncthing-key NAME FILE='' *FLAGS:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    [[ '{{NAME}}' =~ ^[a-z0-9-]+$ ]] || { echo "error: '{{NAME}}' is not a valid device name" >&2; exit 1; }
+    file='{{FILE}}'
+    file=${file:-secrets/{{NAME}}.sops.yaml}
+    [[ -f "$file" ]] || { echo "error: $file does not exist (create it with sops first, so .sops.yaml decides who can read it)" >&2; exit 1; }
+
+    # Same paths as the sops secrets that services.syncthing.{cert,key} read.
+    prefix='["syncthing"]'
+    [[ "$file" == secrets/syncthing.sops.yaml ]] && prefix=''
+    cert="$prefix[\"cert\"]"
+    key="$prefix[\"key\"]"
+
+    # The identity is the device ID every peer has configured: replacing it is a rotation, never an accident.
+    if sops decrypt --extract "$cert" "$file" >/dev/null 2>&1 && [[ " {{FLAGS}} " != *' --rotate '* ]]; then
+        echo "error: $file already has a Syncthing identity; pass --rotate to replace it (changes the device ID)" >&2
+        exit 1
+    fi
+
+    tmp=$(mktemp -d)
+    trap 'rm -r "$tmp"' EXIT
+    syncthing generate --home "$tmp" >/dev/null 2>&1
+    id=$(syncthing device-id --home "$tmp")
+
+    sops set "$file" "$cert" "$(jq -Rs . < "$tmp/cert.pem")"
+    sops set "$file" "$key" "$(jq -Rs . < "$tmp/key.pem")"
+
+    echo "device ID: $id"
+    echo "set inventory.{{NAME}}.syncthingId = \"$id\"; in modules/inventory.nix, then deploy {{NAME}} and its peers."
+
 # Generate a new attic JWT secret, mint its tokens and write all of them to sops. Invalidates the old tokens.
 new-attic-tokens:
     #!/usr/bin/env bash

@@ -19,6 +19,7 @@
         skopeo
         sops
         ssh-to-age
+        syncthing
       ];
       text = ''exec just "$@"'';
     };

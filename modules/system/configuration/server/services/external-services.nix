@@ -69,10 +69,6 @@
                 node = "nas";
                 port = 30027;
               };
-              syncthing = {
-                node = "nas";
-                port = 20910;
-              };
               track = {
                 node = "nas";
                 port = 50095;

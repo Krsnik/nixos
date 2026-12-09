@@ -218,7 +218,6 @@
               qbittorrent.name = "qBittorrent";
               radarr.name = "Radarr";
               sonarr.name = "Sonarr";
-              syncthing.name = "Syncthing";
               track.name = "Dawarich";
             };
           };
@@ -496,6 +495,70 @@
             lib.attrValues self.nixosConfigurations
           )
         );
+      }
+    )
+
+    # Derived: the Syncthing mesh (syncthing-mesh), as an interface listing the shared folders on every node in it,
+    # connected to the always-on server (allFolders) if there is one, else to every node sharing a folder with it.
+    (
+      { config, lib, ... }:
+      let
+        hosts = removeAttrs self.inventory [ "privateSubnets" ];
+        configs = map (host: host.config) (lib.attrValues self.nixosConfigurations);
+        labels = lib.unique (
+          lib.concatMap (config: lib.attrNames config.syncthing-mesh.folders or { }) configs
+        );
+        nodeOf =
+          device:
+          lib.findFirst (node: hosts.${node}.syncthingId or null == device.id) null (lib.attrNames hosts);
+        devices = lib.filterAttrs (_: device: nodeOf device != null) (
+          lib.foldl' (acc: config: acc // config.syncthing-mesh.devices or { }) { } configs
+        );
+        labelsOf = device: if device.allFolders then labels else lib.attrNames device.folders;
+        servers = map nodeOf (lib.attrValues (lib.filterAttrs (_: device: device.allFolders) devices));
+        # Each pair once: from the node that sorts first.
+        peersOf =
+          device:
+          let
+            node = nodeOf device;
+          in
+          if servers != [ ] then
+            lib.optionals (!lib.elem node servers) servers
+          else
+            map nodeOf (
+              lib.attrValues (
+                lib.filterAttrs (
+                  _: other: nodeOf other > node && lib.any (label: lib.elem label (labelsOf other)) (labelsOf device)
+                ) devices
+              )
+            );
+      in
+      {
+        networks = lib.mkIf (devices != { }) {
+          syncthing = {
+            name = "Syncthing";
+            style = {
+              primaryColor = "#5fe1ff";
+              secondaryColor = null;
+              pattern = "dashed";
+            };
+          };
+        };
+
+        nodes = lib.mapAttrs' (
+          _: device:
+          lib.nameValuePair (nodeOf device) {
+            interfaces.syncthing = {
+              network = "syncthing";
+              virtual = true;
+              addresses = labelsOf device;
+              addressFormatter = lib.concatStringsSep ", ";
+              physicalConnections = map (peer: config.lib.topology.mkConnection peer "syncthing") (
+                peersOf device
+              );
+            };
+          }
+        ) devices;
       }
     )
   ];

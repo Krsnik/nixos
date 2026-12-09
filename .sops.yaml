@@ -17,6 +17,7 @@ keys:
       - &keycloak age1qhu7ty3pzz4du77yqws9c9wvq2x4qrzx85hust3v5eq4rpw2vqgq79v9ud
       - &logseq age1k0rksxep93q3mxna05gufxth04etkwy94a79nc9k5rjjchwv93uq2nv364
       - &passbolt age1fj297jf8dls3ujluyj2vhamgtr6l9sxd92c0gatcqwfpv8lrzpdqe7v3hs
+      - &syncthing age1gt6748afpwg6nfkl3dhh7nrymqdrkcgvae7psz32n3rxhghzgupskdrjtv
       - &woodpecker-server age1889ekeqtp66vea22mjkzv6r8gvqp8wqt776rw0qfctdm8krazaqqwjx3zw
       - &woodpecker-agents age17qsqddcesv4axc3v30xephnfw2fxq5rag2k4rzyuu2kf6sqs6p4s839g79
 creation_rules:
@@ -38,6 +39,26 @@ creation_rules:
           - *pc
           - *x1
           - *c13
+          - *t490
+  - path_regex: secrets/pc.sops.yaml$
+    key_groups:
+      - age:
+          - *kristian
+          - *pc
+  - path_regex: secrets/x1.sops.yaml$
+    key_groups:
+      - age:
+          - *kristian
+          - *x1
+  - path_regex: secrets/c13.sops.yaml$
+    key_groups:
+      - age:
+          - *kristian
+          - *c13
+  - path_regex: secrets/t490.sops.yaml$
+    key_groups:
+      - age:
+          - *kristian
           - *t490
   - path_regex: secrets/homebase.sops.yaml$
     key_groups:
@@ -89,6 +110,11 @@ creation_rules:
       - age:
           - *kristian
           - *passbolt
+  - path_regex: secrets/syncthing.sops.yaml$
+    key_groups:
+      - age:
+          - *kristian
+          - *syncthing
   - path_regex: secrets/woodpecker-server.sops.yaml$
     key_groups:
       - age:

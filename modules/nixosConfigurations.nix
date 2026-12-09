@@ -185,6 +185,7 @@
             self.nixosModules.nix-cache
             self.nixosModules.nix-cache-client
             self.nixosModules.passbolt
+            self.nixosModules.syncthing-server
             self.nixosModules.woodpecker-agents
             self.nixosModules.woodpecker-server
           ];
