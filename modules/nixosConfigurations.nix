@@ -179,13 +179,19 @@
             self.nixosModules.hypervisor
             self.nixosModules.server-nix
             self.nixosModules.anki-sync-server
+            self.nixosModules.flaresolverr
             self.nixosModules.forgejo
             self.nixosModules.keycloak
             self.nixosModules.logseq
             self.nixosModules.nix-cache
             self.nixosModules.nix-cache-client
             self.nixosModules.passbolt
+            self.nixosModules.prowlarr
+            self.nixosModules.qbittorrent
+            self.nixosModules.radarr
+            self.nixosModules.sonarr
             self.nixosModules.syncthing-server
+            self.nixosModules.vpn-gateway
             self.nixosModules.woodpecker-agents
             self.nixosModules.woodpecker-server
           ];

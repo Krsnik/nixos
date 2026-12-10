@@ -14,6 +14,8 @@ Secrets are managed by sops and the decryption keys are injected into the servic
 
 The runtime state is saved on network NVMe drives which are served via NVMe-oF.
 
+Data that several machines share (e.g. the media library) is an NFS volume from `inventory.volumes` instead, mounted with `shared-volumes.mounts`.
+
 The idiomatic storage chain is:
 
 - `network-online.target`

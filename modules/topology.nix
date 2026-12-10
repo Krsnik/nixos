@@ -118,6 +118,11 @@
             cidrv4 = "100.64.0.0/10";
             style = style "#78dba9" "solid";
           };
+          # The commercial tunnel out (vpn-gateway): a way to the internet like the carriers, so a warm tone.
+          vpn-provider = {
+            name = "VPN Provider";
+            style = style "#ff757f" "solid";
+          };
           storage = {
             name = "NVMe-oF Storage";
             style = style "#9378de" "dashed";
@@ -134,6 +139,7 @@
             connections = [
               (mkConnection "magenta" "upstream")
               (mkConnection "drei" "upstream")
+              (mkConnection "vpn-provider" "upstream")
               (mkConnection "vps" "enX0")
             ];
           };
@@ -163,6 +169,17 @@
                 network = "drei";
                 physicalConnections = [ (mkConnection "phone" "eSIM") ];
               };
+            };
+          };
+
+          # The gateway VM (vpn-gateway) connects its tunnel to `access`.
+          vpn-provider = {
+            name = "VPN Provider";
+            deviceType = "provider";
+            hardware.info = "VPN provider";
+            interfaces = {
+              upstream.network = "internet";
+              access.network = "vpn-provider";
             };
           };
 
@@ -210,14 +227,9 @@
             # TrueNAS apps, found through the reverse proxy (external-services) under their subdomain.
             services = {
               cleanuparr.name = "Cleanuparr";
-              flaresolverr.name = "FlareSolverr";
               mail-reports.name = "DMARC Report Viewer";
               manga.name = "Suwayomi";
               manga-nadja.name = "Suwayomi";
-              prowlarr.name = "Prowlarr";
-              qbittorrent.name = "qBittorrent";
-              radarr.name = "Radarr";
-              sonarr.name = "Sonarr";
               track.name = "Dawarich";
             };
           };

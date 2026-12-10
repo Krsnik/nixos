@@ -17,7 +17,12 @@ keys:
       - &keycloak age1qhu7ty3pzz4du77yqws9c9wvq2x4qrzx85hust3v5eq4rpw2vqgq79v9ud
       - &logseq age1k0rksxep93q3mxna05gufxth04etkwy94a79nc9k5rjjchwv93uq2nv364
       - &passbolt age1fj297jf8dls3ujluyj2vhamgtr6l9sxd92c0gatcqwfpv8lrzpdqe7v3hs
+      - &prowlarr age18xrp0vm298hk39hulp7hr2d89a49pxndm9dfczp4cxv4jc78xsdslxuefy
+      - &qbittorrent age1k9qzz65y33e20mcy8wwc7qhy4jm90027uc9qmnpc5uaxytcvqycqy23sfq
+      - &radarr age168aj7ufwn59mv3nqpjec5qhjpfmhg6umsla0jzrx38a7ge0vsudq5py55w
+      - &sonarr age1ekeq6p5tasvtcejphg93vq73krzexz2nh4k0wm8sydjfqtvv9p0s02q3lh
       - &syncthing age1gt6748afpwg6nfkl3dhh7nrymqdrkcgvae7psz32n3rxhghzgupskdrjtv
+      - &vpn-gateway age1yjq46g055p0qczfv0yvm7dtq3em3vywzaxxck0c5r7vrhatd6vjst6y53k
       - &woodpecker-server age1889ekeqtp66vea22mjkzv6r8gvqp8wqt776rw0qfctdm8krazaqqwjx3zw
       - &woodpecker-agents age17qsqddcesv4axc3v30xephnfw2fxq5rag2k4rzyuu2kf6sqs6p4s839g79
 # secrets/hosts/<host>       → you + that host
@@ -44,6 +49,11 @@ creation_rules:
   - {path_regex: secrets/services/keycloak\.sops\.yaml$, key_groups: [{age: [*kristian, *keycloak]}]}
   - {path_regex: secrets/services/logseq\.sops\.yaml$, key_groups: [{age: [*kristian, *logseq]}]}
   - {path_regex: secrets/services/passbolt\.sops\.yaml$, key_groups: [{age: [*kristian, *passbolt]}]}
+  - {path_regex: secrets/services/prowlarr\.sops\.yaml$, key_groups: [{age: [*kristian, *prowlarr]}]}
+  - {path_regex: secrets/services/qbittorrent\.sops\.yaml$, key_groups: [{age: [*kristian, *qbittorrent]}]}
+  - {path_regex: secrets/services/radarr\.sops\.yaml$, key_groups: [{age: [*kristian, *radarr]}]}
+  - {path_regex: secrets/services/sonarr\.sops\.yaml$, key_groups: [{age: [*kristian, *sonarr]}]}
   - {path_regex: secrets/services/syncthing\.sops\.yaml$, key_groups: [{age: [*kristian, *syncthing]}]}
+  - {path_regex: secrets/services/vpn-gateway\.sops\.yaml$, key_groups: [{age: [*kristian, *vpn-gateway]}]}
   - {path_regex: secrets/services/woodpecker-server\.sops\.yaml$, key_groups: [{age: [*kristian, *woodpecker-server]}]}
   - {path_regex: secrets/services/woodpecker-agents\.sops\.yaml$, key_groups: [{age: [*kristian, *woodpecker-agents]}]}

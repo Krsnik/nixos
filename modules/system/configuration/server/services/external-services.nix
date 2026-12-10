@@ -32,10 +32,6 @@
                 node = "nas";
                 port = 50011;
               };
-              flaresolverr = {
-                node = "nas";
-                port = 8191;
-              };
               # Uploads (chapters, covers) need more than nginx's default 1M.
               manga = {
                 node = "nas";
@@ -52,22 +48,6 @@
               mail-reports = {
                 node = "nas";
                 port = 50085;
-              };
-              prowlarr = {
-                node = "nas";
-                port = 9696;
-              };
-              qbittorrent = {
-                node = "nas";
-                port = 6011;
-              };
-              radarr = {
-                node = "nas";
-                port = 30025;
-              };
-              sonarr = {
-                node = "nas";
-                port = 30027;
               };
               track = {
                 node = "nas";

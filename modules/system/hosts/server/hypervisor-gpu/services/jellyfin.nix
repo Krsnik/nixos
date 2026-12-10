@@ -26,12 +26,8 @@ in
         # Only for homebase's reverse proxy (firewall-from).
         networking.firewall.allowedTCPPortsFrom.${self.inventory.homebase.ip} = [ port ];
 
-        # A library scan against empty media paths can prune items and their metadata,
-        # so require the mounts instead of merely ordering after them.
-        # RequiresMountsFor derives the mount units from the paths and adds both Requires= and After=.
-        systemd.services.jellyfin.unitConfig.RequiresMountsFor = lib.filter (lib.hasPrefix "/media/") (
-          builtins.attrNames config.fileSystems
-        );
+        # radarr, sonarr and qbittorrent create the library's files for the media group only (docs/services/media.md).
+        users.users.jellyfin.extraGroups = [ "media" ];
 
         # NVENC talks to the nvidia character devices, not the DRI render node,
         # and setting any DeviceAllow implies DevicePolicy=closed.
@@ -93,31 +89,25 @@ in
         };
       };
 
-    nixosModules.jellyfin-filesystem = { config, ... }: {
-      imports = [ self.nixosModules.nvme-of ];
+    nixosModules.jellyfin-filesystem = { config, lib, ... }: {
+      imports = [
+        self.nixosModules.media-group
+        self.nixosModules.nvme-of
+        self.nixosModules.shared-volumes
+      ];
 
-      fileSystems = {
-        "/media/Anime" = {
-          device = "${self.inventory.nas.ip}:/mnt/TITAN/Media/Anime";
-          fsType = "nfs";
-        };
-        "/media/Movies" = {
-          device = "${self.inventory.nas.ip}:/mnt/TITAN/Media/Movies";
-          fsType = "nfs";
-        };
-        "/media/Music" = {
-          device = "${self.inventory.nas.ip}:/mnt/TITAN/Media/Music";
-          fsType = "nfs";
-        };
-        "/media/Shows" = {
-          device = "${self.inventory.nas.ip}:/mnt/TITAN/Media/Shows";
-          fsType = "nfs";
-        };
-        "/media/YouTube" = {
-          device = "${self.inventory.nas.ip}:/mnt/TITAN/Media/YouTube";
-          fsType = "nfs";
-        };
-      };
+      # Read-only: the library belongs to radarr and sonarr.
+      # The services: a library scan against empty media paths can prune items and their metadata,
+      # so jellyfin requires the mounts instead of merely ordering after them.
+      shared-volumes.mounts = lib.genAttrs' [ "Anime" "Movies" "Music" "Shows" "YouTube" ] (
+        directory:
+        lib.nameValuePair "/media/${directory}" {
+          volume = "media";
+          subPath = directory;
+          readOnly = true;
+          services = [ "jellyfin" ];
+        }
+      );
 
       nvme-of = {
         enable = true;

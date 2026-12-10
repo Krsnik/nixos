@@ -6,7 +6,25 @@
     # homeStateVersion: the Home Manager release a workstation's home was created with; set as `home.stateVersion`
     # mac: the microvms' NIC (microvm-services.nix); the router's static DHCP lease maps it to ip.
     # syncthingId: the machine's Syncthing device ID (syncthing-mesh).
+    # vpnGateway: the VPN gateway microvm whose tunnel carries the machine's internet traffic (vpn-gateway).
     inventory = {
+      # Fixed IDs for data shared between machines: owners on NFS volumes must mean the same everywhere (docs/services/media.md).
+      ids = {
+        # TrueNAS' `apps` group, which already owns the existing media.
+        media.gid = 568;
+        qbittorrent.uid = 3001;
+        radarr.uid = 3002;
+        sonarr.uid = 3003;
+        prowlarr.uid = 3004;
+      };
+      # Shared data, mounted with shared-volumes like a docker volume: consumers name the volume, not the server.
+      volumes = {
+        # One dataset for the downloads and the library, so imports can hardlink.
+        media = {
+          node = "nas";
+          export = "/mnt/TITAN/Media";
+        };
+      };
       authorizedKeys = [
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOOJdNsrWZBhwsDBNUwUlMy+po/TzaKYIGHdYagRajK2"
       ];
@@ -109,6 +127,39 @@
         mac = "02:00:00:00:00:09";
         syncthingId = "YD4PPBU-NAMXK4K-TEOW3NY-BYIIAJC-HYDJO4U-7IJMV2O-4XAESPO-3XUWDQM";
         stateVersion = "26.11";
+      };
+      vpn-gateway = {
+        ip = "10.0.0.172";
+        mac = "02:00:00:00:00:0a";
+        stateVersion = "26.11";
+      };
+      qbittorrent = {
+        ip = "10.0.0.173";
+        mac = "02:00:00:00:00:0b";
+        stateVersion = "26.11";
+        vpnGateway = "vpn-gateway";
+      };
+      flaresolverr = {
+        ip = "10.0.0.174";
+        mac = "02:00:00:00:00:0c";
+        stateVersion = "26.11";
+        vpnGateway = "vpn-gateway";
+      };
+      radarr = {
+        ip = "10.0.0.175";
+        mac = "02:00:00:00:00:0d";
+        stateVersion = "26.11";
+      };
+      sonarr = {
+        ip = "10.0.0.176";
+        mac = "02:00:00:00:00:0e";
+        stateVersion = "26.11";
+      };
+      prowlarr = {
+        ip = "10.0.0.178";
+        mac = "02:00:00:00:00:0f";
+        stateVersion = "26.11";
+        vpnGateway = "vpn-gateway";
       };
     };
   };
