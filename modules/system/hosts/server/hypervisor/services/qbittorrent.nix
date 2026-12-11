@@ -46,10 +46,11 @@ in
       # Downloads readable by the media group, not by everyone.
       systemd.services.qbittorrent.serviceConfig.UMask = "0027";
 
-      # The whole media volume as one mount, so the downloads and the library are one filesystem for radarr and sonarr's hardlinks.
-      # The NAS maps every request from this VM to `qbittorrent` (docs/services/media.md), so it can't write the library.
-      shared-volumes.mounts."/data" = {
-        volume = "media";
+      # Only the downloads, at the paths radarr and sonarr see them: the hardlinks are theirs to make, and this internet-facing VM gets nothing else of the media.
+      # The NAS maps every request from it to `qbittorrent` (docs/services/media.md).
+      shared-volumes.mounts."/data/Downloads" = {
+        volume = "managed";
+        subPath = "Downloads";
         services = [ "qbittorrent" ];
       };
     };

@@ -99,15 +99,26 @@ in
       # Read-only: the library belongs to radarr and sonarr.
       # The services: a library scan against empty media paths can prune items and their metadata,
       # so jellyfin requires the mounts instead of merely ordering after them.
-      shared-volumes.mounts = lib.genAttrs' [ "Anime" "Movies" "Music" "Shows" "YouTube" ] (
-        directory:
-        lib.nameValuePair "/media/${directory}" {
-          volume = "media";
-          subPath = directory;
-          readOnly = true;
-          services = [ "jellyfin" ];
-        }
-      );
+      shared-volumes.mounts =
+        lib.mapAttrs'
+          (
+            directory: volume:
+            lib.nameValuePair "/media/${directory}" {
+              inherit volume;
+              subPath = directory;
+              readOnly = true;
+              services = [ "jellyfin" ];
+            }
+          )
+          {
+            # What radarr and sonarr manage.
+            Anime = "managed";
+            Movies = "managed";
+            Shows = "managed";
+            # Curated by hand.
+            Music = "media";
+            YouTube = "media";
+          };
 
       nvme-of = {
         enable = true;

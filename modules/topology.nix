@@ -226,7 +226,6 @@
             };
             # TrueNAS apps, found through the reverse proxy (external-services) under their subdomain.
             services = {
-              cleanuparr.name = "Cleanuparr";
               mail-reports.name = "DMARC Report Viewer";
               manga.name = "Suwayomi";
               manga-nadja.name = "Suwayomi";
@@ -301,6 +300,7 @@
           syncthing = dashboardIcon "syncthing.svg" "sha256-ZdFDD3UivqBQclmSnwAz18YlOdFHV9fG9bYldOtNotM=";
           track = dashboardIcon "dawarich.svg" "sha256-FldcLGj8BoOcxe9F7r6alyxbM6kfpiE0BjVsqHownUM=";
           volumes = lucideIcon "hard-drive" "sha256-S24yRQz+OOjGm/GhdeoiE5Wtb3s8CfCzkIe6xx7I4zc=";
+          vpn-gateway = lucideIcon "globe-lock" "sha256-KACnkz0wF2i7e4DAOeavCzyH+spwytbgNKGaz4o4gac=";
           woodpecker-agents = woodpecker;
           woodpecker-server = woodpecker;
         };

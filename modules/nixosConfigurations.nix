@@ -179,6 +179,7 @@
             self.nixosModules.hypervisor
             self.nixosModules.server-nix
             self.nixosModules.anki-sync-server
+            self.nixosModules.cleanuparr
             self.nixosModules.flaresolverr
             self.nixosModules.forgejo
             self.nixosModules.keycloak

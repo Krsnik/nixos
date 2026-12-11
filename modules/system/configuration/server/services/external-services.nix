@@ -28,10 +28,6 @@
               }
             )
             {
-              cleanuparr = {
-                node = "nas";
-                port = 50011;
-              };
               # Uploads (chapters, covers) need more than nginx's default 1M.
               manga = {
                 node = "nas";

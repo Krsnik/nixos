@@ -52,7 +52,7 @@ in
 
       # The whole media volume as one mount: hardlinks don't cross mounts.
       shared-volumes.mounts."/data" = {
-        volume = "media";
+        volume = "managed";
         services = [ "sonarr" ];
       };
     };

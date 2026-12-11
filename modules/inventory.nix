@@ -8,7 +8,8 @@
     # syncthingId: the machine's Syncthing device ID (syncthing-mesh).
     # vpnGateway: the VPN gateway microvm whose tunnel carries the machine's internet traffic (vpn-gateway).
     inventory = {
-      # Fixed IDs for data shared between machines: owners on NFS volumes must mean the same everywhere (docs/services/media.md).
+      # Fixed IDs: the microvms' roots are wiped on every restart, so these keep the owners of their persistent state stable.
+      # The media apps that write to the NAS have the same UIDs there (docs/services/media.md).
       ids = {
         # TrueNAS' `apps` group, which already owns the existing media.
         media.gid = 568;
@@ -16,13 +17,20 @@
         radarr.uid = 3002;
         sonarr.uid = 3003;
         prowlarr.uid = 3004;
+        cleanuparr.uid = 3005;
       };
       # Shared data, mounted with shared-volumes like a docker volume: consumers name the volume, not the server.
       volumes = {
-        # One dataset for the downloads and the library, so imports can hardlink.
+        # The media dataset: the hand-curated parts (Music, YouTube, ...).
         media = {
           node = "nas";
           export = "/mnt/TITAN/Media";
+        };
+        # The part of it the media apps manage: the downloads and the library they import them into.
+        # One folder of one dataset, so imports can hardlink, and the apps see nothing else of it.
+        managed = {
+          node = "nas";
+          export = "/mnt/TITAN/Media/Managed";
         };
       };
       authorizedKeys = [
@@ -160,6 +168,11 @@
         mac = "02:00:00:00:00:0f";
         stateVersion = "26.11";
         vpnGateway = "vpn-gateway";
+      };
+      cleanuparr = {
+        ip = "10.0.0.179";
+        mac = "02:00:00:00:00:10";
+        stateVersion = "26.11";
       };
     };
   };
