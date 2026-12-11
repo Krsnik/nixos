@@ -105,7 +105,7 @@ Renaming an account moves its mailbox:
 
 ## Reports
 
-`reports@example.com` collects machine-generated reports, read by [dmarc-report-viewer](https://github.com/cry-inc/dmarc-report-viewer) (on the NAS, behind `mail-reports.example.com`), which handles DMARC and SMTP TLS reports from one mailbox.
+`reports@example.com` collects machine-generated reports, read by [dmarc-report-viewer](https://github.com/cry-inc/dmarc-report-viewer) (a microvm on the hypervisor, `mail-reports.nix`, behind `mail-reports.example.com`), which handles DMARC and SMTP TLS reports from one mailbox.
 The addresses in DNS are aliases of it, one per protocol and domain: `dmarc@<domain>` for DMARC, `tlsrpt@<domain>` for TLS-RPT.
 
 ## IPv6

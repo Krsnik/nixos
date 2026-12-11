@@ -41,10 +41,6 @@
                 public = true;
                 extraConfig = "client_max_body_size 512M;";
               };
-              mail-reports = {
-                node = "nas";
-                port = 50085;
-              };
               track = {
                 node = "nas";
                 port = 50095;

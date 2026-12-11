@@ -243,7 +243,6 @@
             };
             # TrueNAS apps, found through the reverse proxy (external-services) under their subdomain.
             services = {
-              mail-reports.name = "DMARC Report Viewer";
               manga.name = "Suwayomi";
               manga-nadja.name = "Suwayomi";
               track.name = "Dawarich";

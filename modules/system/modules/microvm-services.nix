@@ -41,6 +41,10 @@
                     default = 512;
                   };
 
+                  balloon = lib.mkEnableOption ''
+                    a virtio balloon with free page reporting: the guest hands memory it frees back to the hypervisor instead of keeping its peak, and the balloon deflates on OOM
+                  '';
+
                   volumesDirectory = lib.mkOption {
                     type = lib.types.str;
                     description = "Directory where the VM's volumes will be stored. Default is given in the example.";
@@ -225,6 +229,8 @@
 
                   mem = service.memorySize;
                   inherit (service) vcpu;
+                  inherit (service) balloon;
+                  deflateOnOOM = service.balloon;
 
                   shares = [
                     {

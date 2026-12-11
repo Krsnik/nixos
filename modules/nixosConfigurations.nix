@@ -184,6 +184,7 @@
             self.nixosModules.forgejo
             self.nixosModules.keycloak
             self.nixosModules.logseq
+            self.nixosModules.mail-reports
             self.nixosModules.nix-cache
             self.nixosModules.nix-cache-client
             self.nixosModules.passbolt

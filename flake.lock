@@ -147,6 +147,23 @@
         "type": "github"
       }
     },
+    "dmarc-report-viewer": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794862139,
+        "narHash": "sha256-FWYF+7OLysGSa62IBD7shStijum2wxcrg4S7DUwHAG4=",
+        "owner": "cry-inc",
+        "repo": "dmarc-report-viewer",
+        "rev": "b2ed1c483e4c4c16ddc68c85e76f671b748376b9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "cry-inc",
+        "ref": "2.7.2",
+        "repo": "dmarc-report-viewer",
+        "type": "github"
+      }
+    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
@@ -559,6 +576,7 @@
         "claude-code": "claude-code",
         "deploy-rs": "deploy-rs",
         "disko": "disko",
+        "dmarc-report-viewer": "dmarc-report-viewer",
         "flake-parts": "flake-parts",
         "home-manager": "home-manager",
         "import-tree": "import-tree",

@@ -126,6 +126,11 @@
       url = "github:DietrichGebert/ponytail";
       flake = false;
     };
+
+    dmarc-report-viewer = {
+      url = "github:cry-inc/dmarc-report-viewer/2.7.2";
+      flake = false;
+    };
   };
 
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
