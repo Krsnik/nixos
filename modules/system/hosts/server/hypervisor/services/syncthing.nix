@@ -53,6 +53,7 @@ in
         guiPasswordFile = config.sops.secrets."gui/password".path;
         settings = {
           gui.user = "admin";
+          options.maxFolderConcurrency = -1;
           # The phone's photo backup (syncthing-server): what is deleted on the phone stays here.
           folders."Camera".ignoreDelete = true;
           folders."Fotos-Mama".ignoreDelete = true;
@@ -99,6 +100,7 @@ in
 
       microvm-services.syncthing = {
         memorySize = 1024;
+        vcpu = 2;
         modules = [ self.nixosModules.service-syncthing ];
       };
 
