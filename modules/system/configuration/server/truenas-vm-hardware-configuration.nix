@@ -17,6 +17,11 @@
         };
       };
 
+      # Static leases on the router, so a link-local fallback address is never useful here.
+      # With it, dhcpcd counts as online as soon as it gives up on a slow lease (e.g. one that expired while the VM was off),
+      # and the NFS mounts then start from 169.254.x.x, which the NAS doesn't answer, and hang until their timeout.
+      networking.dhcpcd.extraConfig = "noipv4ll";
+
       boot.initrd.availableKernelModules = [
         "ata_piix"
         "uhci_hcd"
