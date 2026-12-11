@@ -108,6 +108,10 @@
             name = "3";
             style = style "#f9a872" "solid";
           };
+          spusu = {
+            name = "spusu";
+            style = style "#fcb3a0" "solid";
+          };
           home = {
             name = "Home Network";
             cidrv4 = "10.0.0.0/8";
@@ -139,6 +143,7 @@
             connections = [
               (mkConnection "magenta" "upstream")
               (mkConnection "drei" "upstream")
+              (mkConnection "spusu" "upstream")
               (mkConnection "vpn-provider" "upstream")
               (mkConnection "vps" "enX0")
             ];
@@ -168,6 +173,18 @@
               access = {
                 network = "drei";
                 physicalConnections = [ (mkConnection "phone" "eSIM") ];
+              };
+            };
+          };
+          spusu = {
+            name = "spusu";
+            deviceType = "provider";
+            hardware.info = "Mobile carrier";
+            interfaces = {
+              upstream.network = "internet";
+              access = {
+                network = "spusu";
+                physicalConnections = [ (mkConnection "phone-mother" "SIM") ];
               };
             };
           };
@@ -242,6 +259,14 @@
               SIM.network = "magenta";
               eSIM.network = "drei";
             };
+            services.syncthing.name = "Syncthing";
+          };
+
+          # Not on the home networks: online through its carrier, in the Syncthing mesh (its interface is derived below).
+          phone-mother = {
+            name = "Phone (Mama)";
+            deviceType = "phone";
+            interfaces.SIM.network = "spusu";
             services.syncthing.name = "Syncthing";
           };
         };

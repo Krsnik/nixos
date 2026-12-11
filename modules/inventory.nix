@@ -46,6 +46,9 @@
       phone = {
         syncthingId = "OX4266A-MQMAWIC-YPI5XBP-CAQVRWM-ZLYNXZZ-GWLITUB-XMPZVLH-EHSOFQB";
       };
+      phone-mother = {
+        syncthingId = "37HUK4A-3EITEDK-2QL5ITV-5UFD2N5-VNG3PJX-XJGLAUZ-JFHP4N2-QZFEQAP";
+      };
       nas = {
         ip = "10.0.0.101";
       };

@@ -55,6 +55,7 @@ in
           gui.user = "admin";
           # The phone's photo backup (syncthing-server): what is deleted on the phone stays here.
           folders."Camera".ignoreDelete = true;
+          folders."Fotos-Mama".ignoreDelete = true;
         };
       };
     };
@@ -141,6 +142,16 @@ in
             "WhatsApp" = { };
           };
         };
+
+        # Not on the tailnet: it dials the server (tcp://sync.krsnik.at), the server never dials it.
+        phone-mother = {
+          id = self.inventory.phone-mother.syncthingId;
+          folders = {
+            "Fotos-Mama" = { };
+            "Sync-Mama" = { };
+            "WhatsApp-Mama" = { };
+          };
+        };
       };
 
       # The phone's own folders, shared only with the server.
@@ -150,6 +161,25 @@ in
         # WhatsApp rotates its backups itself; replaced or deleted ones stay in the server's trash can for two weeks.
         "WhatsApp" = {
           id = "89y9t-k0aof";
+          versioning = {
+            type = "trashcan";
+            params.cleanoutDays = "14";
+          };
+        };
+
+        # The mother's phone, like the phone's folders above.
+        # Pictures, Send Only on her phone; a backup like Camera (ignoreDelete in service-syncthing).
+        "Fotos-Mama".id = "hicyu-qrze1";
+        # The same policy as the Sync folder (workstation/syncthing.nix): staggered, for a year.
+        "Sync-Mama" = {
+          id = "rrmq5-va4px";
+          versioning = {
+            type = "staggered";
+            params.maxAge = toString (365 * 24 * 60 * 60); # 1 year
+          };
+        };
+        "WhatsApp-Mama" = {
+          id = "18b88-j1hsz";
           versioning = {
             type = "trashcan";
             params.cleanoutDays = "14";
