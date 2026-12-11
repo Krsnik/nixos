@@ -104,6 +104,8 @@ in
       reverse-proxy.virtualHosts."${guiSubdomain}.${domain}".locations."/" = {
         proxyPass = "http://${self.inventory.syncthing.ip}:${toString guiPort}";
         recommendedProxySettings = true;
+        # The GUI long-polls /rest/events for ~60s; nginx's default 60s read timeout cuts it and flashes "Syncthing seems to be down".
+        extraConfig = "proxy_read_timeout 1h;";
       };
 
       # No vhost for it: blocky would then resolve it to homebase. It resolves to the VM instead (nixosModules.blocky).
