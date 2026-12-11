@@ -86,7 +86,7 @@ in
       ];
 
       microvm-services.sonarr = {
-        memorySize = 1024;
+        memorySize = 2560;
         modules = [ self.nixosModules.service-sonarr ];
       };
 
