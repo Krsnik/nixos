@@ -243,8 +243,6 @@
             };
             # TrueNAS apps, found through the reverse proxy (external-services) under their subdomain.
             services = {
-              manga.name = "Suwayomi";
-              manga-nadja.name = "Suwayomi";
               track.name = "Dawarich";
             };
           };
@@ -292,7 +290,6 @@
           postFetch = "sed -i -e 's/currentColor/#e3e6eb/' -e 's/^<svg$/<svg /' $out";
           inherit hash;
         };
-        suwayomi = dashboardIcon "suwayomi.svg" "sha256-sKUvVz6WbQya/HEMckGYc/FNGwovGSEaq3hJoNx9O5o=";
       in
       {
         icons.devices.provider.file = pkgs.fetchurl (
@@ -315,8 +312,6 @@
             url = "https://gitlab.com/simple-nixos-mailserver/nixos-mailserver/-/raw/2b861e9647772607810df270d7a69de448b2a8de/docs/logo.png";
             hash = "sha256-eAhCNWfkTELHSAqa2lVUIy6raOGRRj/51ehE/2cAEFA=";
           };
-          manga = suwayomi;
-          manga-nadja = suwayomi;
           neko = dashboardIcon "neko-light.svg" "sha256-bXJr/tZtP6pbpFR3rL1k6umWaz2j4f7mQuhox0x3G/8=";
           passbolt = dashboardIcon "passbolt.svg" "sha256-tWJM7tnkmfcYgonjmCaFnlD/OPes68XsNZ5ZTp4e43Q=";
           qbittorrent = dashboardIcon "qbittorrent.svg" "sha256-3GpeIIea03tuk2fMyRQ/35A1H0DrCMIAzX0AP/GxwnU=";

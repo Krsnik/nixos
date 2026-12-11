@@ -28,19 +28,6 @@
               }
             )
             {
-              # Uploads (chapters, covers) need more than nginx's default 1M.
-              manga = {
-                node = "nas";
-                port = 9456;
-                public = true;
-                extraConfig = "client_max_body_size 512M;";
-              };
-              "manga.nadja" = {
-                node = "nas";
-                port = 9457;
-                public = true;
-                extraConfig = "client_max_body_size 512M;";
-              };
               track = {
                 node = "nas";
                 port = 50095;
