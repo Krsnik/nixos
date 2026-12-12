@@ -89,6 +89,9 @@ in
         proxyPass = "http://${self.inventory.prowlarr.ip}:${toString port}";
         recommendedProxySettings = true;
         proxyWebsockets = true;
+        # Radarr and Sonarr search through here. A search through FlareSolverr takes longer than nginx's default 60s,
+        # and every 504 counts as a failure of the indexer, which they then disable for a while.
+        extraConfig = "proxy_read_timeout 120s;";
       };
     };
   };

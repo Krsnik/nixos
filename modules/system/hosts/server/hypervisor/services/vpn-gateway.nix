@@ -5,8 +5,9 @@ let
   # Every VPN gateway: an inventory entry's `vpnGateway` must name one of them.
   gateways = [ name ];
 
-  # The virtio NIC as the microvm guests name it.
-  nic = "enp0s3";
+  # The LAN NIC, named by its MAC (systemd.network.links below): the kernel's name follows the PCI slot, which moves
+  # whenever microvm.nix adds a device (the balloon moved it from enp0s3 to enp0s4, and the kill switch dropped everything).
+  nic = "lan";
 
   # The tunnel. Its account-specific values (the device's key and address, the server) are secrets
   # in secrets/services/vpn-gateway.sops.yaml under `tunnel/` (docs/vpn-gateway.md).
@@ -138,6 +139,11 @@ in
       # The clients' forwarded traffic uses the tunnel's table. Its blackhole stays when the tunnel's route goes,
       # so their traffic never falls through to main and the router.
       systemd.network = {
+        links."10-lan" = {
+          matchConfig.MACAddress = self.inventory.${name}.mac;
+          linkConfig.Name = nic;
+        };
+
         networks."10-lan" = {
           matchConfig.MACAddress = self.inventory.${name}.mac;
           networkConfig = {
