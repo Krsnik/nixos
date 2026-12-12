@@ -111,7 +111,6 @@ in
       ];
 
       microvm-services.mail-reports = {
-        balloon = true;
         modules = [ self.nixosModules.service-mail-reports ];
       };
 

@@ -41,9 +41,12 @@
                     default = 512;
                   };
 
-                  balloon = lib.mkEnableOption ''
-                    a virtio balloon with free page reporting: the guest hands memory it frees back to the hypervisor instead of keeping its peak, and the balloon deflates on OOM
-                  '';
+                  # Also frees the virtiofs (shared memfd) memory; only a passed-through (VFIO) device would block it.
+                  balloon =
+                    lib.mkEnableOption "a virtio balloon with free page reporting, so the guest hands memory it frees back to the hypervisor"
+                    // {
+                      default = true;
+                    };
 
                   volumesDirectory = lib.mkOption {
                     type = lib.types.str;
