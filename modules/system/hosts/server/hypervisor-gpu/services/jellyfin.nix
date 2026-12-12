@@ -117,7 +117,6 @@ in
             Shows = "managed";
             # Curated by hand.
             Music = "media";
-            YouTube = "media";
           };
 
       nvme-of = {

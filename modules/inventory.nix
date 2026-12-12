@@ -21,7 +21,7 @@
       };
       # Shared data, mounted with shared-volumes like a docker volume: consumers name the volume, not the server.
       volumes = {
-        # The media dataset: the hand-curated parts (Music, YouTube, ...).
+        # The media dataset: the hand-curated parts (Music, ...).
         media = {
           node = "nas";
           export = "/mnt/TITAN/Media";
