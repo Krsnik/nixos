@@ -14,6 +14,7 @@ keys:
       - &anki-sync-server age1yel6gqanwsg4lh07u69zxunk2ftddrw95lcjgrt6s8f8k7cn09mq6w7ue7
       - &attic age1lg3aqlfzhws497m7p00nnyd2pgm0m0zs6txkg2w38lw8qahlzgdsawsysq
       - &cleanuparr age1m3dcmv6je22y9zn4pdsc792ax08cta2tpqud6u9llz9rf3yx04fs04p5d2
+      - &dawarich age1vpupghh7lltxcsmwg76tdtu9n9pfuxm23xas8ktw8rh2m9ns0u6sc4ly08
       - &forgejo age1slrh4pfc3la7kkcm877ze9fhmf0c9krjkcxhc4lasdlp0srpua8q6mwez2
       - &keycloak age1qhu7ty3pzz4du77yqws9c9wvq2x4qrzx85hust3v5eq4rpw2vqgq79v9ud
       - &logseq age1k0rksxep93q3mxna05gufxth04etkwy94a79nc9k5rjjchwv93uq2nv364
@@ -48,6 +49,7 @@ creation_rules:
   - {path_regex: secrets/services/anki-sync-server\.sops\.yaml$, key_groups: [{age: [*kristian, *anki-sync-server]}]}
   - {path_regex: secrets/services/attic\.sops\.yaml$, key_groups: [{age: [*kristian, *attic]}]}
   - {path_regex: secrets/services/cleanuparr\.sops\.yaml$, key_groups: [{age: [*kristian, *cleanuparr]}]}
+  - {path_regex: secrets/services/dawarich\.sops\.yaml$, key_groups: [{age: [*kristian, *dawarich]}]}
   - {path_regex: secrets/services/forgejo\.sops\.yaml$, key_groups: [{age: [*kristian, *forgejo]}]}
   - {path_regex: secrets/services/keycloak\.sops\.yaml$, key_groups: [{age: [*kristian, *keycloak]}]}
   - {path_regex: secrets/services/logseq\.sops\.yaml$, key_groups: [{age: [*kristian, *logseq]}]}

@@ -166,7 +166,6 @@
             self.nixosModules.vpn-server
             self.nixosModules.blocky
             self.nixosModules.reverse-proxy
-            self.nixosModules.external-services
           ];
         };
 
@@ -180,6 +179,7 @@
             self.nixosModules.server-nix
             self.nixosModules.anki-sync-server
             self.nixosModules.cleanuparr
+            self.nixosModules.dawarich
             self.nixosModules.flaresolverr
             self.nixosModules.forgejo
             self.nixosModules.keycloak

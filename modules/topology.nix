@@ -241,10 +241,6 @@
               enp6s0.addresses = address "nas";
               enp7s0 = { };
             };
-            # TrueNAS apps, found through the reverse proxy (external-services) under their subdomain.
-            services = {
-              track.name = "Dawarich";
-            };
           };
 
           phone = {
@@ -301,6 +297,7 @@
 
         icons.services = lib.mapAttrs (_: source: { file = pkgs.fetchurl source; }) {
           attic = lucideIcon "package" "sha256-KjDQvOZ7kEExmTHPCPOua5+4sVhuryNCuW2y7jOB9zI=";
+          dawarich = dashboardIcon "dawarich.svg" "sha256-FldcLGj8BoOcxe9F7r6alyxbM6kfpiE0BjVsqHownUM=";
           dns = lucideIcon "globe" "sha256-lf2Cb0vMZyr7sc2syhR6capE11h38Xxaq5mSKEoJarE=";
           mail-reports = lucideIcon "mail-check" "sha256-g9RV7vV2B9L3X4JjSV3mlpxE7NrZ4nRqdZeuf+7bvwY=";
           cleanuparr = dashboardIcon "cleanuparr.png" "sha256-WzIlMvq9WIdj98+DVLHoAUxhHJfzPBeH4Z2ug70ucG0=";
@@ -317,7 +314,6 @@
           qbittorrent = dashboardIcon "qbittorrent.svg" "sha256-3GpeIIea03tuk2fMyRQ/35A1H0DrCMIAzX0AP/GxwnU=";
           roundcube = dashboardIcon "roundcube.svg" "sha256-g/2/CnGic7OKXwh041ZfCgAK5dADEBW5c9Q6tdpRPaw=";
           syncthing = dashboardIcon "syncthing.svg" "sha256-ZdFDD3UivqBQclmSnwAz18YlOdFHV9fG9bYldOtNotM=";
-          track = dashboardIcon "dawarich.svg" "sha256-FldcLGj8BoOcxe9F7r6alyxbM6kfpiE0BjVsqHownUM=";
           volumes = lucideIcon "hard-drive" "sha256-S24yRQz+OOjGm/GhdeoiE5Wtb3s8CfCzkIe6xx7I4zc=";
           vpn-gateway = lucideIcon "globe-lock" "sha256-KACnkz0wF2i7e4DAOeavCzyH+spwytbgNKGaz4o4gac=";
           woodpecker-agents = woodpecker;
