@@ -171,6 +171,10 @@
 
           networking.dhcpcd.denyInterfaces = lib.mapAttrsToList (name: service: service.nicId) cfg;
 
+          # KSM merges identical pages across VMs.
+          # This is a security risk as this lets one VM time writes to learn what another has in memory. Rowhammer attack: https://en.wikipedia.org/wiki/Row_hammer
+          hardware.ksm.enable = false;
+
           # The host decrypts each VM's ssh host key and hands it to qemu as a credential.
           sops.secrets = lib.mapAttrs' (
             _: service:
