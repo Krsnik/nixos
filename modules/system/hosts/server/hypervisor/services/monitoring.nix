@@ -49,11 +49,18 @@ in
           "nvmeofCtrlKey".restartUnits = config.nvme-of.connectUnits;
           "grafana/secret_key".owner = config.users.users.grafana.name;
           "grafana/admin_password".owner = config.users.users.grafana.name;
+          # Read as a systemd credential, by root.
+          "truenas/apiKey" = { };
         };
       };
 
       monitoring.server = {
         internet.resolvers.blocky = "${self.inventory.homebase.ip}:53";
+
+        truenas = {
+          url = "wss://nas.${domain}/api/current";
+          apiKeyFile = config.sops.secrets."truenas/apiKey".path;
+        };
 
         # Phase 1 is dashboards: the rules run and their alerts show in Grafana, but go nowhere yet.
         # Later: alerting.email (needs an alerts@ account on the vps), alerting.ntfyConfigFile, alerting.watchdogUrlFile.

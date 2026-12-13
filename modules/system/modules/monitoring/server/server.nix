@@ -14,6 +14,7 @@
         self.nixosModules.monitoring-alertmanager
         self.nixosModules.monitoring-grafana
         self.nixosModules.monitoring-graphite
+        self.nixosModules.monitoring-truenas
       ];
 
       options.monitoring.server = {
