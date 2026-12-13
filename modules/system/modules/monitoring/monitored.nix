@@ -58,6 +58,10 @@
                     default = "/metrics";
                     description = "The path serving the metrics.";
                   };
+                  honorLabels = lib.mkEnableOption ''
+                    keeping the `instance` and `host` labels the metrics bring, for an endpoint that relays other machines'
+                    metrics (e.g. the NAS' through the graphite exporter)
+                  '';
                 };
               }
             );

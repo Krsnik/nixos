@@ -10,6 +10,7 @@ let
       scrape.node = {
         port = 9100;
         path = "/metrics";
+        honorLabels = false;
       };
       probes.web = {
         module = "https";
@@ -31,10 +32,12 @@ let
         node = {
           port = 9100;
           path = "/metrics";
+          honorLabels = false;
         };
         app = {
           port = 8080;
           path = "/m";
+          honorLabels = true;
         };
       };
       probes = { };
@@ -57,6 +60,13 @@ let
       expected = [
         "app"
         "node"
+      ];
+    };
+    testScrapeHonorLabelsOnlyWhereAsked = {
+      expr = map (config: config.honor_labels or false) (monitoring.scrapeConfigs machines);
+      expected = [
+        true
+        false
       ];
     };
     testScrapeTargetLabels = {

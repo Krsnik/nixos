@@ -13,6 +13,7 @@
         self.nixosModules.monitoring-loki
         self.nixosModules.monitoring-alertmanager
         self.nixosModules.monitoring-grafana
+        self.nixosModules.monitoring-graphite
       ];
 
       options.monitoring.server = {

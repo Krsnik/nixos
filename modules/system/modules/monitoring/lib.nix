@@ -41,6 +41,7 @@
             name: m:
             lib.mapAttrsToList (job: scrape: {
               inherit job;
+              inherit (scrape) honorLabels;
               targets = [ "${m.address}:${toString scrape.port}" ];
               labels = {
                 instance = name;
@@ -51,10 +52,14 @@
           ) machines
         );
       in
-      lib.mapAttrsToList (job: jobTargets: {
-        job_name = job;
-        static_configs = map (target: { inherit (target) targets labels; }) jobTargets;
-      }) (lib.groupBy (target: target.job) targets);
+      lib.mapAttrsToList (
+        job: jobTargets:
+        {
+          job_name = job;
+          static_configs = map (target: { inherit (target) targets labels; }) jobTargets;
+        }
+        // lib.optionalAttrs (lib.any (target: target.honorLabels) jobTargets) { honor_labels = true; }
+      ) (lib.groupBy (target: target.job) targets);
 
     # One scrape job per blackbox module, sent through the exporter at `exporter` (host:port).
     # `probe` names what is probed (the vhost, "internet-..."), `instance` the machine that declared it.

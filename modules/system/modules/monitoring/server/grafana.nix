@@ -13,69 +13,13 @@
         cfg = config.monitoring.server.grafana;
         port = 3000;
 
-        prometheus = {
-          type = "prometheus";
-          uid = "prometheus";
-        };
-
-        # A dashboard panel; `targets` are PromQL queries with their legend.
-        panel =
-          {
-            type,
-            title,
-            gridPos,
-            targets,
-            fieldConfig ? { },
-            options ? { },
-          }:
-          {
-            inherit
-              type
-              title
-              gridPos
-              options
-              ;
-            datasource = prometheus;
-            fieldConfig = {
-              defaults = fieldConfig;
-              overrides = [ ];
-            };
-            targets = lib.imap0 (i: target: {
-              refId = lib.elemAt lib.upperChars i;
-              datasource = prometheus;
-              inherit (target) expr;
-              legendFormat = target.legend;
-            }) targets;
-          };
-
-        upDown = {
-          mappings = [
-            {
-              type = "value";
-              options = {
-                "0" = {
-                  text = "down";
-                  color = "red";
-                };
-                "1" = {
-                  text = "up";
-                  color = "green";
-                };
-              };
-            }
-          ];
-        };
+        inherit (self.lib.grafana) prometheus panel upDown;
 
         # Uptime of every service and of the internet, and every machine's resources side by side to find what
         # coincides with a slowdown.
-        overview = {
+        overview = self.lib.grafana.dashboard {
           uid = "overview";
           title = "Overview";
-          schemaVersion = 39;
-          time = {
-            from = "now-7d";
-            to = "now";
-          };
           panels = [
             (panel {
               type = "state-timeline";
@@ -165,6 +109,11 @@
                   expr = "node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes";
                   legend = "{{instance}}";
                 }
+                {
+                  # The NAS (TrueNAS' Netdata through graphite); most of it is the ZFS ARC.
+                  expr = ''netdata_truenas_meminfo{dimension="total"} - ignoring(chart, dimension) netdata_truenas_meminfo{dimension="available"}'';
+                  legend = "{{instance}}";
+                }
               ];
               fieldConfig.unit = "bytes";
             })
@@ -180,6 +129,10 @@
               targets = [
                 {
                   expr = ''1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[$__rate_interval]))'';
+                  legend = "{{instance}}";
+                }
+                {
+                  expr = ''netdata_truenas_cpu_usage{dimension="cpu"} / 100'';
                   legend = "{{instance}}";
                 }
               ];
@@ -244,11 +197,12 @@
               sed -E 's/\$\{DS_[A-Z0-9_]+\}/${prometheus.uid}/g' "$src" > $out
             '';
 
-        # What the machines declare (monitoring.dashboards), and the overview of them all.
+        # The ones built in Nix (dashboards option) and the community ones the machines declare (monitoring.dashboards).
         dashboards = pkgs.linkFarm "grafana-dashboards" (
-          {
-            "overview.json" = pkgs.writeText "overview.json" (builtins.toJSON overview);
-          }
+          lib.mapAttrs' (
+            name: dashboard:
+            lib.nameValuePair "${name}.json" (pkgs.writeText "${name}.json" (builtins.toJSON dashboard))
+          ) cfg.dashboards
           // lib.mapAttrs' (name: dashboard: lib.nameValuePair "${name}.json" (community name dashboard)) (
             self.lib.monitoring.dashboards config.monitoring.server.machines
           )
@@ -260,6 +214,12 @@
         imports = [ self.nixosModules.monitored ];
 
         options.monitoring.server.grafana = {
+          dashboards = lib.mkOption {
+            type = with lib.types; attrsOf (attrsOf anything);
+            default = { };
+            description = "Dashboards built in Nix (Grafana's JSON model, see lib.grafana), by file name.";
+          };
+
           domain = lib.mkOption {
             type = lib.types.str;
             example = "grafana.example.com";
@@ -306,6 +266,8 @@
         };
 
         config = {
+          monitoring.server.grafana.dashboards.overview = overview;
+
           assertions = [
             {
               assertion = cfg.oidc != null || cfg.adminPasswordFile != null;
