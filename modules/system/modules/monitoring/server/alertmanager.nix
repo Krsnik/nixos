@@ -1,0 +1,160 @@
+{ self, ... }: {
+  flake = {
+    # Sends the alerts of Prometheus and Loki by email and as push notifications (ntfy), and the always-firing
+    # Watchdog to an outside dead man's switch. Each channel is optional.
+    nixosModules.monitoring-alertmanager =
+      { config, lib, ... }:
+      let
+        cfg = config.monitoring.server.alerting;
+        alertmanager = config.services.prometheus.alertmanager;
+        ntfy = config.services.prometheus.alertmanager-ntfy;
+
+        # Alertmanager runs as a DynamicUser: secrets reach it as systemd credentials.
+        credentials = lib.filterAttrs (_: file: file != null) {
+          smtp-password = if cfg.email == null then null else cfg.email.passwordFile;
+          watchdog-url = cfg.watchdogUrlFile;
+        };
+        credential = name: "/run/credentials/alertmanager.service/${name}";
+      in
+      {
+        key = "monitoring-alertmanager";
+
+        imports = [ self.nixosModules.monitored ];
+
+        options.monitoring.server.alerting = {
+          email = lib.mkOption {
+            type = lib.types.nullOr (
+              lib.types.submodule {
+                options = {
+                  to = lib.mkOption {
+                    type = lib.types.str;
+                    description = "Where alerts go.";
+                  };
+                  from = lib.mkOption {
+                    type = lib.types.str;
+                    description = "The sender, also the SMTP login.";
+                  };
+                  smarthost = lib.mkOption {
+                    type = lib.types.str;
+                    example = "mail.example.com:465";
+                    description = "The SMTP server (host:port); port 465 is implicit TLS.";
+                  };
+                  passwordFile = lib.mkOption {
+                    type = lib.types.str;
+                    description = "File with the SMTP password.";
+                  };
+                };
+              }
+            );
+            default = null;
+            description = "Alerts by email.";
+          };
+
+          ntfyConfigFile = lib.mkOption {
+            type = with lib.types; nullOr str;
+            default = null;
+            example = "/run/secrets/alertmanager-ntfy.yml";
+            description = ''
+              alertmanager-ntfy config with the secret part, at least `ntfy.notification.topic`: on ntfy.sh the topic
+              is the password. Push notifications are off without it.
+            '';
+          };
+
+          watchdogUrlFile = lib.mkOption {
+            type = with lib.types; nullOr str;
+            default = null;
+            description = "File with the URL of a dead man's switch (e.g. a healthchecks.io check) the Watchdog alert keeps calling.";
+          };
+        };
+
+        config = {
+          services.prometheus.alertmanager = {
+            enable = true;
+            configuration = {
+              route = {
+                receiver = "notify";
+                group_by = [
+                  "alertname"
+                  "instance"
+                ];
+                group_wait = "30s";
+                group_interval = "5m";
+                repeat_interval = "12h";
+                routes = [
+                  {
+                    matchers = [ ''alertname="Watchdog"'' ];
+                    receiver = "watchdog";
+                    group_wait = "0s";
+                    group_interval = "1m";
+                    repeat_interval = "1m";
+                  }
+                ];
+              };
+
+              # A service behind a dead internet connection is no news.
+              inhibit_rules = [
+                {
+                  source_matchers = [ ''alertname="InternetDown"'' ];
+                  target_matchers = [ ''alertname=~"ProbeFailed|CertificateExpiresSoon"'' ];
+                }
+              ];
+
+              receivers = [
+                (
+                  {
+                    name = "notify";
+                  }
+                  // lib.optionalAttrs (cfg.email != null) {
+                    email_configs = [
+                      {
+                        inherit (cfg.email) to from smarthost;
+                        auth_username = cfg.email.from;
+                        auth_password_file = credential "smtp-password";
+                        send_resolved = true;
+                      }
+                    ];
+                  }
+                  // lib.optionalAttrs ntfy.enable {
+                    webhook_configs = [
+                      {
+                        url = "http://${ntfy.settings.http.addr}/hook";
+                        send_resolved = true;
+                      }
+                    ];
+                  }
+                )
+                (
+                  {
+                    name = "watchdog";
+                  }
+                  // lib.optionalAttrs (cfg.watchdogUrlFile != null) {
+                    webhook_configs = [
+                      {
+                        url_file = credential "watchdog-url";
+                        send_resolved = false;
+                      }
+                    ];
+                  }
+                )
+              ];
+            };
+          };
+
+          systemd.services.alertmanager.serviceConfig.LoadCredential = lib.mapAttrsToList (
+            name: file: "${name}:${file}"
+          ) credentials;
+
+          services.prometheus.alertmanager-ntfy = lib.mkIf (cfg.ntfyConfigFile != null) {
+            enable = true;
+            settings.ntfy = {
+              baseurl = "https://ntfy.sh";
+              notification.topic = "";
+            };
+            extraConfigFiles = [ cfg.ntfyConfigFile ];
+          };
+
+          monitoring.scrape.alertmanager.port = alertmanager.port;
+        };
+      };
+  };
+}

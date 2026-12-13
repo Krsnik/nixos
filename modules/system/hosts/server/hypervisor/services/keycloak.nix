@@ -5,6 +5,81 @@ let
   port = 80;
   public = true;
 
+  # Declaring any scope stops Keycloak from creating its built-in ones, so every realm declares the ones it needs:
+  # basic/profile/email with the claims the clients read (sub, preferred_username, email, email_verified).
+  scope = name: protocolMappers: {
+    inherit name protocolMappers;
+    protocol = "openid-connect";
+    attributes."include.in.token.scope" = "true";
+  };
+  claim = protocolMapper: attribute: name: type: {
+    name = attribute;
+    protocol = "openid-connect";
+    inherit protocolMapper;
+    config = {
+      "user.attribute" = attribute;
+      "claim.name" = name;
+      "jsonType.label" = type;
+      "id.token.claim" = "true";
+      "access.token.claim" = "true";
+      "userinfo.token.claim" = "true";
+    };
+  };
+  identityScopes = [
+    (scope "basic" [
+      {
+        name = "sub";
+        protocol = "openid-connect";
+        protocolMapper = "oidc-sub-mapper";
+        config = {
+          "access.token.claim" = "true";
+          "introspection.token.claim" = "true";
+        };
+      }
+    ])
+    (scope "profile" [
+      (claim "oidc-usermodel-attribute-mapper" "username" "preferred_username" "String")
+    ])
+    (scope "email" [
+      (claim "oidc-usermodel-attribute-mapper" "email" "email" "String")
+      (claim "oidc-usermodel-property-mapper" "emailVerified" "email_verified" "boolean")
+    ])
+  ];
+
+  # The same person in every realm, with the same password and authenticator (TOTP) entry; `placeholder` is
+  # sops.placeholder. Keycloak's DB is wiped on every VM restart (tmp-var), so a fixed id per realm keeps `sub` stable.
+  kristian =
+    placeholder: id: extra:
+    {
+      inherit id;
+      enabled = true;
+      firstName = "Kristian";
+      lastName = "Krsnik";
+      username = "kristian";
+      email = "kristian@krsnik.at";
+      credentials = [
+        {
+          type = "password";
+          temporary = false;
+          value = placeholder."realms/logseq/users/kristian/password";
+        }
+        {
+          # MFA, declaratively. The browser login asks for a code whenever a user has one. See docs/services/keycloak.md.
+          type = "otp";
+          userLabel = "authenticator";
+          secretData = builtins.toJSON { value = placeholder."realms/logseq/users/kristian/totp"; };
+          credentialData = builtins.toJSON {
+            subType = "totp";
+            digits = 6;
+            period = 30;
+            algorithm = "HmacSHA1";
+            counter = 0;
+          };
+        }
+      ];
+    }
+    // extra;
+
 in
 {
   flake = {
@@ -89,92 +164,60 @@ in
                 ];
               }
             ];
-            # Declaring any scope stops Keycloak from creating its built-in
-            # ones, so basic/profile/email are here with the claims Logseq
-            # reads (sub, preferred_username, email, email_verified).
-            clientScopes =
-              let
-                scope = name: protocolMappers: {
-                  inherit name protocolMappers;
-                  protocol = "openid-connect";
-                  attributes."include.in.token.scope" = "true";
-                };
-                claim = protocolMapper: attribute: name: type: {
-                  name = attribute;
-                  protocol = "openid-connect";
-                  inherit protocolMapper;
-                  config = {
-                    "user.attribute" = attribute;
-                    "claim.name" = name;
-                    "jsonType.label" = type;
-                    "id.token.claim" = "true";
-                    "access.token.claim" = "true";
-                    "userinfo.token.claim" = "true";
-                  };
-                };
-              in
-              [
-                (scope "basic" [
-                  {
-                    name = "sub";
-                    protocol = "openid-connect";
-                    protocolMapper = "oidc-sub-mapper";
-                    config = {
-                      "access.token.claim" = "true";
-                      "introspection.token.claim" = "true";
-                    };
-                  }
-                ])
-                (scope "profile" [
-                  (claim "oidc-usermodel-attribute-mapper" "username" "preferred_username" "String")
-                ])
-                (scope "email" [
-                  (claim "oidc-usermodel-attribute-mapper" "email" "email" "String")
-                  (claim "oidc-usermodel-property-mapper" "emailVerified" "email_verified" "boolean")
-                ])
-                # What the sync worker's REST API and MCP check for.
-                (scope "logseq/read" [ ])
-                (scope "logseq/write" [ ])
-                (scope "offline_access" [ ])
-              ];
+            clientScopes = identityScopes ++ [
+              # What the sync worker's REST API and MCP check for.
+              (scope "logseq/read" [ ])
+              (scope "logseq/write" [ ])
+              (scope "offline_access" [ ])
+            ];
             users = [
-              {
-                # Keycloak's DB is wiped on every VM restart (tmp-var);
-                # A fixed id keeps the token's `sub` stable, which the Logseq sync server keys graphs by.
-                id = "c1c76ed6-8dbf-41a4-a3c4-44213d86baef";
-                enabled = true;
-                firstName = "Kristian";
-                lastName = "Krsnik";
-                username = "kristian";
-                email = "kristian@krsnik.at";
+              # The Logseq sync server keys graphs by `sub`.
+              (kristian config.sops.placeholder "c1c76ed6-8dbf-41a4-a3c4-44213d86baef" {
                 # For the apps' offline_access. On the user itself: a realm
                 # import ignores composites given in `defaultRole`.
                 realmRoles = [ "offline_access" ];
-                credentials = [
-                  {
-                    type = "password";
-                    temporary = false;
-                    value = config.sops.placeholder."realms/logseq/users/kristian/password";
-                  }
-                  {
-                    # MFA, declaratively. The browser login asks for a code whenever a user has one. See docs/services/keycloak.md.
-                    type = "otp";
-                    userLabel = "authenticator";
-                    secretData = builtins.toJSON {
-                      value = config.sops.placeholder."realms/logseq/users/kristian/totp";
-                    };
-                    credentialData = builtins.toJSON {
-                      subType = "totp";
-                      digits = 6;
-                      period = 30;
-                      algorithm = "HmacSHA1";
-                      counter = 0;
-                    };
-                  }
-                ];
-              }
+              })
             ];
           };
+          owner = config.systemd.services.keycloak.serviceConfig.User;
+        };
+
+        # The realm for my own services (Grafana, ...), apart from Logseq's API audience and scopes.
+        templates."realms/krsnik" = {
+          content =
+            let
+              grafana = "https://${(self.lib.configOf "monitoring").monitoring.server.grafana.domain}";
+            in
+            builtins.toJSON {
+              realm = "krsnik";
+              enabled = true;
+              # Locks an account for a while after repeated failed logins.
+              bruteForceProtected = true;
+              clients = [
+                {
+                  clientId = "grafana";
+                  enabled = true;
+                  protocol = "openid-connect";
+                  # PKCE instead of a client secret, so neither side keeps one.
+                  publicClient = true;
+                  standardFlowEnabled = true;
+                  directAccessGrantsEnabled = false;
+                  attributes = {
+                    "pkce.code.challenge.method" = "S256";
+                    "post.logout.redirect.uris" = "${grafana}/*";
+                  };
+                  redirectUris = [ "${grafana}/login/generic_oauth" ];
+                  webOrigins = [ grafana ];
+                  defaultClientScopes = [
+                    "basic"
+                    "profile"
+                    "email"
+                  ];
+                }
+              ];
+              clientScopes = identityScopes;
+              users = [ (kristian config.sops.placeholder "5b0f3c2e-8f7a-4d1e-9b6c-2a4e7d9f1c38" { }) ];
+            };
           owner = config.systemd.services.keycloak.serviceConfig.User;
         };
       };
@@ -221,7 +264,10 @@ in
           proxy-trusted-addresses = self.inventory.homebase.ip;
         };
 
-        realmFiles = [ config.sops.templates."realms/logseq".path ];
+        realmFiles = [
+          config.sops.templates."realms/logseq".path
+          config.sops.templates."realms/krsnik".path
+        ];
       };
     };
 

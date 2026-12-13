@@ -1,0 +1,145 @@
+{ inputs, self, ... }:
+let
+  subdomain = "monitoring";
+  domain = "krsnik.at";
+  public = false;
+
+  dataDir = "/var/lib/monitoring";
+
+  # Where each part keeps its state, as a directory of the one volume.
+  stateDirs = {
+    prometheus = {
+      path = "/var/lib/prometheus2";
+      user = "prometheus";
+    };
+    loki = {
+      path = "/var/lib/loki";
+      user = "loki";
+    };
+    grafana = {
+      path = "/var/lib/grafana";
+      user = "grafana";
+    };
+    # A DynamicUser: systemd hands the directory to whichever uid it picks.
+    alertmanager = {
+      path = "/var/lib/private/alertmanager";
+      user = "root";
+    };
+  };
+
+in
+{
+  flake = {
+    nixosModules.service-monitoring = { config, ... }: {
+      topology.self.services.grafana.name = "Grafana";
+
+      imports = [
+        inputs.sops-nix.nixosModules.default
+        self.nixosModules.monitoring-server
+        self.nixosModules.service-monitoring-filesystem
+      ];
+
+      sops = {
+        useSystemdActivation = true;
+
+        defaultSopsFile = self.lib.rootPath "secrets/services/monitoring.sops.yaml";
+        secrets = {
+          # Reconnect when a value changes; sops-nix compares the decrypted values, so other edits to the file don't.
+          "nvmeofKey".restartUnits = config.nvme-of.connectUnits;
+          "nvmeofCtrlKey".restartUnits = config.nvme-of.connectUnits;
+          "grafana/secret_key".owner = config.users.users.grafana.name;
+          "grafana/admin_password".owner = config.users.users.grafana.name;
+        };
+      };
+
+      monitoring.server = {
+        internet.resolvers.blocky = "${self.inventory.homebase.ip}:53";
+
+        # Phase 1 is dashboards: the rules run and their alerts show in Grafana, but go nowhere yet.
+        # Later: alerting.email (needs an alerts@ account on the vps), alerting.ntfyConfigFile, alerting.watchdogUrlFile.
+
+        grafana = {
+          domain = "${subdomain}.${domain}";
+          proxyAddress = self.inventory.homebase.ip;
+          secretKeyFile = config.sops.secrets."grafana/secret_key".path;
+          # Signing in is through Keycloak; the built-in admin stays for the API (basic auth) if Keycloak is down.
+          adminPasswordFile = config.sops.secrets."grafana/admin_password".path;
+          oidc.issuer = "https://${(self.lib.configOf "keycloak").services.keycloak.settings.hostname}/realms/krsnik";
+        };
+      };
+    };
+
+    nixosModules.service-monitoring-filesystem = { config, lib, ... }: {
+      imports = [ self.nixosModules.nvme-of ];
+
+      nvme-of = {
+        enable = true;
+        hostNqn = "nqn.2014-08.org.nvmexpress:uuid:9d30e6a6-a9fd-453b-b619-bff117cf166c";
+        dhchapSecretFile = config.sops.secrets."nvmeofKey".path;
+        dhchapCtrlSecretFile = config.sops.secrets."nvmeofCtrlKey".path;
+        targets = {
+          monitoring = {
+            address = self.inventory.nas.ip;
+            nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:monitoring";
+
+            mounts = {
+              ${dataDir} = {
+                device = "/dev/disk/by-uuid/93d6680b-0326-4eb7-8eaa-70a5cb9b3857";
+                # Its tmpfiles rules (the bind mounts' sources below, with their owners) only run for the services named here.
+                services = lib.attrNames stateDirs;
+              };
+            }
+            // lib.mapAttrs' (
+              name: dir:
+              lib.nameValuePair dir.path {
+                device = "${dataDir}/${name}";
+                extraOptions = [ "bind" ];
+                services = [ name ];
+              }
+            ) stateDirs;
+          };
+        };
+      };
+
+      # The bind mounts' sources, so an empty volume works.
+      systemd.tmpfiles.settings.monitoring = lib.mapAttrs' (
+        name: dir:
+        lib.nameValuePair "${dataDir}/${name}" {
+          d = {
+            inherit (dir) user;
+            group = config.users.users.${dir.user}.group;
+            mode = "0700";
+          };
+        }
+      ) stateDirs;
+    };
+
+    nixosModules.monitoring = {
+      imports = [
+        self.nixosModules.microvm-services
+        self.nixosModules.reverse-proxy-vhosts
+      ];
+
+      microvm-services = {
+        monitoring = {
+          vcpu = 2;
+          memorySize = 2560;
+          modules = [
+            self.nixosModules.service-monitoring
+          ];
+        };
+      };
+
+      reverse-proxy.virtualHosts."${subdomain}.${domain}" = {
+        inherit public;
+        topologyService = "grafana";
+
+        locations."/" = {
+          proxyPass = "http://${self.inventory.monitoring.ip}:${toString (self.lib.configOf "monitoring").services.grafana.settings.server.http_port}";
+          recommendedProxySettings = true;
+          proxyWebsockets = true;
+        };
+      };
+    };
+  };
+}

@@ -166,6 +166,7 @@
             self.nixosModules.vpn-server
             self.nixosModules.blocky
             self.nixosModules.reverse-proxy
+            self.nixosModules.monitoring-agent
           ];
         };
 
@@ -185,6 +186,8 @@
             self.nixosModules.keycloak
             self.nixosModules.logseq
             self.nixosModules.mail-reports
+            self.nixosModules.monitoring
+            self.nixosModules.monitoring-agent
             self.nixosModules.nix-cache
             self.nixosModules.nix-cache-client
             self.nixosModules.passbolt
@@ -211,6 +214,7 @@
             self.nixosModules.ersatztv
             self.nixosModules.jellyfin
             self.nixosModules.neko
+            self.nixosModules.monitoring-agent
             self.nixosModules.nix-cache-client
             self.nixosModules.seerr
           ];
@@ -226,6 +230,8 @@
             self.nixosModules.mailserver
             self.nixosModules.radicale
             self.nixosModules.webmail
+            # Declarations only (probes of its vhosts) until it can reach the monitoring server over the tailnet.
+            # self.nixosModules.monitored
           ];
         };
       };

@@ -38,6 +38,7 @@ in
     nixosModules.service-vpn-gateway = { config, lib, ... }: {
       imports = [
         inputs.sops-nix.nixosModules.default
+        self.nixosModules.monitored
       ];
 
       sops = {
@@ -125,6 +126,25 @@ in
         # The clients' gateway is on their own link, so the kernel would otherwise suggest they use the router instead.
         "net.ipv4.conf.all.send_redirects" = 0;
         "net.ipv4.conf.default.send_redirects" = 0;
+      };
+
+      # The tunnel's health from the outside: an up interface says nothing, only a recent handshake means the provider
+      # still accepts the device (an expired account looks exactly like a server that never answers).
+      services.prometheus.exporters.wireguard.enable = true;
+
+      monitoring = {
+        scrape.wireguard.port = config.services.prometheus.exporters.wireguard.port;
+
+        # WireGuard renews the handshake every 2 minutes while the tunnel works.
+        rules.wireguard = [
+          {
+            alert = "WireguardNoHandshake";
+            expr = "time() - wireguard_latest_handshake_seconds > 300";
+            for = "5m";
+            labels.severity = "critical";
+            annotations.summary = "{{ $labels.instance }}: {{ $labels.interface }} has had no handshake for {{ $value | humanizeDuration }} (provider down, account expired?)";
+          }
+        ];
       };
 
       networking.wg-quick.interfaces.${tunnel.interface}.configFile =

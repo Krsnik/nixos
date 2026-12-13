@@ -1,0 +1,120 @@
+{ lib, ... }: {
+  # Pure functions behind the monitoring server. Every machine declares what it offers (nixosModules.monitored);
+  # these turn the declarations of all machines into Prometheus scrape configs, blackbox probe jobs and rule groups.
+  # They know nothing about NixOS evaluation beyond `machine`, so tests can feed them plain attrsets.
+  flake.lib.monitoring = rec {
+    # The declarations of one machine, from its NixOS config.
+    machine = config: {
+      inherit (config.monitoring)
+        address
+        host
+        scrape
+        probes
+        rules
+        logRules
+        logs
+        ;
+    };
+
+    # Every host and microVM that imports nixosModules.monitored, by name.
+    machines =
+      nixosConfigurations:
+      let
+        declared = name: config: lib.optionalAttrs (config ? monitoring) { ${name} = machine config; };
+      in
+      lib.concatMapAttrs (
+        name: host:
+        declared name host.config
+        // lib.concatMapAttrs (vmName: vm: declared vmName vm.config.config) (
+          host.config.microvm.vms or { }
+        )
+      ) nixosConfigurations;
+
+    # One scrape config per job. Each target is labelled with its machine (`instance`) and the host it runs on,
+    # so a guest's metrics line up with its hypervisor's; the path is per target, so machines may differ in it.
+    scrapeConfigs =
+      machines:
+      let
+        targets = lib.concatLists (
+          lib.mapAttrsToList (
+            name: m:
+            lib.mapAttrsToList (job: scrape: {
+              inherit job;
+              targets = [ "${m.address}:${toString scrape.port}" ];
+              labels = {
+                instance = name;
+                inherit (m) host;
+                __metrics_path__ = scrape.path;
+              };
+            }) m.scrape
+          ) machines
+        );
+      in
+      lib.mapAttrsToList (job: jobTargets: {
+        job_name = job;
+        static_configs = map (target: { inherit (target) targets labels; }) jobTargets;
+      }) (lib.groupBy (target: target.job) targets);
+
+    # One scrape job per blackbox module, sent through the exporter at `exporter` (host:port).
+    # `probe` names what is probed (the vhost, "internet-..."), `instance` the machine that declared it.
+    probeConfigs =
+      { machines, exporter }:
+      let
+        probes = lib.concatLists (
+          lib.mapAttrsToList (
+            name: m:
+            lib.mapAttrsToList (probe: p: {
+              inherit (p) module;
+              targets = [ p.target ];
+              labels = {
+                inherit probe;
+                instance = name;
+                inherit (m) host;
+              };
+            }) m.probes
+          ) machines
+        );
+      in
+      lib.mapAttrsToList (module: moduleProbes: {
+        job_name = "probe-${module}";
+        metrics_path = "/probe";
+        params.module = [ module ];
+        static_configs = map (p: { inherit (p) targets labels; }) moduleProbes;
+        relabel_configs = [
+          {
+            source_labels = [ "__address__" ];
+            target_label = "__param_target";
+          }
+          {
+            source_labels = [ "__param_target" ];
+            target_label = "target";
+          }
+          {
+            target_label = "__address__";
+            replacement = exporter;
+          }
+        ];
+      }) (lib.groupBy (p: p.module) probes);
+
+    # Rule groups declared on several machines (every agent declares the node rules) are kept once;
+    # the same name with different rules is a mistake, not something to merge.
+    ruleGroups =
+      groupsOf: machines:
+      let
+        declared = lib.concatMap (
+          m: lib.mapAttrsToList (name: rules: { inherit name rules; }) (groupsOf m)
+        ) (lib.attrValues machines);
+      in
+      lib.mapAttrsToList (
+        name: groups:
+        if lib.length (lib.unique (map (group: group.rules) groups)) > 1 then
+          throw "monitoring: the rule group ${name} is declared differently on several machines."
+        else
+          lib.head groups
+      ) (lib.groupBy (group: group.name) declared);
+
+    # The machines whose journal reaches Loki, i.e. that may push to it.
+    logSources =
+      machines: lib.mapAttrsToList (_: m: m.address) (lib.filterAttrs (_: m: m.logs) machines);
+  };
+}

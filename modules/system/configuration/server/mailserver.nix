@@ -35,7 +35,20 @@ in
           self.nixosModules.dns-zones
           self.nixosModules.vps-secrets
           self.nixosModules.mailserver-dane
+          self.nixosModules.monitored
         ];
+
+        # Uptime and certificate of what clients connect to (port 25 is often blocked on the way out of a home line).
+        monitoring.probes = {
+          submissions = {
+            module = "tcp_tls";
+            target = "${fqdn}:465";
+          };
+          imaps = {
+            module = "tcp_tls";
+            target = "${fqdn}:993";
+          };
+        };
 
         # The mailserver asserts a local caching, DNSSEC-validating resolver (needed for DANE).
         services.unbound.enable = true;

@@ -217,6 +217,8 @@
                   self.nixosModules.podman-prune
                   self.nixosModules.remote-deploy
                   self.nixosModules.topology
+                  self.nixosModules.monitoring-agent
+                  { monitoring.host = config.networking.hostName; }
 
                   # NOTE: Add the user supplied host key to the micro vm to mitigate MITM attacks and decrypt secrets
                   ({
