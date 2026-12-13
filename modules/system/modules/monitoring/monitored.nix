@@ -135,6 +135,15 @@
             description = "Community dashboards (grafana.com) for this machine's metrics, by name; Grafana shows each once.";
           };
 
+          builtDashboards = lib.mkOption {
+            type = with lib.types; attrsOf (attrsOf anything);
+            default = { };
+            description = ''
+              Dashboards built in Nix (Grafana's JSON model, see lib.grafana) for this machine's metrics, by name; for
+              apps grafana.com has none for. Grafana shows each once.
+            '';
+          };
+
           logs = lib.mkEnableOption "shipping this machine's journal to the monitoring server's Loki";
         };
 

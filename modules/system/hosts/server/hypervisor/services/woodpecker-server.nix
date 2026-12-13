@@ -4,6 +4,7 @@ let
   domain = "krsnik.at";
   port = 8000;
   grpc_port = 9000;
+  metricsPort = 9001;
   public = true;
 
 in
@@ -70,6 +71,8 @@ in
           WOODPECKER_HOST = "https://${subdomain}.${domain}";
           SERVER_ADDR = ":${toString port}";
           GRPC_ADDR = ":${toString grpc_port}";
+          # /metrics on the UI port wants a bearer token; this port serves it without one, and the firewall opens it to the monitoring server only (monitoring.scrape).
+          WOODPECKER_METRICS_SERVER_ADDR = ":${toString metricsPort}";
 
           WOODPECKER_FORGEJO = "true";
           WOODPECKER_FORGEJO_URL = lib.removeSuffix "/" (self.lib.configOf "forgejo")
@@ -78,6 +81,62 @@ in
         };
 
         environmentFile = [ config.sops.templates.woodpecker-server.path ];
+      };
+
+      monitoring = {
+        scrape.woodpecker.port = metricsPort;
+
+        # grafana.com has none. The pipeline metrics live in the server's memory, so they start over when it restarts.
+        builtDashboards.woodpecker =
+          let
+            inherit (self.lib.grafana) dashboard timeseries;
+            at = x: y: w: h: {
+              inherit
+                x
+                y
+                w
+                h
+                ;
+            };
+          in
+          dashboard {
+            uid = "woodpecker";
+            title = "Woodpecker";
+            panels = [
+              (timeseries "Steps" (at 0 0 12 8) "short" [
+                {
+                  expr = "woodpecker_running_steps";
+                  legend = "running";
+                }
+                {
+                  expr = "woodpecker_pending_steps";
+                  legend = "pending (no free agent)";
+                }
+                {
+                  expr = "woodpecker_waiting_steps";
+                  legend = "waiting on other steps";
+                }
+              ])
+              (timeseries "Agents connected" (at 12 0 12 8) "short" [
+                {
+                  expr = "woodpecker_worker_count";
+                  legend = "agents";
+                }
+              ])
+              (timeseries "Pipelines finished per hour" (at 0 8 12 8) "short" [
+                {
+                  expr = ''sum by (status) (increase(woodpecker_pipeline_count{pipeline="total"}[1h]))'';
+                  legend = "{{status}}";
+                }
+              ])
+              (timeseries "Last pipeline's duration" (at 12 8 12 8) "s" [
+                {
+                  expr = ''woodpecker_pipeline_time{pipeline="total"}'';
+                  legend = "{{repo}} {{branch}} ({{status}})";
+                }
+              ])
+            ];
+          };
       };
     };
 

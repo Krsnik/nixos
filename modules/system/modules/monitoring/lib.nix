@@ -13,6 +13,7 @@
         rules
         logRules
         dashboards
+        builtDashboards
         logs
         ;
     };
@@ -122,6 +123,9 @@
 
     # Community dashboards by name.
     dashboards = declaredOnce "dashboard" (m: m.dashboards);
+
+    # Dashboards built in Nix by name.
+    builtDashboards = declaredOnce "dashboard" (m: m.builtDashboards);
 
     # The machines whose journal reaches Loki, i.e. that may push to it.
     logSources =

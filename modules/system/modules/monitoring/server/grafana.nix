@@ -197,12 +197,13 @@
               sed -E 's/\$\{DS_[A-Z0-9_]+\}/${prometheus.uid}/g' "$src" > $out
             '';
 
-        # The ones built in Nix (dashboards option) and the community ones the machines declare (monitoring.dashboards).
+        # The ones built in Nix, here (dashboards option) and on the machines (monitoring.builtDashboards), and the
+        # community ones the machines declare (monitoring.dashboards).
         dashboards = pkgs.linkFarm "grafana-dashboards" (
           lib.mapAttrs' (
             name: dashboard:
             lib.nameValuePair "${name}.json" (pkgs.writeText "${name}.json" (builtins.toJSON dashboard))
-          ) cfg.dashboards
+          ) (cfg.dashboards // self.lib.monitoring.builtDashboards config.monitoring.server.machines)
           // lib.mapAttrs' (name: dashboard: lib.nameValuePair "${name}.json" (community name dashboard)) (
             self.lib.monitoring.dashboards config.monitoring.server.machines
           )

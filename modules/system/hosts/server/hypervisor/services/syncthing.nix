@@ -45,6 +45,15 @@ in
         name = "syncthing";
       };
 
+      monitoring = {
+        scrape.syncthing.port = guiPort;
+        dashboards.syncthing = {
+          id = 24238;
+          revision = 3;
+          hash = "sha256-6QanLoGb2oCvV35VTdcuBtgrIDjPUebQRZ29vJnj2Mk=";
+        };
+      };
+
       services.syncthing = {
         openDefaultPorts = true;
         guiAddress = "0.0.0.0:${toString guiPort}";
@@ -52,7 +61,12 @@ in
         key = config.sops.secrets."key".path;
         guiPasswordFile = config.sops.secrets."gui/password".path;
         settings = {
-          gui.user = "admin";
+          gui = {
+            user = "admin";
+            # /metrics otherwise wants the API key. The GUI port is open only to homebase's proxy, which hides /metrics,
+            # and to the monitoring server (monitoring.scrape).
+            metricsWithoutAuth = true;
+          };
           options.maxFolderConcurrency = -1;
           # The phone's photo backup (syncthing-server): what is deleted on the phone stays here.
           folders."Camera".ignoreDelete = true;
@@ -104,11 +118,16 @@ in
         modules = [ self.nixosModules.service-syncthing ];
       };
 
-      reverse-proxy.virtualHosts."${guiSubdomain}.${domain}".locations."/" = {
-        proxyPass = "http://${self.inventory.syncthing.ip}:${toString guiPort}";
-        recommendedProxySettings = true;
-        # The GUI long-polls /rest/events for ~60s; nginx's default 60s read timeout cuts it and flashes "Syncthing seems to be down".
-        extraConfig = "proxy_read_timeout 1h;";
+      reverse-proxy.virtualHosts."${guiSubdomain}.${domain}".locations = {
+        "/" = {
+          proxyPass = "http://${self.inventory.syncthing.ip}:${toString guiPort}";
+          recommendedProxySettings = true;
+          # The GUI long-polls /rest/events for ~60s; nginx's default 60s read timeout cuts it and flashes "Syncthing seems to be down".
+          extraConfig = "proxy_read_timeout 1h;";
+        };
+
+        # Served without sign-in (metricsWithoutAuth): only for the monitoring server, which scrapes the VM directly.
+        "= /metrics".return = "404";
       };
 
       # No vhost for it: blocky would then resolve it to homebase. It resolves to the VM instead (nixosModules.blocky).

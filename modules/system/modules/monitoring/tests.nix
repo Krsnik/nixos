@@ -23,6 +23,7 @@ let
         revision = 1;
         hash = "h";
       };
+      builtDashboards = { };
       logs = true;
     };
     b = {
@@ -48,6 +49,7 @@ let
         revision = 1;
         hash = "h";
       };
+      builtDashboards = { };
       logs = false;
     };
   };
