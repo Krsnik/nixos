@@ -6,6 +6,17 @@ in
 {
   flake = {
     nixosModules.vpn-server = { config, ... }: {
+      imports = [ self.nixosModules.monitored ];
+
+      monitoring = {
+        scrape.headscale.port = 9090;
+        dashboards.headscale = {
+          id = 24516;
+          revision = 7;
+          hash = "sha256-5/seRxEJb4DlfgPYceY1ie/Lgc454GMuQZcrwrFR8d0=";
+        };
+      };
+
       services.tailscale = {
         enable = true;
 
@@ -27,6 +38,9 @@ in
 
         settings = {
           server_url = "https://${subdomain}.${domain}";
+
+          # Its own listener, apart from the API; only the monitoring server may reach it (monitoring.scrape).
+          metrics_listen_addr = "0.0.0.0:9090";
 
           # Add our custom DNS with blocky.
           dns = {

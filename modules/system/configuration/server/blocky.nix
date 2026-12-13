@@ -1,6 +1,8 @@
 { self, ... }: {
   flake = {
     nixosModules.blocky = { config, lib, ... }: {
+      imports = [ self.nixosModules.monitored ];
+
       options.blocky.allowlist = lib.mkOption {
         type = with lib.types; listOf str;
         default = [ ];
@@ -25,6 +27,14 @@
         }
         {
           networking.firewall.allowedTCPPorts = [ config.services.blocky.settings.ports.dns ];
+          monitoring = {
+            scrape.blocky.port = config.services.blocky.settings.ports.http;
+            dashboards.blocky = {
+              id = 13768;
+              revision = 8;
+              hash = "sha256-gwPOcnVC7BXTlhOCRvENAXZfGdQGVCPEUrLCl4ASkVE=";
+            };
+          };
           networking.firewall.allowedUDPPorts = [ config.services.blocky.settings.ports.dns ];
 
           services.blocky = {
@@ -33,6 +43,9 @@
             # https://0xerr0r.github.io/blocky/latest/configuration/
             settings = {
               ports.dns = 53; # Port for incoming DNS Queries.
+              # API and metrics; only the monitoring server may reach it (monitoring.scrape).
+              ports.http = 4000;
+              prometheus.enable = true;
               bootstrapDns.upstream = "9.9.9.9";
               upstreams = {
                 init.strategy = "fast";

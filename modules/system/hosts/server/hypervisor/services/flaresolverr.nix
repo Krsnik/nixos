@@ -8,6 +8,7 @@ in
   flake = {
     nixosModules.service-flaresolverr = {
       imports = [
+        self.nixosModules.monitored
         self.nixosModules.firewall-from
         self.nixosModules.vpn-gateway-client
       ];
@@ -20,6 +21,20 @@ in
       services.flaresolverr = {
         enable = true;
         inherit port;
+      };
+
+      # Requests and their duration per outcome, on a port of its own.
+      systemd.services.flaresolverr.environment = {
+        PROMETHEUS_ENABLED = "true";
+        PROMETHEUS_PORT = "8192";
+      };
+      monitoring = {
+        scrape.flaresolverr.port = 8192;
+        dashboards.flaresolverr = {
+          id = 19363;
+          revision = 1;
+          hash = "sha256-tv2XVDHifnlHF50ejOkq4woYOSuJy6rYOWlfKpOgTtE=";
+        };
       };
     };
 

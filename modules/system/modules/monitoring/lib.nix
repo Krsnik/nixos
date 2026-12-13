@@ -12,6 +12,7 @@
         probes
         rules
         logRules
+        dashboards
         logs
         ;
     };
@@ -96,22 +97,26 @@
         ];
       }) (lib.groupBy (p: p.module) probes);
 
-    # Rule groups declared on several machines (every agent declares the node rules) are kept once;
-    # the same name with different rules is a mistake, not something to merge.
+    # What several machines declare under the same name (every agent the node rules, every PostgreSQL machine its
+    # dashboard) is kept once, by name; the same name with a different value is a mistake, not something to merge.
+    declaredOnce =
+      what: declarationsOf: machines:
+      lib.mapAttrs (
+        name: values:
+        if lib.length (lib.unique values) > 1 then
+          throw "monitoring: the ${what} ${name} is declared differently on several machines."
+        else
+          lib.head values
+      ) (lib.zipAttrs (map declarationsOf (lib.attrValues machines)));
+
     ruleGroups =
       groupsOf: machines:
-      let
-        declared = lib.concatMap (
-          m: lib.mapAttrsToList (name: rules: { inherit name rules; }) (groupsOf m)
-        ) (lib.attrValues machines);
-      in
-      lib.mapAttrsToList (
-        name: groups:
-        if lib.length (lib.unique (map (group: group.rules) groups)) > 1 then
-          throw "monitoring: the rule group ${name} is declared differently on several machines."
-        else
-          lib.head groups
-      ) (lib.groupBy (group: group.name) declared);
+      lib.mapAttrsToList (name: rules: { inherit name rules; }) (
+        declaredOnce "rule group" groupsOf machines
+      );
+
+    # Community dashboards by name.
+    dashboards = declaredOnce "dashboard" (m: m.dashboards);
 
     # The machines whose journal reaches Loki, i.e. that may push to it.
     logSources =

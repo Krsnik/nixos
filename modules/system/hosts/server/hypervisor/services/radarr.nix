@@ -10,6 +10,7 @@ in
       imports = [
         self.nixosModules.firewall-from
         inputs.sops-nix.nixosModules.default
+        self.nixosModules.monitoring-exportarr
         self.nixosModules.media-group
         self.nixosModules.shared-volumes
         self.nixosModules.service-radarr-filesystem
@@ -45,6 +46,12 @@ in
         # The library's group: Jellyfin reads through it, and it is how radarr reads the downloads.
         group = "media";
         settings.server.port = port;
+      };
+
+      monitoring.exportarr = {
+        app = "radarr";
+        url = "http://127.0.0.1:${toString port}";
+        configFile = "${config.services.radarr.dataDir}/config.xml";
       };
 
       # No world-readable files on the shared volume.

@@ -24,13 +24,11 @@
         imports = [ self.nixosModules.monitored ];
 
         options.monitoring.server.internet = {
-          hosts = lib.mkOption {
+          urls = lib.mkOption {
             type = with lib.types; listOf str;
-            default = [
-              "1.1.1.1"
-              "9.9.9.9"
-            ];
-            description = "Hosts on the internet to ping; the internet is down when none answers.";
+            # Explicitly without rate limits, unlike most public resolvers' ping targets.
+            default = [ "https://api.ipify.org" ];
+            description = "HTTPS URLs on the internet to fetch; the internet is down when none answers.";
           };
 
           resolvers = lib.mkOption {
@@ -95,12 +93,12 @@
             probes =
               lib.listToAttrs (
                 map (
-                  host:
-                  lib.nameValuePair "internet-${host}" {
-                    module = "icmp";
-                    target = host;
+                  url:
+                  lib.nameValuePair "internet-${lib.removePrefix "https://" url}" {
+                    module = "https";
+                    target = url;
                   }
-                ) cfg.hosts
+                ) cfg.urls
               )
               // lib.mapAttrs' (
                 name: resolver:

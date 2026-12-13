@@ -103,6 +103,34 @@
 
           logRules = ruleGroupsOption "Loki (LogQL) alerting rules about this machine's logs, by group name.";
 
+          dashboards = lib.mkOption {
+            type = lib.types.attrsOf (
+              lib.types.submodule {
+                options = {
+                  id = lib.mkOption {
+                    type = lib.types.ints.positive;
+                    description = "The dashboard's id on grafana.com.";
+                  };
+                  revision = lib.mkOption {
+                    type = lib.types.ints.positive;
+                    description = "Its revision; pinned, like any download.";
+                  };
+                  hash = lib.mkOption {
+                    type = lib.types.str;
+                    description = "The download's hash (`nix store prefetch-file <url>`).";
+                  };
+                };
+              }
+            );
+            default = { };
+            example.postgres = {
+              id = 9628;
+              revision = 8;
+              hash = "sha256-...";
+            };
+            description = "Community dashboards (grafana.com) for this machine's metrics, by name; Grafana shows each once.";
+          };
+
           logs = lib.mkEnableOption "shipping this machine's journal to the monitoring server's Loki";
         };
 

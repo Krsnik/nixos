@@ -9,6 +9,7 @@ in
     nixosModules.service-prowlarr = { config, lib, ... }: {
       imports = [
         inputs.sops-nix.nixosModules.default
+        self.nixosModules.monitoring-exportarr
         self.nixosModules.firewall-from
         self.nixosModules.vpn-gateway-client
         self.nixosModules.service-prowlarr-filesystem
@@ -49,6 +50,12 @@ in
       services.prowlarr = {
         enable = true;
         settings.server.port = port;
+      };
+
+      monitoring.exportarr = {
+        app = "prowlarr";
+        url = "http://127.0.0.1:${toString port}";
+        configFile = "${config.services.prowlarr.dataDir}/config.xml";
       };
     };
 

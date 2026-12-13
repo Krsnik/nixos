@@ -5,7 +5,19 @@
       imports = [
         inputs.sops-nix.nixosModules.default
         self.nixosModules.nvme-of
+        self.nixosModules.monitored
       ];
+
+      # Utilisation, memory, temperature and the encoder sessions of the GPU Jellyfin transcodes on.
+      services.prometheus.exporters.nvidia-gpu.enable = true;
+      monitoring = {
+        scrape.nvidia-gpu.port = config.services.prometheus.exporters.nvidia-gpu.port;
+        dashboards.nvidia-gpu = {
+          id = 14574;
+          revision = 21;
+          hash = "sha256-tkb8WjvzaDGDBs/Hs8VXztciuhqutxFr4QpvLlha/+U=";
+        };
+      };
 
       sops.useSystemdActivation = true;
 

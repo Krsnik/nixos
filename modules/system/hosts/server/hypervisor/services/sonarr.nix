@@ -9,6 +9,7 @@ in
     nixosModules.service-sonarr = { config, lib, ... }: {
       imports = [
         inputs.sops-nix.nixosModules.default
+        self.nixosModules.monitoring-exportarr
         self.nixosModules.firewall-from
         self.nixosModules.media-group
         self.nixosModules.shared-volumes
@@ -45,6 +46,12 @@ in
         # The library's group: Jellyfin reads through it, and it is how sonarr reads the downloads.
         group = "media";
         settings.server.port = port;
+      };
+
+      monitoring.exportarr = {
+        app = "sonarr";
+        url = "http://127.0.0.1:${toString port}";
+        configFile = "${config.services.sonarr.dataDir}/config.xml";
       };
 
       # No world-readable files on the shared volume.

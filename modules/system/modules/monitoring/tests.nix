@@ -17,6 +17,11 @@ let
       };
       rules.g = [ { alert = "X"; } ];
       logRules = { };
+      dashboards.d = {
+        id = 1;
+        revision = 1;
+        hash = "h";
+      };
       logs = true;
     };
     b = {
@@ -35,6 +40,11 @@ let
       probes = { };
       rules.g = [ { alert = "X"; } ];
       logRules = { };
+      dashboards.d = {
+        id = 1;
+        revision = 1;
+        hash = "h";
+      };
       logs = false;
     };
   };
@@ -114,6 +124,28 @@ let
         )).success;
       expected = false;
     };
+    testDashboardsDeclaredTwiceKeptOnce = {
+      expr = monitoring.dashboards machines;
+      expected.d = {
+        id = 1;
+        revision = 1;
+        hash = "h";
+      };
+    };
+    testDashboardsThatDifferFail = {
+      expr =
+        (builtins.tryEval (
+          builtins.deepSeq (monitoring.dashboards (
+            machines
+            // {
+              c = machines.b // {
+                dashboards.d.revision = 2;
+              };
+            }
+          )) true
+        )).success;
+      expected = false;
+    };
     testLogSources = {
       expr = monitoring.logSources machines;
       expected = [ "10.0.0.1" ];
@@ -159,7 +191,7 @@ in
 
               monitoring.server = {
                 machines = lib.mapAttrs (_: monitoring.machine) nodes;
-                internet.hosts = [ ];
+                internet.urls = [ ];
                 alerting.watchdogUrlFile = "${pkgs.writeText "watchdog-url" "http://${nodes.client.networking.primaryIPAddress}:8080/watchdog"}";
                 grafana = {
                   domain = "grafana.test";

@@ -225,16 +225,34 @@
           ];
         };
 
-        nodeExporterFull = pkgs.fetchurl {
-          name = "node-exporter-full.json";
-          url = "https://grafana.com/api/dashboards/1860/revisions/46/download";
-          hash = "sha256-5Y3cXcU11MkB+U2pZIvD49Wue2946Y4YW86LKJlhzqM=";
-        };
+        # A grafana.com dashboard, its data source inputs (`''${DS_PROMETHEUS}` and the like) bound to ours.
+        community =
+          name:
+          {
+            id,
+            revision,
+            hash,
+          }:
+          pkgs.runCommand "${name}.json"
+            {
+              src = pkgs.fetchurl {
+                url = "https://grafana.com/api/dashboards/${toString id}/revisions/${toString revision}/download";
+                inherit hash;
+              };
+            }
+            ''
+              sed -E 's/\$\{DS_[A-Z0-9_]+\}/${prometheus.uid}/g' "$src" > $out
+            '';
 
-        dashboards = pkgs.linkFarm "grafana-dashboards" {
-          "overview.json" = pkgs.writeText "overview.json" (builtins.toJSON overview);
-          "node-exporter-full.json" = nodeExporterFull;
-        };
+        # What the machines declare (monitoring.dashboards), and the overview of them all.
+        dashboards = pkgs.linkFarm "grafana-dashboards" (
+          {
+            "overview.json" = pkgs.writeText "overview.json" (builtins.toJSON overview);
+          }
+          // lib.mapAttrs' (name: dashboard: lib.nameValuePair "${name}.json" (community name dashboard)) (
+            self.lib.monitoring.dashboards config.monitoring.server.machines
+          )
+        );
       in
       {
         key = "monitoring-grafana";

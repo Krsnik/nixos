@@ -21,10 +21,21 @@ in
           self.nixosModules.hypervisor-gpu-hardware-configuration
           self.nixosModules.jellyfin-filesystem
           self.nixosModules.reverse-proxy-vhosts
+          self.nixosModules.monitored
         ];
 
         # Only for homebase's reverse proxy (firewall-from).
         networking.firewall.allowedTCPPortsFrom.${self.inventory.homebase.ip} = [ port ];
+
+        # /metrics is off by default, and only system.xml switches it on: the dashboard has no setting for it and the
+        # module doesn't manage that file. Switch just that line on before every start; the rest stays Jellyfin's.
+        systemd.services.jellyfin.preStart = ''
+          system=${config.services.jellyfin.configDir}/system.xml
+          if [ -f "$system" ]; then
+            sed -i 's|<EnableMetrics>false</EnableMetrics>|<EnableMetrics>true</EnableMetrics>|' "$system"
+          fi
+        '';
+        monitoring.scrape.jellyfin.port = port;
 
         # radarr, sonarr and qbittorrent create the library's files for the media group only (docs/services/media.md).
         users.users.jellyfin.extraGroups = [ "media" ];
@@ -72,6 +83,9 @@ in
               recommendedProxySettings = true;
               proxyWebsockets = true;
             };
+
+            # Only for the monitoring server, which scrapes jellyfin directly.
+            "= /metrics".return = "404";
           };
 
           extraConfig = ''

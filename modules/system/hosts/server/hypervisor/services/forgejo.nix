@@ -20,6 +20,7 @@ in
       }:
       {
         imports = [
+          self.nixosModules.monitored
           self.nixosModules.firewall-from
           inputs.sops-nix.nixosModules.default
           self.nixosModules.service-forgejo-filesystem
@@ -42,6 +43,8 @@ in
 
         # Only for homebase's reverse proxy (firewall-from).
         networking.firewall.allowedTCPPortsFrom.${self.inventory.homebase.ip} = [ port ];
+
+        monitoring.scrape.forgejo.port = port;
 
         users = {
           users.${config.services.forgejo.user} = {
@@ -106,6 +109,9 @@ in
               SSH_DOMAIN = sshDomain;
               SSH_PORT = lib.head config.services.openssh.ports;
             };
+
+            # Scraped directly by the monitoring server (monitoring.scrape below); the vhost hides it.
+            metrics.ENABLED = true;
 
             service = {
               # You can temporarily allow registration to create an admin user.
@@ -190,6 +196,8 @@ in
           proxyPass = "http://${self.inventory.forgejo.ip}:${toString port}";
           recommendedProxySettings = true;
         };
+        # Only for the monitoring server, which scrapes the VM directly.
+        locations."= /metrics".return = "404";
 
         extraConfig = ''
           client_max_body_size 0M;

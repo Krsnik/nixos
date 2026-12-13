@@ -87,6 +87,7 @@ in
       topology.self.services.keycloak.name = "Keycloak";
 
       imports = [
+        self.nixosModules.monitored
         inputs.sops-nix.nixosModules.default
         self.nixosModules.firewall-from
       ];
@@ -225,6 +226,9 @@ in
       # Only for homebase's reverse proxy (firewall-from).
       networking.firewall.allowedTCPPortsFrom.${self.inventory.homebase.ip} = [ port ];
 
+      # The management interface (metrics-enabled below).
+      monitoring.scrape.keycloak.port = 9000;
+
       users = {
         users.keycloak = {
           isSystemUser = true;
@@ -258,6 +262,9 @@ in
 
           http-enabled = true;
           http-port = port;
+
+          # On the management interface (port 9000), which the reverse proxy doesn't forward.
+          metrics-enabled = true;
 
           proxy-headers = "xforwarded";
           # Only homebase's reverse proxy may set the client address; a direct LAN client can't fake it.

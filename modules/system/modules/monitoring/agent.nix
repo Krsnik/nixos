@@ -15,7 +15,10 @@
       {
         key = "monitoring-agent";
 
-        imports = [ self.nixosModules.monitored ];
+        imports = [
+          self.nixosModules.monitored
+          self.nixosModules.monitoring-integrations
+        ];
 
         assertions = [
           {
@@ -70,6 +73,12 @@
           logs = true;
 
           scrape.node.port = node.port;
+
+          dashboards.node-exporter-full = {
+            id = 1860;
+            revision = 46;
+            hash = "sha256-5Y3cXcU11MkB+U2pZIvD49Wue2946Y4YW86LKJlhzqM=";
+          };
 
           rules.node = [
             {
