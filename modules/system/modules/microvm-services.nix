@@ -220,6 +220,24 @@
                   self.nixosModules.monitoring-agent
                   { monitoring.host = config.networking.hostName; }
 
+                  # The kernel keeps page cache until memory runs out, so a guest's whole RAM ends up resident on the hypervisor.
+                  # DAMON_RECLAIM evicts what no one read for min_age, and the balloon's free page reporting hands the freed memory back.
+                  # Parameters per Documentation/admin-guide/mm/damon/reclaim.rst.
+                  {
+                    boot.kernelParams = lib.mkIf service.balloon [
+                      # 5 minutes (µs): a cache refill costs I/O to the NAS (NVMe-oF), so keep what's read now and then.
+                      "damon_reclaim.min_age=300000000"
+                      # No swap in the guests: anonymous memory can't be paged out, so don't spend the quota trying.
+                      "damon_reclaim.skip_anon=Y"
+                      # Always active. The defaults (on below 40 % free, off below 20 %) stop exactly when page cache
+                      # fills the guest, which is the case this is for; the guest's own LRU reclaim still runs below.
+                      "damon_reclaim.wmarks_high=1000"
+                      "damon_reclaim.wmarks_mid=999"
+                      "damon_reclaim.wmarks_low=0"
+                      "damon_reclaim.enabled=Y"
+                    ];
+                  }
+
                   # NOTE: Add the user supplied host key to the micro vm to mitigate MITM attacks and decrypt secrets
                   ({
                     services.openssh.hostKeys = [
