@@ -10,6 +10,9 @@
 
         # To enable routing features.
         useRoutingFeatures = "client";
+
+        # Lets kristian run `tailscale up/down` without sudo (GNOME quick-settings toggle).
+        extraSetFlags = [ "--operator=${config.users.users.kristian.name}" ];
       };
     };
 

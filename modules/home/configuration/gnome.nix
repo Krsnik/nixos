@@ -16,6 +16,7 @@
           quick-settings-audio-panel
           tray-icons-reloaded
           clipboard-indicator
+          tailscale-qs
         ];
 
         dconf.settings = {
@@ -28,6 +29,7 @@
               "launch-new-instance@gnome-shell-extensions.gcampax.github.com"
               "trayIconsReloaded@selfmade.pl"
               "clipboard-indicator@tudmotu.com"
+              "tailscale-gnome-qs@tailscale-qs.github.io"
             ];
           };
 
