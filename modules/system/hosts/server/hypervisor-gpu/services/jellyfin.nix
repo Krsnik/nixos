@@ -56,6 +56,8 @@ in
         services.jellyfin = {
           enable = true;
 
+          cacheDir = "${config.services.jellyfin.dataDir}/cache";
+
           hardwareAcceleration = {
             enable = true;
             type = "nvenc";
