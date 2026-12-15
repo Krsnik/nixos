@@ -166,7 +166,11 @@
                   legend = "{{probe}}";
                 }
               ];
-              options.reduceOptions.calcs = [ "lastNotNull" ];
+              options = {
+                reduceOptions.calcs = [ "lastNotNull" ];
+                orientation = "horizontal";
+                namePlacement = "left";
+              };
               fieldConfig = {
                 unit = "percentunit";
                 min = 0.9;
