@@ -15,6 +15,102 @@
 
         inherit (self.lib.grafana) prometheus panel upDown;
 
+        # The history of the alerts Prometheus evaluated, from its ALERTS series: what fired when, how often and for how long.
+        # The Watchdog always fires, so it's left out. Loki's log alerts aren't in ALERTS.
+        alerts =
+          let
+            firingAt =
+              offset:
+              ''max by (alertname, instance, severity) (ALERTS{alertstate="firing", alertname!="Watchdog"}${offset})'';
+            firing = firingAt "";
+            # Instant queries over the dashboard's time range, for the rankings.
+            instant = p: p // { targets = map (t: t // { instant = true; }) p.targets; };
+            at = x: y: w: h: {
+              inherit
+                x
+                y
+                w
+                h
+                ;
+            };
+          in
+          self.lib.grafana.dashboard {
+            uid = "alerts";
+            title = "Alerts";
+            from = "now-30d";
+            panels = [
+              (panel {
+                type = "state-timeline";
+                title = "Firing alerts";
+                gridPos = at 0 0 24 12;
+                targets = [
+                  {
+                    expr = firing;
+                    legend = "{{alertname}} {{instance}}";
+                  }
+                ];
+                fieldConfig = {
+                  color.mode = "fixed";
+                  color.fixedColor = "red";
+                };
+                options = {
+                  showValue = "never";
+                  mergeValues = true;
+                };
+              })
+              (panel {
+                type = "timeseries";
+                title = "Firing alerts by severity";
+                gridPos = at 0 12 24 8;
+                targets = [
+                  {
+                    expr = "count by (severity) (${firing})";
+                    legend = "{{severity}}";
+                  }
+                ];
+                fieldConfig = {
+                  unit = "short";
+                  custom.stacking.mode = "normal";
+                  custom.fillOpacity = 30;
+                };
+              })
+              (instant (panel {
+                type = "bargauge";
+                title = "Times fired in this time range";
+                gridPos = at 0 20 12 12;
+                # A minute firing that wasn't firing the minute before is a start.
+                targets = [
+                  {
+                    expr = "sort_desc(sum by (alertname) (count_over_time((${firing} unless ${firingAt " offset 1m"})[$__range:1m])))";
+                    legend = "{{alertname}}";
+                  }
+                ];
+                fieldConfig.unit = "short";
+                options = {
+                  orientation = "horizontal";
+                  displayMode = "basic";
+                };
+              }))
+              (instant (panel {
+                type = "bargauge";
+                title = "Hours firing in this time range";
+                gridPos = at 12 20 12 12;
+                description = "Summed over instances: two machines firing for an hour count as two hours.";
+                targets = [
+                  {
+                    expr = "sort_desc(sum by (alertname) (count_over_time(${firing}[$__range:1m])) / 60)";
+                    legend = "{{alertname}}";
+                  }
+                ];
+                fieldConfig.unit = "h";
+                options = {
+                  orientation = "horizontal";
+                  displayMode = "basic";
+                };
+              }))
+            ];
+          };
+
         # Uptime of every service and of the internet, and every machine's resources side by side to find what
         # coincides with a slowdown.
         overview = self.lib.grafana.dashboard {
@@ -267,7 +363,7 @@
         };
 
         config = {
-          monitoring.server.grafana.dashboards.overview = overview;
+          monitoring.server.grafana.dashboards = { inherit overview alerts; };
 
           assertions = [
             {
