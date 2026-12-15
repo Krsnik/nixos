@@ -34,6 +34,7 @@
               self.nixosModules.audio
               self.nixosModules.common
               self.nixosModules.desktop
+              self.nixosModules.grayjay
               self.nixosModules.impermanence
               self.nixosModules.nix
               self.nixosModules.nix-cache-client
@@ -57,6 +58,7 @@
               self.homeModules.git
               self.homeModules.gnome
               self.homeModules.gpg
+              self.homeModules.grayjay
               self.homeModules.jj
               self.homeModules.keepassxc
               self.homeModules.logseq
