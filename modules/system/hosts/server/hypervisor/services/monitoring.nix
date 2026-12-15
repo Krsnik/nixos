@@ -70,6 +70,8 @@ in
           to = "kristian@${domain}";
           smarthost = "mail.${domain}:465";
           passwordFile = config.sops.secrets."alerting/smtpPassword".path;
+          # Grafana's list of the active alerts, with the Alertmanager data source (by name) selected.
+          link = "https://${subdomain}.${domain}/alerting/groups?alertmanager=Alertmanager";
         };
 
         grafana = {

@@ -43,6 +43,12 @@
                     type = lib.types.str;
                     description = "File with the SMTP password.";
                   };
+                  link = lib.mkOption {
+                    type = with lib.types; nullOr str;
+                    default = null;
+                    example = "https://grafana.example.com/alerting/groups?alertmanager=Alertmanager";
+                    description = "A page each mail links to, e.g. the alert list in Grafana; no link without it.";
+                  };
                 };
               }
             );
@@ -111,6 +117,17 @@
                         auth_username = cfg.email.from;
                         auth_password_file = credential "smtp-password";
                         send_resolved = true;
+                        # A short body of our own: the default one links to Alertmanager's own UI and Prometheus, which aren't reachable from outside the VM.
+                        html = ''
+                          {{ range .Alerts }}
+                          <p><b>{{ .Status | toUpper }}</b> {{ .Labels.alertname }}{{ with .Labels.instance }} on {{ . }}{{ end }}<br>
+                          {{ .Annotations.summary }}<br>
+                          <small>since {{ .StartsAt.Local.Format "2006-01-02 15:04" }}{{ if eq .Status "resolved" }}, resolved {{ .EndsAt.Local.Format "2006-01-02 15:04" }}{{ end }}</small></p>
+                          {{ end }}
+                          ${lib.optionalString (
+                            cfg.email.link != null
+                          ) ''<p><a href="${cfg.email.link}">Open in Grafana</a></p>''}
+                        '';
                         # The severity, for the reader and for mail filters (sieve)
                         headers = {
                           Subject = ''[{{ .CommonLabels.severity | toUpper }}] {{ template "email.default.subject" . }}'';
