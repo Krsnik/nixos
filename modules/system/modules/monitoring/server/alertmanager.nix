@@ -111,6 +111,12 @@
                         auth_username = cfg.email.from;
                         auth_password_file = credential "smtp-password";
                         send_resolved = true;
+                        # The severity, for the reader and for mail filters (sieve)
+                        headers = {
+                          Subject = ''[{{ .CommonLabels.severity | toUpper }}] {{ template "email.default.subject" . }}'';
+                          X-Alert-Severity = "{{ .CommonLabels.severity }}";
+                          X-Alert-Status = "{{ .Status }}";
+                        };
                       }
                     ];
                   }
