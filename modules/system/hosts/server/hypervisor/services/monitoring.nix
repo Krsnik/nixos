@@ -51,6 +51,8 @@ in
           "grafana/admin_password".owner = config.users.users.grafana.name;
           # Read as a systemd credential, by root.
           "truenas/apiKey" = { };
+          # The plain password of alerts@krsnik.at, read by Alertmanager as a systemd credential.
+          "alerting/smtpPassword" = { };
         };
       };
 
@@ -62,8 +64,13 @@ in
           apiKeyFile = config.sops.secrets."truenas/apiKey".path;
         };
 
-        # Phase 1 is dashboards: the rules run and their alerts show in Grafana, but go nowhere yet.
-        # Later: alerting.email (needs an alerts@ account on the vps), alerting.ntfyConfigFile, alerting.watchdogUrlFile.
+        # Email can't report a vps outage; later: alerting.ntfyConfigFile, alerting.watchdogUrlFile.
+        alerting.email = {
+          from = "alerts@${domain}";
+          to = "kristian@${domain}";
+          smarthost = "mail.${domain}:465";
+          passwordFile = config.sops.secrets."alerting/smtpPassword".path;
+        };
 
         grafana = {
           domain = "${subdomain}.${domain}";

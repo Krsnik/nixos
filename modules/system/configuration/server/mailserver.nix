@@ -107,14 +107,17 @@ in
               ];
             };
             "passbolt@krsnik.at" = { };
-            "share@krsnik.at" = { };
+            "alerts@krsnik.at" = { };
+            "requests@krsnik.at" = { };
           };
 
           forwards = {
+            "alerts@krsnik.at" = "kristian@krsnik.at";
             "truenas@krsnik.at" = "kristian@krsnik.at";
             "forgejo@krsnik.at" = "kristian@krsnik.at";
             "fritzbox@krsnik.at" = "kristian@krsnik.at";
             "passbolt@krsnik.at" = "kristian@krsnik.at";
+            "requests@krsnik.at" = "kristian@krsnik.at";
           };
 
           listeners.manageSieve.enable = true;
