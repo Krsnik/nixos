@@ -36,6 +36,8 @@ keys:
 creation_rules:
   # shared
   - {path_regex: secrets/shared/workstation\.sops\.yaml$, key_groups: [{age: [*kristian, *pc, *x1, *c13, *t490]}]}
+  # The trusted machines' tailnet pre-auth key (the vps has its own, tagged one in its host file).
+  - {path_regex: secrets/shared/tailnet\.sops\.yaml$, key_groups: [{age: [*kristian, *pc, *x1, *c13, *t490, *homebase]}]}
   - {path_regex: secrets/shared/nix-cache\.sops\.yaml$, key_groups: [{age: [*kristian, *pc, *x1, *c13, *t490, *homebase, *hypervisor, *hypervisor-gpu]}]}
   # hosts
   - {path_regex: secrets/hosts/pc\.sops\.yaml$, key_groups: [{age: [*kristian, *pc]}]}

@@ -1,6 +1,23 @@
 { self, ... }: {
   flake = {
-    nixosModules.vps = {
+    nixosModules.vps = { config, ... }: {
+      imports = [ self.nixosModules.tailnet-client ];
+
+      # In the tailnet with a key of its own, tagged tag:vps:
+      # the headscale policy (vpn-server.nix) lets it answer but not open connections,
+      # so a break-in here doesn't reach the LAN behind homebase.
+      sops.secrets."tailnet/authKey".sopsFile = self.lib.rootPath "secrets/hosts/vps.sops.yaml";
+      services.tailscale = {
+        authKeyFile = config.sops.secrets."tailnet/authKey".path;
+        # Direct connections instead of relaying through a DERP server.
+        openFirewall = true;
+        # Keep the local unbound as resolver:
+        # tailscale's DNS forwards to homebase's blocky, which the vps may not reach (policy),
+        # and the mailserver needs its own DNSSEC-validating resolver for DANE.
+        # With the tailnet down, DNS on the vps would stop, and with it mail.
+        extraSetFlags = [ "--accept-dns=false" ];
+      };
+
       networking.firewall.allowPing = false;
 
       topology.self = {

@@ -125,6 +125,28 @@ new-syncthing-key NAME FILE='' *FLAGS:
     echo "device ID: $id"
     echo "set inventory.{{NAME}}.syncthingId = \"$id\"; in modules/inventory.nix, then deploy {{NAME}} and its peers."
 
+# Keys are reusable and valid for a year: one for the trusted machines, one tagged tag:vps for the vps.
+# Only machines that (re)join use them, so nobody is disconnected; deploy before the old ones expire (`headscale preauthkeys list`).
+# Create new tailnet pre-auth keys in headscale and write them to sops.
+new-tailnet-keys:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    host="admin@$(nix eval --no-warn-dirty --raw path:.#inventory.homebase.ip)"
+    hs() { ssh "$host" sudo headscale "$@" --output json </dev/null; }
+    user=$(hs users list | jq -r '.[] | select(.name == "kristian") | .id')
+    key() { hs preauthkeys create --user "$user" --reusable --expiration 8760h "$@" | jq -r .key; }
+    # Through stdin and the builtin printf: a secret in an argument shows up in /proc/*/cmdline while the command runs.
+    set_secret() { printf '%s' "$3" | jq -Rs . | sops set --value-stdin "$1" "$2"; }
+
+    shared=secrets/shared/tailnet.sops.yaml
+    if [ ! -e "$shared" ]; then
+        echo '{}' > "$shared"
+        sops encrypt --in-place "$shared"
+    fi
+    set_secret "$shared" '["tailnet"]["authKey"]' "$(key)"
+    set_secret secrets/hosts/vps.sops.yaml '["tailnet"]["authKey"]' "$(key --tags tag:vps)"
+
 # Generate a new attic JWT secret, mint its tokens and write all of them to sops. Invalidates the old tokens.
 new-attic-tokens:
     #!/usr/bin/env bash

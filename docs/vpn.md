@@ -2,7 +2,43 @@
 
 ## Server
 
-## Add
+Headscale runs on homebase (`vpn-server.nix`), at `https://vpn.krsnik.at`.
+
+Its ACL policy is in the same file:
+
+- kristian's devices (workstations, phone, homebase) may reach everything, the LAN route included.
+- The vps joins tagged `tag:vps` and may only answer, not open connections.
+  It faces the internet, so a break-in there must not reach the LAN behind homebase.
+  Anything it should reach (e.g. a backup target) needs its own rule.
+
+## Add a NixOS machine
+
+NixOS machines join on their own (`nixosModules.tailnet-client`):
+when a machine isn't logged in (first boot, reinstall, lost `/var/lib/tailscale`), it signs in with a pre-auth key from sops.
+
+- Workstations and homebase share the key in `secrets/shared/tailnet.sops.yaml`.
+  A new workstation needs its age key in that file's rule in `.sops.yaml` (then `sops updatekeys`).
+- The vps has its own key, tagged `tag:vps`, in `secrets/hosts/vps.sops.yaml`.
+
+Their tailscale settings are in the config (`services.tailscale.extraSetFlags`), applied on every start,
+so changes made by hand don't last; among them the node's MagicDNS name (`--hostname`, the NixOS hostname),
+`--accept-routes` on the workstations and `--accept-dns=false` on the vps.
+
+Once in the tailnet, a machine never needs the key again, and its node doesn't expire.
+
+### Key expiry
+
+The pre-auth keys are valid for **one year** (created 2026-12-15, so they expire around **2027-12-15**).
+An expired key doesn't disconnect anything; it only stops machines from joining.
+Before it runs out, or once a machine fails to join, create new ones and deploy:
+
+```sh
+just new-tailnet-keys
+```
+
+`sudo headscale preauthkeys list` on homebase shows the keys and their expiry.
+
+## Add a machine by hand
 
 1. Create a user on the server
 
@@ -35,13 +71,14 @@
 
 ## Configure a subnet route
 
-On the node offering the subnet routes do
+homebase advertises the LAN (`10.0.0.0/8`) declaratively (`--advertise-routes` in `vpn-server.nix`),
+the policy's `autoApprovers` approve it, and the workstations accept it (`--accept-routes`).
 
-- `sudo tailscale set --advertise-routes 10.0.0.0/24`
-- Check that the route exists with
+- Check that the route exists and is approved with
   `sudo headscale nodes list-routes`
-- `sudo headscale nodes approve-routes -i <ID> -r 10.0.0.0/24`
-- On the other nodes enable the routes with
+- A route the policy doesn't cover needs approving by hand:
+  `sudo headscale nodes approve-routes -i <ID> -r <ROUTE>`
+- On a node that joined by hand, enable the routes with
   `sudo tailscale set --accept-routes`
 
 On the Tailscale Android app the routing should work automatically.
