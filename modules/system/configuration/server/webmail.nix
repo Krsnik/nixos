@@ -1,6 +1,6 @@
 {
   flake = {
-    nixosModules.webmail = { config, ... }: {
+    nixosModules.webmail = { config, lib, ... }: {
       topology.self.services.roundcube = {
         name = "Roundcube";
         info = "Webmail";
@@ -19,6 +19,12 @@
           $config['plugins'] = [
             ${if config.mailserver.listeners.manageSieve.enable then "'managesieve'" else ""}
           ];
+        ''
+        + lib.optionalString config.mailserver.listeners.manageSieve.enable ''
+          $config['managesieve_host'] = "${
+            if config.mailserver.listeners.manageSieve.ssl then "ssl" else "tls"
+          }://${config.mailserver.fqdn}";
+          $config['managesieve_port'] = ${toString config.mailserver.listeners.manageSieve.port};
         '';
       };
 
