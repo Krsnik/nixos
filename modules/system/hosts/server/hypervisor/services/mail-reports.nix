@@ -49,6 +49,24 @@ in
         # Only homebase's reverse proxy (firewall-from).
         networking.firewall.allowedTCPPortsFrom.${self.inventory.homebase.ip} = [ port ];
 
+        # Its fetches show in its journal (Loki), so no metrics are needed: each fetch from the reports@ mailbox ends in "Finished background update" (every 30 min) and reports "Detected <n> new mails".
+        monitoring.logRules.mail-reports = [
+          {
+            # A failed fetch (e.g. a changed IMAP password) or a hung one logs no "Finished".
+            alert = "DmarcViewerNotFetching";
+            expr = ''absent_over_time({instance="mail-reports", unit="mail-reports.service"} |= "Finished background update" [2h])'';
+            labels.severity = "warning";
+            annotations.summary = "The DMARC report viewer hasn't read the reports@ mailbox for 2 hours";
+          }
+          {
+            # Large providers send a report for every day you mailed them, several a day so far; a quiet week means the reports don't reach reports@ (DNS rua records, the mailserver) or the viewer doesn't see them.
+            alert = "DmarcReportsStopped";
+            expr = ''absent_over_time({instance="mail-reports", unit="mail-reports.service"} |~ "Detected [1-9][0-9]* new mails" [7d])'';
+            labels.severity = "warning";
+            annotations.summary = "No new DMARC report has arrived for a week";
+          }
+        ];
+
         systemd.services.mail-reports = {
           description = "DMARC and SMTP TLS report viewer";
           wantedBy = [ "multi-user.target" ];
