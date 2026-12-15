@@ -89,8 +89,8 @@
 
                   nicLink = lib.mkOption {
                     type = lib.types.str;
-                    # The virtio NIC of the TrueNAS VMs.
-                    default = "ens2";
+                    # The hypervisor's NIC for the microVMs (hypervisor.nix): not the host's own, so they reach each other.
+                    default = "vms";
                     description = "The network interface to which the VM's NIC will be linked.";
                   };
 
@@ -213,7 +213,8 @@
               config = {
                 imports = service.modules ++ [
                   { system.stateVersion = self.inventory.${name}.stateVersion; }
-                  { topology.self.interfaces.ens2.addresses = [ self.inventory.${name}.ip ]; }
+                  # nix-topology names the guest's NIC after its host-side link (nicLink); same name, so they merge.
+                  { topology.self.interfaces.${service.nicLink}.addresses = [ self.inventory.${name}.ip ]; }
                   self.nixosModules.podman-prune
                   self.nixosModules.remote-deploy
                   self.nixosModules.topology
