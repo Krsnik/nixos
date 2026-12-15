@@ -9,7 +9,9 @@ Its ACL policy is in the same file:
 - kristian's devices (workstations, phone, homebase) may reach everything, the LAN route included.
 - The vps joins tagged `tag:vps` and may only answer, not open connections.
   It faces the internet, so a break-in there must not reach the LAN behind homebase.
-  Anything it should reach (e.g. a backup target) needs its own rule.
+  Anything it should reach needs its own rule; so far only Loki (`tag:monitoring:3100`) for its journal.
+- The monitoring VM joins tagged `tag:monitoring`, only to scrape the vps (`tag:vps:*`).
+  Their tailnet addresses are `tailnetIp` in `modules/inventory.nix`.
 
 ## Add a NixOS machine
 
@@ -19,6 +21,7 @@ when a machine isn't logged in (first boot, reinstall, lost `/var/lib/tailscale`
 - Workstations and homebase share the key in `secrets/shared/tailnet.sops.yaml`.
   A new workstation needs its age key in that file's rule in `.sops.yaml` (then `sops updatekeys`).
 - The vps has its own key, tagged `tag:vps`, in `secrets/hosts/vps.sops.yaml`.
+- The monitoring VM has its own key, tagged `tag:monitoring`, in `secrets/services/monitoring.sops.yaml`.
 
 Their tailscale settings are in the config (`services.tailscale.extraSetFlags`), applied on every start,
 so changes made by hand don't last; among them the node's MagicDNS name (`--hostname`, the NixOS hostname),

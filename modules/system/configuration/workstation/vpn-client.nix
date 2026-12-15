@@ -5,12 +5,19 @@
     # boot, lost state, and also switched off: every boot switches it back on). Machines already in the tailnet don't
     # use the key, so rotating it (just new-tailnet-keys) disconnects nobody. The phone joins by hand.
     nixosModules.tailnet-client =
-      { config, ... }:
+      { config, lib, ... }:
       let
         cfg = config.services.tailscale;
         headscale = if config.services.headscale.enable then config else self.lib.configOf "homebase";
       in
       {
+        # In the topology's tailnet, linked to homebase, which runs headscale (its own tailscale0 is the hub).
+        topology.self.interfaces.tailscale0.physicalConnections =
+          lib.mkIf (!config.services.headscale.enable)
+            [
+              (config.lib.topology.mkConnection "homebase" "tailscale0")
+            ];
+
         assertions = [
           {
             assertion = cfg.authKeyFile != null;
@@ -36,10 +43,6 @@
       imports = [
         inputs.sops-nix.nixosModules.sops
         self.nixosModules.tailnet-client
-      ];
-
-      topology.self.interfaces.tailscale0.physicalConnections = [
-        (config.lib.topology.mkConnection "homebase" "tailscale0")
       ];
 
       # The pre-auth key the trusted machines share (just new-tailnet-keys).

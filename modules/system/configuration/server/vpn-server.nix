@@ -69,9 +69,13 @@ in
             # Who may reach what. Without a policy every node reaches everything - the LAN included.
             # The vps faces the internet, so it joins with a tagged key (tag:vps) and may only answer, not open connections.
             # Rules for what it should reach (e.g. its backup target) go here.
+            # The monitoring VM is in the tailnet only to reach the vps, tagged tag:monitoring.
             policy.path = pkgs.writeText "headscale-policy.json" (
               builtins.toJSON {
-                tagOwners."tag:vps" = [ "kristian@" ];
+                tagOwners = {
+                  "tag:vps" = [ "kristian@" ];
+                  "tag:monitoring" = [ "kristian@" ];
+                };
                 # homebase's LAN route needs no manual `headscale nodes approve-routes`.
                 autoApprovers.routes.${lan} = [ "kristian@" ];
                 acls = [
@@ -80,6 +84,18 @@ in
                     action = "accept";
                     src = [ "kristian@" ];
                     dst = [ "*:*" ];
+                  }
+                  # Prometheus scrapes the vps (its firewall opens the exporter ports to the monitoring VM alone).
+                  {
+                    action = "accept";
+                    src = [ "tag:monitoring" ];
+                    dst = [ "tag:vps:*" ];
+                  }
+                  # The vps pushes its journal to Loki.
+                  {
+                    action = "accept";
+                    src = [ "tag:vps" ];
+                    dst = [ "tag:monitoring:3100" ];
                   }
                 ];
               }

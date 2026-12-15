@@ -7,6 +7,7 @@
     # mac: the microvms' NIC (microvm-services.nix); the router's static DHCP lease maps it to ip.
     # syncthingId: the machine's Syncthing device ID (syncthing-mesh).
     # vpnGateway: the VPN gateway microvm whose tunnel carries the machine's internet traffic (vpn-gateway).
+    # tailnetIp: the address headscale gave the machine, where only the tailnet reaches it (monitoring of the vps).
     inventory = {
       # Fixed IDs: the microvms' roots are wiped on every restart, so these keep the owners of their persistent state stable.
       # The media apps that write to the NAS have the same UIDs there (docs/services/media.md).
@@ -54,6 +55,7 @@
       };
       vps = {
         ip = "46.226.105.234";
+        tailnetIp = "100.64.0.6";
         stateVersion = "24.05";
       };
       pc = {
@@ -189,6 +191,7 @@
       };
       monitoring = {
         ip = "10.0.0.182";
+        tailnetIp = "100.64.0.7";
         mac = "02:00:00:00:00:13";
         stateVersion = "26.11";
       };

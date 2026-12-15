@@ -25,6 +25,10 @@ let
       path = "/var/lib/private/alertmanager";
       user = "root";
     };
+    tailscaled = {
+      path = "/var/lib/tailscale";
+      user = "root";
+    };
   };
 
 in
@@ -37,7 +41,16 @@ in
         inputs.sops-nix.nixosModules.default
         self.nixosModules.monitoring-server
         self.nixosModules.service-monitoring-filesystem
+        self.nixosModules.tailnet-client
       ];
+
+      # In the tailnet only to reach the vps (tag:monitoring, see the headscale policy in vpn-server.nix).
+      sops.secrets."tailnet/authKey" = { };
+      services.tailscale = {
+        authKeyFile = config.sops.secrets."tailnet/authKey".path;
+        # Keep resolving through blocky (DHCP): the internet probes and everything else rely on it.
+        extraSetFlags = [ "--accept-dns=false" ];
+      };
 
       sops = {
         useSystemdActivation = true;

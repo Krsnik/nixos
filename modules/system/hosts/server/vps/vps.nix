@@ -1,6 +1,6 @@
 { self, ... }: {
   flake = {
-    nixosModules.vps = { config, ... }: {
+    nixosModules.vps = { config, lib, ... }: {
       imports = [ self.nixosModules.tailnet-client ];
 
       # In the tailnet with a key of its own, tagged tag:vps:
@@ -17,6 +17,35 @@
         # With the tailnet down, DNS on the vps would stop, and with it mail.
         extraSetFlags = [ "--accept-dns=false" ];
       };
+
+      # Monitored over the tailnet: the monitoring VM scrapes it at its tailnet address (the agent opens the exporter ports to that VM alone),
+      # and it pushes its journal to the VM's.
+      monitoring = {
+        address = self.inventory.vps.tailnetIp;
+        serverAddress = self.inventory.monitoring.tailnetIp;
+      };
+
+      # The vps has under 1 GiB of RAM, and the mailserver comes first: the monitoring units get a memory cap,
+      # and the kernel's OOM killer picks them before postfix, dovecot or rspamd.
+      systemd.services =
+        let
+          secondary = {
+            MemoryMax = "150M";
+            OOMScoreAdjust = 500;
+          };
+        in
+        # The agent and the exporters it adds for nginx, PostgreSQL (Roundcube) and Redis (rspamd); they only read.
+        lib.genAttrs
+          [
+            "alloy"
+            "prometheus-node-exporter"
+            "prometheus-nginx-exporter"
+            "prometheus-postgres-exporter"
+            "prometheus-redis-exporter"
+          ]
+          (_: {
+            serviceConfig = secondary;
+          });
 
       networking.firewall.allowPing = false;
 

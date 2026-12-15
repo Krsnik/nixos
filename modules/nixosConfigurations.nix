@@ -232,8 +232,7 @@
             self.nixosModules.mailserver
             self.nixosModules.radicale
             self.nixosModules.webmail
-            # Declarations only (probes of its vhosts) until it can reach the monitoring server over the tailnet.
-            # self.nixosModules.monitored
+            self.nixosModules.monitoring-agent
           ];
         };
       };

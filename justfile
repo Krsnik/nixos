@@ -125,7 +125,7 @@ new-syncthing-key NAME FILE='' *FLAGS:
     echo "device ID: $id"
     echo "set inventory.{{NAME}}.syncthingId = \"$id\"; in modules/inventory.nix, then deploy {{NAME}} and its peers."
 
-# Keys are reusable and valid for a year: one for the trusted machines, one tagged tag:vps for the vps.
+# Keys are reusable and valid for a year: one for the trusted machines, tagged ones for the vps (tag:vps) and the monitoring VM (tag:monitoring).
 # Only machines that (re)join use them, so nobody is disconnected; deploy before the old ones expire (`headscale preauthkeys list`).
 # Create new tailnet pre-auth keys in headscale and write them to sops.
 new-tailnet-keys:
@@ -146,6 +146,7 @@ new-tailnet-keys:
     fi
     set_secret "$shared" '["tailnet"]["authKey"]' "$(key)"
     set_secret secrets/hosts/vps.sops.yaml '["tailnet"]["authKey"]' "$(key --tags tag:vps)"
+    set_secret secrets/services/monitoring.sops.yaml '["tailnet"]["authKey"]' "$(key --tags tag:monitoring)"
 
 # Generate a new attic JWT secret, mint its tokens and write all of them to sops. Invalidates the old tokens.
 new-attic-tokens:
