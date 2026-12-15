@@ -15,6 +15,9 @@
           watchdog-url = cfg.watchdogUrlFile;
         };
         credential = name: "/run/credentials/alertmanager.service/${name}";
+
+        # A Message-ID-shaped name for an alert group from its labels (route.group_by), e.g. <alert.TargetDown.nas@alertmanager>.
+        alertThread = ''<alert.{{ reReplaceAll "[^A-Za-z0-9.]+" "-" (join "." .GroupLabels.Values) }}@alertmanager>'';
       in
       {
         key = "monitoring-alertmanager";
@@ -133,6 +136,11 @@
                           Subject = ''[{{ .CommonLabels.severity | toUpper }}] {{ template "email.default.subject" . }}'';
                           X-Alert-Severity = "{{ .CommonLabels.severity }}";
                           X-Alert-Status = "{{ .Status }}";
+                          # Mail can't be changed once sent, so each alert's mails share one thread instead: all point
+                          # at the same made-up parent, derived from the group (one rule on one instance). The
+                          # conversation's newest mail then shows whether it's still firing.
+                          References = alertThread;
+                          In-Reply-To = alertThread;
                         };
                       }
                     ];
