@@ -8,7 +8,8 @@ in
     nixosModules.vpn-server =
       { config, pkgs, ... }:
       let
-        lan = "10.0.0.0/8";
+        # Only the hosts' range: a /8 would also swallow foreign 10.x networks a client sits in (hotspots, hotels).
+        lan = "10.0.0.0/24";
       in
       {
         imports = [
@@ -105,6 +106,8 @@ in
 
         services.nginx.virtualHosts."${subdomain}.${domain}" = {
           public = true;
+          # The public record even on the LAN: a lookup through the tailnet would give a LAN address that tailscaled, connecting outside the tunnel, can't reach from away.
+          lanRecord = false;
           topologyService = "headscale";
 
           locations."/" = {

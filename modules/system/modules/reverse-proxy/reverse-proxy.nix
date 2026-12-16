@@ -65,6 +65,16 @@
                   { name, config, ... }: {
                     options.public = lib.mkEnableOption "access from outside the private subnets";
 
+                    options.lanRecord = lib.mkOption {
+                      type = lib.types.bool;
+                      default = true;
+                      description = ''
+                        Whether blocky answers this name with the LAN address. Off for names that must resolve to
+                        the public record even inside, e.g. the tailnet's coordination server: tailnet clients look
+                        names up through blocky, but tailscaled reaches the server outside the tunnel.
+                      '';
+                    };
+
                     options.topologyService = lib.mkOption {
                       type = lib.types.str;
                       # The name within its domain, dots as dashes (manga.nadja -> manga-nadja).
@@ -170,7 +180,7 @@
           # Not for a domain itself: blocky would answer all its subdomains too, and their other record types empty.
           # Those go through the public record (the router forwards the public IP back into the LAN).
           services.blocky.settings.customDNS.mapping = lib.genAttrs (lib.filter (
-            name: domainOf name != name
+            name: domainOf name != name && vhosts.${name}.lanRecord
           ) vhostNames) (_: cfg.address);
 
           # This host's public IP is dynamic: every public vhost gets an A record with the current IP.
