@@ -37,6 +37,13 @@
           ]
           ++ cfg.extraSetFlags;
         };
+
+        # NixOS' tailscaled-set is a oneshot that exits inactive, so a deploy that changes extraSetFlags never reruns it.
+        # Kept active, a changed unit is restarted on switch; partOf reruns it whenever tailscaled restarts, as before.
+        systemd.services.tailscaled-set = {
+          partOf = [ "tailscaled.service" ];
+          serviceConfig.RemainAfterExit = true;
+        };
       };
 
     nixosModules.vpn-client = { config, ... }: {
