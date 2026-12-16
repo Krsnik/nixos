@@ -145,6 +145,17 @@
           };
 
           logs = lib.mkEnableOption "shipping this machine's journal to the monitoring server's Loki";
+
+          # The monitoring server probes the internet only from home. A machine at another site probes its own, and the results are pushed (remote write) rather than scraped: buffered while it's cut off, they fill the gap afterwards.
+          internetProbe = {
+            enable = lib.mkEnableOption "probing the internet from this machine, for a machine at another site than the monitoring server (needs the agent)";
+            urls = lib.mkOption {
+              type = with lib.types; listOf str;
+              # Like the monitoring server's own probe: explicitly without rate limits.
+              default = [ "https://api.ipify.org" ];
+              description = "HTTPS URLs on the internet to fetch; this machine's internet is down when none answers.";
+            };
+          };
         };
 
         config = lib.mkMerge [

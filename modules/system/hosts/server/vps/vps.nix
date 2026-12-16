@@ -23,6 +23,7 @@
       monitoring = {
         address = self.inventory.vps.tailnetIp;
         serverAddress = self.inventory.monitoring.tailnetIp;
+        internetProbe.enable = true;
       };
 
       # The vps has under 1 GiB of RAM, and the mailserver comes first: the monitoring units get a memory cap,

@@ -22,6 +22,8 @@
         services.prometheus = {
           enable = true;
           retentionTime = cfg.retention.metrics;
+          # Machines at another site push their internet probes (monitoring.internetProbe).
+          extraFlags = [ "--web.enable-remote-write-receiver" ];
 
           globalConfig = {
             scrape_interval = "30s";
@@ -45,6 +47,12 @@
             { static_configs = [ { targets = [ "127.0.0.1:${toString alertmanager.port}" ]; } ]; }
           ];
         };
+
+        networking.firewall.allowedTCPPortsFrom =
+          lib.genAttrs (self.lib.monitoring.metricSources cfg.machines)
+            (_: [
+              prometheus.port
+            ]);
 
         monitoring = {
           scrape.prometheus.port = prometheus.port;

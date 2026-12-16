@@ -69,6 +69,82 @@
           }
         '';
 
+        # This machine's internet, probed here and labelled like the monitoring server's own internet probes (one `probe` per URL, `instance` this machine).
+        # Remote write keeps what it couldn't send in its WAL (on disk, in Alloy's state directory) and sends it once the server is reachable again;
+        # Prometheus takes samples up to about an hour old, so a longer outage stays a gap.
+        environment.etc."alloy/internet.alloy" = lib.mkIf cfg.internetProbe.enable {
+          text = ''
+            prometheus.exporter.blackbox "internet" {
+              config = ${
+                builtins.toJSON (
+                  builtins.toJSON {
+                    # The monitoring server's https module (monitoring-blackbox): IPv4 only, any answer over valid TLS.
+                    modules.https = {
+                      prober = "http";
+                      timeout = "10s";
+                      http = {
+                        preferred_ip_protocol = "ip4";
+                        ip_protocol_fallback = false;
+                        fail_if_not_ssl = true;
+                        follow_redirects = false;
+                        valid_status_codes = lib.range 200 499;
+                      };
+                    };
+                  }
+                )
+              }
+            ${
+              lib.concatImapStrings (i: url: ''
+                target {
+                  name    = "internet${toString i}"
+                  address = ${builtins.toJSON url}
+                  module  = "https"
+                }
+              '') cfg.internetProbe.urls
+            }}
+
+            discovery.relabel "internet" {
+              targets = prometheus.exporter.blackbox.internet.targets
+
+              rule {
+                source_labels = ["__param_target"]
+                target_label  = "target"
+              }
+              rule {
+                source_labels = ["__param_target"]
+                regex         = "https://(.*)"
+                target_label  = "probe"
+                replacement   = "internet-$1"
+              }
+              rule {
+                target_label = "instance"
+                replacement  = ${builtins.toJSON config.networking.hostName}
+              }
+              rule {
+                target_label = "host"
+                replacement  = ${builtins.toJSON cfg.host}
+              }
+              rule {
+                target_label = "job"
+                replacement  = "probe-https"
+              }
+            }
+
+            prometheus.scrape "internet" {
+              targets         = discovery.relabel.internet.output
+              forward_to      = [prometheus.remote_write.server.receiver]
+              scrape_interval = "30s"
+              scrape_timeout  = "15s"
+            }
+
+            prometheus.remote_write "server" {
+              endpoint {
+                url = "http://${cfg.serverAddress}:9090/api/v1/write"
+              }
+            }
+          '';
+        };
+
         monitoring = {
           logs = true;
 

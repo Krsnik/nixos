@@ -12,6 +12,14 @@
       let
         cfg = config.monitoring.server.internet;
 
+        # Sites whose internet probes stopped arriving (Prometheus drops a series 5 minutes after its last sample),
+        # and sites whose public services still answer this machine's probes.
+        # Together they tell a site that's offline from one that only can't report: a dead tailnet or push path.
+        silent = ''
+          (group by (instance) (max_over_time(probe_success{probe=~"internet-.*"}[1d]))
+          unless group by (instance) (probe_success{probe=~"internet-.*"}))'';
+        answering = ''(max by (instance) (probe_success{probe!~"internet-.*"}) == 1)'';
+
         # IPv4 only, like the reverse proxy and the LAN DNS.
         ip4 = {
           preferred_ip_protocol = "ip4";
@@ -109,12 +117,29 @@
               ) cfg.resolvers;
 
             rules.probes = [
+              # Per site: `instance` is this machine (home) or a machine at another site probing its own internet (monitoring.internetProbe),
+              # whose results arrive late or not at all while it's cut off.
               {
                 alert = "InternetDown";
-                expr = ''max(probe_success{probe=~"internet-.*"}) == 0'';
+                expr = ''max by (instance) (probe_success{probe=~"internet-.*"}) == 0'';
                 for = "2m";
                 labels.severity = "critical";
-                annotations.summary = "No host on the internet answers";
+                annotations.summary = "{{ $labels.instance }}: no host on the internet answers";
+              }
+              {
+                alert = "SiteUnreachable";
+                # Which of the two, the site's buffered probes tell once it's back.
+                expr = "${silent} unless on (instance) ${answering}";
+                for = "1m";
+                labels.severity = "critical";
+                annotations.summary = "{{ $labels.instance }}: its internet probes stopped arriving and its public services don't answer; it or its internet is down";
+              }
+              {
+                alert = "SiteNotReporting";
+                expr = "${silent} and on (instance) ${answering}";
+                for = "1m";
+                labels.severity = "warning";
+                annotations.summary = "{{ $labels.instance }}: its internet probes stopped arriving, but its public services answer; the tailnet or the push to the monitoring is broken";
               }
               {
                 alert = "ProbeFailed";

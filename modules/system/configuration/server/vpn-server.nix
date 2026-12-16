@@ -92,11 +92,14 @@ in
                     src = [ "tag:monitoring" ];
                     dst = [ "tag:vps:*" ];
                   }
-                  # The vps pushes its journal to Loki.
+                  # The vps pushes its journal to Loki and its internet probes to Prometheus.
                   {
                     action = "accept";
                     src = [ "tag:vps" ];
-                    dst = [ "tag:monitoring:3100" ];
+                    dst = [
+                      "tag:monitoring:3100"
+                      "tag:monitoring:9090"
+                    ];
                   }
                 ];
               }

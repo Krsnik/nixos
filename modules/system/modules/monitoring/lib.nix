@@ -15,6 +15,7 @@
         dashboards
         builtDashboards
         logs
+        internetProbe
         ;
     };
 
@@ -130,5 +131,12 @@
     # The machines whose journal reaches Loki, i.e. that may push to it.
     logSources =
       machines: lib.mapAttrsToList (_: m: m.address) (lib.filterAttrs (_: m: m.logs) machines);
+
+    # The machines that probe their own internet and push the results, i.e. that may remote-write to Prometheus.
+    metricSources =
+      machines:
+      lib.mapAttrsToList (_: m: m.address) (
+        lib.filterAttrs (_: m: m.internetProbe.enable or false) machines
+      );
   };
 }

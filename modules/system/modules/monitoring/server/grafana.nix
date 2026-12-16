@@ -128,8 +128,9 @@
               };
               targets = [
                 {
-                  expr = ''max(probe_success{probe=~"internet-.*"})'';
-                  legend = "internet";
+                  # One row per site; this machine's probes are home's.
+                  expr = ''label_replace(max by (instance) (probe_success{probe=~"internet-.*"}), "instance", "home", "instance", "${config.networking.hostName}")'';
+                  legend = "{{instance}}";
                 }
               ];
               fieldConfig = upDown;
@@ -269,8 +270,8 @@
               };
               targets = [
                 {
-                  expr = ''probe_duration_seconds{probe=~"internet-.*"}'';
-                  legend = "{{target}}";
+                  expr = ''label_replace(probe_duration_seconds{probe=~"internet-.*"}, "instance", "home", "instance", "${config.networking.hostName}")'';
+                  legend = "{{instance}}: {{target}}";
                 }
               ];
               fieldConfig.unit = "s";

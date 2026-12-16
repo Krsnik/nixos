@@ -100,11 +100,28 @@
                 ];
               };
 
-              # A service behind a dead internet connection is no news.
+              # A service behind a dead internet connection is no news. Home's (this machine's probes) cuts the monitoring off from everything outside; another site's only from that site.
               inhibit_rules = [
                 {
-                  source_matchers = [ ''alertname="InternetDown"'' ];
-                  target_matchers = [ ''alertname=~"ProbeFailed|CertificateExpiresSoon"'' ];
+                  source_matchers = [
+                    ''alertname="InternetDown"''
+                    ''instance="${config.networking.hostName}"''
+                  ];
+                  target_matchers = [
+                    ''alertname=~"ProbeFailed|CertificateExpiresSoon|SiteUnreachable|SiteNotReporting"''
+                  ];
+                }
+                {
+                  source_matchers = [ ''alertname=~"InternetDown|SiteUnreachable"'' ];
+                  target_matchers = [ ''alertname=~"ProbeFailed|CertificateExpiresSoon|TargetDown"'' ];
+                  equal = [ "instance" ];
+                }
+                # A site that can't report can't be scraped over the same path either; its services answer, so a failed
+                # probe of one of them is still news.
+                {
+                  source_matchers = [ ''alertname="SiteNotReporting"'' ];
+                  target_matchers = [ ''alertname="TargetDown"'' ];
+                  equal = [ "instance" ];
                 }
               ];
 
