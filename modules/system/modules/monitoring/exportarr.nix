@@ -81,8 +81,11 @@
             rules.arr = [
               {
                 alert = "ArrHealthIssue";
-                # What the app's System → Status page lists, e.g. "Indexers unavailable due to failures".
-                expr = ''{__name__=~"(radarr|sonarr|prowlarr)_system_health_issues"} > 0'';
+                # What the app's System → Status page lists, except what never calls for action in the app:
+                # - UpdateCheck, ServerSideNotificationService: updates come through nixpkgs, not the app.
+                # - IndexerStatusCheck, IndexerLongTermStatusCheck: a single public indexer failing is normal.
+                #   When it matters, all of them are down, and IndexerSearchCheck/IndexerRssCheck fire (nothing gets grabbed).
+                expr = ''{__name__=~"(radarr|sonarr|prowlarr)_system_health_issues", source!~"UpdateCheck|ServerSideNotificationService|IndexerStatusCheck|IndexerLongTermStatusCheck"} > 0'';
                 for = "1h";
                 labels.severity = "warning";
                 annotations.summary = "{{ $labels.instance }}: {{ $labels.message }}";
