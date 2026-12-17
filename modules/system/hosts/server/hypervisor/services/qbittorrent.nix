@@ -31,6 +31,14 @@ in
           secrets = {
             "nvmeofKey".restartUnits = config.nvme-of.connectUnits;
             "nvmeofCtrlKey".restartUnits = config.nvme-of.connectUnits;
+            "apiKey" = { };
+          };
+
+          templates.qbittorrent-exporter = {
+            content = ''
+              QBITTORRENT_API_KEY=${config.sops.placeholder."apiKey"}
+            '';
+            restartUnits = [ "qbittorrent-exporter.service" ];
           };
         };
 
@@ -54,25 +62,23 @@ in
         # Downloads readable by the media group, not by everyone.
         systemd.services.qbittorrent.serviceConfig.UMask = "0027";
 
-        # The exporter signs in from localhost, which qBittorrent then lets in without a password ("Bypass authentication for clients on localhost"):
-        systemd.services.qbittorrent.preStart = ''
-          conf=${config.services.qbittorrent.profileDir}/qBittorrent/config/qBittorrent.conf
-          if [ -f "$conf" ]; then
-            sed -i 's|^WebUI\\LocalHostAuth=true$|WebUI\\LocalHostAuth=false|' "$conf"
-            grep -q '^WebUI\\LocalHostAuth=' "$conf" || sed -i 's|^\[Preferences\]$|&\nWebUI\\LocalHostAuth=false|' "$conf"
-          fi
-        '';
-
         systemd.services.qbittorrent-exporter = {
           description = "Prometheus exporter for qBittorrent";
           wantedBy = [ "multi-user.target" ];
-          after = [ "qbittorrent.service" ];
-          wants = [ "qbittorrent.service" ];
+          after = [
+            "qbittorrent.service"
+            "sops-install-secrets.service"
+          ];
+          wants = [
+            "qbittorrent.service"
+            "sops-install-secrets.service"
+          ];
           environment = {
             QBITTORRENT_BASE_URL = "http://127.0.0.1:${toString port}";
             EXPORTER_PORT = toString exporterPort;
           };
           serviceConfig = {
+            EnvironmentFile = config.sops.templates.qbittorrent-exporter.path;
             ExecStart = lib.getExe' pkgs.prometheus-qbittorrent-exporter "qbit-exp";
             # It panics when qBittorrent isn't up yet or refuses the sign-in.
             Restart = "always";
