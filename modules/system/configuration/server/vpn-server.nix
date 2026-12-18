@@ -69,13 +69,14 @@ in
 
             # Who may reach what. Without a policy every node reaches everything - the LAN included.
             # The vps faces the internet, so it joins with a tagged key (tag:vps) and may only answer, not open connections.
-            # Rules for what it should reach (e.g. its backup target) go here.
-            # The monitoring VM is in the tailnet only to reach the vps, tagged tag:monitoring.
+            # Rules for what it should reach go here; its backups are pulled from it instead (tag:backup).
+            # The monitoring VM is in the tailnet only to reach the vps, tagged tag:monitoring; the backup VM likewise, tagged tag:backup.
             policy.path = pkgs.writeText "headscale-policy.json" (
               builtins.toJSON {
                 tagOwners = {
                   "tag:vps" = [ "kristian@" ];
                   "tag:monitoring" = [ "kristian@" ];
+                  "tag:backup" = [ "kristian@" ];
                 };
                 # homebase's LAN route needs no manual `headscale nodes approve-routes`.
                 autoApprovers.routes.${lan} = [ "kristian@" ];
@@ -91,6 +92,12 @@ in
                     action = "accept";
                     src = [ "tag:monitoring" ];
                     dst = [ "tag:vps:*" ];
+                  }
+                  # The backup VM pulls the vps' state over ssh (backup-source).
+                  {
+                    action = "accept";
+                    src = [ "tag:backup" ];
+                    dst = [ "tag:vps:22" ];
                   }
                   # The vps pushes its journal to Loki and its internet probes to Prometheus.
                   {

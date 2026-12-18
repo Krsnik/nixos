@@ -35,7 +35,7 @@
             OOMScoreAdjust = 500;
           };
         in
-        # The agent and the exporters it adds for nginx, PostgreSQL (Roundcube) and Redis (rspamd); they only read.
+        # The agent and the exporters it adds for nginx, PostgreSQL (Roundcube) and Redis (rspamd), and the backup dump: none of them serves mail.
         lib.genAttrs
           [
             "alloy"
@@ -43,6 +43,8 @@
             "prometheus-nginx-exporter"
             "prometheus-postgres-exporter"
             "prometheus-redis-exporter"
+            # The nightly dump for the backups.
+            "postgresqlBackup-roundcube"
           ]
           (_: {
             serviceConfig = secondary;

@@ -181,6 +181,7 @@
             self.nixosModules.hypervisor
             self.nixosModules.server-nix
             self.nixosModules.anki-sync-server
+            self.nixosModules.backup
             self.nixosModules.cleanuparr
             self.nixosModules.dawarich
             self.nixosModules.flaresolverr

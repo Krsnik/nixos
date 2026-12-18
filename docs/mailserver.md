@@ -262,6 +262,38 @@ If the next key is lost or compromised too, there is no published key to switch 
 Every mailserver has its own MX name and its own keys: `mailserver-dane` (with its own `csrDir`) in its host module, then `just new-mail-tls-key <other host> 1` and `2`, and its records under `_25._tcp.<its fqdn>` follow, declared by the mailserver module like the first one's.
 Its MX name also goes into the MTA-STS policy's `mx` lines (with a new `id`) **before** its MX record is published.
 
+## Backups
+
+Every night the `backup` microVM pulls the state the mail modules declare (`backup-source.paths`: the mail, the DKIM keys, Radicale and a dump of Roundcube's database) over the tailnet into the NAS dataset `TITAN/backups/<host>` (one per host, each its own NFS share limited to the VM). The vps can't reach the backups; TrueNAS snapshots each dataset, which is where older versions live. `BackupTooOld` fires when a host's last successful pull is over 36 h old.
+
+The vps only lets the VM's key run `rrsync -ro` below `/run/backup-source`, which holds read-only bind mounts of those paths.
+
+### Owners
+
+The backup keeps every file's owner and group as numbers (`rsync --numeric-ids`), so a restore is a plain copy back with no `chown`, also onto a new machine. Two things make that work:
+
+- **The NFS share maps root to root** (TrueNAS: Maproot User/Group = root). Only root may give a file to another user, so the VM writes as root. A dedicated backup user (Mapall) can't store owners: every file would belong to it, and owners would have to be restored by hand. It's no less safe: either way the VM can change everything in that one dataset and nothing else, and the snapshots are out of its reach.
+- **Every owner has the same ID on every machine.** NixOS fixes most service users' IDs (`postgres` 71, `rspamd` 225) and the mailserver its `virtualMail` (5000); radicale's would be allocated per machine, so it is pinned in `inventory.ids`. A path added to `backup-source.paths` whose owner has no fixed ID needs one there too.
+
+### Restoring
+
+From a workstation, which holds the keys to both: the NAS and the vps never learn about each other, and neither gets a credential (no forwarded agent). tar runs as root on both ends, so the owners are read and written as the numbers they are stored as. The source is the latest copy or a snapshot (`/mnt/TITAN/backups/vps/.zfs/snapshot/<name>/...`):
+
+```sh
+from() { ssh admin@<nas> sudo tar -C "/mnt/TITAN/backups/vps/$1" -cf - .; }
+to() { ssh admin@<vps> "sudo mkdir -p '$1' && sudo tar -C '$1' --numeric-owner -xpf -"; }
+
+# A whole machine (e.g. after a reinstall), with its services stopped:
+from vmail | to /var/vmail
+# A single mailbox next to the current mail: to a scratch directory, then imported into a folder, so nothing current is overwritten.
+from vmail/<domain>/<user> | to /tmp/restore
+ssh admin@<vps> sudo doveadm import -u <address> -s maildir:/tmp/restore Restored all
+```
+
+Not from the backup VM: it may only read from the vps, so even a compromised one can't touch the live mail, and a restore needs write access.
+
+Roundcube's database: `zcat roundcube.sql.gz | sudo -u postgres psql roundcube` into an empty database.
+
 ## Checking
 
 After every change:

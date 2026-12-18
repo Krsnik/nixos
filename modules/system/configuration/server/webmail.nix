@@ -1,4 +1,4 @@
-{
+{ self, ... }: {
   flake = {
     nixosModules.webmail =
       {
@@ -34,6 +34,17 @@
         '';
       in
       {
+        imports = [ self.nixosModules.backup-source ];
+
+        # Roundcube's database (address books, identities, settings) as a dump: copying a running PostgreSQL's files gives no consistent copy.
+        # Before the backup VM pulls at 03:00.
+        services.postgresqlBackup = {
+          enable = true;
+          databases = [ config.services.roundcube.database.dbname ];
+          startAt = "*-*-* 02:50:00";
+        };
+        backup-source.paths.roundcube = config.services.postgresqlBackup.location;
+
         topology.self.services.roundcube = {
           name = "Roundcube";
           info = "Webmail";

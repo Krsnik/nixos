@@ -9,7 +9,13 @@ in
       imports = [
         self.nixosModules.vps-radicale-secrets
         self.nixosModules.dns-zones
+        self.nixosModules.backup-source
       ];
+
+      # Calendars and address books. Fixed IDs: the backup keeps owners as numbers.
+      backup-source.paths.radicale = "/var/lib/radicale";
+      users.users.radicale.uid = self.inventory.ids.radicale.uid;
+      users.groups.radicale.gid = self.inventory.ids.radicale.gid;
 
       # Public, served from this host (its certificate is issued over HTTP-01).
       dns.zones.${domain}.${subdomain}.A.values = [ self.inventory.${config.networking.hostName}.ip ];

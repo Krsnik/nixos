@@ -36,7 +36,15 @@ in
           self.nixosModules.vps-secrets
           self.nixosModules.mailserver-dane
           self.nixosModules.monitored
+          self.nixosModules.backup-source
         ];
+
+        # The mail (each user's sieve scripts live in their Dovecot home within it) and the DKIM keys, whose public halves are pinned in DNS.
+        # The queue is gone within minutes, rspamd relearns, certificates are reissued.
+        backup-source.paths = {
+          vmail = config.mailserver.storage.path;
+          dkim = config.mailserver.dkim.keyDirectory;
+        };
 
         # Uptime and certificate of what clients connect to (port 25 is often blocked on the way out of a home line).
         monitoring.probes = {

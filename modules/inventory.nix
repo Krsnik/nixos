@@ -8,6 +8,7 @@
     # syncthingId: the machine's Syncthing device ID (syncthing-mesh).
     # vpnGateway: the VPN gateway microvm whose tunnel carries the machine's internet traffic (vpn-gateway).
     # tailnetIp: the address headscale gave the machine, where only the tailnet reaches it (monitoring of the vps).
+    # sshHostKey: the machine's public ssh host key, for those who pin it (backup-source).
     inventory = {
       # Fixed IDs: the microvms' roots are wiped on every restart, so these keep the owners of their persistent state stable.
       # The media apps that write to the NAS have the same UIDs there (docs/services/media.md).
@@ -19,6 +20,13 @@
         sonarr.uid = 3003;
         prowlarr.uid = 3004;
         cleanuparr.uid = 3005;
+        # The backups keep owners as numbers (backup-source), so a restore onto a new machine needs the same IDs there.
+        # NixOS fixes most service users' IDs itself (postgres, rspamd; the mailserver's virtualMail is 5000), not radicale's.
+        # These are the IDs the vps allocated, so nothing on it changes owner.
+        radicale = {
+          uid = 992;
+          gid = 991;
+        };
       };
       # Shared data, mounted with shared-volumes like a docker volume: consumers name the volume, not the server.
       volumes = {
@@ -32,6 +40,11 @@
         managed = {
           node = "nas";
           export = "/mnt/TITAN/Media/Managed";
+        };
+        # Backups, one dataset per source (backups/<host>), each exported on its own: a consumer mounts the subPath of its source.
+        backups = {
+          node = "nas";
+          export = "/mnt/TITAN/backups";
         };
       };
       authorizedKeys = [
@@ -56,6 +69,7 @@
       vps = {
         ip = "46.226.105.234";
         tailnetIp = "100.64.0.6";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILSAPuaD/5CdogaUUqAggkazNT5dzPqDpyMpOBh9qG8n";
         stateVersion = "24.05";
       };
       pc = {
@@ -193,6 +207,13 @@
         ip = "10.0.0.182";
         tailnetIp = "100.64.0.7";
         mac = "02:00:00:00:00:13";
+        stateVersion = "26.11";
+      };
+      backup = {
+        ip = "10.0.0.183";
+        mac = "02:00:00:00:00:14";
+        # Its ssh host key signs it in on the machines it pulls from (backup-source); set from `just new-microvm-host-key backup`.
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN7hD63FCLawgsQBPYu7njgHWfFaYeIlWkh/xOLM7Mmh";
         stateVersion = "26.11";
       };
     };
