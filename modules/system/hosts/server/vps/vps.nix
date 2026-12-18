@@ -39,7 +39,7 @@
             OOMScoreAdjust = 500;
           };
         in
-        # The agent and the exporters it adds for nginx, PostgreSQL (Roundcube) and Redis (rspamd), the backup dump and the dead man's switch: none of them serves mail.
+        # The agent and the exporters it adds for nginx, PostgreSQL (Roundcube), Redis (rspamd) and postfix, the backup dump and the dead man's switch: none of them serves mail.
         lib.genAttrs
           [
             "alloy"
@@ -47,6 +47,7 @@
             "prometheus-nginx-exporter"
             "prometheus-postgres-exporter"
             "prometheus-redis-exporter"
+            "prometheus-postfix-exporter"
             # The nightly dump for the backups.
             "postgresqlBackup-roundcube"
             # The check of home's monitoring.

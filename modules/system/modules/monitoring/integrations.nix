@@ -1,6 +1,6 @@
 { self, ... }: {
   flake = {
-    # Exporters for common daemons, wherever they run: a machine with PostgreSQL, Redis or nginx gets the matching
+    # Exporters for common daemons, wherever they run: a machine with PostgreSQL, postfix, Redis or nginx gets the matching
     # exporter and the alerts about it, without its service module asking. Part of the agent.
     nixosModules.monitoring-integrations =
       { config, lib, ... }:
@@ -39,6 +39,40 @@
                   for = "5m";
                   labels.severity = "critical";
                   annotations.summary = "{{ $labels.instance }}: PostgreSQL doesn't answer";
+                }
+              ];
+            };
+          })
+
+          # The queue (through postfix's showq socket) and what it delivered or rejected (from the journal).
+          (lib.mkIf config.services.postfix.enable {
+            services.prometheus.exporters.postfix.enable = true;
+            monitoring = {
+              scrape.postfix.port = exporters.postfix.port;
+              dashboards.postfix = {
+                id = 10013;
+                revision = 2;
+                hash = "sha256-SIKL1V+sJ5F7vPOwp/LuOjrGm8nCsscEX8LcLFMotfc=";
+              };
+              rules.postfix = [
+                {
+                  # Mail postfix couldn't hand on (the recipient's server refuses or can't be reached) and keeps retrying.
+                  alert = "PostfixMailDelayed";
+                  expr = ''
+                    sum by (instance) (postfix_showq_message_age_seconds_count{queue="deferred"})
+                    - sum by (instance) (postfix_showq_message_age_seconds_bucket{queue="deferred", le="10000"}) > 0
+                  '';
+                  for = "15m";
+                  labels.severity = "warning";
+                  annotations.summary = "{{ $labels.instance }}: {{ $value }} mails have waited for delivery for over 3 hours";
+                }
+                {
+                  # Mail piling up before it's even tried: postfix itself (or a milter) is stuck.
+                  alert = "PostfixQueueBacklog";
+                  expr = ''sum by (instance) (postfix_showq_queue_depth{queue=~"incoming|active"}) > 50'';
+                  for = "15m";
+                  labels.severity = "warning";
+                  annotations.summary = "{{ $labels.instance }}: {{ $value }} mails are waiting in postfix' queue";
                 }
               ];
             };
