@@ -172,6 +172,27 @@ new-attic-tokens:
     set_secret secrets/services/attic.sops.yaml '["attic"]["bootstrap-token"]' "$(mint --sub attic-bootstrap --pull main --create-cache main)"
     set_secret secrets/shared/nix-cache.sops.yaml '["attic"]["push-token"]' "$(mint --sub attic-watch-store --pull main --push main)"
 
+# The phone's password is printed once, for the ntfy app; Alertmanager publishes with a token. Replaces the old ones on the next deploy.
+# Create the ntfy users of the monitoring VM (the phone's and Alertmanager's) and write them to sops.
+new-ntfy-users:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    ntfy() { nix run --no-warn-dirty path:.#nixosConfigurations.hypervisor.pkgs.ntfy-sh -- "$@" 2>/dev/null; }
+    # ntfy wants a bcrypt hash per user; it asks for the password twice.
+    hash() { printf '%s\n%s\n' "$1" "$1" | ntfy user hash; }
+    # Through stdin and the builtin printf: a secret in an argument shows up in /proc/*/cmdline while the command runs.
+    set_secret() { printf '%s' "$3" | jq -Rs . | sops set --value-stdin "$1" "$2"; }
+
+    file=secrets/services/monitoring.sops.yaml
+    phone=$(openssl rand -base64 24)
+    set_secret "$file" '["ntfy"]["phonePasswordHash"]' "$(hash "$phone")"
+    # Alertmanager signs in with its token only; the password behind this hash is never used, so it isn't kept.
+    set_secret "$file" '["ntfy"]["alertmanagerPasswordHash"]' "$(hash "$(openssl rand -base64 24)")"
+    set_secret "$file" '["ntfy"]["alertmanagerToken"]' "$(ntfy token generate)"
+
+    echo "ntfy app: server https://ntfy.krsnik.at, user phone, password $phone, topic alerts"
+
 # Generate a new attic cache signing key into sops and print the public half for cachePublicKey in nix-cache.nix.
 new-attic-cache-key:
     #!/usr/bin/env bash

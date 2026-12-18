@@ -6,6 +6,13 @@ let
 
   dataDir = "/var/lib/monitoring";
 
+  # Push notifications for the critical alerts, the one way to hear of the mailserver's own outage.
+  ntfy = {
+    domain = "ntfy.${domain}";
+    port = 2586;
+    topic = "alerts";
+  };
+
   # Where each part keeps its state, as a directory of the one volume.
   stateDirs = {
     prometheus = {
@@ -27,6 +34,11 @@ let
     };
     tailscaled = {
       path = "/var/lib/tailscale";
+      user = "root";
+    };
+    # A DynamicUser too. Its cache keeps what the phone missed while it was offline.
+    ntfy-sh = {
+      path = "/var/lib/private/ntfy-sh";
       user = "root";
     };
   };
@@ -66,8 +78,50 @@ in
           "truenas/apiKey" = { };
           # The plain password of alerts@krsnik.at, read by Alertmanager as a systemd credential.
           "alerting/smtpPassword" = { };
+          # From `just new-ntfy-users`.
+          "ntfy/phonePasswordHash" = { };
+          "ntfy/alertmanagerPasswordHash" = { };
+          "ntfy/alertmanagerToken" = { };
+        };
+
+        # Both read by systemd (EnvironmentFile, LoadCredential), as root.
+        templates = {
+          "ntfy.env" = {
+            content = ''
+              NTFY_AUTH_USERS=phone:${config.sops.placeholder."ntfy/phonePasswordHash"}:user,alertmanager:${
+                config.sops.placeholder."ntfy/alertmanagerPasswordHash"
+              }:user
+              NTFY_AUTH_TOKENS=alertmanager:${config.sops.placeholder."ntfy/alertmanagerToken"}:alertmanager
+            '';
+            restartUnits = [ "ntfy-sh.service" ];
+          };
+          # Alertmanager's token, the secret part of its ntfy config.
+          "alertmanager-ntfy.yml" = {
+            content = builtins.toJSON { ntfy.auth.token = config.sops.placeholder."ntfy/alertmanagerToken"; };
+            restartUnits = [ "alertmanager-ntfy.service" ];
+          };
         };
       };
+
+      services.ntfy-sh = {
+        enable = true;
+        settings = {
+          base-url = "https://${ntfy.domain}";
+          listen-http = ":${toString ntfy.port}";
+          behind-proxy = true;
+          # Nobody without an account; the phone reads, Alertmanager writes, both the one topic.
+          auth-default-access = "deny-all";
+          auth-access = [
+            "phone:${ntfy.topic}:ro"
+            "alertmanager:${ntfy.topic}:wo"
+          ];
+          # A phone off for a weekend still gets what it missed.
+          cache-duration = "72h";
+        };
+        environmentFile = config.sops.templates."ntfy.env".path;
+      };
+      # Only through the reverse proxy (homebase); Alertmanager comes from this VM itself.
+      networking.firewall.allowedTCPPortsFrom.${self.inventory.homebase.ip} = [ ntfy.port ];
 
       monitoring.server = {
         internet.resolvers.blocky = "${self.inventory.homebase.ip}:53";
@@ -82,7 +136,14 @@ in
           pkgs.writeText "watchdog-url" "http://${self.inventory.vps.tailnetIp}:${toString (self.lib.configOf "vps").monitoring.deadMansSwitch.port}/watchdog"
         );
 
-        # Email can't report a vps outage; later: alerting.ntfyConfigFile.
+        # Critical alerts are pushed too: email can't report the mailserver's own outage.
+        alerting.ntfy = {
+          # Straight to ntfy on this VM, not through the reverse proxy: the alerts don't depend on homebase.
+          url = "http://127.0.0.1:${toString ntfy.port}";
+          inherit (ntfy) topic;
+          configFile = config.sops.templates."alertmanager-ntfy.yml".path;
+        };
+
         alerting.email = {
           from = "alerts@${domain}";
           to = "kristian@${domain}";
@@ -162,6 +223,17 @@ in
             self.nixosModules.service-monitoring
           ];
         };
+      };
+
+      reverse-proxy.virtualHosts.${ntfy.domain}.locations."/" = {
+        proxyPass = "http://${self.inventory.monitoring.ip}:${toString ntfy.port}";
+        recommendedProxySettings = true;
+        # The app keeps one connection open for instant delivery (ntfy's keepalive is 45 s).
+        proxyWebsockets = true;
+        extraConfig = ''
+          proxy_buffering off;
+          proxy_read_timeout 3m;
+        '';
       };
 
       reverse-proxy.virtualHosts."${subdomain}.${domain}" = {

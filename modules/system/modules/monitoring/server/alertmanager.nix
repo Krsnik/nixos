@@ -1,6 +1,6 @@
 { self, ... }: {
   flake = {
-    # Sends the alerts of Prometheus and Loki by email and as push notifications (ntfy), and the always-firing
+    # Sends the alerts of Prometheus and Loki by email and the critical ones as push notifications (ntfy) too, and the always-firing
     # Watchdog to an outside dead man's switch. Each channel is optional.
     nixosModules.monitoring-alertmanager =
       { config, lib, ... }:
@@ -18,6 +18,48 @@
 
         # A Message-ID-shaped name for an alert group from its labels (route.group_by), e.g. <alert.TargetDown.nas@alertmanager>.
         alertThread = ''<alert.{{ reReplaceAll "[^A-Za-z0-9.]+" "-" (join "." .GroupLabels.Values) }}@alertmanager>'';
+
+        emailReceiver = lib.optionalAttrs (cfg.email != null) {
+          email_configs = [
+            {
+              inherit (cfg.email) to from smarthost;
+              auth_username = cfg.email.from;
+              auth_password_file = credential "smtp-password";
+              send_resolved = true;
+              # A short body of our own: the default one links to Alertmanager's own UI and Prometheus, which aren't reachable from outside the VM.
+              html = ''
+                {{ range .Alerts }}
+                <p><b>{{ .Status | toUpper }}</b> {{ .Labels.alertname }}{{ with .Labels.instance }} on {{ . }}{{ end }}<br>
+                {{ .Annotations.summary }}<br>
+                <small>since {{ .StartsAt.Local.Format "2006-01-02 15:04" }}{{ if eq .Status "resolved" }}, resolved {{ .EndsAt.Local.Format "2006-01-02 15:04" }}{{ end }}</small></p>
+                {{ end }}
+                ${lib.optionalString (
+                  cfg.email.link != null
+                ) ''<p><a href="${cfg.email.link}">Open in Grafana</a></p>''}
+              '';
+              # The severity, for the reader and for mail filters (sieve)
+              headers = {
+                Subject = ''[{{ .CommonLabels.severity | toUpper }}] {{ template "email.default.subject" . }}'';
+                X-Alert-Severity = "{{ .CommonLabels.severity }}";
+                X-Alert-Status = "{{ .Status }}";
+                # Mail can't be changed once sent, so each alert's mails share one thread instead: all point
+                # at the same made-up parent, derived from the group (one rule on one instance). The
+                # conversation's newest mail then shows whether it's still firing.
+                References = alertThread;
+                In-Reply-To = alertThread;
+              };
+            }
+          ];
+        };
+
+        pushReceiver = lib.optionalAttrs ntfy.enable {
+          webhook_configs = [
+            {
+              url = "http://${ntfy.settings.http.addr}/hook";
+              send_resolved = true;
+            }
+          ];
+        };
       in
       {
         key = "monitoring-alertmanager";
@@ -59,14 +101,31 @@
             description = "Alerts by email.";
           };
 
-          ntfyConfigFile = lib.mkOption {
-            type = with lib.types; nullOr str;
+          ntfy = lib.mkOption {
+            type = lib.types.nullOr (
+              lib.types.submodule {
+                options = {
+                  url = lib.mkOption {
+                    type = lib.types.str;
+                    example = "https://ntfy.example.com";
+                    description = "The ntfy server.";
+                  };
+                  topic = lib.mkOption {
+                    type = lib.types.str;
+                    default = "";
+                    description = "The topic to publish to; on ntfy.sh, where the topic is the password, leave it empty and set it in `configFile`.";
+                  };
+                  configFile = lib.mkOption {
+                    type = with lib.types; nullOr str;
+                    default = null;
+                    example = "/run/secrets/alertmanager-ntfy.yml";
+                    description = "alertmanager-ntfy config with the secret part, merged over the rest: e.g. `ntfy.auth.token`.";
+                  };
+                };
+              }
+            );
             default = null;
-            example = "/run/secrets/alertmanager-ntfy.yml";
-            description = ''
-              alertmanager-ntfy config with the secret part, at least `ntfy.notification.topic`: on ntfy.sh the topic
-              is the password. Push notifications are off without it.
-            '';
+            description = "Critical alerts as push notifications too.";
           };
 
           watchdogUrlFile = lib.mkOption {
@@ -97,6 +156,10 @@
                     group_interval = "1m";
                     repeat_interval = "1m";
                   }
+                  {
+                    matchers = [ ''severity="critical"'' ];
+                    receiver = "notify-critical";
+                  }
                 ];
               };
 
@@ -126,51 +189,9 @@
               ];
 
               receivers = [
-                (
-                  {
-                    name = "notify";
-                  }
-                  // lib.optionalAttrs (cfg.email != null) {
-                    email_configs = [
-                      {
-                        inherit (cfg.email) to from smarthost;
-                        auth_username = cfg.email.from;
-                        auth_password_file = credential "smtp-password";
-                        send_resolved = true;
-                        # A short body of our own: the default one links to Alertmanager's own UI and Prometheus, which aren't reachable from outside the VM.
-                        html = ''
-                          {{ range .Alerts }}
-                          <p><b>{{ .Status | toUpper }}</b> {{ .Labels.alertname }}{{ with .Labels.instance }} on {{ . }}{{ end }}<br>
-                          {{ .Annotations.summary }}<br>
-                          <small>since {{ .StartsAt.Local.Format "2006-01-02 15:04" }}{{ if eq .Status "resolved" }}, resolved {{ .EndsAt.Local.Format "2006-01-02 15:04" }}{{ end }}</small></p>
-                          {{ end }}
-                          ${lib.optionalString (
-                            cfg.email.link != null
-                          ) ''<p><a href="${cfg.email.link}">Open in Grafana</a></p>''}
-                        '';
-                        # The severity, for the reader and for mail filters (sieve)
-                        headers = {
-                          Subject = ''[{{ .CommonLabels.severity | toUpper }}] {{ template "email.default.subject" . }}'';
-                          X-Alert-Severity = "{{ .CommonLabels.severity }}";
-                          X-Alert-Status = "{{ .Status }}";
-                          # Mail can't be changed once sent, so each alert's mails share one thread instead: all point
-                          # at the same made-up parent, derived from the group (one rule on one instance). The
-                          # conversation's newest mail then shows whether it's still firing.
-                          References = alertThread;
-                          In-Reply-To = alertThread;
-                        };
-                      }
-                    ];
-                  }
-                  // lib.optionalAttrs ntfy.enable {
-                    webhook_configs = [
-                      {
-                        url = "http://${ntfy.settings.http.addr}/hook";
-                        send_resolved = true;
-                      }
-                    ];
-                  }
-                )
+                ({ name = "notify"; } // emailReceiver)
+                # Pushed too: the alerts that can't wait, and the way to hear of the mailserver's own outage, whose mail can't go out.
+                ({ name = "notify-critical"; } // emailReceiver // pushReceiver)
                 (
                   {
                     name = "watchdog";
@@ -192,13 +213,13 @@
             name: file: "${name}:${file}"
           ) credentials;
 
-          services.prometheus.alertmanager-ntfy = lib.mkIf (cfg.ntfyConfigFile != null) {
+          services.prometheus.alertmanager-ntfy = lib.mkIf (cfg.ntfy != null) {
             enable = true;
             settings.ntfy = {
-              baseurl = "https://ntfy.sh";
-              notification.topic = "";
+              baseurl = cfg.ntfy.url;
+              notification.topic = cfg.ntfy.topic;
             };
-            extraConfigFiles = [ cfg.ntfyConfigFile ];
+            extraConfigFiles = lib.optional (cfg.ntfy.configFile != null) cfg.ntfy.configFile;
           };
 
           monitoring.scrape.alertmanager.port = alertmanager.port;
