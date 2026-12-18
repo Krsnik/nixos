@@ -46,7 +46,8 @@ remote HOSTNAME='' *COMMAND='':
         exit 1
     fi
 
-    ssh admin@"$(nix eval --no-warn-dirty --raw path:.#inventory.'{{HOSTNAME}}'.ip)" {{quote(COMMAND)}}
+    target=$(nix eval --no-warn-dirty --raw path:.#inventory.'{{HOSTNAME}}' --apply 'm: "${m.sshUser or "admin"}@${m.ip}"')
+    ssh "$target" {{quote(COMMAND)}}
 
 get-age-key HOSTNAME:
     just remote '{{HOSTNAME}}' cat /etc/ssh/ssh_host_ed25519_key.pub | ssh-to-age

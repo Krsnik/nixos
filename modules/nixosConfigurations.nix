@@ -36,6 +36,7 @@
               self.nixosModules.desktop
               self.nixosModules.grayjay
               self.nixosModules.impermanence
+              self.nixosModules.known-hosts
               self.nixosModules.nix
               self.nixosModules.nix-cache-client
               self.nixosModules.packages

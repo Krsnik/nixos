@@ -8,7 +8,9 @@
     # syncthingId: the machine's Syncthing device ID (syncthing-mesh).
     # vpnGateway: the VPN gateway microvm whose tunnel carries the machine's internet traffic (vpn-gateway).
     # tailnetIp: the address headscale gave the machine, where only the tailnet reaches it (monitoring of the vps).
-    # sshHostKey: the machine's public ssh host key, for those who pin it (backup-source).
+    # sshUser: who ssh logs in as (just remote), when not admin.
+    # sshHostKey: the machine's public ssh host key, pinned by the workstations (known-hosts) and the backup VM (backup-source).
+    # Check a new one against the machine's age key in .sops.yaml: `echo '<key>' | ssh-to-age`.
     inventory = {
       # Fixed IDs: the microvms' roots are wiped on every restart, so these keep the owners of their persistent state stable.
       # The media apps that write to the NAS have the same UIDs there (docs/services/media.md).
@@ -56,6 +58,8 @@
       ];
       gateway = {
         ip = "10.0.0.1";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO6VyaiRynS+kfuiqL7kyAxlQ8CPcJUHPCusyFSsYxAS";
+        sshUser = "root";
       };
       phone = {
         syncthingId = "OX4266A-MQMAWIC-YPI5XBP-CAQVRWM-ZLYNXZZ-GWLITUB-XMPZVLH-EHSOFQB";
@@ -65,6 +69,7 @@
       };
       nas = {
         ip = "10.0.0.101";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOXx5AGjXWhWhumjwUnwvkYjDtLZ8w12o02WTSJCaF3V";
       };
       vps = {
         ip = "46.226.105.234";
@@ -94,126 +99,147 @@
       };
       homebase = {
         ip = "10.0.0.100";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB5S6nJ+ioIoOwYieR738tVyIcSkxj2sBe0wMfyPvuRj";
         # Behind the home connection, so its public IPv4 is the dynamic one (dns: dynamic A values).
         site = "home";
         stateVersion = "26.05";
       };
       hypervisor = {
         ip = "10.0.0.113";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOxN/7Uhp1g42ApZXacIeL+bnMbSuL4zL2WWCQKsz5dv";
         site = "home";
         stateVersion = "26.05";
       };
       hypervisor-gpu = {
         ip = "10.0.0.177";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM4F1ORG1atpe2b/gVReqK9sWgzNJXLWXOA6M8lTVMYs";
         site = "home";
         stateVersion = "26.05";
       };
 
       anki-sync-server = {
         ip = "10.0.0.163";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMsXybouNS8lIlOIe4kF5Awm26ZkdY8dD6bwsCKummSz";
         mac = "02:00:00:00:00:01";
         stateVersion = "26.05";
       };
       passbolt = {
         ip = "10.0.0.164";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJaC2cKfCiq9SIMUsdKAS/+8G901qEUSk5010vbWiEeC";
         mac = "02:00:00:00:00:02";
         stateVersion = "26.05";
       };
       logseq = {
         ip = "10.0.0.165";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDUPGol71vXnOm8zb2p1uS5FXmvS9ORi3mK3QCwQT7k8";
         mac = "02:00:00:00:00:03";
         stateVersion = "26.05";
       };
       keycloak = {
         ip = "10.0.0.166";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMEk/NT+wWtG+KFFWf23dWN0+9lTPoeo2kb4OGi5H1ZZ";
         mac = "02:00:00:00:00:04";
         stateVersion = "26.05";
       };
       forgejo = {
         ip = "10.0.0.167";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEFur0ZbO2bbQ2+VuDmpCeKgMJMI/paytMXq1FaMEczp";
         mac = "02:00:00:00:00:05";
         stateVersion = "26.05";
       };
       woodpecker-server = {
         ip = "10.0.0.168";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINQ7vIq08D5NPxUqiiYKjISovQKdxEAor6gDQJbazbxq";
         mac = "02:00:00:00:00:06";
         stateVersion = "26.05";
       };
       woodpecker-agents = {
         ip = "10.0.0.169";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGe63lm9T/db11LXZc9AWGGbIycP6Di8nlhF0VVIEzfp";
         mac = "02:00:00:00:00:07";
         stateVersion = "26.05";
       };
       attic = {
         ip = "10.0.0.170";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGLKOf7xqA/hzwSVKdYvkG5Jj9s/TCpPp/MfkXzR1+Xa";
         mac = "02:00:00:00:00:08";
         stateVersion = "26.05";
       };
       syncthing = {
         ip = "10.0.0.171";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGmvBO7tVv90bXvmL900AmMAmzKT7sxGTy5wParAhzJ3";
         mac = "02:00:00:00:00:09";
         syncthingId = "YD4PPBU-NAMXK4K-TEOW3NY-BYIIAJC-HYDJO4U-7IJMV2O-4XAESPO-3XUWDQM";
         stateVersion = "26.11";
       };
       vpn-gateway = {
         ip = "10.0.0.172";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFEWbwqlmPXYCbvEXCBxGB7FO6x3nzlXISsGnAQ3eWTB";
         mac = "02:00:00:00:00:0a";
         stateVersion = "26.11";
       };
       qbittorrent = {
         ip = "10.0.0.173";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGdIsfor10p8Ir/EJ09lOuRnrPTwSpENYhkLUGUqDMb2";
         mac = "02:00:00:00:00:0b";
         stateVersion = "26.11";
         vpnGateway = "vpn-gateway";
       };
       flaresolverr = {
         ip = "10.0.0.174";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDxTsg0rX0c67GubclTTzWgS8uLGP2wuMhnA+OmnfuxT";
         mac = "02:00:00:00:00:0c";
         stateVersion = "26.11";
         vpnGateway = "vpn-gateway";
       };
       radarr = {
         ip = "10.0.0.175";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPkLqGdcGmQN0ipdrT6gl0jypN4TwqJsFFXJyNZnJ3T0";
         mac = "02:00:00:00:00:0d";
         stateVersion = "26.11";
       };
       sonarr = {
         ip = "10.0.0.176";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAHt33QMsO6/2O7b0nIs9E+muNUdHPJyhU7PpwrPIxgy";
         mac = "02:00:00:00:00:0e";
         stateVersion = "26.11";
       };
       prowlarr = {
         ip = "10.0.0.178";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILMEu9NHWEIY87Gp3sxAXmDE7WMD2fTVh90dERer7UB8";
         mac = "02:00:00:00:00:0f";
         stateVersion = "26.11";
         vpnGateway = "vpn-gateway";
       };
       cleanuparr = {
         ip = "10.0.0.179";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICgptrhQjWU4ngrjQLWwMtrwVgRPxSmsEzzm6NeoEnPo";
         mac = "02:00:00:00:00:10";
         stateVersion = "26.11";
       };
       mail-reports = {
         ip = "10.0.0.180";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID3YgZxwK5QPNHFY6935NlyJXdQzI+Z49dcPUj/Da+DA";
         mac = "02:00:00:00:00:11";
         stateVersion = "26.11";
       };
       dawarich = {
         ip = "10.0.0.181";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDkAx0vkGbqT3ZU13mvjNkaGfF82Nu92mtegjFJ5YLpT";
         mac = "02:00:00:00:00:12";
         stateVersion = "26.11";
       };
       monitoring = {
         ip = "10.0.0.182";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFBE3kJnj/qh0/zbYCZPRzHnapqv13z206AetcStUgqL";
         tailnetIp = "100.64.0.7";
         mac = "02:00:00:00:00:13";
         stateVersion = "26.11";
       };
       backup = {
         ip = "10.0.0.183";
-        mac = "02:00:00:00:00:14";
-        # Its ssh host key signs it in on the machines it pulls from (backup-source); set from `just new-microvm-host-key backup`.
         sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN7hD63FCLawgsQBPYu7njgHWfFaYeIlWkh/xOLM7Mmh";
+        mac = "02:00:00:00:00:14";
         stateVersion = "26.11";
       };
     };
