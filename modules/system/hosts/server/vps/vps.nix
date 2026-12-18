@@ -1,7 +1,11 @@
 { self, ... }: {
   flake = {
     nixosModules.vps = { config, lib, ... }: {
-      imports = [ self.nixosModules.tailnet-client ];
+      imports = [
+        self.nixosModules.tailnet-client
+        # Mails when home's monitoring goes silent: the one machine away from home, with its own mailserver.
+        self.nixosModules.monitoring-dead-mans-switch
+      ];
 
       # In the tailnet with a key of its own, tagged tag:vps:
       # the headscale policy (vpn-server.nix) lets it answer but not open connections,
@@ -35,7 +39,7 @@
             OOMScoreAdjust = 500;
           };
         in
-        # The agent and the exporters it adds for nginx, PostgreSQL (Roundcube) and Redis (rspamd), and the backup dump: none of them serves mail.
+        # The agent and the exporters it adds for nginx, PostgreSQL (Roundcube) and Redis (rspamd), the backup dump and the dead man's switch: none of them serves mail.
         lib.genAttrs
           [
             "alloy"
@@ -45,6 +49,8 @@
             "prometheus-redis-exporter"
             # The nightly dump for the backups.
             "postgresqlBackup-roundcube"
+            # The check of home's monitoring.
+            "dead-mans-switch"
           ]
           (_: {
             serviceConfig = secondary;

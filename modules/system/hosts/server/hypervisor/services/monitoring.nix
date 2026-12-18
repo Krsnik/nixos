@@ -34,7 +34,7 @@ let
 in
 {
   flake = {
-    nixosModules.service-monitoring = { config, ... }: {
+    nixosModules.service-monitoring = { config, pkgs, ... }: {
       topology.self.services.grafana.name = "Grafana";
 
       imports = [
@@ -77,7 +77,12 @@ in
           apiKeyFile = config.sops.secrets."truenas/apiKey".path;
         };
 
-        # Email can't report a vps outage; later: alerting.ntfyConfigFile, alerting.watchdogUrlFile.
+        # The vps mails when this stops calling (monitoring-dead-mans-switch). Not a secret: only this VM may call it.
+        alerting.watchdogUrlFile = toString (
+          pkgs.writeText "watchdog-url" "http://${self.inventory.vps.tailnetIp}:${toString (self.lib.configOf "vps").monitoring.deadMansSwitch.port}/watchdog"
+        );
+
+        # Email can't report a vps outage; later: alerting.ntfyConfigFile.
         alerting.email = {
           from = "alerts@${domain}";
           to = "kristian@${domain}";
