@@ -277,20 +277,21 @@ The backup keeps every file's owner and group as numbers (`rsync --numeric-ids`)
 
 ### Restoring
 
-From a workstation, which holds the keys to both: the NAS and the vps never learn about each other, and neither gets a credential (no forwarded agent). tar runs as root on both ends, so the owners are read and written as the numbers they are stored as. The source is the latest copy or a snapshot (`/mnt/TITAN/backups/vps/.zfs/snapshot/<name>/...`):
+From a workstation, which holds the keys to both ends: the backup VM reads (it mounts the dataset, snapshots included, and has passwordless sudo, unlike the NAS' admin), the vps writes. Neither gets a credential for the other (no forwarded agent), and the backup VM still can't write to the vps. tar runs as root on both ends, so the owners are read and written as the numbers they are stored as. The source is the latest copy or a snapshot (`.zfs/snapshot/<name>/...`, e.g. `from .zfs/snapshot/<name>/vmail`):
 
 ```sh
-from() { ssh admin@<nas> sudo tar -C "/mnt/TITAN/backups/vps/$1" -cf - .; }
-to() { ssh admin@<vps> "sudo mkdir -p '$1' && sudo tar -C '$1' --numeric-owner -xpf -"; }
+from() { ssh backup sudo tar -C "/backups/vps/$1" -cf - .; }
+to() { ssh vps "sudo mkdir -p '$1' && sudo tar -C '$1' --numeric-owner -xpf -"; }
 
 # A whole machine (e.g. after a reinstall), with its services stopped:
 from vmail | to /var/vmail
 # A single mailbox next to the current mail: to a scratch directory, then imported into a folder, so nothing current is overwritten.
-from vmail/<domain>/<user> | to /tmp/restore
-ssh admin@<vps> sudo doveadm import -u <address> -s maildir:/tmp/restore Restored all
+# The mail is in mail/ of the user's directory (Maildir++: the inbox at its top, each folder a .Name directory beside it);
+# from mail/.<Folder> instead restores just that folder.
+from vmail/<domain>/<user>/mail | to /tmp/restore
+ssh vps sudo doveadm import -u <address> -s maildir:/tmp/restore Restored all
+ssh vps sudo rm -r /tmp/restore
 ```
-
-Not from the backup VM: it may only read from the vps, so even a compromised one can't touch the live mail, and a restore needs write access.
 
 Roundcube's database: `zcat roundcube.sql.gz | sudo -u postgres psql roundcube` into an empty database.
 
