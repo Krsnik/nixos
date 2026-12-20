@@ -290,6 +290,14 @@
             ) enabledTargets
           );
 
+          # The connect units wait for network-online.target, which without wait-online is reached before any link is up.
+          # Under load (every microVM booting at once) the NIC showed up after the connect attempts had given up (ENETUNREACH).
+          # Same as shared-volumes for NFS.
+          systemd.network.wait-online = lib.mkIf (config.networking.useNetworkd && enabledTargets != { }) {
+            enable = true;
+            anyInterface = true;
+          };
+
           boot.kernelModules = [
             "nvme_fabrics"
             "nvme_tcp"
