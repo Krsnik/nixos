@@ -15,6 +15,8 @@
         gridPos,
         targets,
         fieldConfig ? { },
+        overrides ? [ ],
+        transformations ? [ ],
         options ? { },
         description ? null,
       }:
@@ -28,16 +30,25 @@
         datasource = prometheus;
         fieldConfig = {
           defaults = fieldConfig;
-          overrides = [ ];
+          inherit overrides;
         };
-        targets = lib.imap0 (i: target: {
-          refId = lib.elemAt lib.upperChars i;
-          datasource = prometheus;
-          inherit (target) expr;
-          legendFormat = target.legend;
-        }) targets;
+        # Anything else in a target (format, instant) is passed on as it is.
+        targets = lib.imap0 (
+          i: target:
+          {
+            refId = lib.elemAt lib.upperChars i;
+            datasource = prometheus;
+            inherit (target) expr;
+            legendFormat = target.legend;
+          }
+          // removeAttrs target [
+            "expr"
+            "legend"
+          ]
+        ) targets;
       }
-      // lib.optionalAttrs (description != null) { inherit description; };
+      // lib.optionalAttrs (description != null) { inherit description; }
+      // lib.optionalAttrs (transformations != [ ]) { inherit transformations; };
 
     # A time series of `targets`, the common case.
     timeseries =
@@ -47,6 +58,9 @@
         inherit title gridPos targets;
         fieldConfig.unit = unit;
       };
+
+    # The panel's queries as instant queries: one value at the end of the time range (or over it with $__range).
+    instant = p: p // { targets = map (t: t // { instant = true; }) p.targets; };
 
     # 0/1 shown as down/up.
     upDown = {

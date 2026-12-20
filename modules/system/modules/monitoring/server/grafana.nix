@@ -13,7 +13,22 @@
         cfg = config.monitoring.server.grafana;
         port = 3000;
 
-        inherit (self.lib.grafana) prometheus panel upDown;
+        # The probes of the services, without the internet probes (their own row).
+        services = ''probe_success{probe!~"internet-.*"}'';
+
+        # What the machines declare to probe, except the internet probes (their own row).
+        declaredProbes = lib.filter (probe: !lib.hasPrefix "internet-" probe) (
+          lib.unique (
+            lib.concatMap (m: lib.attrNames m.probes) (lib.attrValues config.monitoring.server.machines)
+          )
+        );
+
+        inherit (self.lib.grafana)
+          prometheus
+          panel
+          upDown
+          instant
+          ;
 
         # The history of the alerts Prometheus evaluated, from its ALERTS series: what fired when, how often and for how long.
         # The Watchdog always fires, so it's left out. Loki's log alerts aren't in ALERTS.
@@ -23,8 +38,6 @@
               offset:
               ''max by (alertname, instance, severity) (ALERTS{alertstate="firing", alertname!="Watchdog"}${offset})'';
             firing = firingAt "";
-            # Instant queries over the dashboard's time range, for the rankings.
-            instant = p: p // { targets = map (t: t // { instant = true; }) p.targets; };
             at = x: y: w: h: {
               inherit
                 x
@@ -146,15 +159,18 @@
               };
               targets = [
                 {
-                  expr = ''probe_success{probe!~"internet-.*"}'';
+                  expr = services;
                   legend = "{{probe}}";
                 }
               ];
               fieldConfig = upDown;
             })
-            (panel {
-              type = "bargauge";
-              title = "Uptime in this time range";
+            # Each service's state right now next to its history, whatever the time range: in the timeline a recovery or a
+            # fresh failure is only a sliver at the right edge. Down and no data sort first.
+            (instant (panel {
+              type = "table";
+              title = "Now and uptime in this time range";
+              description = "Now is the latest probe (at the end of the time range) of every service declared on a monitored machine; a service probed from several places is down if any of them fails, no data means its probe stopped reporting. Uptime is over the whole time range.";
               gridPos = {
                 x = 16;
                 y = 3;
@@ -163,39 +179,126 @@
               };
               targets = [
                 {
-                  expr = "avg by (probe) (avg_over_time(probe_success[$__range]))";
+                  # Every declared probe gets a row, -1 when it has no recent result (the probe stopped, or never ran).
+                  expr = lib.concatStringsSep " or " (
+                    [ "min by (probe) (${services})" ]
+                    ++ map (probe: ''label_replace(vector(-1), "probe", "${probe}", "", "")'') declaredProbes
+                  );
                   legend = "{{probe}}";
+                  format = "table";
+                }
+                {
+                  expr = "avg by (probe) (avg_over_time(${services}[$__range]))";
+                  legend = "{{probe}}";
+                  format = "table";
+                }
+              ];
+              transformations = [
+                {
+                  id = "merge";
+                  options = { };
+                }
+                {
+                  id = "organize";
+                  options = {
+                    excludeByName.Time = true;
+                    renameByName = {
+                      probe = "Service";
+                      "Value #A" = "Now";
+                      "Value #B" = "Uptime";
+                    };
+                    indexByName = {
+                      probe = 0;
+                      "Value #A" = 1;
+                      "Value #B" = 2;
+                    };
+                  };
                 }
               ];
               options = {
-                reduceOptions.calcs = [ "lastNotNull" ];
-                orientation = "horizontal";
-                namePlacement = "left";
+                showHeader = true;
+                sortBy = [
+                  {
+                    displayName = "Now";
+                    desc = false;
+                  }
+                ];
               };
-              fieldConfig = {
-                unit = "percentunit";
-                min = 0.9;
-                max = 1;
-                decimals = 2;
-                thresholds = {
-                  mode = "absolute";
-                  steps = [
+              overrides = [
+                {
+                  matcher = {
+                    id = "byName";
+                    options = "Now";
+                  };
+                  properties = [
                     {
-                      color = "red";
-                      value = null;
+                      id = "mappings";
+                      value = upDown.mappings ++ [
+                        {
+                          type = "value";
+                          options."-1" = {
+                            text = "no data";
+                            color = "orange";
+                          };
+                        }
+                      ];
                     }
                     {
-                      color = "yellow";
-                      value = 0.99;
+                      id = "custom.cellOptions";
+                      value.type = "color-background";
                     }
                     {
-                      color = "green";
-                      value = 0.999;
+                      id = "custom.width";
+                      value = 80;
                     }
                   ];
-                };
-              };
-            })
+                }
+                {
+                  matcher = {
+                    id = "byName";
+                    options = "Uptime";
+                  };
+                  properties = [
+                    {
+                      id = "unit";
+                      value = "percentunit";
+                    }
+                    {
+                      id = "decimals";
+                      value = 2;
+                    }
+                    {
+                      id = "custom.cellOptions";
+                      value.type = "color-text";
+                    }
+                    {
+                      id = "custom.width";
+                      value = 80;
+                    }
+                    {
+                      id = "thresholds";
+                      value = {
+                        mode = "absolute";
+                        steps = [
+                          {
+                            color = "red";
+                            value = null;
+                          }
+                          {
+                            color = "yellow";
+                            value = 0.99;
+                          }
+                          {
+                            color = "green";
+                            value = 0.999;
+                          }
+                        ];
+                      };
+                    }
+                  ];
+                }
+              ];
+            }))
             (panel {
               type = "timeseries";
               title = "Memory used";
