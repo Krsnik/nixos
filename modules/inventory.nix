@@ -247,6 +247,12 @@
         mac = "02:00:00:00:00:14";
         stateVersion = "26.11";
       };
+      seerr = {
+        ip = "10.0.0.184";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGMEWa/LSSGq+PKNLZ6iTDfsWwx43ISTA/vMLiWvacc0";
+        mac = "02:00:00:00:00:15";
+        stateVersion = "26.11";
+      };
     };
   };
 }

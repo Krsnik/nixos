@@ -25,6 +25,7 @@ keys:
       - &prowlarr age18xrp0vm298hk39hulp7hr2d89a49pxndm9dfczp4cxv4jc78xsdslxuefy
       - &qbittorrent age1k9qzz65y33e20mcy8wwc7qhy4jm90027uc9qmnpc5uaxytcvqycqy23sfq
       - &radarr age168aj7ufwn59mv3nqpjec5qhjpfmhg6umsla0jzrx38a7ge0vsudq5py55w
+      - &seerr age19p079lghtlaksrx904p4df8xhrvh3s7c2nl8wdhtjnc070f7aars9gqf35
       - &sonarr age1ekeq6p5tasvtcejphg93vq73krzexz2nh4k0wm8sydjfqtvv9p0s02q3lh
       - &syncthing age1gt6748afpwg6nfkl3dhh7nrymqdrkcgvae7psz32n3rxhghzgupskdrjtv
       - &vpn-gateway age1yjq46g055p0qczfv0yvm7dtq3em3vywzaxxck0c5r7vrhatd6vjst6y53k
@@ -64,6 +65,7 @@ creation_rules:
   - {path_regex: secrets/services/prowlarr\.sops\.yaml$, key_groups: [{age: [*kristian, *prowlarr]}]}
   - {path_regex: secrets/services/qbittorrent\.sops\.yaml$, key_groups: [{age: [*kristian, *qbittorrent]}]}
   - {path_regex: secrets/services/radarr\.sops\.yaml$, key_groups: [{age: [*kristian, *radarr]}]}
+  - {path_regex: secrets/services/seerr\.sops\.yaml$, key_groups: [{age: [*kristian, *seerr]}]}
   - {path_regex: secrets/services/sonarr\.sops\.yaml$, key_groups: [{age: [*kristian, *sonarr]}]}
   - {path_regex: secrets/services/syncthing\.sops\.yaml$, key_groups: [{age: [*kristian, *syncthing]}]}
   - {path_regex: secrets/services/vpn-gateway\.sops\.yaml$, key_groups: [{age: [*kristian, *vpn-gateway]}]}

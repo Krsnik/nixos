@@ -206,6 +206,7 @@
             self.nixosModules.prowlarr
             self.nixosModules.qbittorrent
             self.nixosModules.radarr
+            self.nixosModules.seerr
             self.nixosModules.sonarr
             self.nixosModules.syncthing-server
             self.nixosModules.vpn-gateway
@@ -228,7 +229,6 @@
             self.nixosModules.neko
             self.nixosModules.monitoring-agent
             self.nixosModules.nix-cache-client
-            self.nixosModules.seerr
           ];
         };
 
