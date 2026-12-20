@@ -177,10 +177,12 @@
 
           # The host decrypts each VM's ssh host key and hands it to qemu as a credential.
           sops.secrets = lib.mapAttrs' (
-            _: service:
+            name: service:
             lib.nameValuePair service.hostKeySecret {
               inherit (service) sopsFile;
               owner = config.users.users.microvm.name;
+              # On a changed key only: sops-nix compares the decrypted values.
+              restartUnits = [ "microvm@${name}.service" ];
             }
           ) (lib.filterAttrs (_: service: service.enable) cfg);
 
@@ -190,7 +192,12 @@
               lib.mkIf service.enable (
                 let
                   # Keep this JSON trigger serializable; service.modules contains functions.
-                  restartTrigger = builtins.toJSON (builtins.removeAttrs service [ "modules" ]);
+                  restartTrigger = builtins.toJSON (
+                    builtins.removeAttrs service [
+                      "modules"
+                      "sopsFile"
+                    ]
+                  );
                 in
                 lib.mkMerge [
                   {
