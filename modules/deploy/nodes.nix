@@ -27,7 +27,8 @@ in
 {
   flake.deploy.nodes = lib.mapAttrs mkNode {
     homebase = { };
-    hypervisor = { };
+    # A switch that restarts several microVMs (one after another, each waiting for its shutdown) outlasts deploy-rs' default 240s, which then rolls back halfway through.
+    hypervisor.activationTimeout = 900;
     hypervisor-gpu = { };
     vps = {
       remoteBuild = false;
