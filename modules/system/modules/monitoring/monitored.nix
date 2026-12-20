@@ -38,6 +38,17 @@
             description = "The machine this one runs on; a microVM's hypervisor, a host itself.";
           };
 
+          serverEnabled = lib.mkOption {
+            type = lib.types.bool;
+            readOnly = true;
+            default = self.lib.monitoring.serverEnabled self.nixosConfigurations;
+            defaultText = "whether the monitoring sandbox is enabled on some host";
+            description = ''
+              Whether a monitoring server runs. Metrics endpoints only it needs can be switched off without one,
+              and vhosts only hide their metrics paths (scraped directly) while it does.
+            '';
+          };
+
           serverAddress = lib.mkOption {
             type = with lib.types; nullOr str;
             default = self.inventory.monitoring.ip or null;

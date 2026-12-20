@@ -138,131 +138,135 @@
         };
 
         # Hosts declare their own node (topology.self): this is what lies outside the flake.
-        nodes = {
-          internet = mkInternet {
-            connections = [
-              (mkConnection "magenta" "upstream")
-              (mkConnection "drei" "upstream")
-              (mkConnection "spusu" "upstream")
-              (mkConnection "vpn-provider" "upstream")
-              (mkConnection "vps" "enX0")
-            ];
-          };
+        # The model of every machine that has one in the inventory, hosts included.
+        nodes = lib.mkMerge [
+          (lib.mapAttrs (_: machine: { hardware.info = machine.hardware; }) (
+            lib.filterAttrs (_: machine: machine ? hardware) inventory
+          ))
+          {
+            internet = mkInternet {
+              connections = [
+                (mkConnection "magenta" "upstream")
+                (mkConnection "drei" "upstream")
+                (mkConnection "spusu" "upstream")
+                (mkConnection "vpn-provider" "upstream")
+                (mkConnection "vps" "enX0")
+              ];
+            };
 
-          magenta = {
-            name = "Magenta";
-            deviceType = "provider";
-            hardware.info = "ISP, mobile carrier";
-            interfaces = {
-              upstream.network = "internet";
-              access = {
-                network = "magenta";
-                physicalConnections = [
-                  (mkConnection "gateway" "WAN")
-                  (mkConnection "phone" "SIM")
-                ];
+            magenta = {
+              name = "Magenta";
+              deviceType = "provider";
+              hardware.info = "ISP, mobile carrier";
+              interfaces = {
+                upstream.network = "internet";
+                access = {
+                  network = "magenta";
+                  physicalConnections = [
+                    (mkConnection "gateway" "WAN")
+                    (mkConnection "phone" "SIM")
+                  ];
+                };
               };
             };
-          };
-          drei = {
-            name = "3";
-            deviceType = "provider";
-            hardware.info = "Mobile carrier";
-            interfaces = {
-              upstream.network = "internet";
-              access = {
-                network = "drei";
-                physicalConnections = [ (mkConnection "phone" "eSIM") ];
+            drei = {
+              name = "3";
+              deviceType = "provider";
+              hardware.info = "Mobile carrier";
+              interfaces = {
+                upstream.network = "internet";
+                access = {
+                  network = "drei";
+                  physicalConnections = [ (mkConnection "phone" "eSIM") ];
+                };
               };
             };
-          };
-          spusu = {
-            name = "spusu";
-            deviceType = "provider";
-            hardware.info = "Mobile carrier";
-            interfaces = {
-              upstream.network = "internet";
-              access = {
-                network = "spusu";
-                physicalConnections = [ (mkConnection "phone-mother" "SIM") ];
+            spusu = {
+              name = "spusu";
+              deviceType = "provider";
+              hardware.info = "Mobile carrier";
+              interfaces = {
+                upstream.network = "internet";
+                access = {
+                  network = "spusu";
+                  physicalConnections = [ (mkConnection "phone-mother" "SIM") ];
+                };
               };
             };
-          };
 
-          # The gateway VM (vpn-gateway) connects its tunnel to `access`.
-          vpn-provider = {
-            name = "VPN Provider";
-            deviceType = "provider";
-            hardware.info = "VPN provider";
-            interfaces = {
-              upstream.network = "internet";
-              access.network = "vpn-provider";
-            };
-          };
-
-          gateway = mkRouter "Gateway" {
-            info = "GL-MT6000";
-            # A group shares its network. The free ports are a group of their own, so they show without one: in the network view a port with a network draws a line to it.
-            interfaceGroups = [
-              [ "WAN" ]
-              [
-                "LAN 2"
-                "LAN 3"
-              ]
-              [
-                "WAN/LAN 1"
-                "LAN 4"
-                "LAN 5"
-              ]
-              [ "Wi-Fi" ]
-            ];
-            interfaces = {
-              WAN.network = "magenta";
-              "LAN 2" = {
-                network = "home";
-                addresses = address "gateway";
-              };
-              Wi-Fi = {
-                network = "home";
-                type = "wifi";
+            # The gateway VM (vpn-gateway) connects its tunnel to `access`.
+            vpn-provider = {
+              name = "VPN Provider";
+              deviceType = "provider";
+              hardware.info = "VPN provider";
+              interfaces = {
+                upstream.network = "internet";
+                access.network = "vpn-provider";
               };
             };
-            connections = {
-              "LAN 2" = mkConnection "nas" "enp6s0";
-              Wi-Fi = mkConnection "phone" "wlan0";
-            };
-          };
 
-          nas = {
-            deviceType = "device";
-            hardware.info = "TrueNAS";
-            interfaces = {
-              # Also the bridge its VMs sit on (truenas-vm-hardware-configuration).
-              enp6s0.addresses = address "nas";
-              enp7s0 = { };
+            gateway = mkRouter "Gateway" {
+              # A group shares its network. The free ports are a group of their own, so they show without one: in the network view a port with a network draws a line to it.
+              interfaceGroups = [
+                [ "WAN" ]
+                [
+                  "LAN 2"
+                  "LAN 3"
+                ]
+                [
+                  "WAN/LAN 1"
+                  "LAN 4"
+                  "LAN 5"
+                ]
+                [ "Wi-Fi" ]
+              ];
+              interfaces = {
+                WAN.network = "magenta";
+                "LAN 2" = {
+                  network = "home";
+                  addresses = address "gateway";
+                };
+                Wi-Fi = {
+                  network = "home";
+                  type = "wifi";
+                };
+              };
+              connections = {
+                "LAN 2" = mkConnection "nas" "enp6s0";
+                Wi-Fi = mkConnection "phone" "wlan0";
+              };
             };
-          };
 
-          phone = {
-            name = "Phone";
-            deviceType = "phone";
-            hardware.info = "Google Pixel 6a";
-            interfaces = {
-              wlan0 = { };
-              SIM.network = "magenta";
-              eSIM.network = "drei";
+            nas = {
+              deviceType = "device";
+              hardware.info = "TrueNAS";
+              interfaces = {
+                # Also the bridge its VMs sit on (truenas-vm).
+                enp6s0.addresses = address "nas";
+                enp7s0 = { };
+              };
             };
-            services.syncthing.name = "Syncthing";
-          };
 
-          # Not on the home networks: online through its carrier, in the Syncthing mesh (its interface is derived below).
-          phone-mother = {
-            name = "Phone (Mama)";
-            deviceType = "phone";
-            interfaces.SIM.network = "spusu";
-            services.syncthing.name = "Syncthing";
-          };
-        };
+            phone = {
+              name = "Phone";
+              deviceType = "phone";
+              interfaces = {
+                wlan0 = { };
+                SIM.network = "magenta";
+                eSIM.network = "drei";
+              };
+              services.syncthing.name = "Syncthing";
+            };
+
+            # Not on the home networks: online through its carrier, in the Syncthing mesh (its interface is derived below).
+            phone-mother = {
+              name = "Phone (Mama)";
+              deviceType = "phone";
+              interfaces.SIM.network = "spusu";
+              services.syncthing.name = "Syncthing";
+            };
+          }
+        ];
       }
     )
 

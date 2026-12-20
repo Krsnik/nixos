@@ -1,4 +1,4 @@
-{ inputs, self, ... }:
+{ self, ... }:
 let
   mountPoint = "/backups";
   # node_exporter's textfile collector: each pull leaves its last success here.
@@ -35,17 +35,7 @@ in
         ];
       in
       {
-        imports = [
-          inputs.sops-nix.nixosModules.default
-          self.nixosModules.shared-volumes
-          self.nixosModules.tailnet-client
-        ];
-
-        sops = {
-          useSystemdActivation = true;
-          defaultSopsFile = self.lib.rootPath "secrets/services/backup.sops.yaml";
-          secrets."tailnet/authKey" = { };
-        };
+        imports = [ self.nixosModules.tailnet-client ];
 
         # In the tailnet only to reach the machines it pulls from (tag:backup, see the headscale policy in vpn-server.nix).
         # Its root is wiped on every restart, so it joins anew each boot with an ephemeral key; headscale drops the old node.
@@ -165,10 +155,15 @@ in
           };
       };
 
-    nixosModules.backup = {
-      imports = [ self.nixosModules.microvm-services ];
-
-      microvm-services.backup.modules = [ self.nixosModules.service-backup ];
-    };
+    nixosModules.backup = self.lib.sandbox "backup" (
+      { lib, ... }: {
+        # Only while some machine declares state to pull.
+        enable = lib.any (host: host.config.backup-source.paths or { } != { }) (
+          lib.attrValues self.nixosConfigurations
+        );
+        secrets.entries."tailnet/authKey" = { };
+        nixos = self.nixosModules.service-backup;
+      }
+    );
   };
 }

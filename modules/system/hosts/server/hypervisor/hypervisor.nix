@@ -1,7 +1,7 @@
 {
   flake = {
     nixosModules.hypervisor = { config, ... }: {
-      # The microVMs' NIC, on the NAS' bridge like ens2 (truenas-vm-hardware-configuration).
+      # The microVMs' NIC, on the NAS' bridge like ens2 (truenas-vm).
       topology.self.interfaces.vms.physicalConnections = [
         (config.lib.topology.mkConnection "nas" "enp6s0")
       ];

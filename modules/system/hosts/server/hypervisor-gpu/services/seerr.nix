@@ -1,83 +1,58 @@
-{ self, ... }:
-let
-  subdomain = "requests";
-  domain = "krsnik.at";
-  port = 5055;
-  public = true;
-
-in
-{
+{ self, ... }: {
   flake = {
-    nixosModules.seerr = { config, lib, ... }: {
-      imports = [
-        self.nixosModules.firewall-from
-        self.nixosModules.hypervisor-gpu-hardware-configuration
-        self.nixosModules.seerr-filesystem
-        self.nixosModules.reverse-proxy-vhosts
-      ];
+    # Runs on hypervisor-gpu for now; it needs no GPU and becomes a microVM on hypervisor once its keys exist
+    # (runtime, vm, persist.volume.hostNqn).
+    nixosModules.seerr = self.lib.sandbox "seerr" (
+      { guest, ... }: {
+        runtime = "host";
 
-      users = {
-        users.seerr = {
-          isSystemUser = true;
-          group = config.users.groups.seerr.name;
-        };
-        groups.seerr = { };
-      };
-
-      # The state dir is an NVMe-oF mount. DynamicUser would try to move it into /var/lib/private (EBUSY on a mountpoint).
-      systemd.services.seerr.serviceConfig = {
-        DynamicUser = lib.mkForce false;
-        User = config.users.users.seerr.name;
-        Group = config.users.users.seerr.group;
-      };
-
-      # Only for homebase's reverse proxy (firewall-from).
-      networking.firewall.allowedTCPPortsFrom.${self.inventory.homebase.ip} = [ port ];
-
-      services.seerr = {
-        enable = true;
-
-        inherit port;
-
-        # Pinned so the stateVersion-dependent default (/var/lib/jellyseerr/config before 26.05) can't move it off the mount.
-        configDir = "/var/lib/seerr";
-      };
-
-      reverse-proxy.virtualHosts."${subdomain}.${domain}" = {
-        inherit public;
-        topologyService = "seerr";
-
-        locations."/" = {
-          proxyPass = "http://${self.inventory.hypervisor-gpu.ip}:${toString port}";
-          recommendedProxySettings = true;
+        expose.requests = {
+          port = 5055;
+          public = true;
+          vhost.extraConfig = ''
+            client_max_body_size 0M;
+          '';
         };
 
-        extraConfig = ''
-          client_max_body_size 0M;
-        '';
-      };
-    };
+        persist.volume = {
+          uuid = "513964af-9d61-45d9-82c6-49c5b89c0770";
+          mountPoint = guest.services.seerr.configDir;
+          services = [ "seerr" ];
+          # The host runs other services too, so a missing volume must not hold up its boot.
+          nofail = true;
+        };
 
-    nixosModules.seerr-filesystem = { config, ... }: {
-      imports = [ self.nixosModules.nvme-of ];
+        nixos =
+          {
+            config,
+            lib,
+            sandbox,
+            ...
+          }:
+          {
+            users = {
+              users.seerr = {
+                isSystemUser = true;
+                group = config.users.groups.seerr.name;
+              };
+              groups.seerr = { };
+            };
 
-      nvme-of = {
-        enable = true;
-        targets = {
-          seerr = {
-            address = self.inventory.nas.ip;
-            nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:seerr";
+            # The state dir is an NVMe-oF mount. DynamicUser would try to move it into /var/lib/private (EBUSY on a mountpoint).
+            systemd.services.seerr.serviceConfig = {
+              DynamicUser = lib.mkForce false;
+              User = config.users.users.seerr.name;
+              Group = config.users.users.seerr.group;
+            };
 
-            mounts.${config.services.seerr.configDir} = {
-              device = "/dev/disk/by-uuid/513964af-9d61-45d9-82c6-49c5b89c0770";
-              services = [ "seerr" ];
-              # The hypervisor is not dedicated to seerr - it runs every other
-              # microvm too, so a missing volume must not hold up its boot.
-              nofail = true;
+            services.seerr = {
+              enable = true;
+              inherit (sandbox.expose.requests) port;
+              # Pinned so the stateVersion-dependent default (/var/lib/jellyseerr/config before 26.05) can't move it off the mount.
+              configDir = "/var/lib/seerr";
             };
           };
-        };
-      };
-    };
+      }
+    );
   };
 }

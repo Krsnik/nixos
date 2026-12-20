@@ -1,6 +1,6 @@
 {
   flake = {
-    nixosModules.gandicloud-hardware-configuration = { lib, modulesPath, ... }: {
+    nixosModules.gandicloud = { lib, modulesPath, ... }: {
       imports = [ (modulesPath + "/virtualisation/openstack-config.nix") ];
 
       boot.initrd.kernelModules = [
@@ -37,8 +37,6 @@
 
       # This is required to get an IPv6 address on our infrastructure
       networking.tempAddresses = "disabled";
-
-      nixpkgs.hostPlatform = "x86_64-linux";
     };
   };
 }

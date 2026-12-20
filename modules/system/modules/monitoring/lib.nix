@@ -19,6 +19,13 @@
         ;
     };
 
+    # Whether a monitoring server runs anywhere: the `monitoring` sandbox, enabled on some host.
+    serverEnabled =
+      nixosConfigurations:
+      lib.any (host: host.config.sandboxes.monitoring.enable or false) (
+        lib.attrValues nixosConfigurations
+      );
+
     # Every host and microVM that imports nixosModules.monitored, by name.
     machines =
       nixosConfigurations:

@@ -1,11 +1,9 @@
 { self, ... }: {
   flake = {
     # The VMs running on TrueNAS: homebase and the hypervisors (AMD host, nested KVM for the microVMs).
-    nixosModules.truenas-vm-hardware-configuration = { config, modulesPath, ... }: {
-      imports = [
-        (modulesPath + "/profiles/qemu-guest.nix")
-        self.nixosModules.qemu-vm-guest
-      ];
+    # Their hardware (virtio drivers, kvm-amd, platform) comes from their facter reports; this is where they sit.
+    nixosModules.truenas-vm = { config, ... }: {
+      imports = [ self.nixosModules.qemu-vm-guest ];
 
       # A VM on the NAS, on its bridge.
       topology.self = {
@@ -25,22 +23,10 @@
       # address was still being probed, and the NFS mounts to the NAS (IPv4) failed with "Network is unreachable".
       networking.dhcpcd.wait = "ipv4";
 
-      boot.initrd.availableKernelModules = [
-        "ata_piix"
-        "uhci_hcd"
-        "ahci"
-        "virtio_pci"
-        "sr_mod"
-        "virtio_blk"
-      ];
-      boot.initrd.kernelModules = [ ];
-      boot.kernelModules = [ "kvm-amd" ];
+      # The microVMs run inside: KVM in KVM.
       boot.extraModprobeConfig = ''
         options kvm_amd nested=1
       '';
-      boot.extraModulePackages = [ ];
-
-      nixpkgs.hostPlatform = "x86_64-linux";
     };
   };
 }

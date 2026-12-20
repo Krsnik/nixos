@@ -1,10 +1,5 @@
-{ inputs, self, ... }:
+{ self, ... }:
 let
-  subdomain = "auth";
-  domain = "krsnik.at";
-  port = 80;
-  public = true;
-
   # Declaring any scope stops Keycloak from creating its built-in ones, so every realm declares the ones it needs:
   # basic/profile/email with the claims the clients read (sub, preferred_username, email, email_verified).
   scope = name: protocolMappers: {
@@ -83,25 +78,9 @@ let
 in
 {
   flake = {
-    nixosModules.service-keycloak = { config, ... }: {
-      topology.self.services.keycloak.name = "Keycloak";
-
-      imports = [
-        self.nixosModules.monitored
-        inputs.sops-nix.nixosModules.default
-        self.nixosModules.firewall-from
-      ];
+    nixosModules.service-keycloak = { config, sandbox, ... }: {
 
       sops = {
-        useSystemdActivation = true;
-
-        defaultSopsFile = self.lib.rootPath "secrets/services/keycloak.sops.yaml";
-        secrets = {
-          "database/password" = { };
-          "realms/logseq/users/kristian/password" = { };
-          "realms/logseq/users/kristian/totp" = { };
-        };
-
         templates."realms/logseq" = {
           content = builtins.toJSON {
             realm = "logseq";
@@ -223,9 +202,6 @@ in
         };
       };
 
-      # Only for homebase's reverse proxy (firewall-from).
-      networking.firewall.allowedTCPPortsFrom.${self.inventory.homebase.ip} = [ port ];
-
       # The management interface (metrics-enabled below).
       monitoring.scrape.keycloak.port = 9000;
 
@@ -258,10 +234,10 @@ in
         };
 
         settings = {
-          hostname = "${subdomain}.${domain}";
+          hostname = sandbox.expose.auth.fqdn;
 
           http-enabled = true;
-          http-port = port;
+          http-port = sandbox.expose.auth.port;
 
           # On the management interface (port 9000), which the reverse proxy doesn't forward.
           metrics-enabled = true;
@@ -278,40 +254,33 @@ in
       };
     };
 
-    nixosModules.keycloak = {
-      imports = [
-        self.nixosModules.microvm-services
-        self.nixosModules.reverse-proxy-vhosts
-      ];
+    nixosModules.keycloak = self.lib.sandbox "keycloak" ({
+      topology.name = "Keycloak";
 
-      microvm-services = {
-        keycloak = {
-          memorySize = 2560;
-          modules = [
-            self.nixosModules.service-keycloak
-          ];
-          volumes = {
-            tmp-var = {
-              mountPoint = "/var";
-              size = 2 * 1024;
-            };
-          };
+      vm = {
+        memorySize = 2560;
+        # No persistent volume: the database is rebuilt from the realm files on every start.
+        volumes.tmp-var = {
+          mountPoint = "/var";
+          size = 2 * 1024;
         };
       };
 
-      reverse-proxy.virtualHosts."${subdomain}.${domain}" = {
-        inherit public;
-        topologyService = "keycloak";
-
-        locations."/" = {
-          proxyPass = "http://${self.inventory.keycloak.ip}:${toString port}";
-          recommendedProxySettings = true;
-        };
-
-        extraConfig = ''
+      expose.auth = {
+        port = 80;
+        public = true;
+        vhost.extraConfig = ''
           client_max_body_size 0M;
         '';
       };
-    };
+
+      secrets.entries = {
+        "database/password" = { };
+        "realms/logseq/users/kristian/password" = { };
+        "realms/logseq/users/kristian/totp" = { };
+      };
+
+      nixos = self.nixosModules.service-keycloak;
+    });
   };
 }

@@ -1,8 +1,9 @@
 { self, ... }: {
   flake = {
-    nixosModules.hypervisor-gpu-hardware-configuration = {
+    nixosModules.hypervisor-gpu-nvidia = {
+      # The GPU (passed through by TrueNAS) and its driver; facter only detects it.
       # Imported by every GPU service too; the key makes the module system load it once.
-      key = "hypervisor-gpu-hardware-configuration";
+      key = "hypervisor-gpu-nvidia";
 
       imports = [
         self.nixosModules.unfree

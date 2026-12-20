@@ -109,7 +109,7 @@ That rotates the secret and invalidates every existing token.
 
 1. Give `02:00:00:00:00:08` a static lease for `10.0.0.170` on the gateway (`inventory.attic`).
 
-1. Prepare the NVMe-oF volume (~250 GB, ext4) as in [NVMe over Fabrics](nvme-of.md) and fill in `service-nix-cache-filesystem`.
+1. Prepare the NVMe-oF volume (~250 GB, ext4) as in [NVMe over Fabrics](nvme-of.md) and fill in `persist.volume` of the `attic` sandbox (`nix-cache.nix`).
 
 1. Generate the microvm's host key with `just new-microvm-host-key attic`, add its age key to `.sops.yaml` with a creation rule for `secrets/services/attic.sops.yaml`.
    `secrets/shared/nix-cache.sops.yaml` needs a rule with the age key of every machine with `nix-cache-client`.

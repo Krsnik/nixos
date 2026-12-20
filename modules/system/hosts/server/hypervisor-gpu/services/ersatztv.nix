@@ -1,81 +1,46 @@
-{ self, ... }:
-let
-  subdomain = "tv";
-  domain = "krsnik.at";
-  port = 8409;
-  public = false;
-
-in
-{
+{ self, ... }: {
   flake = {
-    nixosModules.ersatztv =
-      {
-        config,
-        lib,
-        pkgs,
-        ...
-      }:
-      {
-        topology.self.services.ersatztv.name = "ErsatzTV";
+    # On hypervisor-gpu: it transcodes with the GPU only that host has.
+    nixosModules.ersatztv = self.lib.sandbox "ersatztv" {
+      runtime = "host";
+      topology.name = "ErsatzTV";
 
-        imports = [
-          self.nixosModules.firewall-from
-          self.nixosModules.hypervisor-gpu-hardware-configuration
-          self.nixosModules.ersatztv-filesystem
-          self.nixosModules.reverse-proxy-vhosts
-        ];
-
-        # The state dir is an NVMe-oF mount. DynamicUser would try to move it into /var/lib/private (EBUSY on a mountpoint),
-        # so use the module's static user instead. StateDirectory= then chowns the mounted dir to it recursively on every start.
-        systemd.services.ersatztv.serviceConfig.DynamicUser = lib.mkForce false;
-
-        # Only for homebase's reverse proxy (firewall-from).
-        networking.firewall.allowedTCPPortsFrom.${self.inventory.homebase.ip} = [ port ];
-
-        services.ersatztv = {
-          enable = true;
-
-          environment = {
-            ETV_UI_PORT = port;
-            ETV_STREAMING_PORT = port + 1;
-          };
-        };
-
-        reverse-proxy.virtualHosts."${subdomain}.${domain}" = {
-          inherit public;
-          topologyService = "ersatztv";
-
-          locations."/" = {
-            proxyPass = "http://${self.inventory.hypervisor-gpu.ip}:${toString port}";
-            recommendedProxySettings = true;
-          };
-
-          extraConfig = ''
-            client_max_body_size 0M;
-          '';
-        };
+      expose.tv = {
+        port = 8409;
+        vhost.extraConfig = ''
+          client_max_body_size 0M;
+        '';
       };
 
-    nixosModules.ersatztv-filesystem = {
-      imports = [ self.nixosModules.nvme-of ];
+      persist.volume = {
+        uuid = "a1f25d41-4782-42c2-bd4c-ffc0337e4c6a";
+        mountPoint = "/var/lib/ersatztv";
+        services = [ "ersatztv" ];
+        # The host runs other services too, so a missing volume must not hold up its boot.
+        nofail = true;
+      };
 
-      nvme-of = {
-        enable = true;
-        targets = {
-          ersatztv = {
-            address = self.inventory.nas.ip;
-            nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:ersatztv";
+      nixos =
+        { lib, sandbox, ... }:
+        let
+          inherit (sandbox.expose.tv) port;
+        in
+        {
+          imports = [ self.nixosModules.hypervisor-gpu-nvidia ];
 
-            mounts."/var/lib/ersatztv" = {
-              device = "/dev/disk/by-uuid/a1f25d41-4782-42c2-bd4c-ffc0337e4c6a";
-              services = [ "ersatztv" ];
-              # The hypervisor is not dedicated to ersatztv - it runs every other
-              # microvm too, so a missing media volume must not hold up its boot.
-              nofail = true;
+          # The state dir is an NVMe-oF mount. DynamicUser would try to move it into /var/lib/private (EBUSY on a mountpoint),
+          # so use the module's static user instead. StateDirectory= then chowns the mounted dir to it recursively on every start.
+          systemd.services.ersatztv.serviceConfig.DynamicUser = lib.mkForce false;
+
+          services.ersatztv = {
+            enable = true;
+
+            environment = {
+              ETV_UI_PORT = port;
+              ETV_STREAMING_PORT = port + 1;
             };
           };
         };
-      };
     };
   };
 }

@@ -60,7 +60,6 @@
       networking.firewall.allowPing = false;
 
       topology.self = {
-        hardware.info = "Gandi Cloud VPS";
         interfaces.enX0.addresses = [ self.inventory.vps.ip ];
       };
 

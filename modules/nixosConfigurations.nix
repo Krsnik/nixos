@@ -18,6 +18,14 @@
                 networking.hostName = name;
                 system.stateVersion = self.inventory.${name}.stateVersion;
               }
+              # The hardware, detected from the machine's report (`just facter <name>`).
+              (inputs.nixpkgs.lib.optionalAttrs (builtins.pathExists "${self}/facter/${name}.json") {
+                hardware.facter = {
+                  reportPath = self.lib.rootPath "facter/${name}.json";
+                  # The machines configure their own network (dhcpcd/networkd on servers, NetworkManager on workstations).
+                  detected.dhcp.enable = false;
+                };
+              })
             ]
             ++ hardwareConfiguration
             ++ systemConfiguration;
@@ -119,7 +127,7 @@
         x1 = makeWorkstationNixosSystem {
           hardwareConfiguration = [
             inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x1-7th-gen
-            self.nixosModules.x1-hardware-configuration
+            self.nixosModules.x1
             self.nixosModules.x1-disko
           ];
           extraSystemConfiguration = [
@@ -158,7 +166,7 @@
 
         homebase = makeNixosSystem {
           hardwareConfiguration = [
-            self.nixosModules.truenas-vm-hardware-configuration
+            self.nixosModules.truenas-vm
             self.nixosModules.server-disko
           ];
           systemConfiguration = [
@@ -175,7 +183,7 @@
 
         hypervisor = makeNixosSystem {
           hardwareConfiguration = [
-            self.nixosModules.truenas-vm-hardware-configuration
+            self.nixosModules.truenas-vm
             self.nixosModules.server-disko
           ];
           systemConfiguration = [
@@ -208,8 +216,8 @@
 
         hypervisor-gpu = makeNixosSystem {
           hardwareConfiguration = [
-            self.nixosModules.truenas-vm-hardware-configuration
-            self.nixosModules.hypervisor-gpu-hardware-configuration
+            self.nixosModules.truenas-vm
+            self.nixosModules.hypervisor-gpu-nvidia
             self.nixosModules.server-disko
           ];
           systemConfiguration = [
@@ -226,7 +234,7 @@
 
         vps = makeNixosSystem {
           hardwareConfiguration = [
-            self.nixosModules.gandicloud-hardware-configuration
+            self.nixosModules.gandicloud
           ];
           systemConfiguration = [
             self.nixosModules.vps

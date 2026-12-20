@@ -6,9 +6,9 @@
     # homeStateVersion: the Home Manager release a workstation's home was created with; set as `home.stateVersion`
     # mac: the microvms' NIC (microvm-services.nix); the router's static DHCP lease maps it to ip.
     # syncthingId: the machine's Syncthing device ID (syncthing-mesh).
-    # vpnGateway: the VPN gateway microvm whose tunnel carries the machine's internet traffic (vpn-gateway).
     # tailnetIp: the address headscale gave the machine, where only the tailnet reaches it (monitoring of the vps).
     # sshUser: who ssh logs in as (just remote), when not admin.
+    # hardware: the machine's model, as its maker names it; the topology shows it (topology.nix).
     # sshHostKey: the machine's public ssh host key, pinned by the workstations (known-hosts) and the backup VM (backup-source).
     # Check a new one against the machine's age key in .sops.yaml: `echo '<key>' | ssh-to-age`.
     inventory = {
@@ -57,11 +57,13 @@
         "100.64.0.0/10"
       ];
       gateway = {
+        hardware = "GL.iNet Flint 2 (GL-MT6000)";
         ip = "10.0.0.1";
         sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO6VyaiRynS+kfuiqL7kyAxlQ8CPcJUHPCusyFSsYxAS";
         sshUser = "root";
       };
       phone = {
+        hardware = "Google Pixel 6a";
         syncthingId = "OX4266A-MQMAWIC-YPI5XBP-CAQVRWM-ZLYNXZZ-GWLITUB-XMPZVLH-EHSOFQB";
       };
       phone-mother = {
@@ -69,9 +71,12 @@
       };
       nas = {
         ip = "10.0.0.101";
+        # TrueNAS' NVMe-oF base NQN: each target (a zvol) is `<nvmeofNqn>:<zvol>` (sandbox volumes).
+        nvmeofNqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29";
         sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOXx5AGjXWhWhumjwUnwvkYjDtLZ8w12o02WTSJCaF3V";
       };
       vps = {
+        hardware = "Gandi Cloud VPS";
         ip = "46.226.105.234";
         tailnetIp = "100.64.0.6";
         sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILSAPuaD/5CdogaUUqAggkazNT5dzPqDpyMpOBh9qG8n";
@@ -83,16 +88,19 @@
         homeStateVersion = "26.05";
       };
       x1 = {
+        hardware = "Lenovo ThinkPad X1 Carbon 7th Gen";
         syncthingId = "FNRY3HZ-UZKLFX3-7ZX3LVL-ZAYCET6-MPSNBGZ-22HABOX-5PZYL3V-IFSHLAN";
         stateVersion = "23.11";
         homeStateVersion = "26.05";
       };
       c13 = {
+        hardware = "Lenovo ThinkPad C13 Yoga Gen 1 Chromebook";
         syncthingId = "ELQOE4F-MJ7C4FY-466A3TY-KZP5IJO-UL2EPYR-S72PETA-FEHA3M6-4ENK7A3";
         stateVersion = "24.05";
         homeStateVersion = "26.05";
       };
       t490 = {
+        hardware = "Lenovo ThinkPad T490";
         syncthingId = "TQ2PNWG-QPYGDQX-UCLMN3G-N2FZ7L2-XX4CMBZ-W5JSXOI-NYWRBVH-KZVIEAO";
         stateVersion = "25.05";
         homeStateVersion = "26.05";
@@ -183,14 +191,12 @@
         sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGdIsfor10p8Ir/EJ09lOuRnrPTwSpENYhkLUGUqDMb2";
         mac = "02:00:00:00:00:0b";
         stateVersion = "26.11";
-        vpnGateway = "vpn-gateway";
       };
       flaresolverr = {
         ip = "10.0.0.174";
         sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDxTsg0rX0c67GubclTTzWgS8uLGP2wuMhnA+OmnfuxT";
         mac = "02:00:00:00:00:0c";
         stateVersion = "26.11";
-        vpnGateway = "vpn-gateway";
       };
       radarr = {
         ip = "10.0.0.175";
@@ -209,7 +215,6 @@
         sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILMEu9NHWEIY87Gp3sxAXmDE7WMD2fTVh90dERer7UB8";
         mac = "02:00:00:00:00:0f";
         stateVersion = "26.11";
-        vpnGateway = "vpn-gateway";
       };
       cleanuparr = {
         ip = "10.0.0.179";

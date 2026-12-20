@@ -92,6 +92,44 @@ new-nvme-of-key:
     echo "nvmeofKey:     $(nvme gen-dhchap-key --nqn="$nqn")"
     echo "nvmeofCtrlKey: $(nvme gen-dhchap-key --nqn="$nqn")"
 
+# Write HOST's hardware report (nixos-facter, as root on HOST) to facter/HOST.json, read by hardware.facter.
+# Serial numbers are dropped: NixOS doesn't use them, and the report is committed. Run it again after a hardware change.
+facter HOSTNAME:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    # The nixpkgs this repo builds with, so the report's version matches its facter module.
+    rev=$(nix run nixpkgs#jq -- -r .nodes.nixpkgs.locked.rev flake.lock)
+    cmd="sudo nix --extra-experimental-features 'nix-command flakes' run github:NixOS/nixpkgs/$rev#nixos-facter"
+
+    if [[ '{{HOSTNAME}}' == "$(hostname)" ]]; then
+        report=$(bash -c "$cmd")
+    else
+        report=$(just remote '{{HOSTNAME}}' "$cmd")
+    fi
+
+    mkdir -p facter
+    nix run nixpkgs#jq -- 'walk(if type == "object" then del(.serial) else . end)' <<< "$report" > 'facter/{{HOSTNAME}}.json'
+    echo "wrote facter/{{HOSTNAME}}.json"
+
+# List every sandbox's persistent volume (zvol on the NAS): the checklist for TrueNAS snapshot tasks (backup = yes).
+sandbox-volumes:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    nix eval --raw --impure --expr '
+      let
+        flake = builtins.getFlake (toString ./.);
+        lib = flake.inputs.nixpkgs.lib;
+        rows = lib.concatLists (lib.mapAttrsToList (host: c:
+          lib.mapAttrsToList (name: s:
+            let v = s.persist.volume; in
+            "${host}\t${name}\t${lib.last (lib.splitString ":" v.nqn)}\t${v.mountPoint}\t${if v.backup then "yes" else "no"}\t${if s.enable then "" else "(disabled)"}"
+          ) (lib.filterAttrs (_: s: s.persist.volume != null) (c.config.sandboxes or { }))
+        ) flake.nixosConfigurations);
+      in lib.concatStringsSep "\n" ([ "HOST\tSANDBOX\tZVOL\tMOUNT\tBACKUP\t" ] ++ rows) + "\n"
+    ' | column -t -s $'\t'
+
 # A host's file keeps it under syncthing/{cert,key}; the server VM's own file (secrets/services/syncthing.sops.yaml) at the top level.
 # Generate the Syncthing identity of device NAME into FILE (default: secrets/hosts/NAME.sops.yaml) and print its device ID; --rotate replaces one.
 new-syncthing-key NAME FILE='' *FLAGS:

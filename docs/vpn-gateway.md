@@ -33,8 +33,9 @@ Changing a value reconnects the tunnel on the next deploy.
 
 ## Adding a Client
 
-1. Set `vpnGateway = "vpn-gateway";` in the microvm's inventory entry. The gateway lets every entry that names it through.
-1. Import `self.nixosModules.vpn-gateway-client` in the microvm's service module.
+Set `vpnGateway = "vpn-gateway";` in the service's sandbox declaration (`self.lib.sandbox "<name>" { … }`).
+That imports `vpn-gateway-client` into its microvm, and the gateway lets every enabled sandbox that names it through.
+The gateway itself only runs while at least one enabled sandbox names it.
 
 ## Testing
 

@@ -1,209 +1,133 @@
-{ inputs, self, ... }:
-let
-  domain = "krsnik.at";
-
-  webSubdomain = "notes";
-  webPort = 8080;
-
-  syncSubdomain = "sync.${webSubdomain}";
-  syncPort = 8081;
-
-  publishSubdomain = "blog";
-  publishPort = 8082;
-
-  dataRoot = "/var/lib/logseq";
-
-  public = true;
-
-in
-{
+{ inputs, self, ... }: {
   flake = {
-    nixosModules.service-logseq =
-      {
-        config,
-        lib,
-        pkgs,
-        ...
-      }:
-      let
-        oidc = rec {
-          oidcIssuer = "https://${(self.lib.configOf "keycloak").services.keycloak.settings.hostname}/realms/logseq";
-          oidcClientId = "logseq";
-          oidcJwksUrl = "${oidcIssuer}/protocol/openid-connect/certs";
-        };
-      in
-      {
-        topology.self.services.logseq.name = "Logseq";
+    nixosModules.logseq = self.lib.sandbox "logseq" ({
+      topology.name = "Logseq";
 
-        imports = [
-          self.nixosModules.firewall-from
-          inputs.sops-nix.nixosModules.default
-          inputs.logseq.nixosModules.logseq-webapp
-          inputs.logseq.nixosModules.logseq-sync-worker
-          inputs.logseq.nixosModules.logseq-publish
-          self.nixosModules.service-logseq-filesystem
-        ];
-
-        sops = {
-          useSystemdActivation = true;
-
-          defaultSopsFile = self.lib.rootPath "secrets/services/logseq.sops.yaml";
-          secrets = {
-            # Reconnect when a value changes; sops-nix compares the decrypted values, so other edits to the file don't.
-            "nvmeofKey".restartUnits = config.nvme-of.connectUnits;
-            "nvmeofCtrlKey".restartUnits = config.nvme-of.connectUnits;
-          };
-        };
-
-        users = {
-          users.logseq = {
-            isSystemUser = true;
-            description = "Logseq user";
-            group = config.users.groups.logseq.name;
-          };
-
-          groups.logseq = { };
-        };
-
-        # Only for homebase's reverse proxy (firewall-from).
-        networking.firewall.allowedTCPPortsFrom.${self.inventory.homebase.ip} = [
-          webPort
-          syncPort
-          publishPort
-        ];
-
-        services.logseq-webapp = {
-          enable = true;
-
-          port = webPort;
-          clientConfig = {
-            inherit (oidc) oidcIssuer;
-
-            cognitoClientId = oidc.oidcClientId;
-            # The web app's own nginx answers POST /file-sync/user_info.
-            apiDomain = "${webSubdomain}.${domain}";
-            syncUrl = "https://${syncSubdomain}.${domain}";
-            publishUrl = "https://${publishSubdomain}.${domain}";
-          };
-        };
-
-        services.logseq-sync-worker = {
-          enable = true;
-
-          inherit (oidc) oidcIssuer oidcClientId oidcJwksUrl;
-
-          port = syncPort;
-          user = config.users.users.logseq.name;
-          dataDir = "${dataRoot}/sync-worker";
-          # MCP clients check the OAuth metadata against the URL they use.
-          publicUrl = "https://${syncSubdomain}.${domain}";
-        };
-
-        services.logseq-publish = {
-          enable = true;
-
-          inherit (oidc) oidcIssuer oidcClientId oidcJwksUrl;
-
-          port = publishPort;
-          user = config.users.users.logseq.name;
-          dataDir = "${dataRoot}/publish-worker";
+      vm = {
+        memorySize = 2560;
+        volumes.tmp-var = {
+          mountPoint = "/var";
+          size = 5 * 1024;
         };
       };
 
-    nixosModules.service-logseq-filesystem = { config, ... }: {
-      imports = [ self.nixosModules.nvme-of ];
-
-      nvme-of = {
-        enable = true;
-        hostNqn = "nqn.2014-08.org.nvmexpress:uuid:42bf9084-4ef0-4b2a-a48b-86d811451b27";
-        dhchapSecretFile = config.sops.secrets."nvmeofKey".path;
-        dhchapCtrlSecretFile = config.sops.secrets."nvmeofCtrlKey".path;
-        targets = {
-          logseq = {
-            address = self.inventory.nas.ip;
-            nqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29:logseq";
-
-            mounts."${dataRoot}" = {
-              device = "/dev/disk/by-uuid/8d02e252-16eb-4925-a184-7ae45f052fe4";
-              services = [
-                "logseq-sync-worker"
-                "logseq-publish"
-              ];
-            };
-          };
-        };
-      };
-    };
-
-    nixosModules.logseq = {
-      imports = [
-        self.nixosModules.microvm-services
-        self.nixosModules.reverse-proxy-vhosts
-      ];
-
-      microvm-services = {
-        logseq = {
-          memorySize = 2560;
-          modules = [
-            self.nixosModules.service-logseq
-          ];
-          volumes = {
-            tmp-var = {
-              mountPoint = "/var";
-              size = 5 * 1024;
-            };
-          };
-        };
-      };
-
-      reverse-proxy.virtualHosts = {
-
-        "${webSubdomain}.${domain}" = {
-          inherit public;
-          topologyService = "logseq";
-
-          locations."/" = {
-            proxyPass = "http://${self.inventory.logseq.ip}:${toString webPort}";
-            recommendedProxySettings = true;
-          };
-
-          extraConfig = ''
+      expose = {
+        web = {
+          subdomain = "notes";
+          port = 8080;
+          public = true;
+          vhost.extraConfig = ''
             client_max_body_size 0M;
           '';
         };
-        "${syncSubdomain}.${domain}" = {
-          inherit public;
-          topologyService = "logseq";
-
-          locations."/" = {
-            proxyPass = "http://${self.inventory.logseq.ip}:${toString syncPort}";
-            recommendedProxySettings = true;
-            proxyWebsockets = true;
+        sync = {
+          subdomain = "sync.notes";
+          port = 8081;
+          public = true;
+          websockets = true;
+          vhost = {
             # The sync websocket can sit idle for long (no client-side ping);
             # nginx would drop it after the default 60s.
-            extraConfig = ''
+            locations."/".extraConfig = ''
               proxy_read_timeout 3600s;
             '';
+            extraConfig = ''
+              client_max_body_size 0M;
+            '';
           };
-
-          extraConfig = ''
-            client_max_body_size 0M;
-          '';
         };
-        "${publishSubdomain}.${domain}" = {
-          inherit public;
-          topologyService = "logseq";
-
-          locations."/" = {
-            proxyPass = "http://${self.inventory.logseq.ip}:${toString publishPort}";
-            recommendedProxySettings = true;
-          };
-
-          extraConfig = ''
+        publish = {
+          subdomain = "blog";
+          port = 8082;
+          public = true;
+          vhost.extraConfig = ''
             client_max_body_size 0M;
           '';
         };
       };
-    };
+
+      persist.volume = {
+        hostNqn = "nqn.2014-08.org.nvmexpress:uuid:42bf9084-4ef0-4b2a-a48b-86d811451b27";
+        uuid = "8d02e252-16eb-4925-a184-7ae45f052fe4";
+        mountPoint = "/var/lib/logseq";
+        services = [
+          "logseq-sync-worker"
+          "logseq-publish"
+        ];
+      };
+
+      nixos =
+        {
+          config,
+          lib,
+          pkgs,
+          sandbox,
+          ...
+        }:
+        let
+          inherit (sandbox.expose) web sync publish;
+          dataRoot = sandbox.persist.volume.mountPoint;
+          oidc = rec {
+            oidcIssuer = "https://${(self.lib.configOf "keycloak").services.keycloak.settings.hostname}/realms/logseq";
+            oidcClientId = "logseq";
+            oidcJwksUrl = "${oidcIssuer}/protocol/openid-connect/certs";
+          };
+        in
+        {
+
+          imports = [
+            inputs.logseq.nixosModules.logseq-webapp
+            inputs.logseq.nixosModules.logseq-sync-worker
+            inputs.logseq.nixosModules.logseq-publish
+          ];
+
+          users = {
+            users.logseq = {
+              isSystemUser = true;
+              description = "Logseq user";
+              group = config.users.groups.logseq.name;
+            };
+
+            groups.logseq = { };
+          };
+
+          services.logseq-webapp = {
+            enable = true;
+
+            port = web.port;
+            clientConfig = {
+              inherit (oidc) oidcIssuer;
+
+              cognitoClientId = oidc.oidcClientId;
+              # The web app's own nginx answers POST /file-sync/user_info.
+              apiDomain = web.fqdn;
+              syncUrl = "https://${sync.fqdn}";
+              publishUrl = "https://${publish.fqdn}";
+            };
+          };
+
+          services.logseq-sync-worker = {
+            enable = true;
+
+            inherit (oidc) oidcIssuer oidcClientId oidcJwksUrl;
+
+            port = sync.port;
+            user = config.users.users.logseq.name;
+            dataDir = "${dataRoot}/sync-worker";
+            # MCP clients check the OAuth metadata against the URL they use.
+            publicUrl = "https://${sync.fqdn}";
+          };
+
+          services.logseq-publish = {
+            enable = true;
+
+            inherit (oidc) oidcIssuer oidcClientId oidcJwksUrl;
+
+            port = publish.port;
+            user = config.users.users.logseq.name;
+            dataDir = "${dataRoot}/publish-worker";
+          };
+        };
+    });
   };
 }
