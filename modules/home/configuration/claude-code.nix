@@ -34,6 +34,8 @@
           };
 
           settings = {
+            model = "opus"; # alias: always the newest Opus
+
             # The vscode extension is managed by nix; don't let the CLI install it from the marketplace
             env = {
               CLAUDE_CODE_IDE_SKIP_AUTO_INSTALL = "1";
