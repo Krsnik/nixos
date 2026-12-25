@@ -14,8 +14,8 @@
           '';
         };
 
+        persist.hostNqn = "nqn.2014-08.org.nvmexpress:uuid:5b079804-5b0c-494c-a9da-66131c4a67d6";
         persist.volume = {
-          hostNqn = "nqn.2014-08.org.nvmexpress:uuid:5b079804-5b0c-494c-a9da-66131c4a67d6";
           uuid = "513964af-9d61-45d9-82c6-49c5b89c0770";
           mountPoint = guest.services.seerr.configDir;
           services = [ "seerr" ];

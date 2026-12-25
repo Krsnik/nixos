@@ -112,17 +112,24 @@
                 '';
               };
 
+              secrets.path = lib.mkOption {
+                type = lib.types.str;
+                default =
+                  if config.runtime == "host" then
+                    "secrets/hosts/${hostConfig.networking.hostName}.sops.yaml"
+                  else
+                    "secrets/services/${name}.sops.yaml";
+                defaultText = "secrets/services/<name>.sops.yaml (runtime \"host\": secrets/hosts/<host>.sops.yaml)";
+                description = "Repository path of the sops file; .sops.yaml lets the sandbox's machine read it even before it exists.";
+              };
+
               secrets.file = lib.mkOption {
                 type = with lib.types; nullOr path;
                 default =
-                  let
-                    file =
-                      if config.runtime == "host" then
-                        "secrets/hosts/${hostConfig.networking.hostName}.sops.yaml"
-                      else
-                        "secrets/services/${name}.sops.yaml";
-                  in
-                  if builtins.pathExists "${self}/${file}" then self.lib.rootPath file else null;
+                  if builtins.pathExists "${self}/${config.secrets.path}" then
+                    self.lib.rootPath config.secrets.path
+                  else
+                    null;
                 defaultText = "secrets/services/<name>.sops.yaml (runtime \"host\": secrets/hosts/<host>.sops.yaml) if it exists, else null";
                 description = ''
                   The sops file the entries come from. A microVM decrypts it with its own ssh host key and uses it as
@@ -163,6 +170,54 @@
                 );
               };
 
+              persist.hostNqn = lib.mkOption {
+                type = with lib.types; nullOr str;
+                default = null;
+                description = ''
+                  The microVM's NVMe-oF host NQN (`just new-nvme-of-key`), for all its targets (volume, cache); its DH-CHAP
+                  keys are `nvmeofKey`/`nvmeofCtrlKey` in the sops file. Null on runtime "host": the host's own NVMe-oF
+                  identity (nvme-of.hostNqn and keys) serves all its sandboxes.
+                '';
+              };
+
+              persist.cache = lib.mkOption {
+                default = null;
+                description = ''
+                  A volume for what survives restarts but is no state: rebuilt when lost, so no snapshot task (e.g. podman's
+                  image store, which is reloaded from the Nix store on every start otherwise). An NVMe-oF zvol like the volume.
+                '';
+                type = lib.types.nullOr (
+                  lib.types.submodule {
+                    options = {
+                      uuid = lib.mkOption {
+                        type = lib.types.str;
+                        description = "Filesystem UUID of the zvol (`mkfs -U`).";
+                      };
+                      address = lib.mkOption {
+                        type = lib.types.str;
+                        default = self.inventory.nas.ip;
+                        defaultText = "inventory.nas.ip";
+                      };
+                      nqn = lib.mkOption {
+                        type = lib.types.str;
+                        default = "${self.inventory.nas.nvmeofNqn}:${name}-cache";
+                        defaultText = "<inventory.nas.nvmeofNqn>:<name>-cache";
+                        description = "The target's NQN; TrueNAS names targets after their zvol.";
+                      };
+                      mountPoint = lib.mkOption {
+                        type = lib.types.str;
+                        example = "/var/lib/containers";
+                      };
+                      services = lib.mkOption {
+                        type = with lib.types; listOf str;
+                        default = [ ];
+                        description = "Services that need the cache: they start after it is mounted.";
+                      };
+                    };
+                  }
+                );
+              };
+
               persist.volume = lib.mkOption {
                 default = null;
                 description = "The service's own persistent volume (an NVMe-oF zvol on the NAS), or null for a stateless service.";
@@ -172,15 +227,6 @@
                       uuid = lib.mkOption {
                         type = lib.types.str;
                         description = "Filesystem UUID of the volume (`mkfs -U`).";
-                      };
-
-                      hostNqn = lib.mkOption {
-                        type = with lib.types; nullOr str;
-                        default = null;
-                        description = ''
-                          The microVM's host NQN (`just new-nvme-of-key`); its DH-CHAP keys are `nvmeofKey`/`nvmeofCtrlKey` in the sops file.
-                          Null on runtime "host": the host's own NVMe-oF identity (nvme-of.hostNqn and keys) serves all its sandboxes.
-                        '';
                       };
 
                       address = lib.mkOption {
@@ -457,20 +503,70 @@
               ) (lib.filterAttrs (_: vm: hostCores > 0 && vm.vcpu > hostCores) vms)
             );
 
-          assertions = lib.concatLists (
-            lib.mapAttrsToList (name: sandbox: [
-              {
-                assertion = sandbox.runtime == "host" -> sandbox.vm == { } && sandbox.vpnGateway == null;
-                message = "sandbox ${name}: `vm` and `vpnGateway` are for runtime \"microvm\"; it runs on the host.";
-              }
-              {
-                assertion =
-                  sandbox.runtime == "microvm"
-                  -> (sandbox.persist.volume == null || sandbox.persist.volume.hostNqn != null);
-                message = "sandbox ${name}: its volume needs the microVM's `hostNqn`.";
-              }
-            ]) config.sandboxes
-          );
+          assertions =
+            let
+              placement = {
+                # Without a facter report there is nothing to check against.
+                kvm =
+                  config.hardware.facter.reportPath == null
+                  || lib.any (
+                    feature:
+                    lib.elem feature [
+                      "svm"
+                      "vmx"
+                    ]
+                  ) ((lib.head (config.hardware.facter.report.hardware.cpu or [ { } ])).features or [ ]);
+                home = (self.inventory.${config.networking.hostName}.site or null) == "home";
+              };
+            in
+            lib.concatLists (
+              lib.mapAttrsToList (name: sandbox: [
+                {
+                  assertion =
+                    sandbox.runtime == "host"
+                    -> sandbox.vm == { } && sandbox.vpnGateway == null && sandbox.persist.hostNqn == null;
+                  message = "sandbox ${name}: `vm`, `vpnGateway` and `persist.hostNqn` are for runtime \"microvm\"; it runs on the host (which uses its own NVMe-oF identity).";
+                }
+                {
+                  assertion =
+                    sandbox.runtime == "microvm"
+                    -> (
+                      sandbox.persist.volume == null && sandbox.persist.cache == null || sandbox.persist.hostNqn != null
+                    );
+                  message = "sandbox ${name}: its volume or cache needs the microVM's NVMe-oF identity (persist.hostNqn).";
+                }
+                # Where a sandbox can run: not every host offers what it needs.
+                {
+                  assertion = sandbox.enable && sandbox.runtime == "microvm" -> placement.kvm;
+                  message = "sandbox ${name} runs in a microVM, but ${config.networking.hostName} has no hardware virtualisation (no svm/vmx in its facter report); use runtime \"host\" or another host.";
+                }
+                {
+                  assertion =
+                    sandbox.enable && (sandbox.persist.volume != null || sandbox.persist.cache != null)
+                    -> placement.home;
+                  message = "sandbox ${name} keeps its state on the NAS (NVMe-oF), which only machines at home reach; ${config.networking.hostName} isn't (inventory `site`).";
+                }
+              ]) config.sandboxes
+            );
+
+          # Each sandbox's sops file is readable by the machine it runs on, also before it exists (lib.sopsConfig).
+          sops-readers =
+            lib.mapAttrs'
+              (
+                name: sandbox:
+                lib.nameValuePair sandbox.secrets.path [
+                  (if sandbox.runtime == "microvm" then name else config.networking.hostName)
+                ]
+              )
+              (
+                lib.filterAttrs (
+                  _: sandbox:
+                  sandbox.enable
+                  && (
+                    sandbox.secrets.file != null || sandbox.secrets.entries != { } || sandbox.persist.hostNqn != null
+                  )
+                ) config.sandboxes
+              );
 
           # The microVM host machinery only where some sandbox runs in a microVM.
           microvm.host.enable = lib.mkDefault (
@@ -578,6 +674,7 @@
     let
       cfg = pick args;
       volume = cfg.persist.volume;
+      cache = cfg.persist.cache;
       under = rel: if rel == "." then volume.mountPoint else "${volume.mountPoint}/${rel}";
       bound = lib.filterAttrs (_: dir: dir.bindTo != null) volume.directories;
       owned = lib.filterAttrs (_: dir: dir.user != null) volume.directories;
@@ -638,11 +735,11 @@
         })
 
         # The microVM's own NVMe-oF identity; on runtime "host" the host's serves (nvme-of.hostNqn and keys).
-        (lib.mkIf (volume != null && volume.hostNqn != null) {
+        (lib.mkIf (cfg.persist.hostNqn != null) {
           assertions = [
             {
               assertion = cfg.secrets.file != null;
-              message = "sandbox ${cfg.name}: a persistent volume needs the DH-CHAP keys from a sops file (secrets.file).";
+              message = "sandbox ${cfg.name}: its NVMe-oF identity needs the DH-CHAP keys from a sops file (secrets.file).";
             }
           ];
 
@@ -653,7 +750,7 @@
           };
 
           nvme-of = {
-            inherit (volume) hostNqn;
+            inherit (cfg.persist) hostNqn;
             dhchapSecretFile = config.sops.secrets."nvmeofKey".path;
             dhchapCtrlSecretFile = config.sops.secrets."nvmeofCtrlKey".path;
           };
@@ -689,6 +786,19 @@
                 d = { inherit (dir) user group mode; };
               }
             ) owned;
+          };
+        })
+
+        (lib.mkIf (cache != null) {
+          nvme-of = {
+            enable = true;
+            targets."${cfg.name}-cache" = {
+              inherit (cache) address nqn;
+              mounts.${cache.mountPoint} = {
+                device = "/dev/disk/by-uuid/${cache.uuid}";
+                inherit (cache) services;
+              };
+            };
           };
         })
 

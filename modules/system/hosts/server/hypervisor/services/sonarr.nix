@@ -12,8 +12,8 @@
           websockets = true;
         };
 
+        persist.hostNqn = "nqn.2014-08.org.nvmexpress:uuid:1f8fddeb-6715-489c-9bfd-64007e414b1e";
         persist.volume = {
-          hostNqn = "nqn.2014-08.org.nvmexpress:uuid:1f8fddeb-6715-489c-9bfd-64007e414b1e";
           uuid = "d4ce06a4-a487-4df4-a8d6-5ec8b4fa2d78";
           mountPoint = guest.services.sonarr.dataDir;
           services = [ "sonarr" ];

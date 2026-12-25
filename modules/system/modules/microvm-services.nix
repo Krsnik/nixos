@@ -5,6 +5,7 @@
       let
         cfg = config.microvm-services;
         mkNicId = name: builtins.substring 0 15 "nic-${name}"; # NOTE: NICs can at most have 15 characters
+        hostKeyFile = name: "secrets/host-keys/${name}.sops.yaml";
       in
       {
         key = "microvm-services";
@@ -12,6 +13,7 @@
         imports = [
           inputs.microvm.nixosModules.host
           inputs.sops-nix.nixosModules.sops
+          self.nixosModules.sops-readers
         ];
 
         options.microvm-services = lib.mkOption {
@@ -108,9 +110,10 @@
 
                   sopsFile = lib.mkOption {
                     type = lib.types.path;
-                    default = self.lib.rootPath "secrets/hosts/hypervisor.sops.yaml";
-                    defaultText = "<flake>/secrets/hosts/hypervisor.sops.yaml";
-                    description = "Store path of the SOPS file this VM decrypts its own secrets from.";
+                    # Its own file, readable by whichever host runs it, so the VM can move to another host (lib.sopsConfig).
+                    default = self.lib.rootPath (hostKeyFile name);
+                    defaultText = "secrets/host-keys/<name>.sops.yaml";
+                    description = "The sops file the host decrypts this VM's ssh host key from.";
                   };
 
                   hostKeySecret = lib.mkOption {
@@ -174,6 +177,11 @@
           # KSM merges identical pages across VMs.
           # This is a security risk as this lets one VM time writes to learn what another has in memory. Rowhammer attack: https://en.wikipedia.org/wiki/Row_hammer
           hardware.ksm.enable = false;
+
+          # The host decrypts each VM's ssh host key, so it reads the VM's host key file.
+          sops-readers = lib.mapAttrs' (
+            name: _: lib.nameValuePair (hostKeyFile name) [ config.networking.hostName ]
+          ) (lib.filterAttrs (_: service: service.enable) cfg);
 
           # The host decrypts each VM's ssh host key and hands it to qemu as a credential.
           sops.secrets = lib.mapAttrs' (

@@ -16,8 +16,8 @@
           vhost.locations."/".extraConfig = "proxy_read_timeout 120s;";
         };
 
+        persist.hostNqn = "nqn.2014-08.org.nvmexpress:uuid:b0aff4b7-06a1-4fbd-9c7c-fe26f766ebd4";
         persist.volume = {
-          hostNqn = "nqn.2014-08.org.nvmexpress:uuid:b0aff4b7-06a1-4fbd-9c7c-fe26f766ebd4";
           uuid = "9a1b3871-ed01-4175-93b8-a9824b8cb609";
           mountPoint = guest.services.prowlarr.dataDir;
           services = [ "prowlarr" ];

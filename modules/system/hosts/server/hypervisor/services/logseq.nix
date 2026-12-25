@@ -46,8 +46,8 @@
         };
       };
 
+      persist.hostNqn = "nqn.2014-08.org.nvmexpress:uuid:42bf9084-4ef0-4b2a-a48b-86d811451b27";
       persist.volume = {
-        hostNqn = "nqn.2014-08.org.nvmexpress:uuid:42bf9084-4ef0-4b2a-a48b-86d811451b27";
         uuid = "8d02e252-16eb-4925-a184-7ae45f052fe4";
         mountPoint = "/var/lib/logseq";
         services = [

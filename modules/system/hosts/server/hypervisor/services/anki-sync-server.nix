@@ -10,8 +10,8 @@
           public = true;
         };
 
+        persist.hostNqn = "nqn.2014-08.org.nvmexpress:uuid:40d8e51a-a8b1-43ae-82db-164599a61877";
         persist.volume = {
-          hostNqn = "nqn.2014-08.org.nvmexpress:uuid:40d8e51a-a8b1-43ae-82db-164599a61877";
           uuid = "44b64997-1ddc-41a7-addd-dde89f0b85a1";
           mountPoint = guest.services.anki-sync-server.baseDirectory;
           services = [ "anki-sync-server" ];

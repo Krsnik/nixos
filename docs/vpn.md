@@ -19,7 +19,7 @@ NixOS machines join on their own (`nixosModules.tailnet-client`):
 when a machine isn't logged in (first boot, reinstall, lost `/var/lib/tailscale`), it signs in with a pre-auth key from sops.
 
 - Workstations and homebase share the key in `secrets/shared/tailnet.sops.yaml`.
-  A new workstation needs its age key in that file's rule in `.sops.yaml` (then `sops updatekeys`).
+  A new workstation can read it once it is declared with its `age` in the inventory and `just secrets-sync` ran.
 - The vps has its own key, tagged `tag:vps`, in `secrets/hosts/vps.sops.yaml`.
 - The monitoring VM has its own key, tagged `tag:monitoring`, in `secrets/services/monitoring.sops.yaml`.
 

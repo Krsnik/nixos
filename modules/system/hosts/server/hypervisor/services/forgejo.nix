@@ -19,8 +19,8 @@
           port = builtins.head guest.services.openssh.ports;
         };
 
+        persist.hostNqn = "nqn.2014-08.org.nvmexpress:uuid:cea8da8c-1ee5-46a1-8285-0c5f404746fe";
         persist.volume = {
-          hostNqn = "nqn.2014-08.org.nvmexpress:uuid:cea8da8c-1ee5-46a1-8285-0c5f404746fe";
           uuid = "83b37bb1-6740-412e-86a3-091faf35a56f";
           mountPoint = guest.services.forgejo.stateDir;
           # forgejo-secrets writes into the state directory before forgejo starts.

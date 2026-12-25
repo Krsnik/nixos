@@ -52,8 +52,9 @@ remote HOSTNAME='' *COMMAND='':
 get-age-key HOSTNAME:
     just remote '{{HOSTNAME}}' cat /etc/ssh/ssh_host_ed25519_key.pub | ssh-to-age
 
-# Generate the ssh host key of microvm NAME into secrets/hosts/hypervisor.sops.yaml and print its age key for .sops.yaml.
-new-microvm-host-key NAME:
+# Generate the ssh host key of microvm NAME, run by HOST, into secrets/host-keys/NAME.sops.yaml (readable by you and HOST)
+# and print its public key and age key for the inventory (`sshHostKey`, `age`).
+new-microvm-host-key NAME HOST='hypervisor':
     #!/usr/bin/env bash
     set -euo pipefail
 
@@ -64,23 +65,34 @@ new-microvm-host-key NAME:
     }
 
     # Same file and path as the defaults of microvm-services' sopsFile and hostKeySecret.
-    file=secrets/hosts/hypervisor.sops.yaml
-    path='["services"]["{{NAME}}"]["ssh_host_ed25519"]'
-
+    file=secrets/host-keys/{{NAME}}.sops.yaml
     # Replacing a host key breaks every secret encrypted for the old one, so never overwrite.
-    if sops decrypt --extract "$path" "$file" >/dev/null 2>&1; then
-        echo "error: $file already has a host key for '{{NAME}}'" >&2
-        exit 1
-    fi
+    [[ ! -e "$file" ]] || { echo "error: $file already exists" >&2; exit 1; }
+
+    # Its readers are you and HOST. Named here, since .sops.yaml only gets the rule once the VM is declared;
+    # `just secrets-sync` keeps it in line from then on.
+    recipients=$(nix eval --raw path:.#inventory --apply 'i: builtins.concatStringsSep "," (builtins.attrValues i.adminAgeKeys ++ [ i.{{HOST}}.age ])')
 
     tmp=$(mktemp -d)
     trap 'rm -r "$tmp"' EXIT
     ssh-keygen -q -t ed25519 -N "" -C '{{NAME}}' -f "$tmp/key"
 
-    jq -Rs . < "$tmp/key" | sops set --value-stdin "$file" "$path"
+    mkdir -p secrets/host-keys
+    jq -Rs --arg name '{{NAME}}' '{services: {($name): {ssh_host_ed25519: .}}}' < "$tmp/key" \
+        | sops encrypt --age "$recipients" --filename-override "$file" --input-type json --output-type yaml /dev/stdin > "$file"
 
     echo "public key: $(cat "$tmp/key.pub")"
     echo "age key:    $(ssh-to-age < "$tmp/key.pub")"
+
+# Regenerate .sops.yaml from the flake (a file's readers are the machines that use it, lib.sopsConfig) and re-encrypt every
+# sops file for its readers. Run it after moving a service to another host or adding one.
+secrets-sync:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    nix eval --raw path:.#lib.sopsConfig > .sops.yaml.new
+    mv .sops.yaml.new .sops.yaml
+    find secrets -name '*.sops.yaml' -print0 | xargs -0 -n1 sops updatekeys --yes
 
 # Print a new NVMe-oF host NQN and DHCHAP keys.
 new-nvme-of-key:
@@ -121,11 +133,14 @@ sandbox-volumes:
       let
         flake = builtins.getFlake (toString ./.);
         lib = flake.inputs.nixpkgs.lib;
+        row = host: name: s: v: snapshot:
+          "${host}\t${name}\t${lib.last (lib.splitString ":" v.nqn)}\t${v.mountPoint}\t${snapshot}\t${if s.enable then "" else "(disabled)"}";
         rows = lib.concatLists (lib.mapAttrsToList (host: c:
-          lib.mapAttrsToList (name: s:
-            let v = s.persist.volume; in
-            "${host}\t${name}\t${lib.last (lib.splitString ":" v.nqn)}\t${v.mountPoint}\t${if v.backup then "yes" else "no"}\t${if s.enable then "" else "(disabled)"}"
-          ) (lib.filterAttrs (_: s: s.persist.volume != null) (c.config.sandboxes or { }))
+          lib.concatLists (lib.mapAttrsToList (name: s:
+            lib.optional (s.persist.volume != null) (row host name s s.persist.volume (if s.persist.volume.backup then "yes" else "no"))
+            # Caches are rebuilt when lost: no snapshot task.
+            ++ lib.optional (s.persist.cache != null) (row host name s s.persist.cache "no (cache)")
+          ) (c.config.sandboxes or { }))
         ) flake.nixosConfigurations);
       in lib.concatStringsSep "\n" ([ "HOST\tSANDBOX\tZVOL\tMOUNT\tBACKUP\t" ] ++ rows) + "\n"
     ' | column -t -s $'\t'

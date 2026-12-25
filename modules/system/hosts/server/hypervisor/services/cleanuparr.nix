@@ -13,8 +13,8 @@
       };
 
       # Its state: the settings, the SQLite database and the logs (CLEANUPARR_CONFIG_PATH; no NixOS module to take it from).
+      persist.hostNqn = "nqn.2014-08.org.nvmexpress:uuid:3acb3a60-b47a-4c7f-a262-a3a5245ebffa";
       persist.volume = {
-        hostNqn = "nqn.2014-08.org.nvmexpress:uuid:3acb3a60-b47a-4c7f-a262-a3a5245ebffa";
         uuid = "38882b8b-675c-4fb1-938d-dc4949e5a4c9";
         mountPoint = "/var/lib/cleanuparr";
         services = [ "cleanuparr" ];

@@ -41,8 +41,8 @@ in
         '';
       };
 
+      persist.hostNqn = "nqn.2014-08.org.nvmexpress:uuid:ab802cbf-dbcb-4797-bd5e-58f46a2bdbc6";
       persist.volume = {
-        hostNqn = "nqn.2014-08.org.nvmexpress:uuid:ab802cbf-dbcb-4797-bd5e-58f46a2bdbc6";
         uuid = "1fa4ccbc-25b3-4550-977d-4a4e15fe9b83";
         mountPoint = "/var/lib/atticd";
         services = [ "atticd" ];

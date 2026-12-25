@@ -29,8 +29,8 @@
           port = 22000;
         };
 
+        persist.hostNqn = "nqn.2014-08.org.nvmexpress:uuid:7afe04bc-7904-424b-b382-74fd270e2d96";
         persist.volume = {
-          hostNqn = "nqn.2014-08.org.nvmexpress:uuid:7afe04bc-7904-424b-b382-74fd270e2d96";
           uuid = "904000b9-b564-4218-a942-9555b699049f";
           mountPoint = guest.services.syncthing.dataDir;
           services = [

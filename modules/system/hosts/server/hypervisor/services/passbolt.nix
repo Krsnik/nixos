@@ -20,8 +20,8 @@
           '';
         };
 
+        persist.hostNqn = "nqn.2014-08.org.nvmexpress:uuid:32b3bfef-8f26-45c8-8144-00f94e2ab566";
         persist.volume = {
-          hostNqn = "nqn.2014-08.org.nvmexpress:uuid:32b3bfef-8f26-45c8-8144-00f94e2ab566";
           uuid = "6d557030-ef4e-4747-9de6-39fff4d6e055";
           mountPoint = "/mnt/services/passbolt";
           services = with guest.virtualisation.oci-containers.containers; [

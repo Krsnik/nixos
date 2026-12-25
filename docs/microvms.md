@@ -13,16 +13,17 @@ See [Upgrading](upgrading.md).
 
 ## Host Key
 
-Every microvm gets its ssh host key from `services/<name>/ssh_host_ed25519` in `secrets/hosts/hypervisor.sops.yaml`.
+Every microvm gets its ssh host key from `secrets/host-keys/<name>.sops.yaml`, readable by you and the host that runs it ([Secrets](secrets.md)).
 The key also decrypts the microvm's own secrets.
 Generate it with:
 
 ```sh
-just new-microvm-host-key <name>
+just new-microvm-host-key <name> [host]
 ```
 
 It refuses to overwrite an existing key, since that would break every secret encrypted for the old one.
-Add the printed age key to `.sops.yaml` for the microvm's sops file.
+Put the printed public key and age key into the microvm's inventory entry (`sshHostKey`, `age`), then run `just secrets-sync`:
+its sops file (`secrets/services/<name>.sops.yaml`) can be created once the sandbox is declared.
 
 ## Defining a Service
 
@@ -33,8 +34,8 @@ nixosModules.forgejo = self.lib.sandbox "forgejo" ({ guest, ... }: {
   vm.memorySize = 1024;                                   # microvm-services.<name>
   expose.git = { port = 3000; public = true; };           # vhost git.krsnik.at, port open to homebase only
   forwarded.ssh = { name = "@"; port = 22; };             # router port forward: public A record (dynamic)
-  persist.volume = {                                      # NVMe-oF zvol on the NAS
-    hostNqn = "nqn.2014-08.org.nvmexpress:uuid:…";
+  persist.hostNqn = "nqn.2014-08.org.nvmexpress:uuid:…";  # the VM's NVMe-oF identity, for all its zvols
+  persist.volume = {                                      # NVMe-oF zvol on the NAS: the state
     uuid = "…";
     mountPoint = guest.services.forgejo.stateDir;
     services = [ "forgejo" ];
@@ -67,3 +68,5 @@ nixosModules.forgejo = self.lib.sandbox "forgejo" ({ guest, ... }: {
 
 Every sandbox's state is its zvol, and the backup is a TrueNAS snapshot task on it.
 `just sandbox-volumes` lists the zvols; each one marked `yes` needs a snapshot task.
+Caches (`persist.cache`, e.g. podman's image store at `/var/lib/containers`) are zvols too, but rebuilt when lost: no snapshot task.
+A cache zvol is created like a volume (zvol, `mkfs.ext4 -U`, target `<name>-cache` allowing the VM's host NQN).

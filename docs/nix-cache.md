@@ -71,7 +71,7 @@ If a machine is lost, rotate the JWT secret and mint new tokens.
 
 ## Secrets
 
-`secrets/hosts/hypervisor.sops.yaml`:
+`secrets/host-keys/attic.sops.yaml`, encrypted for the host that runs it:
 
 | Key | Content |
 | --------------------------------- | ------------------------------------------------------------------ |
@@ -111,8 +111,8 @@ That rotates the secret and invalidates every existing token.
 
 1. Prepare the NVMe-oF volume (~250 GB, ext4) as in [NVMe over Fabrics](nvme-of.md) and fill in `persist.volume` of the `attic` sandbox (`nix-cache.nix`).
 
-1. Generate the microvm's host key with `just new-microvm-host-key attic`, add its age key to `.sops.yaml` with a creation rule for `secrets/services/attic.sops.yaml`.
-   `secrets/shared/nix-cache.sops.yaml` needs a rule with the age key of every machine with `nix-cache-client`.
+1. Generate the microvm's host key with `just new-microvm-host-key attic`, put its keys into the inventory and run `just secrets-sync`:
+   `secrets/services/attic.sops.yaml` is then readable by the microvm, and `secrets/shared/nix-cache.sops.yaml` by every machine with `nix-cache-client`.
 
 1. Generate the keys (see [Generate the keys](#generate-the-keys)) and fill in `cachePublicKey`.
 

@@ -12,8 +12,8 @@
           websockets = true;
         };
 
+        persist.hostNqn = "nqn.2014-08.org.nvmexpress:uuid:d1a08dc1-71a7-43a9-a730-1115ffdf9002";
         persist.volume = {
-          hostNqn = "nqn.2014-08.org.nvmexpress:uuid:d1a08dc1-71a7-43a9-a730-1115ffdf9002";
           uuid = "c09d64a8-62cd-4705-9e93-12c4dd62929e";
           mountPoint = guest.services.radarr.dataDir;
           services = [ "radarr" ];

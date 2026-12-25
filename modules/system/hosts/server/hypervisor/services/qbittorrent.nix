@@ -14,8 +14,8 @@
         # No torrenting port: the VPN provider forwards none.
         expose.qbittorrent.port = 8080;
 
+        persist.hostNqn = "nqn.2014-08.org.nvmexpress:uuid:30f7fe06-94dd-457c-8abd-014607c9c9f6";
         persist.volume = {
-          hostNqn = "nqn.2014-08.org.nvmexpress:uuid:30f7fe06-94dd-457c-8abd-014607c9c9f6";
           uuid = "9e71ce10-2068-4b0e-9a84-ddfeafe6ebaa";
           mountPoint = guest.services.qbittorrent.profileDir;
           services = [ "qbittorrent" ];

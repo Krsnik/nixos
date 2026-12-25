@@ -13,8 +13,8 @@
         '';
       };
 
+      persist.hostNqn = "nqn.2014-08.org.nvmexpress:uuid:58fb58c6-7177-4f5f-b37f-5d6b79d55daa";
       persist.volume = {
-        hostNqn = "nqn.2014-08.org.nvmexpress:uuid:58fb58c6-7177-4f5f-b37f-5d6b79d55daa";
         uuid = "e3d2a097-4733-40c6-8fe2-c651e84f86fe";
         mountPoint = "/var/lib/woodpecker-server";
         services = [ "woodpecker-server" ];

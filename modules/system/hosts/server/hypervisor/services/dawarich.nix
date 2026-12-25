@@ -21,8 +21,8 @@
           '';
         };
 
+        persist.hostNqn = "nqn.2014-08.org.nvmexpress:uuid:b0b8994a-7832-483d-8d0c-3047d0d44ca1";
         persist.volume = {
-          hostNqn = "nqn.2014-08.org.nvmexpress:uuid:b0b8994a-7832-483d-8d0c-3047d0d44ca1";
           uuid = "2ce35315-862d-4eb4-96be-52931affd526";
           # The module's fixed state directory (secrets, watched imports, storage).
           mountPoint = "/var/lib/dawarich";

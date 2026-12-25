@@ -35,8 +35,8 @@
         };
 
         # Each part keeps its state in a directory of the one volume, bound to where it expects it.
+        persist.hostNqn = "nqn.2014-08.org.nvmexpress:uuid:9d30e6a6-a9fd-453b-b619-bff117cf166c";
         persist.volume = {
-          hostNqn = "nqn.2014-08.org.nvmexpress:uuid:9d30e6a6-a9fd-453b-b619-bff117cf166c";
           uuid = "93d6680b-0326-4eb7-8eaa-70a5cb9b3857";
           mountPoint = "/var/lib/monitoring";
           directories = {
