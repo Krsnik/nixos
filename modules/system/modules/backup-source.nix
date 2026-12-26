@@ -3,7 +3,7 @@
     # State a machine hands to the backup VM, declared where it is known: each service's module names its own paths, like it names its monitoring.
     # The backup VM pulls them (hypervisor/services/backup.nix), so this machine holds no credential for anything at home, and even a compromised one can't reach the backups.
     #
-    # The VM signs in as `backup-pull` with its ssh host key, over the tailnet only. The key may run nothing but rrsync,
+    # The VM signs in as `backup-pull` with its ssh host key: over the tailnet if this machine has a pinned address there (the vps), else over the LAN (homebase, whose backup so doesn't depend on its own headscale). The key may run nothing but rrsync,
     # read-only, below a directory holding read-only bind mounts of the declared paths:
     # the rest of the machine (its own host key, the sops identity, included) stays out of reach, although reading the mail takes more than an ordinary user may.
     nixosModules.backup-source =
@@ -26,7 +26,11 @@
           '';
         };
         serve = "${lib.getExe rrsync} -ro ${root}";
-        tailnet = (self.lib.configOf "homebase").services.headscale.settings.prefixes.v4;
+        from =
+          if inventory ? tailnetIp then
+            (self.lib.configOf "homebase").services.headscale.settings.prefixes.v4
+          else
+            self.inventory.backup.ip;
       in
       {
         key = "backup-source";
@@ -44,8 +48,8 @@
           assertions = [
             {
               # Where the backup VM reaches this machine, and the host key it pins.
-              assertion = inventory ? tailnetIp && inventory ? sshHostKey;
-              message = "backup-source: ${config.networking.hostName} needs inventory.${config.networking.hostName}.{tailnetIp,sshHostKey}.";
+              assertion = (inventory ? tailnetIp || inventory ? ip) && inventory ? sshHostKey;
+              message = "backup-source: ${config.networking.hostName} needs inventory.${config.networking.hostName}.sshHostKey and an address (tailnetIp or ip).";
             }
             {
               assertion = self.inventory.backup.sshHostKey != null;
@@ -61,7 +65,7 @@
             # Only once it's set, so the assertion above reports a missing key.
             openssh.authorizedKeys.keys = lib.optional (
               self.inventory.backup.sshHostKey != null
-            ) ''restrict,from="${tailnet}",command="${serve}" ${self.inventory.backup.sshHostKey}'';
+            ) ''restrict,from="${from}",command="${serve}" ${self.inventory.backup.sshHostKey}'';
           };
           users.groups.backup-pull = { };
 

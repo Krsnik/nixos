@@ -17,13 +17,20 @@ in
         ...
       }:
       let
-        # The hosts that declare state, by name, with their inventory entry (tailnetIp, sshHostKey).
-        sources = lib.mapAttrs (name: _: self.inventory.${name}) (
-          lib.filterAttrs (_: host: host.config.backup-source.paths or { } != { }) self.nixosConfigurations
-        );
+        # The hosts that declare state, by name, with their inventory entry; pulled over the tailnet if it has a pinned address there, else over the LAN.
+        sources =
+          lib.mapAttrs
+            (
+              name: _:
+              {
+                address = self.inventory.${name}.tailnetIp or self.inventory.${name}.ip;
+              }
+              // self.inventory.${name}
+            )
+            (lib.filterAttrs (_: host: host.config.backup-source.paths or { } != { }) self.nixosConfigurations);
 
         knownHosts = pkgs.writeText "backup-known-hosts" (
-          lib.concatMapAttrsStringSep "\n" (_: source: "${source.tailnetIp} ${source.sshHostKey}") sources
+          lib.concatMapAttrsStringSep "\n" (_: source: "${source.address} ${source.sshHostKey}") sources
         );
 
         ssh = lib.concatStringsSep " " [
@@ -37,7 +44,7 @@ in
       {
         imports = [ self.nixosModules.tailnet-client ];
 
-        # In the tailnet only to reach the machines it pulls from (tag:backup, see the headscale policy in vpn-server.nix).
+        # In the tailnet only to reach the vps (tag:backup, see the headscale policy in vpn-server.nix).
         # Its root is wiped on every restart, so it joins anew each boot with an ephemeral key; headscale drops the old node.
         services.tailscale = {
           authKeyFile = config.sops.secrets."tailnet/authKey".path;
@@ -74,7 +81,7 @@ in
             script = ''
               start=$(date +%s)
               stats=$(rsync --archive --hard-links --numeric-ids --delete --stats --no-human-readable \
-                --rsh=${lib.escapeShellArg ssh} backup-pull@${source.tailnetIp}:/ ${mountPoint}/${name}/)
+                --rsh=${lib.escapeShellArg ssh} backup-pull@${source.address}:/ ${mountPoint}/${name}/)
               end=$(date +%s)
               printf '%s\n' "$stats"
 

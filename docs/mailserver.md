@@ -264,7 +264,7 @@ Its MX name also goes into the MTA-STS policy's `mx` lines (with a new `id`) **b
 
 ## Backups
 
-Every night the `backup` microVM pulls the state the mail modules declare (`backup-source.paths`: the mail, the DKIM keys, Radicale and a dump of Roundcube's database) over the tailnet into the NAS dataset `TITAN/backups/<host>` (one per host, each its own NFS share limited to the VM). The vps can't reach the backups; TrueNAS snapshots each dataset, which is where older versions live. `BackupTooOld` fires when a host's last successful pull is over 36 h old.
+Every night the `backup` microVM pulls the state the mail modules declare (`backup-source.paths`: the mail, the DKIM keys, Radicale and a dump of Roundcube's database) over the tailnet (homebase's headscale state likewise, over the LAN) into the NAS dataset `TITAN/backups/<host>` (one per host, each its own NFS share limited to the VM). The vps can't reach the backups; TrueNAS snapshots each dataset, which is where older versions live. `BackupTooOld` fires when a host's last successful pull is over 36 h old.
 
 The vps only lets the VM's key run `rrsync -ro` below `/run/backup-source`, which holds read-only bind mounts of those paths.
 

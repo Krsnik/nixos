@@ -43,6 +43,14 @@ Its own state has to be put back: headscale's database (with the pre-auth keys, 
 and `/var/lib/nixos`, so the files' owners keep their IDs. `just install` leaves the new system mounted at `/mnt`;
 the state goes to `/mnt/persist` before the first boot.
 
+If homebase is lost, headscale's state is in last night's backup (`TITAN/backups/homebase`, a dump of the database and the server's key, with snapshots; its owner's ID is pinned).
+tailscaled then joins as a new node with the shared key; nothing depends on homebase's tailnet address. With the backup VM reachable over the LAN:
+
+```sh
+ssh backup sudo tar -C /backups/homebase/headscale -cf - . \
+  | ssh root@10.0.0.100 'mkdir -p /mnt/persist/var/lib/headscale && tar -C /mnt/persist/var/lib/headscale --numeric-owner -xpf -'
+```
+
 From away, the way in is the forgejo VM, whose ssh port the router forwards: `JUMP=admin@<public ip> just install homebase root@10.0.0.100`.
 The LAN has no DNS meanwhile, so build the system beforehand and give the installer another resolver.
 

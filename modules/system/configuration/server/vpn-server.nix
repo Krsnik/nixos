@@ -6,8 +6,15 @@ in
 {
   flake = {
     nixosModules.vpn-server =
-      { config, pkgs, ... }:
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
       let
+        dumpDir = "/var/backup/headscale";
+        db = config.services.headscale.settings.database.sqlite.path;
         # Only the hosts' range: a /8 would also swallow foreign 10.x networks a client sits in (hotspots, hotels).
         lan = "10.0.0.0/24";
       in
@@ -17,12 +24,13 @@ in
           self.nixosModules.monitored
           self.nixosModules.tailnet-client
           self.nixosModules.impermanent-root
+          self.nixosModules.backup-source
         ];
 
         # headscale's database is the whole tailnet's node registry; tailscaled's node key, or it joins anew.
         impermanent-root.directories = [
           {
-            directory = builtins.dirOf config.services.headscale.settings.database.sqlite.path;
+            directory = builtins.dirOf db;
             user = config.services.headscale.user;
             group = config.services.headscale.group;
             mode = "0750";
@@ -31,7 +39,41 @@ in
             directory = "/var/lib/tailscale";
             mode = "0700";
           }
+          # The nightly dump the backup VM pulls.
+          {
+            directory = dumpDir;
+            user = config.services.headscale.user;
+            group = config.services.headscale.group;
+            mode = "0700";
+          }
         ];
+
+        # Without the node registry and the server's key every device would have to join again. A dump, as copying the live
+        # database gives no consistent copy (most of it is in the WAL). What the backup holds is a complete /var/lib/headscale.
+        # Before the backup VM pulls at 03:00.
+        backup-source.paths.headscale = dumpDir;
+        systemd.services.headscale-dump = {
+          description = "Dump headscale's database and key for the backup";
+          startAt = "*-*-* 02:50:00";
+          serviceConfig = {
+            Type = "oneshot";
+            User = config.services.headscale.user;
+            Group = config.services.headscale.group;
+            UMask = "0077";
+          };
+          script = ''
+            cd ${dumpDir}
+            rm -f db.sqlite.tmp
+            ${lib.getExe pkgs.sqlite} -cmd ".timeout 10000" ${db} ".backup db.sqlite.tmp"
+            [ "$(${lib.getExe pkgs.sqlite} db.sqlite.tmp "PRAGMA integrity_check; SELECT count(*) > 0 FROM nodes;")" = $'ok\n1' ]
+            cp ${config.services.headscale.settings.noise.private_key_path} noise_private.key
+            mv db.sqlite.tmp db.sqlite
+          '';
+        };
+
+        # Fixed IDs: the backup keeps owners as numbers.
+        users.users.headscale.uid = self.inventory.ids.headscale.uid;
+        users.groups.headscale.gid = self.inventory.ids.headscale.gid;
 
         monitoring = {
           scrape.headscale.port = 9090;

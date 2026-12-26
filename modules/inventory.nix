@@ -38,6 +38,11 @@
           uid = 992;
           gid = 991;
         };
+        # Likewise homebase's.
+        headscale = {
+          uid = 996;
+          gid = 996;
+        };
       };
       # Shared data, mounted with shared-volumes like a docker volume: consumers name the volume, not the server.
       volumes = {
