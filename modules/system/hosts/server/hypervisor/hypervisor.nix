@@ -6,12 +6,7 @@
         (config.lib.topology.mkConnection "nas" "enp6s0")
       ];
 
-      swapDevices = [
-        {
-          device = "/var/lib/swapfile";
-          size = 16 * 1024;
-        }
-      ];
+      server-disko.swapSize = "16G";
 
       # Two NICs on TrueNAS' bridge: the host's own (ens2, its address and lease)
       # and one only for the microVMs' macvtap links (vms, microvm-services' nicLink).

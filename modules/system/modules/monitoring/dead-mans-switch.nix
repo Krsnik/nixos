@@ -36,7 +36,10 @@
       {
         key = "monitoring-dead-mans-switch";
 
-        imports = [ self.nixosModules.monitored ];
+        imports = [
+          self.nixosModules.monitored
+          self.nixosModules.impermanent-root
+        ];
 
         options.monitoring.deadMansSwitch = {
           port = lib.mkOption {
@@ -59,6 +62,9 @@
         };
 
         config = {
+          # Whether it alerted already, so a silent home isn't mailed about after every reboot.
+          impermanent-root.directories = [ "/var/lib/dead-mans-switch" ];
+
           # On every address, not just the tailnet's: nginx would fail to start before tailscale0 is up, and take the mail's web parts with it.
           services.nginx.virtualHosts.dead-mans-switch = {
             listen = [

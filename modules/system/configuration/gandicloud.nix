@@ -25,8 +25,14 @@
         serviceConfig.Restart = "always";
       };
 
-      # The device exposed by Xen
-      boot.loader.grub.device = lib.mkForce "/dev/xvda";
+      # The disk layout is ours (server-disko, which also tells grub its disk), not the ext4 image openstack-config describes.
+      boot.loader.grub.device = lib.mkForce "";
+      boot.growPartition = lib.mkForce false;
+      fileSystems."/" = {
+        device = lib.mkForce "/dev/disk/by-partlabel/disk-main-root";
+        fsType = lib.mkForce "btrfs";
+        autoResize = lib.mkForce false;
+      };
 
       # This is to get a prompt via the "openstack console url show" command
       systemd.services."getty@tty1" = {

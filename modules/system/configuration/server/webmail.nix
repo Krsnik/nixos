@@ -34,7 +34,33 @@
         '';
       in
       {
-        imports = [ self.nixosModules.backup-source ];
+        imports = [
+          self.nixosModules.backup-source
+          self.nixosModules.impermanent-root
+        ];
+
+        # The live database (the backup is its dump) and roundcube's own state (its DES key: without it, stored passwords are lost).
+        impermanent-root.directories = [
+          {
+            directory = "/var/lib/postgresql";
+            user = "postgres";
+            group = "postgres";
+            mode = "0750";
+          }
+          {
+            directory = "/var/lib/roundcube";
+            user = "roundcube";
+            group = "roundcube";
+            mode = "0700";
+          }
+          # The nightly dump the backup VM pulls.
+          {
+            directory = config.services.postgresqlBackup.location;
+            user = "postgres";
+            group = "root";
+            mode = "0700";
+          }
+        ];
 
         # Roundcube's database (address books, identities, settings) as a dump: copying a running PostgreSQL's files gives no consistent copy.
         # Before the backup VM pulls at 03:00.

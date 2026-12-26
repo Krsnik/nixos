@@ -37,6 +37,7 @@ in
           self.nixosModules.mailserver-dane
           self.nixosModules.monitored
           self.nixosModules.backup-source
+          self.nixosModules.impermanent-root
         ];
 
         # The mail (each user's sieve scripts live in their Dovecot home within it) and the DKIM keys, whose public halves are pinned in DNS.
@@ -45,6 +46,57 @@ in
           vmail = config.mailserver.storage.path;
           dkim = config.mailserver.dkim.keyDirectory;
         };
+
+        # The mail and the DKIM keys (also backed up), the queue (mail not delivered yet),
+        # the SRS secret (bounces to forwarded mail are verified against it),
+        # rspamd's learned state and its redis, Dovecot's, the certificates, the DH parameters and unbound's trust anchor (both regenerated, at a cost).
+        impermanent-root.directories = [
+          {
+            directory = config.mailserver.storage.path;
+            user = config.mailserver.storage.owner;
+            group = config.mailserver.storage.group;
+            mode = "0700";
+          }
+          {
+            directory = config.mailserver.dkim.keyDirectory;
+            user = "rspamd";
+            group = "rspamd";
+            mode = "0755";
+          }
+          "/var/lib/postfix"
+          {
+            directory = "/var/lib/postsrsd";
+            user = "postsrsd";
+            group = "postsrsd";
+            mode = "0750";
+          }
+          {
+            directory = "/var/lib/rspamd";
+            user = "rspamd";
+            group = "rspamd";
+            mode = "0700";
+          }
+          {
+            directory = "/var/lib/redis-rspamd";
+            user = "redis-rspamd";
+            group = "redis-rspamd";
+            mode = "0700";
+          }
+          "/var/lib/dovecot"
+          {
+            directory = "/var/lib/acme";
+            user = "acme";
+            group = "acme";
+            mode = "0755";
+          }
+          "/var/lib/dhparams"
+          {
+            directory = "/var/lib/unbound";
+            user = "unbound";
+            group = "unbound";
+            mode = "0755";
+          }
+        ];
 
         # Uptime and certificate of what clients connect to (port 25 is often blocked on the way out of a home line).
         monitoring.probes = {

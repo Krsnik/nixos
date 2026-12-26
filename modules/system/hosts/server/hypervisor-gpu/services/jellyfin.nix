@@ -70,7 +70,13 @@
             monitoring.scrape = lib.mkIf config.monitoring.serverEnabled { jellyfin.port = port; };
 
             # radarr, sonarr and qbittorrent create the library's files for the media group only (docs/services/media.md).
-            users.users.jellyfin.extraGroups = [ "media" ];
+            users = {
+              users.jellyfin = {
+                inherit (self.inventory.ids.jellyfin) uid;
+                extraGroups = [ "media" ];
+              };
+              groups.jellyfin.gid = self.inventory.ids.jellyfin.gid;
+            };
 
             # NVENC talks to the nvidia character devices, not the DRI render node,
             # and setting any DeviceAllow implies DevicePolicy=closed.

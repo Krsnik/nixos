@@ -10,10 +10,12 @@ in
         self.nixosModules.vps-radicale-secrets
         self.nixosModules.dns-zones
         self.nixosModules.backup-source
+        self.nixosModules.impermanent-root
       ];
 
       # Calendars and address books. Fixed IDs: the backup keeps owners as numbers.
       backup-source.paths.radicale = "/var/lib/radicale";
+      impermanent-root.directories = [ "/var/lib/radicale" ];
       users.users.radicale.uid = self.inventory.ids.radicale.uid;
       users.groups.radicale.gid = self.inventory.ids.radicale.gid;
 

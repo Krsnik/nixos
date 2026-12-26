@@ -235,6 +235,7 @@
         vps = makeNixosSystem {
           hardwareConfiguration = [
             self.nixosModules.gandicloud
+            self.nixosModules.server-disko
           ];
           systemConfiguration = [
             self.nixosModules.vps

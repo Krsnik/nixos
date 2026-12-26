@@ -5,6 +5,15 @@
         self.nixosModules.tailnet-client
         # Mails when home's monitoring goes silent: the one machine away from home, with its own mailserver.
         self.nixosModules.monitoring-dead-mans-switch
+        self.nixosModules.impermanent-root
+      ];
+
+      # tailscaled's node key: a new one joins as a new node, and its address (inventory tailnetIp) is pinned.
+      impermanent-root.directories = [
+        {
+          directory = "/var/lib/tailscale";
+          mode = "0700";
+        }
       ];
 
       # In the tailnet with a key of its own, tagged tag:vps:
@@ -90,12 +99,11 @@
       boot.loader.grub.configurationLimit = 10;
       services.journald.settings.Journal.SystemMaxUse = "200M";
       # rspamd and a deploy's nix-daemon can peak together; without swap that ends in the OOM killer.
-      swapDevices = [
-        {
-          device = "/var/lib/swapfile";
-          size = 1024;
-        }
-      ];
+      server-disko = {
+        device = "/dev/xvda";
+        boot = "bios";
+        swapSize = "1G";
+      };
 
       time.timeZone = "Europe/Vienna";
 

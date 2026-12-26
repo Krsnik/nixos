@@ -32,6 +32,11 @@
           # so use the module's static user instead. StateDirectory= then chowns the mounted dir to it recursively on every start.
           systemd.services.ersatztv.serviceConfig.DynamicUser = lib.mkForce false;
 
+          users = {
+            users.ersatztv.uid = self.inventory.ids.ersatztv.uid;
+            groups.ersatztv.gid = self.inventory.ids.ersatztv.gid;
+          };
+
           services.ersatztv = {
             enable = true;
 

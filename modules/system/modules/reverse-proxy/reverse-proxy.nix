@@ -46,6 +46,7 @@
       in
       {
         imports = [
+          self.nixosModules.impermanent-root
           self.nixosModules.dns-zones
           self.nixosModules.reverse-proxy-vhosts
           {
@@ -159,6 +160,16 @@
         };
 
         config = {
+          # The wildcard certificate: reissuable, but within Let's Encrypt's rate limits.
+          impermanent-root.directories = [
+            {
+              directory = "/var/lib/acme";
+              user = "acme";
+              group = "acme";
+              mode = "0755";
+            }
+          ];
+
           assertions = [
             {
               assertion = unmatched == [ ];

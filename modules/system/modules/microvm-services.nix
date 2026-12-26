@@ -14,6 +14,7 @@
           inputs.microvm.nixosModules.host
           inputs.sops-nix.nixosModules.sops
           self.nixosModules.sops-readers
+          self.nixosModules.impermanent-root
         ];
 
         options.microvm-services = lib.mkOption {
@@ -177,6 +178,16 @@
           # KSM merges identical pages across VMs.
           # This is a security risk as this lets one VM time writes to learn what another has in memory. Rowhammer attack: https://en.wikipedia.org/wiki/Row_hammer
           hardware.ksm.enable = false;
+
+          # The VMs' state directories (runner links, volume images that aren't reset on restart).
+          impermanent-root.directories = [
+            {
+              directory = config.microvm.stateDir;
+              user = "microvm";
+              group = "kvm";
+              mode = "0775";
+            }
+          ];
 
           # The host decrypts each VM's ssh host key, so it reads the VM's host key file.
           sops-readers = lib.mapAttrs' (

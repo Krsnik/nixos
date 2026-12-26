@@ -16,6 +16,21 @@ in
           inputs.sops-nix.nixosModules.sops
           self.nixosModules.monitored
           self.nixosModules.tailnet-client
+          self.nixosModules.impermanent-root
+        ];
+
+        # headscale's database is the whole tailnet's node registry; tailscaled's node key, or it joins anew.
+        impermanent-root.directories = [
+          {
+            directory = builtins.dirOf config.services.headscale.settings.database.sqlite.path;
+            user = config.services.headscale.user;
+            group = config.services.headscale.group;
+            mode = "0750";
+          }
+          {
+            directory = "/var/lib/tailscale";
+            mode = "0700";
+          }
         ];
 
         monitoring = {

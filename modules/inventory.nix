@@ -23,6 +23,14 @@
         sonarr.uid = 3003;
         prowlarr.uid = 3004;
         cleanuparr.uid = 3005;
+        jellyfin = {
+          uid = 993;
+          gid = 990;
+        };
+        ersatztv = {
+          uid = 992;
+          gid = 989;
+        };
         # The backups keep owners as numbers (backup-source), so a restore onto a new machine needs the same IDs there.
         # NixOS fixes most service users' IDs itself (postgres, rspamd; the mailserver's virtualMail is 5000), not radicale's.
         # These are the IDs the vps allocated, so nothing on it changes owner.

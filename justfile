@@ -84,6 +84,75 @@ new-microvm-host-key NAME HOST='hypervisor':
     echo "public key: $(cat "$tmp/key.pub")"
     echo "age key:    $(ssh-to-age < "$tmp/key.pub")"
 
+# Save server HOST's own ssh host key (its sops identity, pinned in the inventory) into secrets/host-keys/HOST.sops.yaml,
+# readable only by you, so `just reinstall` can put it back. Run `just secrets-sync` afterwards.
+save-host-key HOST:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    file=secrets/host-keys/{{HOST}}.sops.yaml
+    [[ ! -e "$file" ]] || { echo "error: $file already exists" >&2; exit 1; }
+
+    pinned=$(nix eval --raw path:.#inventory.{{HOST}}.sshHostKey)
+    recipients=$(nix eval --raw path:.#inventory --apply 'i: builtins.concatStringsSep "," (builtins.attrValues i.adminAgeKeys)')
+
+    umask 077
+    tmp=$(mktemp -d)
+    trap 'rm -r "$tmp"' EXIT
+    just remote '{{HOST}}' sudo cat /etc/ssh/ssh_host_ed25519_key > "$tmp/key"
+    [[ "$(ssh-keygen -y -f "$tmp/key" | cut -d' ' -f1,2)" == "$pinned" ]] || { echo "error: {{HOST}}'s key is not inventory.{{HOST}}.sshHostKey" >&2; exit 1; }
+
+    jq -Rs '{services: {"{{HOST}}": {ssh_host_ed25519: .}}}' < "$tmp/key" \
+        | sops encrypt --age "$recipients" --filename-override "$file" --input-type json --output-type yaml /dev/stdin > "$tmp/out"
+    mkdir -p secrets/host-keys
+    install -m 644 "$tmp/out" "$file"
+    echo "saved $file; now run: just secrets-sync"
+
+# What survives a reboot of HOST, owner and mode included.
+persisted HOST:
+    @nix eval --raw path:.#nixosConfigurations.{{HOST}}.config.preservation.preserveAt --apply 'at: let p = at."/persist"; in builtins.concatStringsSep "\n" (map (d: "${d.directory} ${d.user}:${d.group} ${d.mode}") p.directories ++ map (f: f.file) p.files) + "\n"'
+
+# ERASE a machine's disk and install server HOST on it, with its ssh host key (docs/impermanence.md). TARGET is an installer
+# (root@<ip>), which is left powered on but not rebooted; without TARGET the running HOST itself is reinstalled and rebooted.
+# ARGS go to nixos-anywhere, e.g. `--build-on remote` on a slow connection.
+reinstall HOST TARGET='' *ARGS='':
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    file=secrets/host-keys/{{HOST}}.sops.yaml
+    [[ -e "$file" ]] || { echo "error: no $file: run \`just save-host-key {{HOST}}\` while {{HOST}} still runs" >&2; exit 1; }
+    device=$(nix eval --raw path:.#nixosConfigurations.{{HOST}}.config.disko.devices.disk.main.device)
+    pinned=$(nix eval --raw path:.#inventory.{{HOST}}.sshHostKey)
+
+    target='{{TARGET}}'
+    phases=kexec,disko,install
+    if [[ -z "$target" ]]; then
+        target=$(nix eval --raw path:.#inventory.{{HOST}} --apply 'm: "${m.sshUser or "admin"}@${m.ip}"')
+        phases+=,reboot
+    fi
+
+    # Extracted over / of the new system: the directories keep their modes, so only the key itself is private.
+    tmp=$(mktemp -d)
+    trap 'rm -r "$tmp"' EXIT
+    key="$tmp/root/persist/etc/ssh/ssh_host_ed25519_key"
+    mkdir -p -m 755 "$tmp/root" "$tmp/root/persist" "$tmp/root/persist/etc" "$tmp/root/persist/etc/ssh"
+    (umask 077; sops decrypt --extract '["services"]["{{HOST}}"]["ssh_host_ed25519"]' "$file" > "$key")
+    ssh-keygen -y -f "$key" > "$key.pub"
+    chmod 644 "$key.pub"
+    [[ "$(cut -d' ' -f1,2 "$key.pub")" == "$pinned" ]] || { echo "error: the key in $file is not inventory.{{HOST}}.sshHostKey" >&2; exit 1; }
+
+    echo "Disks of $target:"
+    ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR "$target" 'hostname; lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINTS'
+    echo
+    echo "This ERASES $device on $target, including /persist. Only the ssh host key is put back; restore anything else in"
+    echo "\`just persisted {{HOST}}\` yourself."
+    read -rp "Type {{HOST}} to continue: " answer
+    [[ "$answer" == '{{HOST}}' ]] || { echo "aborted" >&2; exit 1; }
+
+    nixos-anywhere --flake path:.#{{HOST}} --target-host "$target" --extra-files "$tmp/root" --phases "$phases" {{ARGS}}
+
+    [[ -z '{{TARGET}}' ]] || echo "Installed, not rebooted. Shut the old {{HOST}} down BEFORE starting this one: they share the address, the ssh key and the NVMe-oF volumes."
+
 # Regenerate .sops.yaml from the flake (a file's readers are the machines that use it, lib.sopsConfig) and re-encrypt every
 # sops file for its readers. Run it after moving a service to another host or adding one.
 secrets-sync:

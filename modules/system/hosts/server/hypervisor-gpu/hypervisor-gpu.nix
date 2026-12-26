@@ -39,12 +39,7 @@
         dhchapCtrlSecretFile = config.sops.secrets."nvmeofCtrlKey".path;
       };
 
-      swapDevices = [
-        {
-          device = "/var/lib/swapfile";
-          size = 8 * 1024;
-        }
-      ];
+      server-disko.swapSize = "8G";
     };
   };
 }
