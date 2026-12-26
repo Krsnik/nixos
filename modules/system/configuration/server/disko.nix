@@ -114,10 +114,18 @@
           # The disk is only laid out by a reinstall: refuse to deploy this onto the old ext4 root, which wouldn't boot again.
           system.preSwitchChecks.impermanentLayout = ''
             if [ "$(stat --file-system --format=%T /)" != btrfs ]; then
-              echo "this server still has its old disk layout (/ is not btrfs) and wouldn't boot: just reinstall ${config.networking.hostName}" >&2
+              echo "this server still has its old disk layout (/ is not btrfs) and wouldn't boot: just install ${config.networking.hostName}" >&2
               exit 1
             fi
           '';
+
+          # Only the key that is kept: the default RSA and ML-DSA ones would be new on every boot.
+          services.openssh.hostKeys = [
+            {
+              path = "/etc/ssh/ssh_host_ed25519_key";
+              type = "ed25519";
+            }
+          ];
 
           impermanent-root = {
             device = "/dev/disk/by-partlabel/disk-main-root";

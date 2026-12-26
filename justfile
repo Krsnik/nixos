@@ -79,13 +79,13 @@ new-microvm-host-key NAME HOST='hypervisor':
 
     mkdir -p secrets/host-keys
     jq -Rs --arg name '{{NAME}}' '{services: {($name): {ssh_host_ed25519: .}}}' < "$tmp/key" \
-        | sops encrypt --age "$recipients" --filename-override "$file" --input-type json --output-type yaml /dev/stdin > "$file"
+        | sops --config /dev/null encrypt --age "$recipients" --filename-override "$file" --input-type json --output-type yaml /dev/stdin > "$file"
 
     echo "public key: $(cat "$tmp/key.pub")"
     echo "age key:    $(ssh-to-age < "$tmp/key.pub")"
 
 # Save server HOST's own ssh host key (its sops identity, pinned in the inventory) into secrets/host-keys/HOST.sops.yaml,
-# readable only by you, so `just reinstall` can put it back. Run `just secrets-sync` afterwards.
+# readable only by you, so `just install` can put it back. Run `just secrets-sync` afterwards.
 save-host-key HOST:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -102,8 +102,9 @@ save-host-key HOST:
     just remote '{{HOST}}' sudo cat /etc/ssh/ssh_host_ed25519_key > "$tmp/key"
     [[ "$(ssh-keygen -y -f "$tmp/key" | cut -d' ' -f1,2)" == "$pinned" ]] || { echo "error: {{HOST}}'s key is not inventory.{{HOST}}.sshHostKey" >&2; exit 1; }
 
+    # No config: .sops.yaml has no rule for the new file until `just secrets-sync`, and sops would insist on one.
     jq -Rs '{services: {"{{HOST}}": {ssh_host_ed25519: .}}}' < "$tmp/key" \
-        | sops encrypt --age "$recipients" --filename-override "$file" --input-type json --output-type yaml /dev/stdin > "$tmp/out"
+        | sops --config /dev/null encrypt --age "$recipients" --filename-override "$file" --input-type json --output-type yaml /dev/stdin > "$tmp/out"
     mkdir -p secrets/host-keys
     install -m 644 "$tmp/out" "$file"
     echo "saved $file; now run: just secrets-sync"
@@ -115,7 +116,7 @@ persisted HOST:
 # ERASE a machine's disk and install server HOST on it, with its ssh host key (docs/impermanence.md). TARGET is an installer
 # (root@<ip>), which is left powered on but not rebooted; without TARGET the running HOST itself is reinstalled and rebooted.
 # ARGS go to nixos-anywhere, e.g. `--build-on remote` on a slow connection.
-reinstall HOST TARGET='' *ARGS='':
+install HOST TARGET='' *ARGS='':
     #!/usr/bin/env bash
     set -euo pipefail
 

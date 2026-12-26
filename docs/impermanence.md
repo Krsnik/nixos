@@ -31,11 +31,11 @@ disko can't convert ext4 in place, so a server that still has its old ext4 root 
 1. Once, while the old server runs: `just save-host-key <host>` and `just secrets-sync`.
 1. Compare what it keeps (`just remote <host> ls /var/lib /var/lib/private`) with what would survive (`just persisted <host>`).
    The users that own state on an NVMe-oF volume need fixed IDs (`inventory.ids`): a new system allocates its own.
-1. Create the new VM on TrueNAS, boot the [installer](setup.md#installer) and run `just reinstall <host> root@<installer-ip>`. It installs but doesn't reboot.
+1. Create the new VM on TrueNAS, boot the [installer](setup.md#installer) and run `just install <host> root@<installer-ip>`. It installs but doesn't reboot.
 1. Shut both VMs down and turn off the old one's autostart. Give the new VM the old one's MAC address (the router's lease is bound to it) and, on hypervisor-gpu, the GPU. Start it.
 1. To go back: shut the new VM down, then start the old one.
 
-`just reinstall <host>` without a target reinstalls the running server in place. That erases `/persist` too, and doesn't work remotely
+`just install <host>` without a target reinstalls the running server in place. That erases `/persist` too, and doesn't work remotely
 for homebase, whose tailnet route it cuts.
 
 One host at a time, homebase never together with hypervisor.
