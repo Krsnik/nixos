@@ -24,7 +24,7 @@ The microvms are impermanent on their own: their root is wiped on every restart 
 
 ## Reinstalling a Server
 
-disko can't convert ext4 in place, so a server that still has its old ext4 root has to be reinstalled; until then, deploying to it is refused. The new VM is installed next to the old one, which stays as the way back.
+All servers were reinstalled on 2026-12-26. disko can't convert ext4 in place, so deploying this layout to a server with an ext4 root is refused. The new VM is installed next to the old one, which stays as the way back.
 
 **Never run both at once**: they have the same address, ssh host key and NVMe-oF volumes, and an ext4 volume mounted twice gets corrupted.
 
@@ -45,5 +45,43 @@ the state goes to `/mnt/persist` before the first boot.
 
 From away, the way in is the forgejo VM, whose ssh port the router forwards: `JUMP=admin@<public ip> just install homebase root@10.0.0.100`.
 The LAN has no DNS meanwhile, so build the system beforehand and give the installer another resolver.
+
+### vps
+
+Reinstalled in place on 2026-12-26 (mail was down for 25 minutes): there is no second address with the right PTR, and Gandi can't boot an ISO. Senders retry for days.
+Not between 02:50 and 04:30, when the backup runs (dump at 02:50, pull at 03:00 UTC). Use the public address, the tailnet is gone in the installer.
+
+The vps has 944 MiB of RAM, so `just install vps` doesn't work as it is:
+
+- **kexec hangs on Gandi's Xen.** nixos-anywhere's installer runs there when GRUB boots it: unpack its `bzImage` and `initrd` to `/boot`, append to the initrd what the tarball's `run` script does (login and host keys, network),
+  add a menu entry to `grub.cfg` with the `init=` and parameters from that script, and choose it for the next boot only (`grub-editenv /boot/grub/grubenv set next_entry=<id>`). The boot after that is the old system again.
+- **Only the slim disko script fits** (`--no-disko-deps`, or `diskoScriptNoDeps`): the normal one brings 384 MB of tools into RAM and fails after erasing the disk.
+- **Copying the system needs swap**, so disko and the install are separate runs.
+
+Until the disk is erased, a reboot brings the old system back; after that, retry from the installer, or reset the volume to Gandi's NixOS image.
+
+1. Check the last backup, and build the system beforehand.
+1. Stop everything that writes, and copy the state to the workstation (it holds private keys: delete it afterwards). `/var/lib/nixos` is part of it, so the owners keep their IDs.
+
+   ```sh
+   umask 077
+   dirs=$(just persisted vps | awk '$1 ~ "^/var/" && $1 !~ "^/var/(log|lib/systemd|lib/private)$" { print substr($1, 2) }' | tr '\n' ' ')
+   ssh admin@<public ip> sudo systemctl stop postfix dovecot rspamd redis-rspamd postsrsd phpfpm-roundcube radicale nginx postgresql tailscaled
+   ssh admin@<public ip> "sudo tar -C / --numeric-owner -czpf - $dirs etc/ssh/ssh_host_ed25519_key etc/ssh/ssh_host_ed25519_key.pub" > state.tar.gz
+   tar -tzf state.tar.gz | wc -l
+   ```
+
+1. Boot the installer (above), then:
+
+   ```sh
+   nixos-anywhere --flake path:.#vps --target-host root@<public ip> --build-on local --no-disko-deps --phases disko   # ERASES the disk
+   ssh root@<public ip> swapon /mnt/.swapvol/swapfile
+   nixos-anywhere --flake path:.#vps --target-host root@<public ip> --build-on local --phases install
+   ssh root@<public ip> tar -C /mnt/persist --numeric-owner -xpzf - < state.tar.gz
+   ssh root@<public ip> reboot
+   ```
+
+1. Check: `systemctl --failed`, the tailnet address is still the inventory's `tailnetIp`, `sudo systemctl start dane-check`, a mail in and out, Roundcube, a calendar.
+   Reboot once more and check again: only then is it proven that the state survives.
 
 One host at a time, homebase never together with hypervisor.
