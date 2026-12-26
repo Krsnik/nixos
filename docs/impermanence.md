@@ -35,7 +35,15 @@ disko can't convert ext4 in place, so a server that still has its old ext4 root 
 1. Shut both VMs down and turn off the old one's autostart. Give the new VM the old one's MAC address (the router's lease is bound to it) and, on hypervisor-gpu, the GPU. Start it.
 1. To go back: shut the new VM down, then start the old one.
 
-`just install <host>` without a target reinstalls the running server in place. That erases `/persist` too, and doesn't work remotely
-for homebase, whose tailnet route it cuts.
+`just install <host>` without a target reinstalls the running server in place. That erases `/persist` too.
+
+### homebase
+
+Its own state has to be put back: headscale's database (with the pre-auth keys, so without it no machine can rejoin), tailscaled's node key,
+and `/var/lib/nixos`, so the files' owners keep their IDs. `just install` leaves the new system mounted at `/mnt`;
+the state goes to `/mnt/persist` before the first boot.
+
+From away, the way in is the forgejo VM, whose ssh port the router forwards: `JUMP=admin@<public ip> just install homebase root@10.0.0.100`.
+The LAN has no DNS meanwhile, so build the system beforehand and give the installer another resolver.
 
 One host at a time, homebase never together with hypervisor.

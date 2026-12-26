@@ -115,6 +115,7 @@ persisted HOST:
 
 # ERASE a machine's disk and install server HOST on it, with its ssh host key (docs/impermanence.md). TARGET is an installer
 # (root@<ip>), which is left powered on but not rebooted; without TARGET the running HOST itself is reinstalled and rebooted.
+# With JUMP=user@host set, everything goes through that ssh server (homebase from away, whose own reinstall cuts the tailnet).
 # ARGS go to nixos-anywhere, e.g. `--build-on remote` on a slow connection.
 install HOST TARGET='' *ARGS='':
     #!/usr/bin/env bash
@@ -131,6 +132,8 @@ install HOST TARGET='' *ARGS='':
         target=$(nix eval --raw path:.#inventory.{{HOST}} --apply 'm: "${m.sshUser or "admin"}@${m.ip}"')
         phases+=,reboot
     fi
+    jump=()
+    [[ -z "${JUMP:-}" ]] || jump=(ProxyJump="$JUMP")
 
     # Extracted over / of the new system: the directories keep their modes, so only the key itself is private.
     tmp=$(mktemp -d)
@@ -143,14 +146,14 @@ install HOST TARGET='' *ARGS='':
     [[ "$(cut -d' ' -f1,2 "$key.pub")" == "$pinned" ]] || { echo "error: the key in $file is not inventory.{{HOST}}.sshHostKey" >&2; exit 1; }
 
     echo "Disks of $target:"
-    ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR "$target" 'hostname; lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINTS'
+    ssh "${jump[@]/#/-o}" -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR "$target" 'hostname; lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINTS'
     echo
     echo "This ERASES $device on $target, including /persist. Only the ssh host key is put back; restore anything else in"
     echo "\`just persisted {{HOST}}\` yourself."
     read -rp "Type {{HOST}} to continue: " answer
     [[ "$answer" == '{{HOST}}' ]] || { echo "aborted" >&2; exit 1; }
 
-    nixos-anywhere --flake path:.#{{HOST}} --target-host "$target" --extra-files "$tmp/root" --phases "$phases" {{ARGS}}
+    nixos-anywhere --flake path:.#{{HOST}} --target-host "$target" --extra-files "$tmp/root" --phases "$phases" ${jump:+--ssh-option "${jump[0]}"} {{ARGS}}
 
     [[ -z '{{TARGET}}' ]] || echo "Installed, not rebooted. Shut the old {{HOST}} down BEFORE starting this one: they share the address, the ssh key and the NVMe-oF volumes."
 
