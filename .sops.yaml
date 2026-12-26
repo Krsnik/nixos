@@ -38,6 +38,7 @@ creation_rules:
   - {path_regex: secrets/host-keys/dawarich\.sops\.yaml$, key_groups: [{age: [*kristian, *hypervisor]}]}
   - {path_regex: secrets/host-keys/flaresolverr\.sops\.yaml$, key_groups: [{age: [*kristian, *hypervisor]}]}
   - {path_regex: secrets/host-keys/forgejo\.sops\.yaml$, key_groups: [{age: [*kristian, *hypervisor]}]}
+  - {path_regex: secrets/host-keys/homebase\.sops\.yaml$, key_groups: [{age: [*kristian]}]}
   - {path_regex: secrets/host-keys/hypervisor-gpu\.sops\.yaml$, key_groups: [{age: [*kristian]}]}
   - {path_regex: secrets/host-keys/hypervisor\.sops\.yaml$, key_groups: [{age: [*kristian]}]}
   - {path_regex: secrets/host-keys/keycloak\.sops\.yaml$, key_groups: [{age: [*kristian, *hypervisor]}]}
