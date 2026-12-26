@@ -53,6 +53,7 @@ creation_rules:
   - {path_regex: secrets/host-keys/sonarr\.sops\.yaml$, key_groups: [{age: [*kristian, *hypervisor]}]}
   - {path_regex: secrets/host-keys/syncthing\.sops\.yaml$, key_groups: [{age: [*kristian, *hypervisor]}]}
   - {path_regex: secrets/host-keys/vpn-gateway\.sops\.yaml$, key_groups: [{age: [*kristian, *hypervisor]}]}
+  - {path_regex: secrets/host-keys/vps\.sops\.yaml$, key_groups: [{age: [*kristian]}]}
   - {path_regex: secrets/host-keys/woodpecker-agents\.sops\.yaml$, key_groups: [{age: [*kristian, *hypervisor]}]}
   - {path_regex: secrets/host-keys/woodpecker-server\.sops\.yaml$, key_groups: [{age: [*kristian, *hypervisor]}]}
   - {path_regex: secrets/hosts/c13\.sops\.yaml$, key_groups: [{age: [*kristian, *c13]}]}
