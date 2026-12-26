@@ -275,7 +275,7 @@ in
       };
 
       secrets.entries = {
-        "database/password" = { };
+        "database/password".random = true;
         "realms/logseq/users/kristian/password" = { };
         "realms/logseq/users/kristian/totp" = { };
       };

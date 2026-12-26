@@ -78,7 +78,10 @@
         secrets.entries = {
           # services.tailscale's auth key, below.
           "tailnet/authKey" = { };
-          "grafana/secret_key".owner = guest.users.users.grafana.name;
+          "grafana/secret_key" = {
+            owner = guest.users.users.grafana.name;
+            random = true;
+          };
           "grafana/admin_password".owner = guest.users.users.grafana.name;
           # Read as a systemd credential, by root.
           "truenas/apiKey" = { };

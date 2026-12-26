@@ -167,6 +167,70 @@ secrets-sync:
     mv .sops.yaml.new .sops.yaml
     find secrets -name '*.sops.yaml' -print0 | xargs -0 -n1 sops updatekeys --yes
 
+# Create what is missing of the secrets that sandbox NAME (default: all) declares, and list what only you can set.
+# Its ssh host key, its NVMe-oF keys and every secret marked `random`; existing values are never touched.
+generate-secrets NAME='':
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    # entries: each declared secret and where it comes from.
+    sandboxes=$(nix eval --no-warn-dirty --json path:.#nixosConfigurations --apply '
+      hosts: builtins.concatLists (builtins.attrValues (builtins.mapAttrs (host: system:
+        map (s: rec {
+          inherit host;
+          inherit (s) name runtime;
+          inherit (s.secrets) path;
+          inherit (s.persist) hostNqn;
+          nvmeOf = runtime == "microvm" && (s.persist.volume != null || s.persist.cache != null);
+          entries = builtins.mapAttrs (_: e: if e.random then "random" else "manual") s.secrets.entries
+            // (if nvmeOf then { nvmeofKey = "dhchap"; nvmeofCtrlKey = "dhchap"; } else { });
+        }) (builtins.filter (s: s.enable) (builtins.attrValues (system.config.sandboxes or { })))
+      ) hosts))' | jq -c --arg name '{{NAME}}' '.[] | select($name == "" or .name == $name)')
+    [[ -n "$sandboxes" ]] || { echo "error: no enabled sandbox '{{NAME}}'" >&2; exit 1; }
+
+    while IFS= read -r sandbox <&3; do
+        IFS=$'\t' read -r name host runtime file nvmeOf hostNqn < <(jq -r '[.name, .host, .runtime, .path, .nvmeOf, .hostNqn // ""] | @tsv' <<< "$sandbox")
+        hostKey=secrets/host-keys/$name.sops.yaml
+
+        if [[ "$runtime" == microvm && ! -e "$hostKey" ]]; then
+            echo "$name: new ssh host key. Put it into modules/inventory.nix (sshHostKey, age), then run \`just secrets-sync\`:"
+            just new-microvm-host-key "$name" "$host"
+        fi
+        if [[ "$nvmeOf" == true && -z "$hostNqn" ]]; then
+            hostNqn=nqn.2014-08.org.nvmexpress:uuid:$(< /proc/sys/kernel/random/uuid)
+            echo "$name: set persist.hostNqn = \"$hostNqn\";"
+        fi
+
+        # A file that can't be decrypted ends the run here, rather than looking empty.
+        have='{}'
+        [[ ! -e "$file" ]] || have=$(sops decrypt --output-type json "$file")
+        missing=$(jq -r --argjson sandbox "$sandbox" '. as $have | $sandbox.entries | to_entries[]
+            | (.key / "/") as $path | select($have | getpath($path) == null)
+            | [.value, .key, ($path | map("[\(tojson)]") | add)] | @tsv' <<< "$have")
+        [[ -n "$missing" ]] || continue
+
+        while IFS=$'\t' read -r kind key path <&4; do
+            case "$kind" in
+                random) value=$(openssl rand -hex 32) ;;
+                dhchap) value=$(nvme gen-dhchap-key --nqn="$hostNqn") ;;
+                manual) echo "$name: $key is yours to set: sops $file"; continue ;;
+            esac
+            if [[ ! -e "$file" ]]; then
+                [[ "$runtime" == microvm ]] || { echo "error: $file does not exist" >&2; exit 1; }
+                # Its readers are you and the microVM, by its host key: .sops.yaml may not have the rule yet.
+                admins=$(nix eval --no-warn-dirty --raw path:.#inventory.adminAgeKeys --apply 'k: builtins.concatStringsSep "," (builtins.attrValues k)')
+                age=$(sops decrypt --extract "[\"services\"][\"$name\"][\"ssh_host_ed25519\"]" "$hostKey" | ssh-keygen -y -f /dev/stdin | ssh-to-age)
+                mkdir -p "$(dirname "$file")"
+                new=$(sops --config /dev/null encrypt --age "$admins,$age" --filename-override "$file" --input-type json --output-type yaml /dev/stdin <<< '{}')
+                printf '%s\n' "$new" > "$file"
+            fi
+            # Through stdin and the builtin printf: a secret in an argument shows up in /proc/*/cmdline while the command runs.
+            printf '%s' "$value" | jq -Rs . | sops set --value-stdin "$file" "$path"
+            echo "$name: created $key in $file"
+            [[ "$kind" != dhchap ]] || echo "    TrueNAS needs it for this host: sops decrypt --extract '$path' $file"
+        done 4<<< "$missing"
+    done 3<<< "$sandboxes"
+
 # Print a new NVMe-oF host NQN and DHCHAP keys.
 new-nvme-of-key:
     #!/usr/bin/env bash

@@ -30,6 +30,19 @@ just secrets-sync   # regenerates .sops.yaml and re-encrypts every file for its 
 
 A file nobody uses any more keeps only the admins as readers.
 
+## Creating Missing Secrets
+
+```sh
+just generate-secrets [name]
+```
+
+creates what the sandboxes declare but their sops files don't have yet: a microvm's ssh host key, its NVMe-oF keys, and every entry with `random = true`.
+It never changes an existing value, so it is safe to run at any time.
+It lists the other missing entries; those are logins you use or have to match something elsewhere (a mail password, an API key), so you set them with `sops <file>`.
+Mark an entry `random` only if nobody but the sandbox's own services uses it, e.g. a database password.
+
+Some secrets come from their own recipe: `new-tailnet-keys`, `new-attic-tokens`, `new-attic-cache-key`, `new-ntfy-users`, `new-syncthing-key`, `new-mail-tls-key`.
+
 ## Host Keys of the microvms
 
 Each microvm's ssh host key is in its own file, `secrets/host-keys/<name>.sops.yaml`, readable by you and the host that runs it,

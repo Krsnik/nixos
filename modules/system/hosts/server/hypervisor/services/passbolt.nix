@@ -31,7 +31,7 @@
         };
 
         secrets.entries = {
-          "db/password" = { };
+          "db/password".random = true;
           "email/password" = { };
         };
 

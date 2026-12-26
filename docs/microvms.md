@@ -21,6 +21,8 @@ Generate it with:
 just new-microvm-host-key <name> [host]
 ```
 
+(or with all its other missing secrets, once the sandbox is declared: `just generate-secrets <name>`, see [Secrets](secrets.md#creating-missing-secrets).)
+
 It refuses to overwrite an existing key, since that would break every secret encrypted for the old one.
 Put the printed public key and age key into the microvm's inventory entry (`sshHostKey`, `age`), then run `just secrets-sync`:
 its sops file (`secrets/services/<name>.sops.yaml`) can be created once the sandbox is declared.

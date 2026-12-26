@@ -165,6 +165,14 @@
                         default = [ ];
                         description = "Units restarted when the value changes.";
                       };
+                      random = lib.mkOption {
+                        type = lib.types.bool;
+                        default = false;
+                        description = ''
+                          Whether any random value will do, as only the sandbox's own services use it (a database password):
+                          `just generate-secrets` then creates it when it is missing. Not for a login somebody types.
+                        '';
+                      };
                     };
                   }
                 );
@@ -174,7 +182,7 @@
                 type = with lib.types; nullOr str;
                 default = null;
                 description = ''
-                  The microVM's NVMe-oF host NQN (`just new-nvme-of-key`), for all its targets (volume, cache); its DH-CHAP
+                  The microVM's NVMe-oF host NQN (`just generate-secrets` suggests one), for all its targets (volume, cache); its DH-CHAP
                   keys are `nvmeofKey`/`nvmeofCtrlKey` in the sops file. Null on runtime "host": the host's own NVMe-oF
                   identity (nvme-of.hostNqn and keys) serves all its sandboxes.
                 '';
