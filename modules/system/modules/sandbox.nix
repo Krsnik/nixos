@@ -182,7 +182,7 @@
                 type = with lib.types; nullOr str;
                 default = null;
                 description = ''
-                  The microVM's NVMe-oF host NQN (`just generate-secrets` suggests one), for all its targets (volume, cache); its DH-CHAP
+                  The microVM's NVMe-oF host NQN (`just generate-secrets` suggests one), for its volume; its DH-CHAP
                   keys are `nvmeofKey`/`nvmeofCtrlKey` in the sops file. Null on runtime "host": the host's own NVMe-oF
                   identity (nvme-of.hostNqn and keys) serves all its sandboxes.
                 '';
@@ -191,35 +191,25 @@
               persist.cache = lib.mkOption {
                 default = null;
                 description = ''
-                  A volume for what survives restarts but is no state: rebuilt when lost, so no snapshot task (e.g. podman's
-                  image store, which is reloaded from the Nix store on every start otherwise). An NVMe-oF zvol like the volume.
+                  A directory for what is worth keeping over a restart but no state: rebuilt when lost, so not backed up (e.g.
+                  podman's images). It stays on the disk of the host that runs the sandbox: a volume image for a microVM, a
+                  persisted directory on runtime "host". On another host it starts empty.
                 '';
                 type = lib.types.nullOr (
                   lib.types.submodule {
                     options = {
-                      uuid = lib.mkOption {
+                      directory = lib.mkOption {
                         type = lib.types.str;
-                        description = "Filesystem UUID of the zvol (`mkfs -U`).";
+                        example = "/var/lib/passbolt";
                       };
-                      address = lib.mkOption {
+                      user = lib.mkOption {
                         type = lib.types.str;
-                        default = self.inventory.nas.ip;
-                        defaultText = "inventory.nas.ip";
+                        description = "Its owner; the group is the user's.";
                       };
-                      nqn = lib.mkOption {
-                        type = lib.types.str;
-                        default = "${self.inventory.nas.nvmeofNqn}:${name}-cache";
-                        defaultText = "<inventory.nas.nvmeofNqn>:<name>-cache";
-                        description = "The target's NQN; TrueNAS names targets after their zvol.";
-                      };
-                      mountPoint = lib.mkOption {
-                        type = lib.types.str;
-                        example = "/var/lib/containers";
-                      };
-                      services = lib.mkOption {
-                        type = with lib.types; listOf str;
-                        default = [ ];
-                        description = "Services that need the cache: they start after it is mounted.";
+                      size = lib.mkOption {
+                        type = lib.types.ints.positive;
+                        default = 10 * 1024;
+                        description = "MiB the volume image of a microVM may grow to; not limited on runtime \"host\".";
                       };
                     };
                   }
@@ -537,11 +527,8 @@
                 }
                 {
                   assertion =
-                    sandbox.runtime == "microvm"
-                    -> (
-                      sandbox.persist.volume == null && sandbox.persist.cache == null || sandbox.persist.hostNqn != null
-                    );
-                  message = "sandbox ${name}: its volume or cache needs the microVM's NVMe-oF identity (persist.hostNqn).";
+                    sandbox.runtime == "microvm" -> sandbox.persist.volume == null || sandbox.persist.hostNqn != null;
+                  message = "sandbox ${name}: its volume needs the microVM's NVMe-oF identity (persist.hostNqn).";
                 }
                 # Where a sandbox can run: not every host offers what it needs.
                 {
@@ -549,9 +536,7 @@
                   message = "sandbox ${name} runs in a microVM, but ${config.networking.hostName} has no hardware virtualisation (no svm/vmx in its facter report); use runtime \"host\" or another host.";
                 }
                 {
-                  assertion =
-                    sandbox.enable && (sandbox.persist.volume != null || sandbox.persist.cache != null)
-                    -> placement.home;
+                  assertion = sandbox.enable && sandbox.persist.volume != null -> placement.home;
                   message = "sandbox ${name} keeps its state on the NAS (NVMe-oF), which only machines at home reach; ${config.networking.hostName} isn't (inventory `site`).";
                 }
               ]) config.sandboxes
@@ -586,6 +571,15 @@
             sandbox.vm
             // {
               inherit (sandbox) enable;
+              volumes =
+                sandbox.vm.volumes or { }
+                // lib.optionalAttrs (sandbox.persist.cache != null) {
+                  cache = {
+                    mountPoint = sandbox.persist.cache.directory;
+                    inherit (sandbox.persist.cache) size;
+                    keep = true;
+                  };
+                };
               modules = [
                 self.nixosModules.sandbox-guest
                 { sandbox = sandbox.data; }
@@ -594,6 +588,16 @@
               ++ lib.optional (sandbox.vpnGateway != null) self.nixosModules.vpn-gateway-client;
             }
           ) (lib.filterAttrs (_: sandbox: sandbox.runtime == "microvm") config.sandboxes);
+
+          # The caches of the sandboxes on the host itself; a microVM's is a volume (above).
+          impermanent-root.directories = lib.concatMap (
+            sandbox:
+            lib.optional (sandbox.enable && sandbox.runtime == "host" && sandbox.persist.cache != null) {
+              inherit (sandbox.persist.cache) directory user;
+              inherit (config.users.users.${sandbox.persist.cache.user}) group;
+              mode = "0700";
+            }
+          ) (lib.attrValues config.sandboxes);
 
           # What each one exposes, as vhosts of homebase's reverse proxy.
           reverse-proxy.virtualHosts = lib.mkMerge (
@@ -797,16 +801,12 @@
           };
         })
 
-        (lib.mkIf (cache != null) {
-          nvme-of = {
-            enable = true;
-            targets."${cfg.name}-cache" = {
-              inherit (cache) address nqn;
-              mounts.${cache.mountPoint} = {
-                device = "/dev/disk/by-uuid/${cache.uuid}";
-                inherit (cache) services;
-              };
-            };
+        # A new volume image belongs to root.
+        (lib.mkIf (cfg.runtime == "microvm" && cache != null) {
+          systemd.tmpfiles.settings."${cfg.name}-cache".${cache.directory}.d = {
+            inherit (cache) user;
+            inherit (config.users.users.${cache.user}) group;
+            mode = "0700";
           };
         })
 

@@ -70,5 +70,11 @@ nixosModules.forgejo = self.lib.sandbox "forgejo" ({ guest, ... }: {
 
 Every sandbox's state is its zvol, and the backup is a TrueNAS snapshot task on it.
 `just sandbox-volumes` lists the zvols; each one marked `yes` needs a snapshot task.
-Caches (`persist.cache`, e.g. podman's image store at `/var/lib/containers`) are zvols too, but rebuilt when lost: no snapshot task.
-A cache zvol is created like a volume (zvol, `mkfs.ext4 -U`, target `<name>-cache` allowing the VM's host NQN).
+
+## Caches
+
+`persist.cache` keeps a directory over restarts that is no state, e.g. podman's images: a volume image on the host's disk for a microvm (`/var/lib/microvms/<name>/volumes/cache.img`), a persisted directory with `runtime = "host"`.
+Nothing to set up, and no backup: on another host it starts empty.
+If one breaks, or its `size` changes, stop the microvm, delete `cache.img` and start it again.
+
+A container whose image comes from `self.lib.dockerImage` then loads it only once per version ([`podman-load-once.nix`](../modules/system/configuration/podman-load-once.nix)).

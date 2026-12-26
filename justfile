@@ -181,7 +181,7 @@ generate-secrets NAME='':
           inherit (s) name runtime;
           inherit (s.secrets) path;
           inherit (s.persist) hostNqn;
-          nvmeOf = runtime == "microvm" && (s.persist.volume != null || s.persist.cache != null);
+          nvmeOf = runtime == "microvm" && s.persist.volume != null;
           entries = builtins.mapAttrs (_: e: if e.random then "random" else "manual") s.secrets.entries
             // (if nvmeOf then { nvmeofKey = "dhchap"; nvmeofCtrlKey = "dhchap"; } else { });
         }) (builtins.filter (s: s.enable) (builtins.attrValues (system.config.sandboxes or { })))
@@ -275,8 +275,6 @@ sandbox-volumes:
         rows = lib.concatLists (lib.mapAttrsToList (host: c:
           lib.concatLists (lib.mapAttrsToList (name: s:
             lib.optional (s.persist.volume != null) (row host name s s.persist.volume (if s.persist.volume.backup then "yes" else "no"))
-            # Caches are rebuilt when lost: no snapshot task.
-            ++ lib.optional (s.persist.cache != null) (row host name s s.persist.cache "no (cache)")
           ) (c.config.sandboxes or { }))
         ) flake.nixosConfigurations);
       in lib.concatStringsSep "\n" ([ "HOST\tSANDBOX\tZVOL\tMOUNT\tBACKUP\t" ] ++ rows) + "\n"

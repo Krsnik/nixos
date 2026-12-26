@@ -30,6 +30,12 @@
           ];
         };
 
+        # Podman's images; the home holds nothing else.
+        persist.cache = {
+          directory = guest.users.users.passbolt.home;
+          user = guest.users.users.passbolt.name;
+        };
+
         secrets.entries = {
           "db/password".random = true;
           "email/password" = { };

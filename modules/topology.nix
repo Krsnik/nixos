@@ -513,7 +513,9 @@
               details = lib.mapAttrs' (
                 _: volume:
                 lib.nameValuePair volume.mountPoint {
-                  text = "${toString (volume.size / 1024)} GiB image${lib.optionalString vm.resetVolumesOnRestart ", reset on restart"}";
+                  text = "${toString (volume.size / 1024)} GiB image${
+                    lib.optionalString (!volume.keep) ", reset on restart"
+                  }";
                 }
               ) vm.volumes;
             };

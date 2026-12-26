@@ -21,6 +21,12 @@ in
       # The public IP browsers send media to; the router forwards NEKO_WEBRTC_EPR (UDP 52000-52100) to this host.
       forwarded.webrtc.name = "@";
 
+      # Podman's images; neko's home, which holds nothing else.
+      persist.cache = {
+        directory = "/var/lib/neko";
+        user = "neko";
+      };
+
       # From the host's sops file (secrets/hosts/hypervisor-gpu.sops.yaml).
       secrets.entries = {
         "services/neko/admin-password" = { };
@@ -49,7 +55,7 @@ in
               description = "Neko user";
               group = config.users.groups.neko.name;
               linger = true;
-              home = "/var/lib/neko";
+              home = sandbox.persist.cache.directory;
               createHome = true;
 
               subUidRanges = [
@@ -82,6 +88,11 @@ in
 
           environment.etc."cdi/nvidia-container-toolkit.json".source =
             "/run/cdi/nvidia-container-toolkit.json";
+          # With its image cached, neko would start before that file is written.
+          systemd.services.${config.virtualisation.oci-containers.containers.neko.serviceName} = rec {
+            wants = [ "nvidia-container-toolkit-cdi-generator.service" ];
+            after = wants;
+          };
 
           virtualisation.oci-containers =
             let

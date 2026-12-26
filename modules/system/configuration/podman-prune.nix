@@ -2,7 +2,7 @@
   flake = {
     # Podman never deletes images by itself, so images and CI pulls pile up.
     # virtualisation.podman.autoPrune only covers root's storage, so every rootless container user gets its own timer.
-    # --all also removes unused (not only dangling) images: oci-containers load theirs from the Nix store on every start.
+    # --all also removes unused (not only dangling) images: oci-containers load a missing one from the Nix store again.
     nixosModules.podman-prune =
       { config, lib, ... }:
       let

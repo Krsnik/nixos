@@ -14,6 +14,7 @@
               self.nixosModules.topology
               self.nixosModules.remote-deploy
               self.nixosModules.podman-prune
+              self.nixosModules.podman-load-once
               {
                 networking.hostName = name;
                 system.stateVersion = self.inventory.${name}.stateVersion;

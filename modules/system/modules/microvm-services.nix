@@ -69,18 +69,14 @@
 
                           size = lib.mkOption {
                             type = lib.types.ints.positive;
-                            description = "Size of the volume in MiB.";
+                            description = "Size of the volume in MiB, set when its image is created.";
                           };
+
+                          keep = lib.mkEnableOption "keeping the volume when the VM restarts; otherwise it starts empty each time";
                         };
                       })
                     );
                     default = { };
-                  };
-
-                  resetVolumesOnRestart = lib.mkOption {
-                    type = lib.types.bool;
-                    default = true;
-                    description = "Whether to wipe and recreate this VM's volume image files on each start/restart of microvm@<name>.service.";
                   };
 
                   mac = lib.mkOption {
@@ -222,12 +218,17 @@
                   {
                     restartTriggers = [ restartTrigger ] ++ service.restartTriggers;
                   }
-                  (lib.mkIf service.resetVolumesOnRestart {
+                  {
+                    # Every image but the kept ones, also those of volumes no longer declared.
                     preStart = lib.mkBefore ''
                       mkdir -p '${service.volumesDirectory}'
-                      find '${service.volumesDirectory}' -maxdepth 1 -type f -name '*.img' -delete
+                      find '${service.volumesDirectory}' -maxdepth 1 -type f -name '*.img' ${
+                        lib.concatMapStrings (label: "! -name '${label}.img' ") (
+                          lib.attrNames (lib.filterAttrs (_: volume: volume.keep) service.volumes)
+                        )
+                      }-delete
                     '';
-                  })
+                  }
                 ]
               )
             )
@@ -242,6 +243,7 @@
                   # nix-topology names the guest's NIC after its host-side link (nicLink); same name, so they merge.
                   { topology.self.interfaces.${service.nicLink}.addresses = [ self.inventory.${name}.ip ]; }
                   self.nixosModules.podman-prune
+                  self.nixosModules.podman-load-once
                   self.nixosModules.remote-deploy
                   self.nixosModules.topology
                   self.nixosModules.monitoring-agent
