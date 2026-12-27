@@ -54,6 +54,7 @@
         nixos =
           {
             config,
+            lib,
             sandbox,
             ...
           }:
@@ -69,6 +70,25 @@
               configureNginx = false;
               webPort = web.port;
             };
+
+            # The module migrates and seeds the database on every start.
+            # The marker is on the database's volume, so a snapshot rolls back both. After loading a database dump by hand, delete it.
+            systemd.services.dawarich-init-db.script =
+              let
+                marker = "${sandbox.persist.volume.mountPoint}/.migrated-to";
+                version = config.services.dawarich.package;
+              in
+              lib.mkMerge [
+                (lib.mkBefore ''
+                  if [ "$(cat ${marker} 2>/dev/null)" = "${version}" ]; then
+                    echo "Database already migrated to ${version}"
+                    exit 0
+                  fi
+                '')
+                (lib.mkAfter ''
+                  echo "${version}" > ${marker}
+                '')
+              ];
           };
       }
     );
