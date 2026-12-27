@@ -69,9 +69,9 @@
               extraArgs = [
                 "--network-port"
                 (toString peer.port)
-                # Reachable for homebase's reverse proxy; the firewall lets nobody else in.
+                # Only on loopback, see freenet-api-proxy below.
                 "--ws-api-address"
-                "0.0.0.0"
+                "127.0.0.1"
                 "--ws-api-port"
                 (toString dashboard.port)
                 "--allowed-host"
@@ -80,7 +80,31 @@
                 # so the volume needs more than twice this.
                 "--max-hosting-disk"
                 (toString (10 * 1024 * 1024 * 1024))
+                # Compiled contracts kept in memory. The default of 64 MiB is too small for what the node hosts,
+                # so it kept recompiling them, 1-2 s each.
+                "--module-cache-budget-bytes"
+                (toString (256 * 1024 * 1024))
               ];
+            };
+
+            # The node tells a delegate which app is calling only if the connection comes from loopback.
+            # Without that, apps can't store anything.
+            # So homebase's connections are passed on from here. Whoever gets through its reverse proxy thereby counts as local to the node.
+            systemd.sockets.freenet-api-proxy = {
+              wantedBy = [ "sockets.target" ];
+              # Not 0.0.0.0, which would clash with the node's own socket on the same port.
+              listenStreams = [ "${sandbox.address}:${toString dashboard.port}" ];
+              # The address comes from networkd, possibly after the socket.
+              socketConfig.FreeBind = true;
+            };
+            systemd.services.freenet-api-proxy = {
+              description = "Pass the reverse proxy's connections to the Freenet node over loopback";
+              requires = [ "freenet-api-proxy.socket" ];
+              after = [ "freenet-api-proxy.socket" ];
+              serviceConfig = {
+                ExecStart = "${pkgs.systemd}/lib/systemd/systemd-socket-proxyd 127.0.0.1:${toString dashboard.port}";
+                DynamicUser = true;
+              };
             };
 
             warnings = lib.optional fixedUpstream "freenet: upstream's package seems to support nixpkgs' system libraries now, try removing the package override in services/freenet.nix.";
