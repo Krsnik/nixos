@@ -384,7 +384,7 @@
         "sysfs_bus_id": "virtio3",
         "sysfs_device_link": "/devices/pci0000:00/0000:00:05.0/virtio3",
         "unix_device_names": [
-          "/dev/disk/by-id/virtio-HecYnVYX",
+          "/dev/disk/by-id/virtio-rJGENoyI",
           "/dev/disk/by-path/pci-0000:00:05.0",
           "/dev/disk/by-path/virtio-pci-0000:00:05.0",
           "/dev/vda"
@@ -527,7 +527,7 @@
         "resources": [
           {
             "type": "phys_mem",
-            "range": 32212254720
+            "range": 34359738368
           }
         ]
       }
@@ -642,7 +642,7 @@
     ],
     "network_interface": [
       {
-        "index": 30,
+        "index": 33,
         "attached_to": 23,
         "class_list": [
           "network_interface"
@@ -683,7 +683,29 @@
         ]
       },
       {
-        "index": 35,
+        "index": 36,
+        "attached_to": 0,
+        "class_list": [
+          "network_interface"
+        ],
+        "base_class": {
+          "hex": "0107",
+          "name": "Network Interface",
+          "value": 263
+        },
+        "sub_class": {
+          "hex": "0000",
+          "name": "Loopback",
+          "value": 0
+        },
+        "model": "Loopback network interface",
+        "sysfs_id": "/class/net/lo",
+        "unix_device_names": [
+          "lo"
+        ]
+      },
+      {
+        "index": 50,
         "attached_to": 20,
         "class_list": [
           "network_interface"
@@ -721,28 +743,6 @@
         ],
         "driver_modules": [
           "virtio_net"
-        ]
-      },
-      {
-        "index": 42,
-        "attached_to": 0,
-        "class_list": [
-          "network_interface"
-        ],
-        "base_class": {
-          "hex": "0107",
-          "name": "Network Interface",
-          "value": 263
-        },
-        "sub_class": {
-          "hex": "0000",
-          "name": "Loopback",
-          "value": 0
-        },
-        "model": "Loopback network interface",
-        "sysfs_id": "/class/net/lo",
-        "unix_device_names": [
-          "lo"
         ]
       }
     ],
@@ -1516,7 +1516,7 @@
           "name": "Multi-bit",
           "value": 6
         },
-        "max_size": "0x1e00000",
+        "max_size": "0x2000000",
         "error_handle": 65534,
         "slots": 1
       }
@@ -1533,7 +1533,7 @@
         "handle": 4865,
         "array_handle": 4096,
         "start_address": "0x100000000",
-        "end_address": "0x7c0000000",
+        "end_address": "0x840000000",
         "part_width": 1
       }
     ],
@@ -1548,7 +1548,7 @@
         "error_handle": 65534,
         "width": 0,
         "ecc_bits": 0,
-        "size": 31457280,
+        "size": 33554432,
         "form_factor": {
           "hex": "0009",
           "name": "DIMM",

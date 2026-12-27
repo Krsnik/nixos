@@ -340,7 +340,7 @@
         "power_management": [
           ""
         ],
-        "bogo": 7922,
+        "bogo": 7965,
         "cache": 512,
         "units": 4,
         "page_size": 4096,
@@ -362,8 +362,8 @@
     ],
     "disk": [
       {
-        "index": 27,
-        "attached_to": 25,
+        "index": 26,
+        "attached_to": 24,
         "class_list": [
           "disk",
           "block_device",
@@ -398,16 +398,17 @@
         "sysfs_bus_id": "nvme0",
         "sysfs_device_link": "/devices/virtual/nvme-fabrics/ctl/nvme0",
         "unix_device_names": [
-          "/dev/disk/by-id/nvme-TrueNAS_System_Product_Name_ae913f387daafcb1b888",
-          "/dev/disk/by-id/nvme-TrueNAS_System_Product_Name_ae913f387daafcb1b888_1",
-          "/dev/disk/by-id/nvme-uuid.5f47ebba-dae3-4c67-9543-d0b2ff4b8ca3",
-          "/dev/disk/by-uuid/a1f25d41-4782-42c2-bd4c-ffc0337e4c6a",
+          "/dev/disk/by-id/nvme-TrueNAS_System_Product_Name_4ce69c6311d1091bcae6",
+          "/dev/disk/by-id/nvme-TrueNAS_System_Product_Name_4ce69c6311d1091bcae6_1",
+          "/dev/disk/by-id/nvme-uuid.9a5708f9-a4cc-420e-884b-584dd0fe295c",
+          "/dev/disk/by-label/jellyfin",
+          "/dev/disk/by-uuid/3155dddc-dd0e-4a4d-97cc-9478c66e9e53",
           "/dev/nvme0n1"
         ],
         "resources": [
           {
             "type": "disk_geo",
-            "cylinders": 10240,
+            "cylinders": 153600,
             "heads": 64,
             "sectors": 32,
             "size": "0x0",
@@ -416,7 +417,7 @@
           {
             "type": "size",
             "unit": "sectors",
-            "value_1": 20971648,
+            "value_1": 314572800,
             "value_2": 512
           }
         ],
@@ -430,75 +431,7 @@
         ]
       },
       {
-        "index": 28,
-        "attached_to": 24,
-        "class_list": [
-          "disk",
-          "block_device",
-          "nvme"
-        ],
-        "bus_type": {
-          "hex": "0096",
-          "name": "NVME",
-          "value": 150
-        },
-        "slot": {
-          "bus": 0,
-          "number": 2
-        },
-        "base_class": {
-          "hex": "0106",
-          "name": "Mass Storage Device",
-          "value": 262
-        },
-        "sub_class": {
-          "hex": "0000",
-          "name": "Disk",
-          "value": 0
-        },
-        "device": {
-          "hex": "0000",
-          "name": "TrueNAS System Product Name",
-          "value": 0
-        },
-        "model": "TrueNAS System Product Name",
-        "sysfs_id": "/class/block/nvme2n1",
-        "sysfs_bus_id": "nvme2",
-        "sysfs_device_link": "/devices/virtual/nvme-fabrics/ctl/nvme2",
-        "unix_device_names": [
-          "/dev/disk/by-id/nvme-TrueNAS_System_Product_Name_155ae29e0ab52cac20f2",
-          "/dev/disk/by-id/nvme-TrueNAS_System_Product_Name_155ae29e0ab52cac20f2_1",
-          "/dev/disk/by-id/nvme-uuid.85708a6e-3788-4f31-b790-a89b5ad9304c",
-          "/dev/disk/by-uuid/513964af-9d61-45d9-82c6-49c5b89c0770",
-          "/dev/nvme2n1"
-        ],
-        "resources": [
-          {
-            "type": "disk_geo",
-            "cylinders": 10240,
-            "heads": 64,
-            "sectors": 32,
-            "size": "0x0",
-            "geo_type": "logical"
-          },
-          {
-            "type": "size",
-            "unit": "sectors",
-            "value_1": 20971648,
-            "value_2": 512
-          }
-        ],
-        "driver": "nvme_tcp",
-        "driver_module": "nvme-tcp",
-        "drivers": [
-          "nvme_tcp"
-        ],
-        "driver_modules": [
-          "nvme-tcp"
-        ]
-      },
-      {
-        "index": 29,
+        "index": 27,
         "attached_to": 23,
         "class_list": [
           "disk",
@@ -534,17 +467,16 @@
         "sysfs_bus_id": "nvme1",
         "sysfs_device_link": "/devices/virtual/nvme-fabrics/ctl/nvme1",
         "unix_device_names": [
-          "/dev/disk/by-id/nvme-TrueNAS_System_Product_Name_4ce69c6311d1091bcae6",
-          "/dev/disk/by-id/nvme-TrueNAS_System_Product_Name_4ce69c6311d1091bcae6_1",
-          "/dev/disk/by-id/nvme-uuid.9a5708f9-a4cc-420e-884b-584dd0fe295c",
-          "/dev/disk/by-label/jellyfin",
-          "/dev/disk/by-uuid/3155dddc-dd0e-4a4d-97cc-9478c66e9e53",
+          "/dev/disk/by-id/nvme-TrueNAS_System_Product_Name_ae913f387daafcb1b888",
+          "/dev/disk/by-id/nvme-TrueNAS_System_Product_Name_ae913f387daafcb1b888_1",
+          "/dev/disk/by-id/nvme-uuid.5f47ebba-dae3-4c67-9543-d0b2ff4b8ca3",
+          "/dev/disk/by-uuid/a1f25d41-4782-42c2-bd4c-ffc0337e4c6a",
           "/dev/nvme1n1"
         ],
         "resources": [
           {
             "type": "disk_geo",
-            "cylinders": 153600,
+            "cylinders": 10240,
             "heads": 64,
             "sectors": 32,
             "size": "0x0",
@@ -553,7 +485,7 @@
           {
             "type": "size",
             "unit": "sectors",
-            "value_1": 314572800,
+            "value_1": 20971648,
             "value_2": 512
           }
         ],
@@ -567,7 +499,7 @@
         ]
       },
       {
-        "index": 30,
+        "index": 28,
         "attached_to": 20,
         "class_list": [
           "disk",
@@ -596,7 +528,7 @@
         "resources": [
           {
             "type": "disk_geo",
-            "cylinders": 104025,
+            "cylinders": 208050,
             "heads": 16,
             "sectors": 63,
             "size": "0x0",
@@ -605,7 +537,7 @@
           {
             "type": "size",
             "unit": "sectors",
-            "value_1": 104857600,
+            "value_1": 209715200,
             "value_2": 512
           }
         ],
@@ -706,7 +638,7 @@
     ],
     "hub": [
       {
-        "index": 31,
+        "index": 29,
         "attached_to": 8,
         "class_list": [
           "usb",
@@ -813,7 +745,7 @@
         "resources": [
           {
             "type": "phys_mem",
-            "range": 8053063680
+            "range": 6442450944
           }
         ]
       }
@@ -875,7 +807,7 @@
     ],
     "network_interface": [
       {
-        "index": 32,
+        "index": 30,
         "attached_to": 0,
         "class_list": [
           "network_interface"
@@ -897,7 +829,7 @@
         ]
       },
       {
-        "index": 33,
+        "index": 31,
         "attached_to": 21,
         "class_list": [
           "network_interface"
@@ -1493,49 +1425,6 @@
         "vendor": "",
         "device": "NVMe-oF TCP controller",
         "model": "NVMe-oF TCP controller",
-        "sysfs_id": "/devices/virtual/nvme-fabrics/ctl/nvme2",
-        "sysfs_bus_id": "nvme2",
-        "unix_device_names": [
-          "/dev/nvme2"
-        ],
-        "driver": "nvme_tcp",
-        "driver_module": "nvme-tcp",
-        "drivers": [
-          "nvme_tcp"
-        ],
-        "driver_modules": [
-          "nvme-tcp"
-        ],
-        "driver_info": {
-          "type": "module",
-          "db_entry_0": [
-            "nvme-tcp"
-          ],
-          "active": true,
-          "modprobe": true,
-          "names": [
-            "nvme-tcp"
-          ],
-          "module_args": [
-            ""
-          ],
-          "conf": ""
-        }
-      },
-      {
-        "index": 25,
-        "attached_to": 0,
-        "class_list": [
-          "storage_controller"
-        ],
-        "base_class": {
-          "hex": "0119",
-          "name": "NVMe-oF controller",
-          "value": 281
-        },
-        "vendor": "",
-        "device": "NVMe-oF TCP controller",
-        "model": "NVMe-oF TCP controller",
         "sysfs_id": "/devices/virtual/nvme-fabrics/ctl/nvme0",
         "sysfs_bus_id": "nvme0",
         "unix_device_names": [
@@ -1633,7 +1522,7 @@
         "module_alias": "virtio:d00000005v00001AF4"
       },
       {
-        "index": 26,
+        "index": 25,
         "attached_to": 0,
         "class_list": [
           "unknown"
@@ -1834,7 +1723,7 @@
           "name": "Multi-bit",
           "value": 6
         },
-        "max_size": "0x800000",
+        "max_size": "0x600000",
         "error_handle": 65534,
         "slots": 1
       }
@@ -1851,7 +1740,7 @@
         "handle": 4865,
         "array_handle": 4096,
         "start_address": "0x100000000",
-        "end_address": "0x240000000",
+        "end_address": "0x1c0000000",
         "part_width": 1
       }
     ],
@@ -1866,7 +1755,7 @@
         "error_handle": 65534,
         "width": 0,
         "ecc_bits": 0,
-        "size": 8388608,
+        "size": 6291456,
         "form_factor": {
           "hex": "0009",
           "name": "DIMM",
