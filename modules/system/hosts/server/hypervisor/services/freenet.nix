@@ -14,8 +14,8 @@
           memorySize = 3072;
         };
 
-        # The dashboard, the apps and the API they use. It has no login: whoever reaches it controls the node, its identities and keys.
-        # So private, and never public without --hosted-mode.
+        # The dashboard, the apps and the API they use. Whoever gets past the login (oauth2-proxy below) controls the node,
+        # its identities and keys, and the apps' files are served without one, so it stays private.
         expose.freenet = {
           port = 7509;
           websockets = true;
@@ -69,7 +69,7 @@
               extraArgs = [
                 "--network-port"
                 (toString peer.port)
-                # Only on loopback, see freenet-api-proxy below.
+                # Only on loopback, see oauth2-proxy below.
                 "--ws-api-address"
                 "127.0.0.1"
                 "--ws-api-port"
@@ -87,24 +87,60 @@
               ];
             };
 
-            # The node tells a delegate which app is calling only if the connection comes from loopback.
-            # Without that, apps can't store anything.
-            # So homebase's connections are passed on from here. Whoever gets through its reverse proxy thereby counts as local to the node.
-            systemd.sockets.freenet-api-proxy = {
-              wantedBy = [ "sockets.target" ];
+            # The login, through Keycloak, as the node has none of its own. It also has to run on this machine:
+            # the node tells a delegate which app is calling only if the connection comes from loopback,
+            # and without that apps can't store anything (River forgets its rooms on reload).
+            services.oauth2-proxy = {
+              enable = true;
               # Not 0.0.0.0, which would clash with the node's own socket on the same port.
-              listenStreams = [ "${sandbox.address}:${toString dashboard.port}" ];
-              # The address comes from networkd, possibly after the socket.
-              socketConfig.FreeBind = true;
-            };
-            systemd.services.freenet-api-proxy = {
-              description = "Pass the reverse proxy's connections to the Freenet node over loopback";
-              requires = [ "freenet-api-proxy.socket" ];
-              after = [ "freenet-api-proxy.socket" ];
-              serviceConfig = {
-                ExecStart = "${pkgs.systemd}/lib/systemd/systemd-socket-proxyd 127.0.0.1:${toString dashboard.port}";
-                DynamicUser = true;
+              httpAddress = "http://${sandbox.address}:${toString dashboard.port}";
+              upstream = [ "http://127.0.0.1:${toString dashboard.port}" ];
+              reverseProxy = true;
+              trustedProxyIP = [ self.inventory.homebase.ip ];
+
+              provider = "oidc";
+              oidcIssuerUrl = "https://${(self.lib.configOf "keycloak").services.keycloak.settings.hostname}/realms/krsnik";
+              redirectURL = "https://${dashboard.fqdn}/oauth2/callback";
+              clientID = "freenet";
+              # A public client with PKCE: Keycloak ignores the secret, but oauth2-proxy doesn't start without one.
+              clientSecretFile = pkgs.writeText "unused-client-secret" "unused";
+              # Everyone the realm lets in.
+              email.domains = [ "*" ];
+              # The node reads the Authorization header itself, for its apps' tokens.
+              passBasicAuth = false;
+
+              extraConfig = {
+                code-challenge-method = "S256";
+                skip-provider-button = true;
+                # Made on every start (preStart below): a restart signs the browsers out, and Keycloak signs them in again.
+                cookie-secret-file = "/run/oauth2-proxy/cookie-secret";
+                cookie-samesite = "lax";
+                # What pages request in the background gets a 401: an open app polls every few seconds, and each poll would start
+                # a login of its own, replacing the cookie of the one the user is in ("Unable to find a valid CSRF token").
+                api-route = "^/(favicon.ico|freenet-notify-sw.js|dashboard-assets/|permission/(pending|events)|v[12]/(version|contract/command))";
+                # Several tabs can each start a login, e.g. when the browser restores them.
+                cookie-csrf-per-request = true;
+                cookie-csrf-per-request-limit = 5;
+                # Without the tokens, which nothing here reads and which outgrow nginx's header buffer.
+                session-cookie-minimal = true;
+                # An app runs in a sandboxed iframe without an origin, so browsers send no cookie with the requests for its files.
+                # They are public anyway (contracts on Freenet). The API's websocket and the app's page itself need the login.
+                skip-auth-route = "GET=^/v[12]/contract/web/[^/]+/.+";
+                # A contract that isn't here yet is first fetched from the network; the default is 30s.
+                upstream-timeout = "2m";
               };
+            };
+            systemd.services.oauth2-proxy = {
+              # It exits while Keycloak is unreachable, which takes minutes to start when all VMs boot at once: keep trying.
+              startLimitIntervalSec = 0;
+              serviceConfig = {
+                RestartSec = 5;
+                RuntimeDirectory = "oauth2-proxy";
+                RuntimeDirectoryMode = "0700";
+              };
+              preStart = ''
+                ${lib.getExe pkgs.openssl} rand -hex 16 > /run/oauth2-proxy/cookie-secret
+              '';
             };
 
             warnings = lib.optional fixedUpstream "freenet: upstream's package seems to support nixpkgs' system libraries now, try removing the package override in services/freenet.nix.";

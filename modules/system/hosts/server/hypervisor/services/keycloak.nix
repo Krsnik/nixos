@@ -167,6 +167,7 @@ in
           content =
             let
               grafana = "https://${(self.lib.configOf "monitoring").monitoring.server.grafana.domain}";
+              freenet = "https://${(self.lib.configOf "freenet").sandbox.expose.freenet.fqdn}";
             in
             builtins.toJSON {
               realm = "krsnik";
@@ -194,9 +195,32 @@ in
                     "email"
                   ];
                 }
+                # The login in front of the node (oauth2-proxy).
+                {
+                  clientId = "freenet";
+                  enabled = true;
+                  protocol = "openid-connect";
+                  # PKCE, like Grafana.
+                  publicClient = true;
+                  standardFlowEnabled = true;
+                  directAccessGrantsEnabled = false;
+                  attributes."pkce.code.challenge.method" = "S256";
+                  redirectUris = [ "${freenet}/oauth2/callback" ];
+                  webOrigins = [ freenet ];
+                  defaultClientScopes = [
+                    "basic"
+                    "profile"
+                    "email"
+                  ];
+                }
               ];
               clientScopes = identityScopes;
-              users = [ (kristian config.sops.placeholder "5b0f3c2e-8f7a-4d1e-9b6c-2a4e7d9f1c38" { }) ];
+              users = [
+                (kristian config.sops.placeholder "5b0f3c2e-8f7a-4d1e-9b6c-2a4e7d9f1c38" {
+                  # oauth2-proxy only accepts verified addresses.
+                  emailVerified = true;
+                })
+              ];
             };
           owner = config.systemd.services.keycloak.serviceConfig.User;
         };

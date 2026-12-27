@@ -1,7 +1,8 @@
 # Keycloak
 
-Keycloak runs in the `keycloak` micro VM and provides sign-in for the Logseq stack (see [Logseq](logseq.md)).
-It keeps no state: the VM's volumes are wiped on every start, and the realm, its client and its users are imported from `keycloak.nix` each time.
+Keycloak runs in the `keycloak` micro VM and provides sign-in for the Logseq stack (see [Logseq](logseq.md), realm `logseq`), and for Grafana and Freenet (realm `krsnik`).
+Freenet has no login of its own, so oauth2-proxy asks for one in front of it (`freenet.nix`).
+It keeps no state: the VM's volumes are wiped on every start, and the realms, their clients and their users are imported from `keycloak.nix` each time.
 
 ## MFA (TOTP)
 
