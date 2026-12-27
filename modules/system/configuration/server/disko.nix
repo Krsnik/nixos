@@ -129,7 +129,7 @@
 
           impermanent-root = {
             device = "/dev/disk/by-partlabel/disk-main-root";
-            # A short safety net for state nobody declared; the declared state is backed up (backup-source).
+            # A short safety net for state nobody declared.
             keepOldRootsDays = 7;
             # The ssh host key is the machine's sops identity and pinned everywhere (inventory.sshHostKey): it must exist
             # before the activation decrypts the secrets, so it is bound in the initrd.

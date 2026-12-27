@@ -181,7 +181,7 @@
               alerting.email = {
                 from = "alerts@${web.domain}";
                 to = "kristian@${web.domain}";
-                smarthost = "mail.${web.domain}:465";
+                smarthost = "${(self.lib.configOf "mail").mailserver.fqdn}:465";
                 passwordFile = config.sops.secrets."alerting/smtpPassword".path;
                 # Grafana's list of the active alerts, with the Alertmanager data source (by name) selected.
                 link = "https://${web.fqdn}/alerting/groups?alertmanager=Alertmanager";

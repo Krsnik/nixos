@@ -13,7 +13,6 @@ in
         ...
       }:
       let
-        dumpDir = "/var/backup/headscale";
         db = config.services.headscale.settings.database.sqlite.path;
         # Only the hosts' range: a /8 would also swallow foreign 10.x networks a client sits in (hotspots, hotels).
         lan = "10.0.0.0/24";
@@ -24,10 +23,10 @@ in
           self.nixosModules.monitored
           self.nixosModules.tailnet-client
           self.nixosModules.impermanent-root
-          self.nixosModules.backup-source
         ];
 
-        # headscale's database is the whole tailnet's node registry; tailscaled's node key, or it joins anew.
+        # headscale's database and key are the whole tailnet's node registry: without them every device has to join again.
+        # They are backed up with homebase's disk, a zvol TrueNAS snapshots (docs/impermanence.md). tailscaled's node key, or it joins anew.
         impermanent-root.directories = [
           {
             directory = builtins.dirOf db;
@@ -39,39 +38,9 @@ in
             directory = "/var/lib/tailscale";
             mode = "0700";
           }
-          # The nightly dump the backup VM pulls.
-          {
-            directory = dumpDir;
-            user = config.services.headscale.user;
-            group = config.services.headscale.group;
-            mode = "0700";
-          }
         ];
 
-        # Without the node registry and the server's key every device would have to join again. A dump, as copying the live
-        # database gives no consistent copy (most of it is in the WAL). What the backup holds is a complete /var/lib/headscale.
-        # Before the backup VM pulls at 03:00.
-        backup-source.paths.headscale = dumpDir;
-        systemd.services.headscale-dump = {
-          description = "Dump headscale's database and key for the backup";
-          startAt = "*-*-* 02:50:00";
-          serviceConfig = {
-            Type = "oneshot";
-            User = config.services.headscale.user;
-            Group = config.services.headscale.group;
-            UMask = "0077";
-          };
-          script = ''
-            cd ${dumpDir}
-            rm -f db.sqlite.tmp
-            ${lib.getExe pkgs.sqlite} -cmd ".timeout 10000" ${db} ".backup db.sqlite.tmp"
-            [ "$(${lib.getExe pkgs.sqlite} db.sqlite.tmp "PRAGMA integrity_check; SELECT count(*) > 0 FROM nodes;")" = $'ok\n1' ]
-            cp ${config.services.headscale.settings.noise.private_key_path} noise_private.key
-            mv db.sqlite.tmp db.sqlite
-          '';
-        };
-
-        # Fixed IDs: the backup keeps owners as numbers.
+        # Fixed IDs, so the state keeps its owner on a new system.
         users.users.headscale.uid = self.inventory.ids.headscale.uid;
         users.groups.headscale.gid = self.inventory.ids.headscale.gid;
 
@@ -125,15 +94,14 @@ in
             };
 
             # Who may reach what. Without a policy every node reaches everything - the LAN included.
-            # The vps faces the internet, so it joins with a tagged key (tag:vps) and may only answer, not open connections.
-            # Rules for what it should reach go here; its backups are pulled from it instead (tag:backup).
-            # The monitoring VM is in the tailnet only to reach the vps, tagged tag:monitoring; the backup VM likewise, tagged tag:backup.
+            # The vps faces the internet, so it joins with a tagged key (tag:vps) and may open only the connections listed here.
+            # The monitoring VM is in the tailnet only to reach the vps, tagged tag:monitoring; the mail VM likewise, tagged tag:mail.
             policy.path = pkgs.writeText "headscale-policy.json" (
               builtins.toJSON {
                 tagOwners = {
                   "tag:vps" = [ "kristian@" ];
                   "tag:monitoring" = [ "kristian@" ];
-                  "tag:backup" = [ "kristian@" ];
+                  "tag:mail" = [ "kristian@" ];
                 };
                 # homebase's LAN route needs no manual `headscale nodes approve-routes`.
                 autoApprovers.routes.${lan} = [ "kristian@" ];
@@ -150,11 +118,17 @@ in
                     src = [ "tag:monitoring" ];
                     dst = [ "tag:vps:*" ];
                   }
-                  # The backup VM pulls the vps' state over ssh (backup-source).
+                  # The vps hands incoming mail to the mailserver at home: the one port behind which mail from the internet ends up there.
                   {
                     action = "accept";
-                    src = [ "tag:backup" ];
-                    dst = [ "tag:vps:22" ];
+                    src = [ "tag:vps" ];
+                    dst = [ "tag:mail:25" ];
+                  }
+                  # The mailserver sends through the vps (mail-relay.submitPort).
+                  {
+                    action = "accept";
+                    src = [ "tag:mail" ];
+                    dst = [ "tag:vps:2525" ];
                   }
                   # The vps pushes its journal to Loki and its internet probes to Prometheus.
                   {

@@ -8,9 +8,8 @@ The workstations have it on their LUKS volume (`nixosModules.impermanence`); the
 
 - Always: `/etc/machine-id`, `/var/log`, `/var/lib/nixos` (uid/gid allocations), `/var/lib/systemd`.
 - Servers: the ssh host key (the sops identity, pinned in the inventory; bound in the initrd so the secrets decrypt) and `/var/lib/private` (DynamicUser services).
-- Whatever the modules declare in `impermanent-root.directories`, next to the service they belong to and with its owner and mode, e.g. the mailserver's mail, queue and SRS secret, homebase's headscale database, the hypervisor's `/var/lib/microvms`.
+- Whatever the modules declare in `impermanent-root.directories`, next to the service they belong to and with its owner and mode, e.g. the mail relay's queue, homebase's headscale database, the hypervisor's `/var/lib/microvms`.
   A plain path is created as `root:root 0755`, and tmpfiles applies that to an existing directory too, so give the owner of anything a service owns.
-- Every path the machine backs up (`backup-source.paths`) must be among them: the build fails otherwise.
 
 The previous roots stay under `old_roots/` on the btrfs filesystem for some days after they were replaced (servers 7, workstations 30), to recover state nobody declared:
 
@@ -43,13 +42,15 @@ Its own state has to be put back: headscale's database (with the pre-auth keys, 
 and `/var/lib/nixos`, so the files' owners keep their IDs. `just install` leaves the new system mounted at `/mnt`;
 the state goes to `/mnt/persist` before the first boot.
 
-If homebase is lost, headscale's state is in last night's backup (`TITAN/backups/homebase`, a dump of the database and the server's key, with snapshots; its owner's ID is pinned).
-tailscaled then joins as a new node with the shared key; nothing depends on homebase's tailnet address. With the backup VM reachable over the LAN:
+Homebase's disk is a zvol on the NAS with a daily TrueNAS snapshot task, its only backup. If the system is broken, roll the zvol back.
+For a new system, clone the snapshot, and after `just install` (not before: the partition labels are the same) attach the clone to the VM as a second disk:
 
 ```sh
-ssh backup sudo tar -C /backups/homebase/headscale -cf - . \
-  | ssh root@10.0.0.100 'mkdir -p /mnt/persist/var/lib/headscale && tar -C /mnt/persist/var/lib/headscale --numeric-owner -xpf -'
+ssh root@10.0.0.100 'mkdir -p /old && mount -o ro,subvol=persist /dev/vdb2 /old \
+  && for d in headscale tailscale nixos; do mkdir -p /mnt/persist/var/lib/$d && cp -a /old/var/lib/$d/. /mnt/persist/var/lib/$d/; done; umount /old'
 ```
+
+Detach the clone before the first boot.
 
 From away, the way in is the forgejo VM, whose ssh port the router forwards: `JUMP=admin@<public ip> just install homebase root@10.0.0.100`.
 The LAN has no DNS meanwhile, so build the system beforehand and give the installer another resolver.
@@ -57,7 +58,7 @@ The LAN has no DNS meanwhile, so build the system beforehand and give the instal
 ### vps
 
 Reinstalled in place on 2026-12-26 (mail was down for 25 minutes): there is no second address with the right PTR, and Gandi can't boot an ISO. Senders retry for days.
-Not between 02:50 and 04:30, when the backup runs (dump at 02:50, pull at 03:00 UTC). Use the public address, the tailnet is gone in the installer.
+Use the public address, the tailnet is gone in the installer.
 
 The vps has 944 MiB of RAM, so `just install vps` doesn't work as it is:
 
@@ -68,13 +69,14 @@ The vps has 944 MiB of RAM, so `just install vps` doesn't work as it is:
 
 Until the disk is erased, a reboot brings the old system back; after that, retry from the installer, or reset the volume to Gandi's NixOS image.
 
-1. Check the last backup, and build the system beforehand.
+1. Empty the queue as far as possible (`sudo postqueue -f`), and build the system beforehand.
+
 1. Stop everything that writes, and copy the state to the workstation (it holds private keys: delete it afterwards). `/var/lib/nixos` is part of it, so the owners keep their IDs.
 
    ```sh
    umask 077
    dirs=$(just persisted vps | awk '$1 ~ "^/var/" && $1 !~ "^/var/(log|lib/systemd|lib/private)$" { print substr($1, 2) }' | tr '\n' ' ')
-   ssh admin@<public ip> sudo systemctl stop postfix dovecot rspamd redis-rspamd postsrsd phpfpm-roundcube radicale nginx postgresql tailscaled
+   ssh admin@<public ip> sudo systemctl stop postfix nginx tailscaled
    ssh admin@<public ip> "sudo tar -C / --numeric-owner -czpf - $dirs etc/ssh/ssh_host_ed25519_key etc/ssh/ssh_host_ed25519_key.pub" > state.tar.gz
    tar -tzf state.tar.gz | wc -l
    ```
@@ -89,7 +91,7 @@ Until the disk is erased, a reboot brings the old system back; after that, retry
    ssh root@<public ip> reboot
    ```
 
-1. Check: `systemctl --failed`, the tailnet address is still the inventory's `tailnetIp`, `sudo systemctl start dane-check`, a mail in and out, Roundcube, a calendar.
+1. Check: `systemctl --failed`, the tailnet address is still the inventory's `tailnetIp`, `sudo systemctl start dane-check`, a mail in and out.
    Reboot once more and check again: only then is it proven that the state survives.
 
 One host at a time, homebase never together with hypervisor.

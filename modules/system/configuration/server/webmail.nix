@@ -5,6 +5,7 @@
         config,
         lib,
         pkgs,
+        sandbox,
         ...
       }:
       let
@@ -16,7 +17,7 @@
             <?php
             $prefs['radicale'] = [
               'accountname' => 'Contacts',
-              'discovery_url' => 'https://cal.${config.mailserver.systemDomain}/',
+              'discovery_url' => 'https://${sandbox.expose.cal.fqdn}/',
               'username' => '%u',
               'password' => '%p',
               // Each address book under the name it has in Radicale, the same as on the phone.
@@ -34,42 +35,12 @@
         '';
       in
       {
-        imports = [
-          self.nixosModules.backup-source
-          self.nixosModules.impermanent-root
-        ];
-
-        # The live database (the backup is its dump) and roundcube's own state (its DES key: without it, stored passwords are lost).
-        impermanent-root.directories = [
-          {
-            directory = "/var/lib/postgresql";
-            user = "postgres";
-            group = "postgres";
-            mode = "0750";
-          }
-          {
-            directory = "/var/lib/roundcube";
-            user = "roundcube";
-            group = "roundcube";
-            mode = "0700";
-          }
-          # The nightly dump the backup VM pulls.
-          {
-            directory = config.services.postgresqlBackup.location;
-            user = "postgres";
-            group = "root";
-            mode = "0700";
-          }
-        ];
-
         # Roundcube's database (address books, identities, settings) as a dump: copying a running PostgreSQL's files gives no consistent copy.
-        # Before the backup VM pulls at 03:00.
         services.postgresqlBackup = {
           enable = true;
           databases = [ config.services.roundcube.database.dbname ];
           startAt = "*-*-* 02:50:00";
         };
-        backup-source.paths.roundcube = config.services.postgresqlBackup.location;
 
         topology.self.services.roundcube = {
           name = "Roundcube";
@@ -78,11 +49,12 @@
 
         services.roundcube = {
           enable = true;
-          # this is the url of the vhost, not necessarily the same as the fqdn of
-          # the mailserver
-          hostName = config.mailserver.fqdn;
+          hostName = sandbox.expose.webmail.fqdn;
           package = pkgs.roundcube.withPlugins (_: [ carddav ]);
           extraConfig = ''
+            // Behind homebase's reverse proxy, which terminates https.
+            $config['use_https'] = true;
+            $config['proxy_whitelist'] = ['${self.inventory.homebase.ip}'];
             $config['imap_host'] = "ssl://${config.mailserver.fqdn}";
             $config['smtp_host'] = "ssl://${config.mailserver.fqdn}";
             $config['smtp_user'] = "%u";
@@ -100,12 +72,11 @@
           '';
         };
 
-        services.nginx.enable = true;
-
-        networking.firewall.allowedTCPPorts = [
-          80
-          443
-        ];
+        # Plain http to homebase only (expose.webmail), which has the certificate.
+        services.nginx.virtualHosts.${config.services.roundcube.hostName} = {
+          forceSSL = false;
+          enableACME = false;
+        };
       };
   };
 }

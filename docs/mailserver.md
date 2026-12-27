@@ -1,32 +1,114 @@
 # Mailserver
 
-The mailserver is [simple-nixos-mailserver](https://nixos-mailserver.readthedocs.io/) (Postfix, Dovecot, rspamd) with Radicale and Roundcube.
+Two machines: the **mailserver** at home holds everything, the **relay** on the vps has the static IP and its PTR record.
 
-- `modules/system/configuration/server/mailserver.nix`: the service, the same on every mailserver: accounts, aliases, MTA-STS.
-- `modules/system/modules/mailserver-dane/`: DANE, the module and its shell helpers (`dane.sh`).
-- The host module (e.g. `modules/system/hosts/server/vps/vps.nix`): everything that only applies to that machine, like its TLS key number or turning off IPv6 because of its provider.
+- `modules/system/configuration/server/mailserver.nix`: the mailserver, [simple-nixos-mailserver](https://nixos-mailserver.readthedocs.io/) (Postfix, Dovecot, rspamd): accounts, aliases, spam filter.
+- `modules/system/hosts/server/hypervisor/services/mail.nix`: the microVM it runs in, with Radicale and Roundcube: its volume, the DKIM and autodiscovery records.
+- `modules/system/configuration/server/mail-relay.nix`: the relay, plain Postfix (simple-nixos-mailserver has no relay mode): MX, SPF, MTA-STS.
+- `modules/system/modules/mailserver-dane/`: DANE, the module and its shell helpers (`dane.sh`), on the relay.
+- The host module (`modules/system/hosts/server/vps/vps.nix`): everything that only applies to that machine, like its TLS key number or turning off IPv6 because of its provider.
 
-The examples use `example.com` as the mail domain, `mail.example.com` as the mailserver (MX), `1.2.3.4` as its IPv4 and `<host>` as its name in `nixosConfigurations`.
+The examples use `example.com` as the mail domain, `mx.example.com` as the relay (MX), `mail.example.com` as the mailserver, `1.2.3.4` as the relay's IPv4 and `<host>` as its name in `nixosConfigurations`.
 All DNS records are "DNS only" when the zone is on Cloudflare; mail can't be proxied.
+
+## Relay and mailserver
+
+| | Relay (vps) | Mailserver (`mail` microVM) |
+| --- | --- | --- |
+| Name | `mx.krsnik.at`, the MX | `mail.krsnik.at`, what clients connect to (465, 993) |
+| Web | redirects to the webmail | `webmail.krsnik.at`, `cal.krsnik.at` (through homebase) |
+| Holds | mail on its way | mailboxes, accounts, DKIM keys, calendars, contacts |
+
+Mail comes in on the relay's port 25 and goes on over the tailnet to port 25 at home. Outgoing mail goes from home to the relay's port 2525, which only the mailserver may use, and from there to the recipient.
+
+What keeps mail from getting lost:
+
+- **Home is down:** mail waits in the relay's queue for 30 days (`mail-relay.queueLifetime`), and is retried at least every 15 minutes. `PostfixMailDelayed` fires after 3 hours.
+- **Home refuses a mail:** the relay keeps it in the queue as well (`soft_bounce`) instead of bouncing it. `PostfixMailDelayed` fires here too: fix the mailserver, then `sudo postqueue -f` on the vps.
+- **Spam is never refused**, as the relay has accepted it already: it goes to Junk, whatever its score.
+- **The relay takes smaller mails (20 MiB) than the mailserver (21 MiB)**, so none gets stuck because of the headers added on the way.
+- **The mailserver's queue is on its volume**, which its services need to start: without the NAS nothing is accepted at home, and the relay keeps it.
+
+`checks.<system>.mail-relay` tests the first two in VMs.
+
+Postfix has one queue lifetime, so an outgoing mail whose recipient's server can't be reached also only bounces after 30 days; until then the alert is the sign. Mail that waits on the vps is on the hoster's disk, unencrypted.
+
+## Moving the mailserver home
+
+Once, in one sitting. Clients keep `mail.krsnik.at`, which moves to home; the vps becomes `mx.krsnik.at`. The vps keeps its old state on disk (`/persist`), so until the cleanup the way back is its previous generation; what arrived meanwhile is then at home. That also takes the previous homebase generation (DNS) and the old PTR record.
+
+1. TrueNAS: zvol `mail` (100 GiB, sparse; the state was 2 GB when it moved) and its NVMe-oF target, `mkfs.ext4 -U` with the UUID from `mail.nix`, a snapshot task. Router: static lease `02:00:00:00:00:17` → `10.0.0.186`, but no port forwards yet: until the mail is copied, clients away from home should find nothing rather than an empty mailbox.
+
+1. `just generate-secrets mail`, the printed keys into `modules/inventory.nix`, `just secrets-sync`, the NVMe-oF keys into TrueNAS. Then the password hashes:
+
+   ```sh
+   sops decrypt --extract '["mailserver"]' --output-type json secrets/hosts/vps.sops.yaml | jq 'with_entries(select(.key | contains("@")))' | sops set --value-stdin secrets/services/mail.sops.yaml '["mailserver"]'
+   sops decrypt --extract '["radicale"]' --output-type json secrets/hosts/vps.sops.yaml | sops set --value-stdin secrets/services/mail.sops.yaml '["radicale"]'
+   sops decrypt --extract '["mailserver"]' --output-type json secrets/services/mail.sops.yaml | jq keys   # all 9 accounts
+   ```
+
+1. `just mail-tls-csrs vps`: the certificate requests for the relay's new name, with the same keys (the vps doesn't build without it).
+
+1. Take a last backup of the vps, while the backup VM still exists: `ssh backup sudo systemctl start backup-pull-vps` (returns when it is done, an error means it failed). Then `ssh vps sudo systemctl stop nginx` (webmail and calendars are away from here on), and leave it stopped until the vps is deployed: it serves the MTA-STS policy with the old MX name,
+   which senders would otherwise keep for a day as if it were the new one, and hold their mail. Without it they retry.
+
+1. Deploy **homebase** (the tailnet policy, the names), then `just new-tailnet-keys`, then deploy **hypervisor**.
+   Compare `tailscale ip -4` on the VM with `inventory.mail.tailnetIp`; if it differs, correct it and deploy hypervisor again.
+
+1. Stop mail on the vps (senders retry for days) and copy the state over the empty one the VM created. tar matches owners by name:
+
+   ```sh
+   ssh vps 'sudo systemctl stop postfix dovecot rspamd redis-rspamd postsrsd radicale phpfpm-roundcube && sudo systemctl start postgresqlBackup-roundcube'
+   ssh mail 'sudo systemctl stop postfix dovecot rspamd redis-rspamd postsrsd radicale phpfpm-roundcube'
+   copy() { ssh mail "sudo find /mnt/services/mail/$2 -mindepth 1 -delete" && ssh vps "sudo tar -C $1 -cf - ." | ssh mail "sudo tar -C /mnt/services/mail/$2 -xpf -"; }
+   # Merged, not replaced: the services at home (alerts, forgejo, ...) already deliver to the new mailserver.
+   ssh vps 'sudo tar -C /var/vmail -cf - .' | ssh mail 'sudo tar -C /mnt/services/mail/vmail -xpf -'
+   copy /var/dkim dkim
+   copy /var/lib/postsrsd postsrsd
+   copy /var/lib/rspamd rspamd
+   copy /var/lib/redis-rspamd redis-rspamd
+   copy /var/lib/radicale radicale
+   copy /var/lib/roundcube roundcube
+   copy /var/backup/postgresql roundcube-dump
+   ssh mail 'sudo -u postgres sh -c "dropdb roundcube && zcat /var/backup/postgresql/roundcube.sql.gz | psql -q"'
+   ```
+
+1. Compare before going on, as a copy can break off unnoticed: the VM may have a few mails more, the calendar files must be the same number, and the DKIM keys the old ones (new ones fail DMARC):
+
+   ```sh
+   for h in vps mail; do ssh $h 'sudo find /var/vmail -type f -path "*/cur/*" -o -type f -path "*/new/*" | wc -l; sudo find /var/lib/radicale -type f | wc -l; sudo sh -c "sha256sum /var/dkim/*.key"'; done
+   ```
+
+1. Restart the VM, so everything starts from the copied state, and check `systemctl --failed` and the login on `webmail.krsnik.at`. Then deploy the **vps**: it is the relay from here on.
+   At Gandi, set the PTR record of its IP to `mx.krsnik.at`.
+
+1. Router: forward TCP 465 and 993 to `10.0.0.186`. Mail clients keep their settings and connect to home.
+
+1. `just dns apply` publishes the TLSA records of the new name, which wait until the vps serves the key. Check: a mail in and out ([Checking](#checking)), `sudo systemctl start dane-check` on the vps, `sudo postqueue -p` on both, a calendar. Then stop the VM, send a mail from outside, start it: the mail arrives within 15 minutes.
+
+1. After some weeks: delete the old state on the vps (`/persist/var/vmail`, `dkim`, `lib/{radicale,roundcube,postgresql,rspamd,redis-rspamd,postsrsd,dovecot}`, `backup/postgresql`) and Gandi's old snapshots, and `sops unset` the accounts' and Radicale's hashes in `secrets/hosts/vps.sops.yaml`.
 
 ## Host requirements
 
+For the relay:
+
 - Port 25 open in both directions (many providers block it until asked).
 - An IPv4 that is on no blocklist, see [Spamhaus](https://check.spamhaus.org).
-- rDNS (PTR) of the IP set to the mailserver's name (`mail.example.com`), at the hosting provider.
+- rDNS (PTR) of the IP set to the relay's name (`mx.example.com`), at the hosting provider.
 - IPv6 only with a /64 (or more) routed to this server alone, see [IPv6](#ipv6).
 
 ## DNS records
 
-The mailserver module declares these records for every domain in `mailserver.domains` (see [DNS](dns.md)); the tables show what ends up in each zone.
+The relay (DKIM and autodiscovery: the mailserver) declares these records for every domain in `mailserver.domains` (see [DNS](dns.md)); the tables show what ends up in each zone.
 For zones that `dns-sync` doesn't manage yet, they still have to be set by hand.
 
 For the domain the mailserver is named after (`example.com`):
 
 | Name | Type | Content | Purpose |
 | ----------------- | ---- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| `mail` | A | `1.2.3.4` | the mailserver |
-| `@` | MX | `10 mail.example.com.` | where mail for the domain goes |
+| `mx` | A | `1.2.3.4` | the relay |
+| `mail` | A | home's current IP (dynamic) | the mailserver, for clients |
+| `@` | MX | `10 mx.example.com.` | where mail for the domain goes |
 | `@` | TXT | `v=spf1 mx -all` | only the MX may send for the domain |
 | `mail._domainkey` | TXT | `v=DKIM1; k=rsa; p=<public key>` | DKIM, see [DKIM](#dkim) |
 | `_dmarc` | TXT | `v=DMARC1; p=reject; ... rua=mailto:dmarc@example.com` | DMARC, see [Reports](#reports) |
@@ -34,7 +116,7 @@ For the domain the mailserver is named after (`example.com`):
 | `_smtp._tls` | TXT | `v=TLSRPTv1; rua=mailto:tlsrpt@example.com` | TLS reports, see [TLS-RPT](#tls-rpt) |
 | `mta-sts` | A | `1.2.3.4` | serves the MTA-STS policy |
 | `_mta-sts` | TXT | `v=STSv1; id=<policy hash>` | turns MTA-STS on, see [MTA-STS](#mta-sts) |
-| `_25._tcp.mail` | TLSA | `3 1 1 <hash>`, one per key from `tlsKey` on | DANE, see [DANE](#dane) |
+| `_25._tcp.mx` | TLSA | `3 1 1 <hash>`, one per key from `tlsKey` on | DANE, see [DANE](#dane) |
 
 Autodiscovery (RFC 6186), so mail clients find the server.
 The records are derived from `mailserver.listeners`: only enabled listeners get one, with their port.
@@ -50,7 +132,7 @@ DNSSEC must be on for the zone; DANE doesn't work without it.
 
 ### Additional domains
 
-Every other domain in `mailserver.domains` uses the **same** mailserver name: MX, SRV records and the MTA-STS policy point to `mail.example.com`, not to `mail.<other domain>`.
+Every other domain in `mailserver.domains` uses the **same** names: MX and the MTA-STS policy point to `mx.example.com`, SRV records to `mail.example.com`, not to names in the other domain.
 The certificate only covers the mailserver's own name, and MTA-STS and DANE check exactly that name.
 
 Per additional domain: MX, SPF, DKIM (its own key), DMARC, CAA, `_smtp._tls`, `mta-sts` A and `_mta-sts` TXT, pointing to that domain's own report addresses.
@@ -66,7 +148,7 @@ Check against the zone's own nameserver instead: `dig +short TXT _mta-sts.exampl
 
 ## DKIM
 
-The key is generated on the server in `/var/dkim`. The DNS record is in `/var/dkim/example.com.mail.txt`:
+The key is generated on the mailserver in `/var/dkim`; its public half is declared in `mail.nix`. The DNS record is in `/var/dkim/example.com.mail.txt`:
 
 ```txt
 mail._domainkey IN TXT "v=DKIM1; k=rsa; s=email; p=<public-key>" ; ----- DKIM mail for example.com
@@ -74,7 +156,7 @@ mail._domainkey IN TXT "v=DKIM1; k=rsa; s=email; p=<public-key>" ; ----- DKIM ma
 
 ## Accounts
 
-Passwords are bcrypt hashes in the host's sops file (`mailserver/<address>/hashedPassword`):
+Passwords are bcrypt hashes in `secrets/services/mail.sops.yaml` (`mailserver/<address>/hashedPassword`):
 
 ```sh
 nix shell nixpkgs#mkpasswd -c mkpasswd -m bcrypt
@@ -85,9 +167,9 @@ Renaming an account moves its mailbox:
 1. Rename the secret in sops (the hash stays, so does the password):
 
    ```sh
-   h=$(sops decrypt --extract '["mailserver"]["old@example.com"]["hashedPassword"]' secrets/hosts/<host>.sops.yaml)
-   sops set secrets/hosts/<host>.sops.yaml '["mailserver"]["new@example.com"]["hashedPassword"]' "$(jq -n --arg v "$h" '$v')"
-   sops unset secrets/hosts/<host>.sops.yaml '["mailserver"]["old@example.com"]'
+   h=$(sops decrypt --extract '["mailserver"]["old@example.com"]["hashedPassword"]' secrets/services/mail.sops.yaml)
+   sops set secrets/services/mail.sops.yaml '["mailserver"]["new@example.com"]["hashedPassword"]' "$(jq -n --arg v "$h" '$v')"
+   sops unset secrets/services/mail.sops.yaml '["mailserver"]["old@example.com"]'
    ```
 
 1. Rename the account in `mailserver.nix`, keep the old address as an alias if it is published anywhere, deploy.
@@ -95,7 +177,7 @@ Renaming an account moves its mailbox:
 1. Move the mailbox before mail creates the new one:
 
    ```sh
-   just remote <host> 'sudo systemctl stop postfix dovecot \
+   just remote mail 'sudo systemctl stop postfix dovecot \
      && test ! -e /var/vmail/example.com/new \
      && sudo mv /var/vmail/example.com/old /var/vmail/example.com/new; \
      sudo systemctl start dovecot postfix'
@@ -110,7 +192,7 @@ The addresses in DNS are aliases of it, one per protocol and domain: `dmarc@<dom
 
 ## IPv6
 
-The mailserver has no AAAA record when its provider hands out addresses from a /64 shared with other customers (Gandi Cloud does).
+The relay has no AAAA record when its provider hands out addresses from a /64 shared with other customers (Gandi Cloud does).
 Spamhaus lists IPv6 per /64, so one spamming neighbour gets the whole /64, and this server, listed.
 
 Without an AAAA record, Postfix must not send over IPv6 either: the address would come from the shared /64 and fail SPF (`mx` only covers the A record).
@@ -127,12 +209,12 @@ internet.nl's IPv6 check stays red; that's accepted. With a provider that routes
 Tells sending servers to deliver only over TLS with a valid certificate for the listed MX, instead of falling back to plaintext.
 Protects from the second delivery on (the sender caches the policy); DANE protects from the first.
 
-`mailserver.nix` serves the policy at `https://mta-sts.<domain>/.well-known/mta-sts.txt` for every domain in `mailserver.domains`:
+`mail-relay.nix` serves the policy at `https://mta-sts.<domain>/.well-known/mta-sts.txt` for every domain in `mailserver.domains`:
 
 ```txt
 version: STSv1
 mode: enforce
-mx: mail.example.com
+mx: mx.example.com
 max_age: 86400
 ```
 
@@ -143,7 +225,7 @@ max_age: 86400
 | `max_age` | how long senders cache the policy, in seconds. Raise to `604800` (a week) once it has run cleanly. |
 
 The `_mta-sts` TXT record turns it on. Its `id` (up to 32 letters and digits) tells senders whether the policy changed; without a new `id` they keep the cached one until `max_age` runs out.
-`mailserver.nix` derives it from the policy (the first 20 hex digits of its SHA-256), so it changes exactly when the policy does.
+`mail-relay.nix` derives it from the policy (the first 20 hex digits of its SHA-256), so it changes exactly when the policy does.
 
 Setting up, in this order (the certificate needs the A record, a failed certificate makes deploy-rs roll back):
 
@@ -152,7 +234,7 @@ Setting up, in this order (the certificate needs the A record, a failed certific
 1. Check: `curl https://mta-sts.example.com/.well-known/mta-sts.txt`.
 1. `_mta-sts TXT "v=STSv1; id=<policy hash>"` for every domain (generated, see [DNS](dns.md)).
 
-Changing the policy: change it in `mailserver.nix` and deploy; the `id` follows (by hand in zones `dns-sync` doesn't manage).
+Changing the policy: change it in `mail-relay.nix` and deploy; the `id` follows (by hand in zones `dns-sync` doesn't manage).
 Rolling back: `mode: none`, deploy. Senders that don't check the `id` drop the old policy within `max_age`.
 
 ## TLS-RPT
@@ -165,7 +247,7 @@ Reports arrive in the [reports mailbox](#reports).
 
 ### What it does
 
-`_25._tcp.mail.example.com TLSA 3 1 1 <hash>`, signed with DNSSEC, tells sending servers that `mail.example.com` must be reached over TLS and that its key has this hash.
+`_25._tcp.mx.example.com TLSA 3 1 1 <hash>`, signed with DNSSEC, tells sending servers that `mx.example.com` must be reached over TLS and that its key has this hash.
 DANE senders (Microsoft, Posteo, mailbox.org, GMX/Web.de, ...) then refuse plaintext and every other key, from the first connection on.
 
 | Field | Value | Meaning |
@@ -184,7 +266,7 @@ A **missing** record is safe (senders fall back to normal STARTTLS); broken DNSS
 lego, the ACME client, generates a new key whenever a certificate's ACME options change (key type, flags, server, DNS provider).
 So the key doesn't come from lego: `nixosModules.mailserver-dane` passes lego a key from sops and a CSR (`security.acme.certs.<fqdn>.csr`/`csrKey`), and lego only gets that key signed, on every renewal.
 
-Each mailserver has numbered keys:
+Each MX has numbered keys:
 
 - private key: `mailserver/tls-key-<N>` in `secrets/hosts/<host>.sops.yaml`,
 - CSR (public): `<csrDir>/key-<N>.csr`, next to the host module (e.g. `modules/system/hosts/server/vps/tls/`),
@@ -197,7 +279,7 @@ The key only changes when `tlsKey` changes, which is a rollover.
 
 ### The TLSA records
 
-The mailserver module declares `_25._tcp.<mail name> TLSA` for every key from `tlsKey` on that has a `key-<N>.tlsa`: the key in use and the prepared next one.
+The relay module declares `_25._tcp.<MX name> TLSA` for every key from `tlsKey` on that has a `key-<N>.tlsa`: the key in use and the prepared next one.
 Older keys drop out once `tlsKey` has moved past them. `dns-sync` publishes them from **homebase's deployed** configuration, so a change reaches DNS when homebase is deployed, not vps.
 
 The order is what keeps mail flowing: a record must never point only at keys the server doesn't serve.
@@ -206,12 +288,12 @@ So vps (the served key) is deployed **before** homebase (the published records) 
 Guards, because a wrong record locks DANE senders out:
 
 - **Key files** (both hosts refuse to evaluate otherwise): every `key-<N>.csr` has its `.tlsa` and vice versa, `key-<tlsKey>` exists, at least one next key exists, and nothing below `tlsKey` is left. Numbers only go up: `just new-mail-tls-key` refuses numbers below `tlsKey`, so a retired key can't come back.
-- **Deploy order** (`DaneGuard` in `modules/system/modules/dns/octodns/dns_sync.py`): before publishing, the sync reads the key the mailserver serves (on port 465, same certificate as 25, which home connections block outgoing). New TLSA records are only published if they include it; otherwise, or if the server can't be reached, the published ones stay and the sync logs a warning. Removing all records is always allowed.
+- **Deploy order** (`DaneGuard` in `modules/system/modules/dns/octodns/dns_sync.py`): before publishing, the sync reads the key the mailserver serves (on port 443, same certificate as 25, which home connections block outgoing). New TLSA records are only published if they include it; otherwise, or if the server can't be reached, the published ones stay and the sync logs a warning. Removing all records is always allowed.
 
 ### Monitoring
 
-`dane-check` runs daily on the mailserver: it connects to its own port 25 like a sender, hashes the key it gets, and compares it with the TLSA records through the server's DNSSEC-validating resolver.
-On a mismatch, or when the records can't be resolved, it mails `postmaster@`. That mail is delivered locally, so it arrives while DANE blocks outside senders.
+`dane-check` runs daily on the mailserver: it connects to its own port 25 like a sender, hashes the key it gets, and compares it with the TLSA records through the server's DNSSEC-validating resolver (unsigned records don't count). It also checks the certificate's name and expiry.
+On a mismatch, or when the records can't be resolved, it mails `postmaster@`. That mail goes straight home, so it arrives while DANE blocks outside senders.
 
 Run it by hand: `just remote <host> 'sudo systemctl start dane-check && systemctl status dane-check --no-pager'`.
 
@@ -229,10 +311,10 @@ The record computation and the parsing of `dig` output live in `dane.sh`, shared
 
 1. `mailserver-dane = { tlsKey = 1; csrDir = "..."; };` in the host module, deploy the mailserver. It now serves key 1; without TLSA records, DANE senders still use normal STARTTLS.
 
-1. Check that the served key is key 1 (the hash must equal `key-1.tlsa`). Port 465 serves the same certificate as 25, and home connections usually block outgoing 25:
+1. Check that the served key is key 1 (the hash must equal `key-1.tlsa`). Port 443 serves the same certificate as 25, and home connections usually block outgoing 25:
 
    ```sh
-   echo | openssl s_client -connect mail.example.com:465 -servername mail.example.com 2>/dev/null \
+   echo | openssl s_client -connect mx.example.com:443 -servername mx.example.com 2>/dev/null \
      | openssl x509 -noout -pubkey | openssl pkey -pubin -outform DER | sha256sum
    ```
 
@@ -257,43 +339,23 @@ If the next key is lost or compromised too, there is no published key to switch 
 1. Generate two new keys, switch `tlsKey` to the first, deploy the mailserver.
 1. Deploy homebase: both new records are published.
 
-### Second mailserver
-
-Every mailserver has its own MX name and its own keys: `mailserver-dane` (with its own `csrDir`) in its host module, then `just new-mail-tls-key <other host> 1` and `2`, and its records under `_25._tcp.<its fqdn>` follow, declared by the mailserver module like the first one's.
-Its MX name also goes into the MTA-STS policy's `mx` lines (with a new `id`) **before** its MX record is published.
-
 ## Backups
 
-Every night the `backup` microVM pulls the state the mail modules declare (`backup-source.paths`: the mail, the DKIM keys, Radicale and a dump of Roundcube's database) over the tailnet (homebase's headscale state likewise, over the LAN) into the NAS dataset `TITAN/backups/<host>` (one per host, each its own NFS share limited to the VM). The vps can't reach the backups; TrueNAS snapshots each dataset, which is where older versions live. `BackupTooOld` fires when a host's last successful pull is over 36 h old.
-
-The vps only lets the VM's key run `rrsync -ro` below `/run/backup-source`, which holds read-only bind mounts of those paths.
-
-### Owners
-
-The backup keeps every file's owner and group as numbers (`rsync --numeric-ids`), so a restore is a plain copy back with no `chown`, also onto a new machine. Two things make that work:
-
-- **The NFS share maps root to root** (TrueNAS: Maproot User/Group = root). Only root may give a file to another user, so the VM writes as root. A dedicated backup user (Mapall) can't store owners: every file would belong to it, and owners would have to be restored by hand. It's no less safe: either way the VM can change everything in that one dataset and nothing else, and the snapshots are out of its reach.
-- **Every owner has the same ID on every machine.** NixOS fixes most service users' IDs (`postgres` 71, `rspamd` 225) and the mailserver its `virtualMail` (5000); radicale's would be allocated per machine, so it is pinned in `inventory.ids`. A path added to `backup-source.paths` whose owner has no fixed ID needs one there too.
+The VM's volume (zvol `mail`) and its TrueNAS snapshots hold everything: mail, DKIM keys, SRS secret, calendars and Roundcube with a nightly database dump. There is no copy outside the NAS.
 
 ### Restoring
 
-From a workstation, which holds the keys to both ends: the backup VM reads (it mounts the dataset, snapshots included, and has passwordless sudo, unlike the NAS' admin), the vps writes. Neither gets a credential for the other (no forwarded agent), and the backup VM still can't write to the vps. tar runs as root on both ends, so the owners are read and written as the numbers they are stored as. The source is the latest copy or a snapshot (`.zfs/snapshot/<name>/...`, e.g. `from .zfs/snapshot/<name>/vmail`):
+A folder or mailbox: clone the snapshot on TrueNAS, copy the user's `vmail/<domain>/<user>/mail` from it to a scratch directory on the VM, and import it next to the current mail.
+It is a Maildir++: the inbox at its top, each folder a `.Name` directory beside it.
 
 ```sh
-from() { ssh backup sudo tar -C "/backups/vps/$1" -cf - .; }
-to() { ssh vps "sudo mkdir -p '$1' && sudo tar -C '$1' --numeric-owner -xpf -"; }
-
-# A whole machine (e.g. after a reinstall), with its services stopped:
-from vmail | to /var/vmail
-# A single mailbox next to the current mail: to a scratch directory, then imported into a folder, so nothing current is overwritten.
-# The mail is in mail/ of the user's directory (Maildir++: the inbox at its top, each folder a .Name directory beside it);
-# from mail/.<Folder> instead restores just that folder.
-from vmail/<domain>/<user>/mail | to /tmp/restore
-ssh vps sudo doveadm import -u <address> -s maildir:/tmp/restore Restored all
-ssh vps sudo rm -r /tmp/restore
+sudo doveadm import -u <address> -s maildir:/tmp/restore/mail Restored all
+sudo rm -r /tmp/restore
 ```
 
-Roundcube's database: `zcat roundcube.sql.gz | sudo -u postgres psql roundcube` into an empty database.
+Everything: stop the VM and roll the zvol back to the snapshot. Mail that arrived since then is lost, so copy the newer `vmail` off first.
+
+The vps itself is no longer backed up: it holds only the queue. Mail from before the move is also in the NAS dataset `TITAN/backups/vps`; delete it and its snapshot task once nobody needs it.
 
 ## Checking
 

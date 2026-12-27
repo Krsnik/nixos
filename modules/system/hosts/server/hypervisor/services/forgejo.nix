@@ -127,7 +127,7 @@
                 # Profile Picture > Site Administration > Configuration >  Mailer Configuration
                 mailer = {
                   ENABLED = true;
-                  SMTP_ADDR = (self.lib.configOf "vps").mailserver.fqdn;
+                  SMTP_ADDR = (self.lib.configOf "mail").mailserver.fqdn;
                   SMTP_PORT = 465;
                   FROM = "forgejo@krsnik.at";
                   USER = "forgejo@krsnik.at";

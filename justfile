@@ -315,7 +315,7 @@ new-syncthing-key NAME FILE='' *FLAGS:
     echo "set inventory.{{NAME}}.syncthingId = \"$id\"; in modules/inventory.nix, then deploy {{NAME}} and its peers."
 
 # Keys are reusable and valid for a year: one for the trusted machines, tagged ones for the vps (tag:vps),
-# the monitoring VM (tag:monitoring) and the backup VM (tag:backup; ephemeral, as it joins anew on every boot).
+# the monitoring VM (tag:monitoring) and the mail VM (tag:mail).
 # Only machines that (re)join use them, so nobody is disconnected; deploy before the old ones expire (`headscale preauthkeys list`).
 # Create new tailnet pre-auth keys in headscale and write them to sops.
 new-tailnet-keys:
@@ -337,7 +337,7 @@ new-tailnet-keys:
     set_secret "$shared" '["tailnet"]["authKey"]' "$(key)"
     set_secret secrets/hosts/vps.sops.yaml '["tailnet"]["authKey"]' "$(key --tags tag:vps)"
     set_secret secrets/services/monitoring.sops.yaml '["tailnet"]["authKey"]' "$(key --tags tag:monitoring)"
-    set_secret secrets/services/backup.sops.yaml '["tailnet"]["authKey"]' "$(key --tags tag:backup --ephemeral)"
+    set_secret secrets/services/mail.sops.yaml '["tailnet"]["authKey"]' "$(key --tags tag:mail)"
 
 # Generate a new attic JWT secret, mint its tokens and write all of them to sops. Invalidates the old tokens.
 new-attic-tokens:
@@ -430,7 +430,7 @@ new-mail-tls-key HOST N='':
     set -euo pipefail
 
     config='path:.#nixosConfigurations.{{HOST}}.config'
-    fqdn=$(nix eval --raw "$config.mailserver.fqdn")
+    fqdn=$(nix eval --raw "$config.mailserver-dane.fqdn")
     tlsKey=$(nix eval "$config.mailserver-dane.tlsKey")
     # Same file, secret and CSR path as nixosModules.mailserver-dane (modules/system/modules/mailserver-dane).
     file=secrets/hosts/{{HOST}}.sops.yaml
@@ -467,6 +467,27 @@ new-mail-tls-key HOST N='':
     source modules/system/modules/mailserver-dane/dane.sh
     pubkey_of_key < "$tmp/key.pem" | tlsa_of_pubkey > "${csr%.csr}.tlsa"
     echo "_25._tcp.$fqdn. TLSA $(< "${csr%.csr}.tlsa")"
+
+# Write the CSRs of mailserver HOST's existing TLS keys anew, for the MX name it has now. The keys and their TLSA records stay the same.
+mail-tls-csrs HOST:
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    config='path:.#nixosConfigurations.{{HOST}}.config'
+    fqdn=$(nix eval --no-warn-dirty --raw "$config.mailserver-dane.fqdn")
+    dir=$(nix eval --no-warn-dirty --raw "$config.mailserver-dane.csrDir")
+
+    source modules/system/modules/mailserver-dane/dane.sh
+    tmp=$(mktemp -d)
+    trap 'rm -r "$tmp"' EXIT
+    for tlsa in "$dir"/key-*.tlsa; do
+        name=$(basename "$tlsa" .tlsa)
+        sops decrypt --extract "[\"mailserver\"][\"tls-$name\"]" secrets/hosts/{{HOST}}.sops.yaml > "$tmp/key.pem"
+        [[ "$(pubkey_of_key < "$tmp/key.pem" | tlsa_of_pubkey)" == "$(< "$tlsa")" ]] || { echo "error: $name in sops isn't the key in $tlsa" >&2; exit 1; }
+        openssl req -new -key "$tmp/key.pem" -subj "/CN=$fqdn" -addext "subjectAltName=DNS:$fqdn" -out "$tmp/key.csr"
+        mv "$tmp/key.csr" "$dir/$name.csr"
+        echo "$dir/$name.csr: $fqdn"
+    done
 
 # Pin IMAGE ("name:tag", default: every image in docker-images.json) to the current digest of its tag.
 pin-image IMAGE='':

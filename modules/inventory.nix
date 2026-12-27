@@ -10,7 +10,7 @@
     # sshUser: who ssh logs in as (just remote), when not admin.
     # hardware: the machine's model, as its maker names it; the topology shows it (topology.nix).
     # age: the machine's sops identity (`ssh-to-age` of its ssh host key); who may read a sops file follows from which machines use it (lib.sopsConfig).
-    # sshHostKey: the machine's public ssh host key, pinned by the workstations (known-hosts) and the backup VM (backup-source).
+    # sshHostKey: the machine's public ssh host key, pinned by the workstations (known-hosts).
     # Check a new one against the machine's age key in .sops.yaml: `echo '<key>' | ssh-to-age`.
     inventory = {
       # Fixed IDs: the microvms' roots are wiped on every restart, so these keep the owners of their persistent state stable.
@@ -31,9 +31,9 @@
           uid = 992;
           gid = 989;
         };
-        # The backups keep owners as numbers (backup-source), so a restore onto a new machine needs the same IDs there.
+        # Files keep their owner as a number, so a new system needs the same IDs.
         # NixOS fixes most service users' IDs itself (postgres, rspamd; the mailserver's virtualMail is 5000), not radicale's.
-        # These are the IDs the vps allocated, so nothing on it changes owner.
+        # These are the IDs its files have had since they were on the vps.
         radicale = {
           uid = 992;
           gid = 991;
@@ -56,11 +56,6 @@
         managed = {
           node = "nas";
           export = "/mnt/TITAN/Media/Managed";
-        };
-        # Backups, one dataset per source (backups/<host>), each exported on its own: a consumer mounts the subPath of its source.
-        backups = {
-          node = "nas";
-          export = "/mnt/TITAN/backups";
         };
       };
       # Who can decrypt every sops file (and re-encrypt them, `just secrets-sync`).
@@ -283,13 +278,6 @@
         mac = "02:00:00:00:00:13";
         stateVersion = "26.11";
       };
-      backup = {
-        age = "age1h37ytht2gcs9zvqgnl7nff7rydudqhqvx9nrsysq0tenvxk44c6qncg24n";
-        ip = "10.0.0.183";
-        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN7hD63FCLawgsQBPYu7njgHWfFaYeIlWkh/xOLM7Mmh";
-        mac = "02:00:00:00:00:14";
-        stateVersion = "26.11";
-      };
       seerr = {
         age = "age19p079lghtlaksrx904p4df8xhrvh3s7c2nl8wdhtjnc070f7aars9gqf35";
         ip = "10.0.0.184";
@@ -302,6 +290,14 @@
         ip = "10.0.0.185";
         sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIkij7TWNvB7YgDhyucHOV/lDpZVJyasHZ1WC4sXoham";
         mac = "02:00:00:00:00:16";
+        stateVersion = "26.11";
+      };
+      mail = {
+        age = "age1753d4cq38zt4xegj3jq7xrrj5flxy9lzwdtpgn5hlp4ckw2t396qv9s29y";
+        ip = "10.0.0.186";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDrk129tkB1Fh9pvcF/nf3ML5uMCPOwfe24s7Sw5nE43";
+        tailnetIp = "100.64.0.8";
+        mac = "02:00:00:00:00:17";
         stateVersion = "26.11";
       };
     };

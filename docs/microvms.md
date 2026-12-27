@@ -64,7 +64,7 @@ nixosModules.forgejo = self.lib.sandbox "forgejo" ({ guest, ... }: {
 - `host` is for what must be set outside the microvm: an unfree package name (the microvms are built with the host's nixpkgs, cleanuparr), or what the host's other config needs (syncthing's mesh device).
 - Directories on the volume: `persist.volume.directories.<path>` with an owner (created on every mount) and/or `bindTo` another path.
 - Metrics a machine serves on an exposed port (`monitoring.scrape` on the same port) are hidden by the vhost while a monitoring server runs.
-- Shared providers run only when used: the VPN gateway while a sandbox names it, the backup VM while some machine declares `backup-source` paths.
+- Shared providers run only when used: the VPN gateway while a sandbox names it.
 
 ## Snapshots
 

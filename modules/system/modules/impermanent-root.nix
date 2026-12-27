@@ -12,7 +12,6 @@
     # - /var/log: the journal of the boots before a crash, which Alloy may not have shipped to Loki yet (user, 2026-12-20);
     # - `directories` and `files`, declared by the module that owns the state, with its owner and mode (plain paths are
     #   created as root:root 0755, and tmpfiles applies that to existing directories too).
-    # Whatever the machine backs up (backup-source.paths) must be among them: worth a backup means worth keeping (asserted).
     # The old roots stay for `keepOldRootsDays` under old_roots/ (cheap on btrfs: only what changed), to recover what wasn't declared.
     nixosModules.impermanent-root =
       {
@@ -63,16 +62,6 @@
         };
 
         config = {
-          assertions =
-            let
-              preserved = map (entry: entry.directory or entry) cfg.directories;
-              kept = path: lib.any (dir: path == dir || lib.hasPrefix "${dir}/" path) preserved;
-            in
-            lib.mapAttrsToList (name: path: {
-              assertion = kept path;
-              message = "impermanent-root: backup-source.paths.${name} (${path}) is backed up but wiped on every boot; declare it in impermanent-root.directories.";
-            }) (config.backup-source.paths or { });
-
           # darling erasure
           boot.initrd.systemd = {
             services.impermanence-btrfs-rolling-root = {

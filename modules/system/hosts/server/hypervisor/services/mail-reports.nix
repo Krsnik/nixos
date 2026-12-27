@@ -7,7 +7,7 @@
       expose.mail-reports.port = 8080;
 
       secrets.entries = {
-        # reports@'s IMAP password (its hash is in the vps' secrets).
+        # reports@'s IMAP password (its hash is in the mail VM's secrets).
         imapPassword = { };
         # The web UI's basic auth (user `admin`), its only login.
         httpPassword = { };
@@ -65,7 +65,7 @@
             after = [ "network-online.target" ];
 
             environment = {
-              IMAP_HOST = "mail.${web.domain}";
+              IMAP_HOST = (self.lib.configOf "mail").mailserver.fqdn;
               IMAP_USER = "reports@${web.domain}";
               HTTP_SERVER_BINDING = "0.0.0.0";
               HTTP_SERVER_PORT = toString web.port;

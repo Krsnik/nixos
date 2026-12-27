@@ -51,10 +51,10 @@ class DaneGuard(BaseProcessor):
     '''Publishes `_25._tcp.<host>` TLSA records only if they include the key <host> actually serves, so deploying
     the records before the mailserver serves the key can't lock DANE senders out: otherwise (or if <host> can't be
     reached) the records already published stay. Removing them all is always allowed, senders then fall back to
-    normal STARTTLS. The key is read on port 465: Postfix uses the same certificate there as on 25, which home
-    connections block outgoing.'''
+    normal STARTTLS. The key is read on port 443: nginx uses the same certificate there as Postfix on 25,
+    which home connections block outgoing.'''
 
-    def __init__(self, id, port=465):
+    def __init__(self, id, port=443):
         super().__init__(id)
         self.port = port
         self.log = getLogger(f'DaneGuard[{id}]')

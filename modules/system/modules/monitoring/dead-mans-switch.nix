@@ -1,9 +1,10 @@
 { self, ... }: {
   flake = {
-    # A dead man's switch for the monitoring server, on a machine elsewhere with its own mailserver (the vps):
+    # A dead man's switch for the monitoring server, on a machine elsewhere (the vps):
     # Alertmanager calls it every minute (the always-firing Watchdog, alerting.watchdogUrlFile), and when the calls stop, this machine mails.
+    # The mailserver is at home too: while all of home is down, that mail waits in the relay's queue, so it only tells afterwards.
     # So a monitoring server that can't alert any more (it, its host, the NAS, home's internet or power is down) is noticed.
-    # Off the critical path: nginx answers, a timer checks; neither touches the mail it serves.
+    # Off the critical path: nginx answers, a timer checks; neither touches the mail it relays.
     nixosModules.monitoring-dead-mans-switch =
       { config, lib, ... }:
       let
@@ -57,7 +58,7 @@
             type = lib.types.str;
             default = alerting.email.to;
             defaultText = "the monitoring server's alert recipient";
-            description = "Who it mails, through this machine's own mailserver.";
+            description = "Who it mails.";
           };
         };
 

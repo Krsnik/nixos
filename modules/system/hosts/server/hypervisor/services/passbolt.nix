@@ -177,7 +177,7 @@
                     DATASOURCES_DEFAULT_DATABASE = "passbolt";
 
                     # Email configuration
-                    EMAIL_TRANSPORT_DEFAULT_HOST = "ssl://${(self.lib.configOf "vps").mailserver.fqdn}";
+                    EMAIL_TRANSPORT_DEFAULT_HOST = "ssl://${(self.lib.configOf "mail").mailserver.fqdn}";
                     EMAIL_TRANSPORT_DEFAULT_PORT = "465";
                     EMAIL_TRANSPORT_DEFAULT_USERNAME = "passbolt@krsnik.at";
                     EMAIL_DEFAULT_FROM_NAME = "krsnik.at Password Service";

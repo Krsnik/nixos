@@ -21,5 +21,11 @@ normalize_tlsa() {
 # The certificate the SMTP server $1 presents after STARTTLS on port 25, as a sender sees it.
 served_cert() { openssl s_client -starttls smtp -connect "$1:25" -servername "$1" </dev/null 2>/dev/null; }
 
-# The TLSA records published for the SMTP server $1, through the (DNSSEC-validating) system resolver.
-published_tlsa() { dig +short TLSA "_25._tcp.$1" | normalize_tlsa; }
+# `dig +noall +comments +answer TLSA` output -> its records' data, only if the resolver validated them with DNSSEC (flag `ad`):
+# senders ignore TLSA records without it.
+validated_tlsa() {
+  awk '/^;; flags:/ { ad = /[ ]ad[ ;]/ } ad && !/^;/ && $4 == "TLSA" { $1 = $2 = $3 = $4 = ""; print }'
+}
+
+# The TLSA records senders see for the SMTP server $1, through the (DNSSEC-validating) system resolver.
+published_tlsa() { dig +adflag +noall +comments +answer TLSA "_25._tcp.$1" | validated_tlsa | normalize_tlsa; }

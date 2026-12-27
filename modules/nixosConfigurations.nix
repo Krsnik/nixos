@@ -191,7 +191,6 @@
             self.nixosModules.hypervisor
             self.nixosModules.server-nix
             self.nixosModules.anki-sync-server
-            self.nixosModules.backup
             self.nixosModules.cleanuparr
             self.nixosModules.dawarich
             self.nixosModules.flaresolverr
@@ -199,6 +198,7 @@
             self.nixosModules.freenet
             self.nixosModules.keycloak
             self.nixosModules.logseq
+            self.nixosModules.mail
             self.nixosModules.mail-reports
             self.nixosModules.monitoring
             self.nixosModules.monitoring-agent
@@ -242,9 +242,7 @@
           systemConfiguration = [
             self.nixosModules.vps
             self.nixosModules.server-nix
-            self.nixosModules.mailserver
-            self.nixosModules.radicale
-            self.nixosModules.webmail
+            self.nixosModules.mail-relay
             self.nixosModules.monitoring-agent
           ];
         };
