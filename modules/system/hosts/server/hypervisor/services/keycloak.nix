@@ -283,6 +283,7 @@ in
 
       vm = {
         memorySize = 1536;
+        cpuWeight = 400;
         # No persistent volume: the database is rebuilt from the realm files on every start.
         volumes.tmp-var = {
           mountPoint = "/var";

@@ -61,6 +61,16 @@
                     default = 1;
                   };
 
+                  cpuWeight = lib.mkOption {
+                    type = lib.types.nullOr (lib.types.ints.between 1 10000);
+                    default = null;
+                    example = 400;
+                    description = ''
+                      The VM's share of the CPU when the VMs compete for it, as when all of them boot at once (systemd's CPUWeight; null is 100).
+                      For what others wait for or need first.
+                    '';
+                  };
+
                   memorySize = lib.mkOption {
                     type = lib.types.ints.positive;
                     description = "Memory size of the VM in MiB.";
@@ -234,12 +244,15 @@
                     builtins.removeAttrs service [
                       "modules"
                       "sopsFile"
+                      # Applies to the running unit.
+                      "cpuWeight"
                     ]
                   );
                 in
                 lib.mkMerge [
                   {
                     restartTriggers = [ restartTrigger ] ++ service.restartTriggers;
+                    serviceConfig = lib.mkIf (service.cpuWeight != null) { CPUWeight = service.cpuWeight; };
                   }
                   {
                     # Every image but the kept ones, also those of volumes no longer declared.
@@ -318,6 +331,9 @@
                       mountPoint = "/nix/.ro-store";
                       tag = "ro-store";
                       proto = "virtiofs";
+                      # Store paths never change, so the guest needn't ask the host again for each file it opens.
+                      # Those round trips made starting a program 5 times slower, and with it every boot.
+                      cache = "always";
                     }
                   ];
 
