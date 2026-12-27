@@ -24,7 +24,7 @@ in
       # pool timed out (500s) and their buffered data got atticd OOM-killed. With zstd level 3, 2 are enough.
       vm = {
         vcpu = 2;
-        memorySize = 2560;
+        memorySize = 1792;
       };
 
       expose.nix-cache = {

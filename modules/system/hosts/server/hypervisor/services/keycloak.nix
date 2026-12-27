@@ -282,7 +282,7 @@ in
       topology.name = "Keycloak";
 
       vm = {
-        memorySize = 2560;
+        memorySize = 1536;
         # No persistent volume: the database is rebuilt from the realm files on every start.
         volumes.tmp-var = {
           mountPoint = "/var";

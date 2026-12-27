@@ -3,7 +3,7 @@
   flake = {
     nixosModules.forgejo = self.lib.sandbox "forgejo" (
       { guest, ... }: {
-        vm.memorySize = 1024;
+        vm.memorySize = 1536;
 
         expose.git = {
           port = 3000;

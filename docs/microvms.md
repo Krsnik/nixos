@@ -3,7 +3,7 @@
 ## Notes
 
 The Hypervisor backend cannot handle volumes that are exactly `2GiB` in size.
-The same goes for memory: `memorySize = 2048` doesn't work, so guests that need more than 1024 take 2560.
+The same goes for memory: `memorySize = 2048` doesn't work; sizes around it, like 1792 or 2560, do.
 
 ## Inventory
 

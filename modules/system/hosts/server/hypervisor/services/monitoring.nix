@@ -10,7 +10,7 @@
 
         vm = {
           vcpu = 2;
-          memorySize = 2560;
+          memorySize = 1792;
         };
 
         expose = {
