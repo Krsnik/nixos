@@ -6,6 +6,29 @@
         cfg = config.microvm-services;
         mkNicId = name: builtins.substring 0 15 "nic-${name}"; # NOTE: NICs can at most have 15 characters
         hostKeyFile = name: "secrets/host-keys/${name}.sops.yaml";
+
+        # microvm.nix' optimizations without their overlay, which is only for stratovirt (unused here). Any overlay makes a
+        # guest instantiate all of nixpkgs again instead of sharing the host's, which took most of the evaluation time.
+        # Guests can still set their own overlays, at that cost.
+        withoutStratovirtOverlay =
+          let
+            optimization = "${inputs.microvm}/nixos-modules/microvm/optimization.nix";
+          in
+          {
+            config,
+            options,
+            lib,
+            ...
+          }@args:
+          let
+            module = import optimization args;
+          in
+          {
+            disabledModules = [ optimization ];
+            config = module // {
+              content = builtins.removeAttrs module.content [ "nixpkgs" ];
+            };
+          };
       in
       {
         key = "microvm-services";
@@ -248,6 +271,7 @@
                   self.nixosModules.topology
                   self.nixosModules.monitoring-agent
                   { monitoring.host = config.networking.hostName; }
+                  withoutStratovirtOverlay
 
                   # The kernel keeps page cache until memory runs out, so a guest's whole RAM ends up resident on the hypervisor.
                   # DAMON_RECLAIM evicts what no one read for min_age, and the balloon's free page reporting hands the freed memory back.
