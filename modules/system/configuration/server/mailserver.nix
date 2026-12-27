@@ -171,11 +171,7 @@ in
           # The certificate over HTTP-01: homebase's vhost for the name passes the challenge on (hypervisor/services/mail.nix).
           services.nginx = {
             enable = true;
-            virtualHosts.${config.mailserver.fqdn} = {
-              enableACME = true;
-              forceSSL = true;
-              locations."/".return = "302 https://${config.services.roundcube.hostName}/";
-            };
+            virtualHosts.${config.mailserver.fqdn}.enableACME = true;
           };
           security.acme = {
             acceptTerms = true;

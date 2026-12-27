@@ -16,7 +16,7 @@ All DNS records are "DNS only" when the zone is on Cloudflare; mail can't be pro
 | | Relay (vps) | Mailserver (`mail` microVM) |
 | --- | --- | --- |
 | Name | `mx.krsnik.at`, the MX | `mail.krsnik.at`, what clients connect to (465, 993) |
-| Web | redirects to the webmail | `webmail.krsnik.at`, `cal.krsnik.at` (through homebase) |
+| Web | redirects to the webmail | webmail on `mail.krsnik.at` (from outside through homebase), `cal.krsnik.at` (through homebase) |
 | Holds | mail on its way | mailboxes, accounts, DKIM keys, calendars, contacts |
 
 Mail comes in on the relay's port 25 and goes on over the tailnet to port 25 at home. Outgoing mail goes from home to the relay's port 2525, which only the mailserver may use, and from there to the recipient.
@@ -35,7 +35,7 @@ Postfix has one queue lifetime, so an outgoing mail whose recipient's server can
 
 ## Moving the mailserver home
 
-Once, in one sitting. Clients keep `mail.krsnik.at`, which moves to home; the vps becomes `mx.krsnik.at`. The vps keeps its old state on disk (`/persist`), so until the cleanup the way back is its previous generation; what arrived meanwhile is then at home. That also takes the previous homebase generation (DNS) and the old PTR record.
+Once, in one sitting. Clients keep `mail.krsnik.at`, which moves to home; the vps becomes `mx.krsnik.at`. Done on 2026-12-28, and the old state on the vps is deleted: its generations from before then would start with empty mailboxes.
 
 1. TrueNAS: zvol `mail` (100 GiB, sparse; the state was 2 GB when it moved) and its NVMe-oF target, `mkfs.ext4 -U` with the UUID from `mail.nix`, a snapshot task. Router: static lease `02:00:00:00:00:17` → `10.0.0.186`, but no port forwards yet: until the mail is copied, clients away from home should find nothing rather than an empty mailbox.
 
@@ -79,14 +79,12 @@ Once, in one sitting. Clients keep `mail.krsnik.at`, which moves to home; the vp
    for h in vps mail; do ssh $h 'sudo find /var/vmail -type f -path "*/cur/*" -o -type f -path "*/new/*" | wc -l; sudo find /var/lib/radicale -type f | wc -l; sudo sh -c "sha256sum /var/dkim/*.key"'; done
    ```
 
-1. Restart the VM, so everything starts from the copied state, and check `systemctl --failed` and the login on `webmail.krsnik.at`. Then deploy the **vps**: it is the relay from here on.
+1. Restart the VM, so everything starts from the copied state, and check `systemctl --failed` and the webmail login. Then deploy the **vps**: it is the relay from here on.
    At Gandi, set the PTR record of its IP to `mx.krsnik.at`.
 
 1. Router: forward TCP 465 and 993 to `10.0.0.186`. Mail clients keep their settings and connect to home.
 
 1. `just dns apply` publishes the TLSA records of the new name, which wait until the vps serves the key. Check: a mail in and out ([Checking](#checking)), `sudo systemctl start dane-check` on the vps, `sudo postqueue -p` on both, a calendar. Then stop the VM, send a mail from outside, start it: the mail arrives within 15 minutes.
-
-1. After some weeks: delete the old state on the vps (`/persist/var/vmail`, `dkim`, `lib/{radicale,roundcube,postgresql,rspamd,redis-rspamd,postsrsd,dovecot}`, `backup/postgresql`) and Gandi's old snapshots, and `sops unset` the accounts' and Radicale's hashes in `secrets/hosts/vps.sops.yaml`.
 
 ## Host requirements
 
@@ -355,7 +353,7 @@ sudo rm -r /tmp/restore
 
 Everything: stop the VM and roll the zvol back to the snapshot. Mail that arrived since then is lost, so copy the newer `vmail` off first.
 
-The vps itself is no longer backed up: it holds only the queue. Mail from before the move is also in the NAS dataset `TITAN/backups/vps`; delete it and its snapshot task once nobody needs it.
+The vps itself is no longer backed up: it holds only the queue.
 
 ## Checking
 

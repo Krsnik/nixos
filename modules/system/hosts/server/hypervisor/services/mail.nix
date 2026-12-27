@@ -17,12 +17,18 @@
         };
 
         expose = {
+          # Webmail, under the name the mail clients use too; the challenge for the VM's certificate comes in here as well.
           webmail = {
+            subdomain = "mail";
             port = 80;
             public = true;
             topologyService = "roundcube";
-            # Attachments, as large as Roundcube takes them.
-            vhost.extraConfig = "client_max_body_size ${guest.services.roundcube.maxAttachmentSize};";
+            vhost = {
+              # In the LAN and the tailnet the name is the VM's own address, which the mail clients need (nixosModules.blocky).
+              lanRecord = false;
+              # Attachments, as large as Roundcube takes them.
+              extraConfig = "client_max_body_size ${guest.services.roundcube.maxAttachmentSize};";
+            };
           };
           cal = {
             port = 5232;
@@ -186,18 +192,6 @@
             mail = self.lib.configOf "mail";
           in
           {
-            # Only the certificate's challenge goes through homebase, clients connect to the VM (nixosModules.blocky).
-            reverse-proxy.virtualHosts.${mail.mailserver.fqdn} = {
-              public = true;
-              lanRecord = false;
-              topologyService = "mailserver";
-              locations."/.well-known/acme-challenge/" = {
-                proxyPass = "http://${self.inventory.mail.ip}:80";
-                recommendedProxySettings = true;
-              };
-              locations."/".return = "302 https://${mail.services.roundcube.hostName}/";
-            };
-
             dns.zones = lib.mkMerge (
               [
                 # Outside state: the mailserver generates its DKIM keys (/var/dkim/<domain>.mail.txt); a new key needs its new public half here.

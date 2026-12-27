@@ -49,10 +49,10 @@
 
         services.roundcube = {
           enable = true;
-          hostName = sandbox.expose.webmail.fqdn;
+          hostName = config.mailserver.fqdn;
           package = pkgs.roundcube.withPlugins (_: [ carddav ]);
           extraConfig = ''
-            // Behind homebase's reverse proxy, which terminates https.
+            // Always https for the browser, also where homebase's reverse proxy terminates it.
             $config['use_https'] = true;
             $config['proxy_whitelist'] = ['${self.inventory.homebase.ip}'];
             $config['imap_host'] = "ssl://${config.mailserver.fqdn}";
@@ -72,10 +72,11 @@
           '';
         };
 
-        # Plain http to homebase only (expose.webmail), which has the certificate.
+        # The mailserver's name and certificate: in the LAN and the tailnet browsers connect here directly (nixosModules.blocky).
+        # From outside they come through homebase, over plain http; port 80 is open to homebase only (expose.webmail).
         services.nginx.virtualHosts.${config.services.roundcube.hostName} = {
           forceSSL = false;
-          enableACME = false;
+          addSSL = true;
         };
       };
   };
