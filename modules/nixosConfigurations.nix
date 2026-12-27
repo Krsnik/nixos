@@ -196,6 +196,7 @@
             self.nixosModules.dawarich
             self.nixosModules.flaresolverr
             self.nixosModules.forgejo
+            self.nixosModules.freenet
             self.nixosModules.keycloak
             self.nixosModules.logseq
             self.nixosModules.mail-reports

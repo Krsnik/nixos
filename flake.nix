@@ -131,6 +131,12 @@
       url = "github:cry-inc/dmarc-report-viewer/2.7.2";
       flake = false;
     };
+
+    freenet = {
+      # A release tag: the default branch can carry an unreleased version, which would not update itself.
+      url = "github:freenet/freenet-core/v1.0.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);

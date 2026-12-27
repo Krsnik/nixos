@@ -297,6 +297,13 @@
         mac = "02:00:00:00:00:15";
         stateVersion = "26.11";
       };
+      freenet = {
+        age = "age18axultzpewpfuqnh308ny3qyx70d2q2f88tphnkx7d0ftddymy0s4wy3cg";
+        ip = "10.0.0.185";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIkij7TWNvB7YgDhyucHOV/lDpZVJyasHZ1WC4sXoham";
+        mac = "02:00:00:00:00:16";
+        stateVersion = "26.11";
+      };
     };
   };
 }
