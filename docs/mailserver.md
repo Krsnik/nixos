@@ -2,9 +2,9 @@
 
 Two machines: the **mailserver** at home holds everything, the **relay** on the vps has the static IP and its PTR record.
 
-- `modules/system/configuration/server/mailserver.nix`: the mailserver, [simple-nixos-mailserver](https://nixos-mailserver.readthedocs.io/) (Postfix, Dovecot, rspamd): accounts, aliases, spam filter.
+- `modules/system/configuration/server/mail/mailserver.nix`: the mailserver, [simple-nixos-mailserver](https://nixos-mailserver.readthedocs.io/) (Postfix, Dovecot, rspamd): accounts, aliases, spam filter.
 - `modules/system/hosts/server/hypervisor/services/mail.nix`: the microVM it runs in, with Radicale and Roundcube: its volume, the DKIM and autodiscovery records.
-- `modules/system/configuration/server/mail-relay.nix`: the relay, plain Postfix (simple-nixos-mailserver has no relay mode): MX, SPF, MTA-STS.
+- `modules/system/configuration/server/mail/relay.nix`: the relay, plain Postfix (simple-nixos-mailserver has no relay mode): MX, SPF, MTA-STS.
 - `modules/system/modules/mailserver-dane/`: DANE, the module and its shell helpers (`dane.sh`), on the relay.
 - The host module (`modules/system/hosts/server/vps/vps.nix`): everything that only applies to that machine, like its TLS key number or turning off IPv6 because of its provider.
 
@@ -170,7 +170,7 @@ Renaming an account moves its mailbox:
    sops unset secrets/services/mail.sops.yaml '["mailserver"]["old@example.com"]'
    ```
 
-1. Rename the account in `mailserver.nix`, keep the old address as an alias if it is published anywhere, deploy.
+1. Rename the account in `mail/mailserver.nix`, keep the old address as an alias if it is published anywhere, deploy.
 
 1. Move the mailbox before mail creates the new one:
 
@@ -207,7 +207,7 @@ internet.nl's IPv6 check stays red; that's accepted. With a provider that routes
 Tells sending servers to deliver only over TLS with a valid certificate for the listed MX, instead of falling back to plaintext.
 Protects from the second delivery on (the sender caches the policy); DANE protects from the first.
 
-`mail-relay.nix` serves the policy at `https://mta-sts.<domain>/.well-known/mta-sts.txt` for every domain in `mailserver.domains`:
+`mail/relay.nix` serves the policy at `https://mta-sts.<domain>/.well-known/mta-sts.txt` for every domain in `mailserver.domains`:
 
 ```txt
 version: STSv1
@@ -223,7 +223,7 @@ max_age: 86400
 | `max_age` | how long senders cache the policy, in seconds. Raise to `604800` (a week) once it has run cleanly. |
 
 The `_mta-sts` TXT record turns it on. Its `id` (up to 32 letters and digits) tells senders whether the policy changed; without a new `id` they keep the cached one until `max_age` runs out.
-`mail-relay.nix` derives it from the policy (the first 20 hex digits of its SHA-256), so it changes exactly when the policy does.
+`mail/relay.nix` derives it from the policy (the first 20 hex digits of its SHA-256), so it changes exactly when the policy does.
 
 Setting up, in this order (the certificate needs the A record, a failed certificate makes deploy-rs roll back):
 
@@ -232,7 +232,7 @@ Setting up, in this order (the certificate needs the A record, a failed certific
 1. Check: `curl https://mta-sts.example.com/.well-known/mta-sts.txt`.
 1. `_mta-sts TXT "v=STSv1; id=<policy hash>"` for every domain (generated, see [DNS](dns.md)).
 
-Changing the policy: change it in `mail-relay.nix` and deploy; the `id` follows (by hand in zones `dns-sync` doesn't manage).
+Changing the policy: change it in `mail/relay.nix` and deploy; the `id` follows (by hand in zones `dns-sync` doesn't manage).
 Rolling back: `mode: none`, deploy. Senders that don't check the `id` drop the old policy within `max_age`.
 
 ## TLS-RPT
