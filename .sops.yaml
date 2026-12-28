@@ -19,6 +19,7 @@ keys:
   - &monitoring age1yrcc04jt0weyefv6cvn5fegex8epap5xp38wpscxng56fk6t0prqkvl2pj
   - &passbolt age1fj297jf8dls3ujluyj2vhamgtr6l9sxd92c0gatcqwfpv8lrzpdqe7v3hs
   - &pc age12h3xdypq5euzq58rv6fu0jw5kq9kmunkrx5f4gge0pscug8drdjs9th0a3
+  - &pds age1nctcunfywgcq8mckkxl4yxz4u8c4q0sgxdzh5qw6qph063hw5cdsr4cyrf
   - &prowlarr age18xrp0vm298hk39hulp7hr2d89a49pxndm9dfczp4cxv4jc78xsdslxuefy
   - &qbittorrent age1k9qzz65y33e20mcy8wwc7qhy4jm90027uc9qmnpc5uaxytcvqycqy23sfq
   - &radarr age168aj7ufwn59mv3nqpjec5qhjpfmhg6umsla0jzrx38a7ge0vsudq5py55w
@@ -48,6 +49,7 @@ creation_rules:
   - {path_regex: secrets/host-keys/mail\.sops\.yaml$, key_groups: [{age: [*kristian, *hypervisor]}]}
   - {path_regex: secrets/host-keys/monitoring\.sops\.yaml$, key_groups: [{age: [*kristian, *hypervisor]}]}
   - {path_regex: secrets/host-keys/passbolt\.sops\.yaml$, key_groups: [{age: [*kristian, *hypervisor]}]}
+  - {path_regex: secrets/host-keys/pds\.sops\.yaml$, key_groups: [{age: [*kristian, *hypervisor]}]}
   - {path_regex: secrets/host-keys/prowlarr\.sops\.yaml$, key_groups: [{age: [*kristian, *hypervisor]}]}
   - {path_regex: secrets/host-keys/qbittorrent\.sops\.yaml$, key_groups: [{age: [*kristian, *hypervisor]}]}
   - {path_regex: secrets/host-keys/radarr\.sops\.yaml$, key_groups: [{age: [*kristian, *hypervisor]}]}
@@ -77,6 +79,7 @@ creation_rules:
   - {path_regex: secrets/services/mail\.sops\.yaml$, key_groups: [{age: [*kristian, *mail]}]}
   - {path_regex: secrets/services/monitoring\.sops\.yaml$, key_groups: [{age: [*kristian, *monitoring]}]}
   - {path_regex: secrets/services/passbolt\.sops\.yaml$, key_groups: [{age: [*kristian, *passbolt]}]}
+  - {path_regex: secrets/services/pds\.sops\.yaml$, key_groups: [{age: [*kristian, *pds]}]}
   - {path_regex: secrets/services/prowlarr\.sops\.yaml$, key_groups: [{age: [*kristian, *prowlarr]}]}
   - {path_regex: secrets/services/qbittorrent\.sops\.yaml$, key_groups: [{age: [*kristian, *qbittorrent]}]}
   - {path_regex: secrets/services/radarr\.sops\.yaml$, key_groups: [{age: [*kristian, *radarr]}]}

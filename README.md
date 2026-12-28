@@ -34,6 +34,7 @@ This flake contains the system configuration of my entire network.
 - [Fingerprint](docs/fingerprint.md)
 - [SHA-256](docs/sha-256.md)
 - [Services](docs/services/README.md)
+  - [AT Protocol](docs/services/atproto.md)
   - [Jellyfin](docs/services/jellyfin.md)
   - [Keycloak](docs/services/keycloak.md)
   - [Logseq](docs/services/logseq.md)

@@ -117,6 +117,7 @@ in
               "passbolt@krsnik.at" = { };
               "alerts@krsnik.at" = { };
               "requests@krsnik.at" = { };
+              "pds@krsnik.at" = { };
             };
 
             forwards = {
@@ -126,6 +127,7 @@ in
               "fritzbox@krsnik.at" = "kristian@krsnik.at";
               "passbolt@krsnik.at" = "kristian@krsnik.at";
               "requests@krsnik.at" = "kristian@krsnik.at";
+              "pds@krsnik.at" = "kristian@krsnik.at";
             };
 
             listeners.manageSieve.enable = true;

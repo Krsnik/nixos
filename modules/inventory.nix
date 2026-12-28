@@ -300,6 +300,13 @@
         mac = "02:00:00:00:00:17";
         stateVersion = "26.11";
       };
+      pds = {
+        age = "age1nctcunfywgcq8mckkxl4yxz4u8c4q0sgxdzh5qw6qph063hw5cdsr4cyrf";
+        ip = "10.0.0.187";
+        sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFIZ+28467+JkweVzkio60VGScgxngEP5CAbGURranBd";
+        mac = "02:00:00:00:00:18";
+        stateVersion = "26.11";
+      };
     };
   };
 }

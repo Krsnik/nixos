@@ -205,6 +205,7 @@
             self.nixosModules.nix-cache
             self.nixosModules.nix-cache-client
             self.nixosModules.passbolt
+            self.nixosModules.pds
             self.nixosModules.prowlarr
             self.nixosModules.qbittorrent
             self.nixosModules.radarr
