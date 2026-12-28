@@ -4,7 +4,10 @@
       { guest, ... }: {
         topology.name = "Sonarr";
 
-        vm.memorySize = 1792;
+        vm = {
+          memorySize = 1792;
+          memoryPriority = "low";
+        };
 
         # Reached only through the reverse proxy: the other apps use the domain too.
         expose.sonarr = {

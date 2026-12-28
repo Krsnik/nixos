@@ -4,7 +4,10 @@
       { guest, ... }: {
         topology.name = "Radarr";
 
-        vm.memorySize = 1024;
+        vm = {
+          memorySize = 1024;
+          memoryPriority = "low";
+        };
 
         # Reached only through the reverse proxy: the other apps use the domain too.
         expose.radarr = {

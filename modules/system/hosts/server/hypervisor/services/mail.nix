@@ -13,6 +13,7 @@
         vm = {
           vcpu = 2;
           memorySize = 1792;
+          memoryPriority = "critical";
           cpuWeight = 400;
         };
 

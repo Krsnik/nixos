@@ -12,6 +12,7 @@
           vcpu = 2;
           # Below ~2.8 GiB the node skips checking contracts in an isolated process (--compile-isolation).
           memorySize = 3072;
+          memoryPriority = "low";
         };
 
         # The dashboard, the apps and the API they use. Whoever gets past the login (oauth2-proxy below) controls the node,

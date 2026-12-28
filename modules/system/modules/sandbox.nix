@@ -476,14 +476,7 @@
           warnings =
             let
               report = config.hardware.facter.report;
-              hostMemory =
-                lib.foldl' (total: resource: total + resource.range) 0 (
-                  lib.filter (resource: resource.type == "phys_mem") (
-                    lib.concatMap (memory: memory.resources or [ ]) (report.hardware.memory or [ ])
-                  )
-                )
-                / 1024
-                / 1024;
+              hostMemory = self.lib.hostMemory config;
               hostCores = lib.foldl' (total: cpu: total + (cpu.cores or 0)) 0 (report.hardware.cpu or [ ]);
               vms = lib.filterAttrs (_: vm: vm.enable) config.microvm-services;
               memory = lib.foldl' (total: vm: total + vm.memorySize) 0 (lib.attrValues vms);
@@ -492,7 +485,7 @@
               );
               overcommit = toString (builtins.floor (cfgResources.memoryOvercommit * 100));
             in
-            lib.optionals (config.hardware.facter.enable && hostMemory > 0) (
+            lib.optionals (hostMemory > 0) (
               lib.optional (memory > budget)
                 "sandboxes: the microVMs on ${config.networking.hostName} are given ${toString memory} MiB, more than its ${toString hostMemory} MiB allow (minus ${toString cfgResources.reservedMemory} MiB for the host, at ${overcommit} % overcommit: ${toString budget} MiB)."
               ++ lib.mapAttrsToList (

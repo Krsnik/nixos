@@ -4,7 +4,10 @@
       { guest, ... }: {
         topology.name = "Prowlarr";
 
-        vm.memorySize = 1024;
+        vm = {
+          memorySize = 1024;
+          memoryPriority = "low";
+        };
         vpnGateway = "vpn-gateway";
 
         # Reached only through the reverse proxy: the other apps use the domain too.

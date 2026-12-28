@@ -3,7 +3,10 @@
     nixosModules.cleanuparr = self.lib.sandbox "cleanuparr" {
       topology.name = "Cleanuparr";
 
-      vm.memorySize = 1024;
+      vm = {
+        memorySize = 1024;
+        memoryPriority = "low";
+      };
 
       # Reached only through the reverse proxy: it reaches the other apps through their domains too.
       expose.cleanuparr = {

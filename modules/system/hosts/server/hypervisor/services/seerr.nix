@@ -4,7 +4,10 @@
       { guest, ... }: {
         topology.name = "Seerr";
 
-        vm.memorySize = 1024;
+        vm = {
+          memorySize = 1024;
+          memoryPriority = "low";
+        };
 
         expose.requests = {
           port = 5055;

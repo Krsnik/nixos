@@ -7,6 +7,7 @@
         vm = {
           vcpu = 2;
           memorySize = 1536;
+          memoryPriority = "low";
         };
         vpnGateway = "vpn-gateway";
 

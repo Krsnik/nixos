@@ -8,6 +8,7 @@
         # when both are busy; the other VMs share what is left.
         vcpu = 4;
         memorySize = 2560;
+        memoryPriority = "low";
         nicId = "nic-wp-agents";
         volumes.tmp-var = {
           mountPoint = "/var";

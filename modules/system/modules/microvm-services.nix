@@ -7,6 +7,16 @@
         mkNicId = name: builtins.substring 0 15 "nic-${name}"; # NOTE: NICs can at most have 15 characters
         hostKeyFile = name: "secrets/host-keys/${name}.sops.yaml";
 
+        # The kernel kills the process with the highest score: its share of RAM + swap in thousandths, plus this.
+        # The steps are larger than any VM's share (asserted below), so size only decides within a priority.
+        # Not -1000 (never): a VM that causes the shortage itself must stay killable.
+        oomScoreAdjust = {
+          low = 500;
+          normal = 0;
+          high = -250;
+          critical = -500;
+        };
+
         # microvm.nix' optimizations without their overlay, which is only for stratovirt (unused here). Any overlay makes a
         # guest instantiate all of nixpkgs again instead of sharing the host's, which took most of the evaluation time.
         # Guests can still set their own overlays, at that cost.
@@ -68,6 +78,16 @@
                     description = ''
                       The VM's share of the CPU when the VMs compete for it, as when all of them boot at once (systemd's CPUWeight; null is 100).
                       For what others wait for or need first.
+                    '';
+                  };
+
+                  memoryPriority = lib.mkOption {
+                    type = lib.types.enum (builtins.attrNames oomScoreAdjust);
+                    default = "normal";
+                    example = "low";
+                    description = ''
+                      Which VMs the kernel kills first when the host runs out of memory: "low" ones, then "normal", "high" and "critical".
+                      Within a priority the largest goes first; systemd starts it again.
                     '';
                   };
 
@@ -189,6 +209,14 @@
                     )
                   );
 
+              # The largest VM the smallest step between two priorities covers. Of the RAM alone: swap only makes the shares smaller.
+              scores = lib.sort lib.lessThan (lib.attrValues oomScoreAdjust);
+              smallestStep = lib.foldl' lib.min 1000 (
+                lib.zipListsWith (low: high: high - low) scores (lib.tail scores)
+              );
+              hostMemory = self.lib.hostMemory config;
+              largestVm = hostMemory * smallestStep / 1000;
+
               duplicateNicIds = builtins.filter (services: (builtins.length services) > 1) (
                 builtins.attrValues serviceByNicId
               );
@@ -200,7 +228,11 @@
             ++ (map (duplicateServices: {
               assertion = false;
               message = "Duplicate NIC IDs found for the following services: ${builtins.toString duplicateServices}. NOTE: NIC IDs can at most have 15 characters.";
-            }) duplicateNicIds);
+            }) duplicateNicIds)
+            ++ lib.mapAttrsToList (name: service: {
+              assertion = service.memorySize < largestVm;
+              message = "microvm-services: ${name} has ${toString service.memorySize} MiB, but memoryPriority only holds for VMs below ${toString largestVm} MiB on ${config.networking.hostName}: widen the steps of oomScoreAdjust (microvm-services.nix).";
+            }) (lib.optionalAttrs (hostMemory > 0) (lib.filterAttrs (_: service: service.enable) cfg));
 
           networking.dhcpcd.denyInterfaces = lib.mapAttrsToList (name: service: service.nicId) cfg;
 
@@ -234,41 +266,57 @@
             }
           ) (lib.filterAttrs (_: service: service.enable) cfg);
 
-          systemd.services = lib.mapAttrs' (
-            name: service:
-            lib.nameValuePair "microvm@${name}" (
-              lib.mkIf service.enable (
-                let
-                  # Keep this JSON trigger serializable; service.modules contains functions.
-                  restartTrigger = builtins.toJSON (
-                    builtins.removeAttrs service [
-                      "modules"
-                      "sopsFile"
-                      # Applies to the running unit.
-                      "cpuWeight"
-                    ]
-                  );
-                in
-                lib.mkMerge [
-                  {
-                    restartTriggers = [ restartTrigger ] ++ service.restartTriggers;
-                    serviceConfig = lib.mkIf (service.cpuWeight != null) { CPUWeight = service.cpuWeight; };
-                  }
-                  {
-                    # Every image but the kept ones, also those of volumes no longer declared.
-                    preStart = lib.mkBefore ''
-                      mkdir -p '${service.volumesDirectory}'
-                      find '${service.volumesDirectory}' -maxdepth 1 -type f -name '*.img' ${
-                        lib.concatMapStrings (label: "! -name '${label}.img' ") (
-                          lib.attrNames (lib.filterAttrs (_: volume: volume.keep) service.volumes)
-                        )
-                      }-delete
-                    '';
-                  }
-                ]
+          systemd.services = lib.mkMerge [
+            (lib.mapAttrs' (
+              name: service:
+              lib.nameValuePair "microvm@${name}" (
+                lib.mkIf service.enable (
+                  let
+                    # Keep this JSON trigger serializable; service.modules contains functions.
+                    restartTrigger = builtins.toJSON (
+                      builtins.removeAttrs service [
+                        "modules"
+                        "sopsFile"
+                        # Applies to the running unit.
+                        "cpuWeight"
+                        # In the unit itself, so only a VM whose value changes restarts.
+                        "memoryPriority"
+                      ]
+                    );
+                  in
+                  lib.mkMerge [
+                    {
+                      restartTriggers = [ restartTrigger ] ++ service.restartTriggers;
+                      serviceConfig = lib.mkMerge [
+                        (lib.mkIf (service.cpuWeight != null) { CPUWeight = service.cpuWeight; })
+                        (lib.mkIf (service.memoryPriority != "normal") {
+                          OOMScoreAdjust = oomScoreAdjust.${service.memoryPriority};
+                        })
+                      ];
+                    }
+                    {
+                      # Every image but the kept ones, also those of volumes no longer declared.
+                      preStart = lib.mkBefore ''
+                        mkdir -p '${service.volumesDirectory}'
+                        find '${service.volumesDirectory}' -maxdepth 1 -type f -name '*.img' ${
+                          lib.concatMapStrings (label: "! -name '${label}.img' ") (
+                            lib.attrNames (lib.filterAttrs (_: volume: volume.keep) service.volumes)
+                          )
+                        }-delete
+                      '';
+                    }
+                  ]
+                )
               )
-            )
-          ) cfg;
+            ) cfg)
+            # The VM's shares hang on its virtiofsd, which has the guest's memory mapped and so counts as large itself.
+            (lib.mapAttrs' (
+              name: service:
+              lib.nameValuePair "microvm-virtiofsd@${name}" {
+                serviceConfig.OOMScoreAdjust = oomScoreAdjust.${service.memoryPriority};
+              }
+            ) (lib.filterAttrs (_: service: service.enable && service.memoryPriority != "normal") cfg))
+          ];
 
           microvm.vms = builtins.mapAttrs (
             name: service:
