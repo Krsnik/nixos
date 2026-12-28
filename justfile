@@ -385,7 +385,7 @@ new-ntfy-users:
     set_secret "$vps" '["ntfy"]["publisherPasswordHash"]' "$(hash "$(openssl rand -base64 24)")"
     set_secret "$vps" '["ntfy"]["publisherToken"]' "$(ntfy token generate)"
 
-    echo "ntfy app: servers https://alerts.krsnik.at and https://outages.krsnik.at, user phone, password $phone, topic alerts"
+    echo "ntfy app: servers https://home.ntfy.krsnik.at and https://offsite.ntfy.krsnik.at, user phone, password $phone, topic alerts"
 
 # Generate a new attic cache signing key into sops and print the public half for cachePublicKey in nix-cache.nix.
 new-attic-cache-key:

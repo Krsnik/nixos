@@ -24,7 +24,7 @@
           # Push notifications for the critical alerts, the one way to hear of the mailserver's own outage.
           # That home itself is down comes from the ntfy on the vps (monitoring-dead-mans-switch).
           ntfy = {
-            subdomain = "alerts";
+            subdomain = "home.ntfy";
             port = 2586;
             public = true;
             topologyService = "ntfy";

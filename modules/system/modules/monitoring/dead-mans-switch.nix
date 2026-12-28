@@ -60,7 +60,7 @@
         options.monitoring.deadMansSwitch = {
           ntfyDomain = lib.mkOption {
             type = lib.types.str;
-            example = "outages.example.com";
+            example = "offsite.ntfy.example.com";
             description = "The name of this machine's own ntfy, public over https; the phone subscribes there besides the one at home.";
           };
           port = lib.mkOption {
