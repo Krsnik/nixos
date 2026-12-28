@@ -373,13 +373,19 @@ new-ntfy-users:
     set_secret() { printf '%s' "$3" | jq -Rs . | sops set --value-stdin "$1" "$2"; }
 
     file=secrets/services/monitoring.sops.yaml
+    vps=secrets/hosts/vps.sops.yaml
     phone=$(openssl rand -base64 24)
     set_secret "$file" '["ntfy"]["phonePasswordHash"]' "$(hash "$phone")"
+    set_secret "$vps" '["ntfy"]["phonePasswordHash"]' "$(hash "$phone")"
     # Alertmanager signs in with its token only; the password behind this hash is never used, so it isn't kept.
     set_secret "$file" '["ntfy"]["alertmanagerPasswordHash"]' "$(hash "$(openssl rand -base64 24)")"
     set_secret "$file" '["ntfy"]["alertmanagerToken"]' "$(ntfy token generate)"
 
-    echo "ntfy app: server https://ntfy.krsnik.at, user phone, password $phone, topic alerts"
+    # The vps' own ntfy, for the dead man's switch.
+    set_secret "$vps" '["ntfy"]["publisherPasswordHash"]' "$(hash "$(openssl rand -base64 24)")"
+    set_secret "$vps" '["ntfy"]["publisherToken"]' "$(ntfy token generate)"
+
+    echo "ntfy app: servers https://alerts.krsnik.at and https://outages.krsnik.at, user phone, password $phone, topic alerts"
 
 # Generate a new attic cache signing key into sops and print the public half for cachePublicKey in nix-cache.nix.
 new-attic-cache-key:

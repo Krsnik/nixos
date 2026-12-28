@@ -37,7 +37,9 @@
         address = self.inventory.vps.tailnetIp;
         serverAddress = self.inventory.monitoring.tailnetIp;
         internetProbe.enable = true;
+        deadMansSwitch.ntfyDomain = "outages.krsnik.at";
       };
+      dns.zones."krsnik.at".outages.A.values = [ self.inventory.vps.ip ];
 
       # The vps has under 1 GiB of RAM, and the mail relay comes first: everything else gets a memory cap,
       # and the kernel's OOM killer picks it before postfix.
@@ -55,8 +57,9 @@
             "prometheus-node-exporter"
             "prometheus-nginx-exporter"
             "prometheus-postfix-exporter"
-            # The check of home's monitoring.
+            # The check of home's monitoring, and its push notifications.
             "dead-mans-switch"
+            "ntfy-sh"
           ]
           (_: {
             serviceConfig = secondary;

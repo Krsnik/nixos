@@ -22,8 +22,11 @@
           };
 
           # Push notifications for the critical alerts, the one way to hear of the mailserver's own outage.
+          # That home itself is down comes from the ntfy on the vps (monitoring-dead-mans-switch).
           ntfy = {
+            subdomain = "alerts";
             port = 2586;
+            public = true;
             topologyService = "ntfy";
             # The app keeps one connection open for instant delivery (ntfy's keepalive is 45 s).
             websockets = true;
@@ -139,6 +142,9 @@
               };
             };
 
+            # The alert mails don't need homebase's DNS either.
+            networking.hosts.${self.inventory.mail.ip} = [ (self.lib.configOf "mail").mailserver.fqdn ];
+
             services.ntfy-sh = {
               enable = true;
               settings = {
@@ -165,7 +171,7 @@
                 apiKeyFile = config.sops.secrets."truenas/apiKey".path;
               };
 
-              # The vps mails when this stops calling (monitoring-dead-mans-switch). Not a secret: only this VM may call it.
+              # The vps pushes and mails when this stops calling (monitoring-dead-mans-switch). Not a secret: only this VM may call it.
               alerting.watchdogUrlFile = toString (
                 pkgs.writeText "watchdog-url" "http://${self.inventory.vps.tailnetIp}:${toString (self.lib.configOf "vps").monitoring.deadMansSwitch.port}/watchdog"
               );
