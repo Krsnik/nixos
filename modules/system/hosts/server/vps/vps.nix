@@ -53,7 +53,6 @@
         # The agent and the exporters it adds for nginx and postfix, and the dead man's switch: none of them relays mail.
         lib.genAttrs
           [
-            "alloy"
             "prometheus-node-exporter"
             "prometheus-nginx-exporter"
             "prometheus-postfix-exporter"
@@ -63,7 +62,13 @@
           ]
           (_: {
             serviceConfig = secondary;
-          });
+          })
+        // {
+          # With 150M its own program doesn't stay in memory: it is read from disk over and over, and the probes arrive too late.
+          alloy.serviceConfig = secondary // {
+            MemoryMax = "300M";
+          };
+        };
 
       networking.firewall.allowPing = false;
 
