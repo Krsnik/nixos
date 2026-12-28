@@ -11,6 +11,7 @@ in
     #
     # No mail may get lost between the two (docs/mailserver.md, "Relay and mailserver"):
     # - while home is down, mail waits in the queue here for `queueLifetime`;
+    # - once home is back, that mail is delivered within a minute (mail-home-flush);
     # - whatever home refuses stays in the queue too (soft_bounce) instead of bouncing, and PostfixMailDelayed reports it.
     nixosModules.mail-relay =
       {
@@ -144,7 +145,6 @@ in
                 smtpd_relay_restrictions = [ "reject_unauth_destination" ];
 
                 maximal_queue_lifetime = cfg.queueLifetime;
-                # Once home is back, its mail arrives within this time.
                 maximal_backoff_time = "15m";
                 # Larger than home's, which signs its mail and adds headers; port 25 takes less, see below.
                 message_size_limit = home.mailserver.messageSizeLimit + mib;
@@ -186,6 +186,46 @@ in
           systemd.services.postfix = {
             wants = [ "acme-${fqdn}.service" ];
             after = [ "acme-${fqdn}.service" ];
+          };
+
+          # Home is back: deliver what waited for it now, not at the next retry. Postfix's retry times hold for the whole queue,
+          # so shorter ones would also knock at other people's servers all the time.
+          # Only mail that couldn't reach home: what home answered (" said: ") waits for its next retry.
+          systemd.services.mail-home-flush = {
+            description = "Deliver the waiting mail as soon as home is reachable again";
+            wantedBy = [ "multi-user.target" ];
+            after = [ "postfix.service" ];
+            path = [
+              config.services.postfix.package
+              pkgs.bash
+              pkgs.jq
+            ];
+            serviceConfig = {
+              Restart = "always";
+              RestartSec = 30;
+            };
+            script = ''
+              waiting() {
+                postqueue -j | jq -r --argjson ours ${lib.escapeShellArg (builtins.toJSON cfg.domains)} '
+                  .recipients[]
+                  | select(.delay_reason // "" | . != "" and (contains(" said: ") | not))
+                  | .address | split("@") | last
+                  | select(. as $domain | any($ours[]; . as $our | $domain == $our or ($domain | endswith("." + $our))))
+                ' | sort -u
+              }
+              # Its mailserver greets, not just the port answers.
+              reachable() {
+                timeout 10 bash -c 'exec 3<>/dev/tcp/${cfg.homeAddress}/25 && read -r greeting <&3 && [[ $greeting == 220* ]] && printf "QUIT\r\n" >&3' 2>/dev/null
+              }
+
+              while sleep 20; do
+                domains=$(waiting) || continue
+                if [ -n "$domains" ] && reachable; then
+                  echo "home is reachable, delivering the waiting mail for" $domains
+                  for domain in $domains; do postqueue -s "$domain" || true; done
+                fi
+              done
+            '';
           };
 
           networking.firewall = {

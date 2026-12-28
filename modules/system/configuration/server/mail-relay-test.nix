@@ -90,7 +90,6 @@
 
             with subtest("Home refuses it: the mail still waits"):
                 home.succeed("systemctl start postfix")
-                relay.succeed("postqueue -f")
                 relay.wait_until_succeeds("postqueue -p | grep -i 'access denied'")
                 assert queued("kristian@krsnik.at")
 
@@ -99,6 +98,31 @@
                 relay.succeed("postqueue -f")
                 home.wait_until_succeeds("grep -rq 'a@test.example' /var/spool/mail")
                 assert not queued("kristian@krsnik.at")
+
+            # Nobody flushes by hand from here on (mail-home-flush); the retries alone would take 5 minutes.
+            def tries(address):
+                return int(relay.succeed(f"journalctl -u postfix -o cat | grep -c 'to=<{address}>.*status='"))
+
+            # The first attempt ends with a DNS timeout.
+            relay.wait_until_succeeds("journalctl -u postfix -o cat | grep 'to=<someone@elsewhere.example>.*status=deferred'", timeout=60)
+            elsewhere = tries("someone@elsewhere.example")
+
+            with subtest("The mailserver was down: delivered as soon as it is back"):
+                home.succeed("systemctl stop postfix")
+                swaks(outside, "restart@krsnik.at")
+                relay.wait_until_succeeds("postqueue -j | grep restart@ | grep -i refused", timeout=30)
+                home.succeed("systemctl start postfix")
+                relay.wait_until_succeeds("journalctl -u postfix -o cat | grep 'to=<restart@krsnik.at>.*status=sent'", timeout=60)
+
+            with subtest("Home was offline: delivered as soon as it is back"):
+                home.block()
+                swaks(outside, "offline@krsnik.at")
+                relay.wait_until_succeeds("postqueue -j | grep offline@ | grep -iE 'timed out|unreachable|no route'", timeout=90)
+                home.unblock()
+                relay.wait_until_succeeds("journalctl -u postfix -o cat | grep 'to=<offline@krsnik.at>.*status=sent'", timeout=90)
+
+            with subtest("Mail to others isn't retried along with it"):
+                assert tries("someone@elsewhere.example") == elsewhere
           '';
         };
       };

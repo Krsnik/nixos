@@ -84,7 +84,7 @@ Once, in one sitting. Clients keep `mail.krsnik.at`, which moves to home; the vp
 
 1. Router: forward TCP 465 and 993 to `10.0.0.186`. Mail clients keep their settings and connect to home.
 
-1. `just dns apply` publishes the TLSA records of the new name, which wait until the vps serves the key. Check: a mail in and out ([Checking](#checking)), `sudo systemctl start dane-check` on the vps, `sudo postqueue -p` on both, a calendar. Then stop the VM, send a mail from outside, start it: the mail arrives within 15 minutes.
+1. `just dns apply` publishes the TLSA records of the new name, which wait until the vps serves the key. Check: a mail in and out ([Checking](#checking)), `sudo systemctl start dane-check` on the vps, `sudo postqueue -p` on both, a calendar. Then stop the VM, send a mail from outside, start it: the mail arrives within a minute.
 
 ## Host requirements
 

@@ -132,7 +132,13 @@ in
           };
 
           # Everything leaves through the relay: only its address has the PTR record and may send for the domains (SPF).
-          services.postfix.settings.main.relayhost = [ "[${relay}]:${toString relayConfig.submitPort}" ];
+          services.postfix.settings.main = {
+            relayhost = [ "[${relay}]:${toString relayConfig.submitPort}" ];
+            # The relay is the only server this one contacts, so after an outage it can be asked every minute.
+            queue_run_delay = "1m";
+            minimal_backoff_time = "1m";
+            maximal_backoff_time = "1m";
+          };
           # The TLS policies of the recipients' servers (DANE, MTA-STS) are the relay's to check.
           services.postfix-tlspol.enable = lib.mkForce false;
 
