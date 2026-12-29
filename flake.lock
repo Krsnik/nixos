@@ -91,17 +91,17 @@
     "datascript-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1777783861,
-        "narHash": "sha256-hFO/uUzO9hISSD5tEGkHhN56+GD6RtOUZGCNwWXlVCQ=",
+        "lastModified": 1792984298,
+        "narHash": "sha256-q75RUZwYJnEsKlc0IDhSYB2Ab30Xm5Oj6+fRIYc5jSQ=",
         "owner": "logseq",
         "repo": "datascript",
-        "rev": "3f141af97b70e1f14c65eaa119acd822ebece37e",
+        "rev": "b08f3a38a7fa519571f488821ac14e1fd4f71b40",
         "type": "github"
       },
       "original": {
         "owner": "logseq",
         "repo": "datascript",
-        "rev": "3f141af97b70e1f14c65eaa119acd822ebece37e",
+        "rev": "b08f3a38a7fa519571f488821ac14e1fd4f71b40",
         "type": "github"
       }
     },
@@ -336,11 +336,11 @@
         "rfx-src": "rfx-src"
       },
       "locked": {
-        "lastModified": 1796407897,
-        "narHash": "sha256-gnFhi+g8xMqzrIg7HRzX3kPOR5ALQXgNdxSqw5OtoNY=",
+        "lastModified": 1798550342,
+        "narHash": "sha256-lcGgE5u/V+x0Vu4rpJ+JUUDue5gUUQ+hmJ3Sp4iUtcY=",
         "ref": "refs/heads/main",
-        "rev": "263aa559918443d6ec59251adfb42051e1e14db5",
-        "revCount": 18,
+        "rev": "bd7a3559e0ca8ff983dc66fec9a11790b328395d",
+        "revCount": 19,
         "type": "git",
         "url": "https://git.krsnik.at/kristian/logseq-flake"
       },
@@ -369,16 +369,16 @@
     "logseq-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1791374756,
-        "narHash": "sha256-rsVjF5LywZoQda9w6mobfnOdbZWo56inz/27jNzUTmo=",
+        "lastModified": 1796394484,
+        "narHash": "sha256-qJl07kcxQJbfoIhnj6zIPhdZlQXD4WJxKMf/KMy7zU0=",
         "owner": "logseq",
         "repo": "logseq",
-        "rev": "533ac4382a7b69baa98de3a973bff90305b212dc",
+        "rev": "4b57ff485d5beb1157aa8b86e702240057430c5c",
         "type": "github"
       },
       "original": {
         "owner": "logseq",
-        "ref": "2.0.2",
+        "ref": "2.0.4",
         "repo": "logseq",
         "type": "github"
       }
