@@ -131,6 +131,22 @@ in
             };
 
             listeners.manageSieve.enable = true;
+
+            # Searches by Roundcube and mobile clients run here; without an index each one reads all mail from the NAS.
+            fullTextSearch = {
+              enable = true;
+              languages = [
+                "en"
+                "de"
+              ];
+              # Without the default `stopwords`, which breaks some searches with more than one language.
+              filters = [
+                "normalizer-icu"
+                "snowball"
+              ];
+              # Also find "Rechnung" in "Stromrechnung"; takes much more disk space.
+              substringSearch = true;
+            };
           };
 
           # Everything leaves through the relay: only its address has the PTR record and may send for the domains (SPF).
