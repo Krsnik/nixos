@@ -39,6 +39,10 @@
             power-button-action = lib.mkDefault "hibernate";
           };
 
+          "org/gnome/settings-daemon/plugins/housekeeping" = {
+            donation-reminder-enabled = false;
+          };
+
           # GNOME only shows the mic slider while an app is recording.
           "org/gnome/shell/extensions/quick-settings-audio-panel" = {
             always-show-input-volume-slider = true;

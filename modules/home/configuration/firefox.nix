@@ -31,6 +31,10 @@
           settings = {
             "extensions.pocket.enabled" = false;
             "services.sync.engine.addresses.available" = true;
+
+            # No recommendations and promotions from Mozilla (bars, popups, toolbar messages).
+            "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons" = false;
+            "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features" = false;
           };
         };
       };
