@@ -207,7 +207,23 @@ in
 
         accounts.contact.accounts.Contacts = {
           remote = dav "carddav" "89ef1fa9-2c19-c5c4-7b3d-b9d54efcfcce";
-          thunderbird.enable = true;
+          thunderbird = {
+            enable = true;
+            # The default for new contacts, instead of the local "Personal Address Book", which -1 removes.
+            # "Collected Addresses" stays: suggestions while writing only come from address books, and it has everyone written to.
+            settings =
+              id:
+              let
+                uri = "jscarddav://contact_${id}.sqlite";
+              in
+              {
+                "ldap_2.servers.pab.dirType" = -1;
+                "mail.addr_book.view.startupURI" = uri;
+                "mail.addr_book.add_item_default_uri" = uri;
+                # Mail from contacts is never junk.
+                "mail.server.default.whiteListAbURI" = uri;
+              };
+          };
         };
       };
 
