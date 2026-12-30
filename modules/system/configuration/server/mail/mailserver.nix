@@ -8,10 +8,16 @@ in
     # The mailserver at home: mailboxes, accounts, spam filter and DKIM keys (the `mail` sandbox runs it).
     # Mail comes in and goes out through the relay on the vps (nixosModules.mail-relay), which has the static IP.
     nixosModules.mailserver =
-      { config, lib, ... }:
+      {
+        config,
+        lib,
+        options,
+        ...
+      }:
       let
         relay = self.inventory.vps.tailnetIp;
         relayConfig = (self.lib.configOf "vps").mail-relay;
+        defaultMailboxes = options.mailserver.mailboxes.default;
       in
       {
         imports = [
@@ -32,6 +38,11 @@ in
         };
 
         config = {
+          warnings =
+            lib.optional
+              (lib.any (mailbox: mailbox.special_use or "" == "\\Archive") (lib.attrValues defaultMailboxes))
+              "nixos-mailserver now has an archive folder in the default of `mailserver.mailboxes`: check whether our own `Archive` is still needed, and that both have the same name.";
+
           topology.self.services.mailserver = {
             name = "Mailserver";
             info = config.mailserver.fqdn;
@@ -131,6 +142,14 @@ in
             };
 
             listeners.manageSieve.enable = true;
+
+            # Folder names on disk as they are, not in IMAP's modified UTF-7.
+            useUTF8FolderNames = true;
+
+            # Every account gets all folders; the default leaves out Trash.
+            mailboxes = lib.mapAttrs (_: mailbox: mailbox // { auto = "subscribe"; }) (
+              defaultMailboxes // { Archive.special_use = "\\Archive"; }
+            );
 
             # Searches by Roundcube and mobile clients run here; without an index each one reads all mail from the NAS.
             fullTextSearch = {
