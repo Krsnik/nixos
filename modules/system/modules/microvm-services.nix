@@ -231,7 +231,7 @@
             }) duplicateNicIds)
             ++ lib.mapAttrsToList (name: service: {
               assertion = service.memorySize < largestVm;
-              message = "microvm-services: ${name} has ${toString service.memorySize} MiB, but memoryPriority only holds for VMs below ${toString largestVm} MiB on ${config.networking.hostName}: widen the steps of oomScoreAdjust (microvm-services.nix).";
+              message = "microvm-services: ${name} has ${toString service.memorySize} MiB, but memoryPriority only holds for VMs below ${toString largestVm} MiB on ${config.networking.hostName}: widen the steps of oomScoreAdjust (${self.lib.relativePath __curPos.file}).";
             }) (lib.optionalAttrs (hostMemory > 0) (lib.filterAttrs (_: service: service.enable) cfg));
 
           networking.dhcpcd.denyInterfaces = lib.mapAttrsToList (name: service: service.nicId) cfg;

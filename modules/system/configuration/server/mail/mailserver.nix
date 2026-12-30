@@ -41,7 +41,7 @@ in
           warnings =
             lib.optional
               (lib.any (mailbox: mailbox.special_use or "" == "\\Archive") (lib.attrValues defaultMailboxes))
-              "nixos-mailserver now has an archive folder in the default of `mailserver.mailboxes`: check whether our own `Archive` is still needed, and that both have the same name.";
+              "nixos-mailserver now has an archive folder in the default of `mailserver.mailboxes`: check whether our own `Archive` in ${self.lib.relativePath __curPos.file} is still needed, and that both have the same name.";
 
           topology.self.services.mailserver = {
             name = "Mailserver";

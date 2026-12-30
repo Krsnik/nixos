@@ -144,7 +144,7 @@
               '';
             };
 
-            warnings = lib.optional fixedUpstream "freenet: upstream's package seems to support nixpkgs' system libraries now, try removing the package override in services/freenet.nix.";
+            warnings = lib.optional fixedUpstream "freenet: upstream's package seems to support nixpkgs' system libraries now, try removing the package override in ${self.lib.relativePath __curPos.file}.";
 
             networking.firewall.allowedUDPPorts = [ peer.port ];
           };
