@@ -33,11 +33,7 @@
             videoViewer = [ "mpv.desktop" ];
             documentViewer = [ "org.gnome.Evince.desktop" ];
             browser = [ "firefox.desktop" ];
-            calendar = [
-              "org.gnome.Calendar.desktop"
-              "thunderbird.desktop"
-            ];
-            email = [ "thunderbird.desktop" ];
+            thunderbird = [ "thunderbird.desktop" ];
           in
           {
             enable = true;
@@ -70,8 +66,19 @@
               "application/xhtml+xml" = browser;
               "application/x-extension-xhtml" = browser;
               "application/x-extension-xht" = browser;
-              "text/calendar" = calendar;
-              "x-scheme-handler/mailto" = email;
+              # Everything Thunderbird asks to be the default for: email, newsgroups, feeds, calendar, its own links (OAuth logins).
+              "message/rfc822" = thunderbird;
+              "x-scheme-handler/mailto" = thunderbird;
+              "x-scheme-handler/mid" = thunderbird;
+              "x-scheme-handler/news" = thunderbird;
+              "x-scheme-handler/snews" = thunderbird;
+              "x-scheme-handler/nntp" = thunderbird;
+              "x-scheme-handler/feed" = thunderbird;
+              "application/rss+xml" = thunderbird;
+              "text/calendar" = thunderbird;
+              "x-scheme-handler/webcal" = thunderbird;
+              "x-scheme-handler/webcals" = thunderbird;
+              "x-scheme-handler/net.thunderbird" = thunderbird;
             };
           };
       };
