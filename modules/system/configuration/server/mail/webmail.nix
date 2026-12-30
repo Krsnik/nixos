@@ -61,6 +61,7 @@
             $config['smtp_pass'] = "%p";
             $config['plugins'] = [
               ${if config.mailserver.listeners.manageSieve.enable then "'managesieve'," else ""}
+              'archive', // Finds its folder by the mailserver's \Archive mark.
               'carddav',
             ];
           ''
