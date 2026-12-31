@@ -31,6 +31,11 @@
               "clipboard-indicator@tudmotu.com"
               "tailscale-gnome-qs@tailscale-qs.github.io"
             ];
+
+            # The dock in the overview; `or false` because the logseq option only exists with homeModules.logseq.
+            favorite-apps =
+              lib.optional config.programs.thunderbird.enable "thunderbird.desktop"
+              ++ lib.optional (config.programs.logseq.enable or false) "logseq.desktop";
           };
 
           # Idle suspend on AC; the power button hibernates.
