@@ -117,6 +117,14 @@
       };
     };
 
+    constellation = {
+      url = "git+https://git.krsnik.at/kristian/logseq-constellation";
+      inputs = {
+        logseq.follows = "logseq";
+        nixpkgs.follows = "nixpkgs";
+      };
+    };
+
     claude-code = {
       url = "github:sadjow/claude-code-nix";
       inputs.nixpkgs.follows = "nixpkgs";

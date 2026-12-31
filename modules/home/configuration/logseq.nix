@@ -10,6 +10,8 @@
         autostart = true;
         # Pointed at our instance (modules/packages/logseq.nix).
         package = self.packages.${pkgs.stdenv.hostPlatform.system}.logseq;
+        # Settings not declared here stay as set in the app.
+        plugins = self.lib.logseqPlugins pkgs;
       };
 
       programs.mcp = {

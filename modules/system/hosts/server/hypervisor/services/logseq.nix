@@ -95,6 +95,7 @@
             enable = true;
 
             port = web.port;
+            plugins = self.lib.logseqPlugins pkgs;
             clientConfig = {
               inherit (oidc) oidcIssuer;
 

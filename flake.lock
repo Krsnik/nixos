@@ -88,6 +88,31 @@
         "type": "github"
       }
     },
+    "constellation": {
+      "inputs": {
+        "logseq": [
+          "logseq"
+        ],
+        "logseq-src": "logseq-src",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798752189,
+        "lfs": true,
+        "narHash": "sha256-ZgN2v0hSl9+SyDliNTdz6vrdftFgd0Rsvb/Yz5HHOIM=",
+        "ref": "refs/heads/main",
+        "rev": "295e049b6a3c3dc43471f7d8f4def1590d284a25",
+        "revCount": 21,
+        "type": "git",
+        "url": "https://git.krsnik.at/kristian/logseq-constellation"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.krsnik.at/kristian/logseq-constellation"
+      }
+    },
     "datascript-src": {
       "flake": false,
       "locked": {
@@ -328,7 +353,7 @@
           "import-tree"
         ],
         "logseq-schema-src": "logseq-schema-src",
-        "logseq-src": "logseq-src",
+        "logseq-src": "logseq-src_2",
         "malli-src": "malli-src",
         "nixpkgs": [
           "nixpkgs"
@@ -336,11 +361,11 @@
         "rfx-src": "rfx-src"
       },
       "locked": {
-        "lastModified": 1798550342,
-        "narHash": "sha256-lcGgE5u/V+x0Vu4rpJ+JUUDue5gUUQ+hmJ3Sp4iUtcY=",
+        "lastModified": 1798744586,
+        "narHash": "sha256-syjGzcZk0D14C346pekPd1OF53ZwzR1+Xnll4f5by7A=",
         "ref": "refs/heads/main",
-        "rev": "bd7a3559e0ca8ff983dc66fec9a11790b328395d",
-        "revCount": 19,
+        "rev": "19e4600d44ea2c4061158b0f4ab60c73bbbbe410",
+        "revCount": 20,
         "type": "git",
         "url": "https://git.krsnik.at/kristian/logseq-flake"
       },
@@ -367,6 +392,23 @@
       }
     },
     "logseq-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798632521,
+        "narHash": "sha256-nzK8UB/EJckQWygn/Ba79E58EHliXdnDtVk+GxzkOgs=",
+        "owner": "logseq",
+        "repo": "logseq",
+        "rev": "43cbc872f2359c5ac11086ad7459b31a6daeb1f4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "logseq",
+        "repo": "logseq",
+        "rev": "43cbc872f2359c5ac11086ad7459b31a6daeb1f4",
+        "type": "github"
+      }
+    },
+    "logseq-src_2": {
       "flake": false,
       "locked": {
         "lastModified": 1796394484,
@@ -615,6 +657,7 @@
     "root": {
       "inputs": {
         "claude-code": "claude-code",
+        "constellation": "constellation",
         "deploy-rs": "deploy-rs",
         "disko": "disko",
         "dmarc-report-viewer": "dmarc-report-viewer",

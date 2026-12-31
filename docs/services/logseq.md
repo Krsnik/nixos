@@ -45,3 +45,12 @@ Copy `logseq.apk` to the phone and install it.
 
 The app is served from `http://localhost` inside the phone (Capacitor, `androidScheme: 'http'`),
 so that origin has to be in the realm client's `webOrigins`, or the sign-in requests are blocked by CORS.
+
+## Plugins
+
+`modules/lib/logseqPlugins.nix` is the plugin list of both the desktop app and the web app.
+To update a plugin, change its `version`, `asset` (the name of the release's zip) and `hash`.
+
+Plugin settings can be declared there too (`settings`), but nothing is by default: they stay as set in each app.
+Declared settings are public (the web app serves them), so no secrets.
+Restart the desktop app after activating.
