@@ -1,7 +1,8 @@
 { self, ... }: {
   flake = {
     # A myStrom WiFi switch as a portable power meter: its local API (/report), turned into metrics by the json exporter.
-    # What was plugged in when is marked in Grafana, as an annotation over the time range; nothing here names a device.
+    # What was plugged in when, and the price, are marked in Grafana as annotations over a time range (tags `device` and
+    # `price`); nothing here names a device. power-meter-exporter.py measures them.
     nixosModules.monitoring-power-meter =
       {
         config,
@@ -12,12 +13,14 @@
       let
         cfg = config.monitoring.server.powerMeter;
         exporter = config.services.prometheus.exporters.json;
+        grafana = config.monitoring.server.grafana;
 
         inherit (self.lib.grafana)
           dashboard
           timeseries
           panel
           instant
+          prometheus
           ;
         at = x: y: w: h: {
           inherit
@@ -49,6 +52,19 @@
 
         runtimeDir = "power-meter-exporter";
 
+        scrapeInterval = 10;
+        marksPort = 7980;
+        marksExporter = pkgs.writers.writePython3 "power-meter-exporter" { flakeIgnore = [ "E501" ]; } (
+          builtins.readFile (
+            self.lib.rootPath "modules/system/modules/monitoring/server/power-meter-exporter.py"
+          )
+        );
+        # The exporter as a data source: it measures the annotated ranges, and tells the time for the dashboard's $now.
+        measurements = {
+          type = "prometheus";
+          uid = "power-meter";
+        };
+
         baseConfig = pkgs.writeText "json-exporter.json" (
           builtins.toJSON {
             modules.mystrom.metrics = [
@@ -77,11 +93,124 @@
           }
         );
 
-        average = "avg_over_time(power_meter_watts[$__range])";
-        # The counter restarts whenever the switch is plugged in again, which increase() expects.
-        kWh = "increase(power_meter_energy_watt_seconds_total[$__range]) / 3.6e6";
-        # Average watts to kWh per year: 8766 h / 1000.
-        kWhPerYear = "${average} * 8.766";
+        # The price at every moment: the one marked in Grafana, else the dashboard's. The marks are read as of $now, they
+        # apply to the past. Where two overlap, the higher counts.
+        price =
+          let
+            mark = value: "power_meter_price_${value} @ $now";
+          in
+          "(max(${mark "per_kwh"} and ${mark "start"} <= time() * 1000 and ${mark "end"} > time() * 1000) or vector($price))";
+
+        # 1 when no device is selected: "All" is the regex `()`, which matches only the empty string.
+        all = ''(label_replace(vector(1), "all", "yes", "none", "$device") and on(all) label_replace(vector(1), "all", "yes", "", ""))'';
+        device = name: ''power_meter_device_${name}{device=~"$device"} @ $now'';
+
+        # Asked of the exporter, over the dashboard's time range: see there.
+        measure = name: ''${name}{device=~"''${device:regex}", price="''${price:raw}"}[''${__range_s}s]'';
+        fromExporter =
+          p:
+          p
+          // {
+            datasource = measurements;
+            targets = map (t: t // { datasource = measurements; }) p.targets;
+          };
+        total =
+          title: gridPos: unit: name:
+          fromExporter (stat title gridPos unit (measure "total_${name}"));
+
+        # One row per device. Columns: title, unit, the exporter's name.
+        devices =
+          let
+            columns = [
+              {
+                title = "Measured";
+                unit = "h";
+                name = "hours";
+              }
+              {
+                title = "Average";
+                unit = "watt";
+                name = "average";
+              }
+              {
+                title = "Used";
+                unit = "kwatth";
+                name = "used";
+              }
+              {
+                title = "Cost";
+                unit = "currencyEUR";
+                name = "cost";
+              }
+              {
+                title = "Per year";
+                unit = "kwatth";
+                name = "year";
+              }
+              {
+                title = "Cost per year";
+                unit = "currencyEUR";
+                name = "year_cost";
+              }
+            ];
+            value = i: "Value #${lib.elemAt lib.upperChars i}";
+          in
+          gridPos:
+          fromExporter (
+            instant (panel {
+              type = "table";
+              title = "Devices";
+              description = "The measurements (tag device) within the time range. Per year: at the average draw.";
+              inherit gridPos;
+              targets = map (column: {
+                expr = measure "device_${column.name}";
+                legend = column.title;
+                format = "table";
+              }) columns;
+              transformations = [
+                {
+                  id = "merge";
+                  options = { };
+                }
+                {
+                  id = "organize";
+                  options = {
+                    excludeByName.Time = true;
+                    renameByName = {
+                      device = "Device";
+                    }
+                    // lib.listToAttrs (lib.imap0 (i: column: lib.nameValuePair (value i) column.title) columns);
+                    indexByName = {
+                      device = 0;
+                    }
+                    // lib.listToAttrs (lib.imap0 (i: _: lib.nameValuePair (value i) (i + 1)) columns);
+                  };
+                }
+              ];
+              overrides = map (column: {
+                matcher = {
+                  id = "byName";
+                  options = column.title;
+                };
+                properties = [
+                  {
+                    id = "unit";
+                    value = column.unit;
+                  }
+                  {
+                    id = "decimals";
+                    value = 2;
+                  }
+                ];
+              }) columns;
+              options.sortBy = [
+                {
+                  displayName = "Used";
+                  desc = true;
+                }
+              ];
+            })
+          );
 
         powerMeter =
           dashboard {
@@ -92,24 +221,26 @@
             refresh = "10s";
             panels = [
               (stat "Now" (at 0 0 6 4) "watt" "power_meter_watts")
-              (stat "Average" (at 6 0 6 4) "watt" average)
-              (stat "Lowest" (at 12 0 6 4) "watt" "min_over_time(power_meter_watts[$__range])")
-              (stat "Highest" (at 18 0 6 4) "watt" "max_over_time(power_meter_watts[$__range])")
-              (stat "Used" (at 0 4 6 4) "kwatth" kWh)
-              (stat "Cost" (at 6 4 6 4) "currencyEUR" "${kWh} * $price")
-              (stat "Per year at this average" (at 12 4 6 4) "kwatth" kWhPerYear)
-              (stat "Cost per year at this average" (at 18 4 6 4) "currencyEUR" "${kWhPerYear} * $price")
+              (total "Average" (at 6 0 6 4) "watt" "average")
+              (total "Lowest" (at 12 0 6 4) "watt" "lowest")
+              (total "Highest" (at 18 0 6 4) "watt" "highest")
+              (total "Used" (at 0 4 6 4) "kwatth" "used")
+              (total "Cost" (at 6 4 6 4) "currencyEUR" "cost")
+              (total "Per year at this average" (at 12 4 6 4) "kwatth" "year")
+              (total "Cost per year at this average" (at 18 4 6 4) "currencyEUR" "year_cost")
               (timeseries "Power" (at 0 8 24 11) "watt" [
                 {
-                  expr = "power_meter_watts";
+                  # Of a selected device, only its measurements.
+                  expr = "power_meter_watts and on() (${all} or on() (${device "start"} <= time() * 1000 and ${device "end"} > time() * 1000))";
                   legend = "power";
                 }
               ])
-              # The marked measurements; a click opens its time range, so the numbers above are that device's.
+              (devices (at 0 19 24 8))
+              # The annotations; a click opens its time range, so the numbers above are that measurement's.
               {
                 type = "annolist";
-                title = "Measurements (Ctrl+drag over the power graph to add one)";
-                gridPos = at 0 23 12 9;
+                title = "Measurements and prices (Ctrl+drag over the power graph: name + tag device, or 0.27 + tag price)";
+                gridPos = at 0 31 12 9;
                 options = {
                   onlyFromThisDashboard = true;
                   onlyInTimeRange = false;
@@ -126,7 +257,7 @@
               (panel {
                 type = "state-timeline";
                 title = "Switch";
-                gridPos = at 0 19 24 4;
+                gridPos = at 0 27 24 4;
                 targets = [
                   {
                     expr = "power_meter_relay_on";
@@ -149,10 +280,16 @@
                   }
                 ];
               })
-              (timeseries "Temperature at the switch" (at 12 23 12 9) "celsius" [
+              (timeseries "Temperature at the switch" (at 12 31 12 9) "celsius" [
                 {
                   expr = "power_meter_temperature_celsius";
                   legend = "temperature";
+                }
+              ])
+              (timeseries "Price per kWh" (at 0 40 24 6) "currencyEUR" [
+                {
+                  expr = price;
+                  legend = "price";
                 }
               ])
             ];
@@ -161,12 +298,47 @@
             templating.list = [
               {
                 name = "price";
-                label = "Price per kWh (€)";
+                label = "Price per kWh (€) where none is marked";
                 type = "textbox";
                 query = cfg.pricePerKWh;
                 current = {
                   text = cfg.pricePerKWh;
                   value = cfg.pricePerKWh;
+                };
+              }
+              # The time the dashboard was loaded, whatever its time range. Prometheus can't tell: Grafana has it evaluate
+              # variables at the end of the time range.
+              {
+                name = "now";
+                type = "query";
+                datasource = measurements;
+                query = {
+                  query = "query_result(now)";
+                  refId = "now";
+                };
+                regex = "/ ([0-9]+)/";
+                refresh = 1;
+                hide = 2;
+                skipUrlSync = true;
+              }
+              {
+                name = "device";
+                label = "Device";
+                type = "query";
+                datasource = prometheus;
+                query = {
+                  query = "query_result(power_meter_device_start @ $now)";
+                  refId = "device";
+                };
+                regex = ''/device="([^"]*)"/'';
+                refresh = 1;
+                sort = 1;
+                multi = true;
+                includeAll = true;
+                allValue = "()";
+                current = {
+                  text = "All";
+                  value = "$__all";
                 };
               }
             ];
@@ -191,11 +363,18 @@
           pricePerKWh = lib.mkOption {
             type = lib.types.str;
             default = "0.30";
-            description = "The dashboard's initial electricity price in euros per kWh, editable there.";
+            description = "The dashboard's initial electricity price in euros per kWh, editable there; ranges marked in Grafana have their own.";
           };
         };
 
         config = lib.mkIf (cfg.address != null) {
+          assertions = [
+            {
+              assertion = grafana.adminPasswordFile != null;
+              message = "monitoring-power-meter: set monitoring.server.grafana.adminPasswordFile, the annotations are read with it.";
+            }
+          ];
+
           services.prometheus = {
             exporters.json = {
               enable = true;
@@ -208,7 +387,7 @@
             scrapeConfigs = [
               {
                 job_name = "power-meter";
-                scrape_interval = "10s";
+                scrape_interval = "${toString scrapeInterval}s";
                 metrics_path = "/probe";
                 params = {
                   module = [ "mystrom" ];
@@ -217,6 +396,15 @@
                 static_configs = [
                   {
                     targets = [ "127.0.0.1:${toString exporter.port}" ];
+                    labels.instance = "power-meter";
+                  }
+                ];
+              }
+              {
+                job_name = "power-meter-marks";
+                static_configs = [
+                  {
+                    targets = [ "127.0.0.1:${toString marksPort}" ];
                     labels.instance = "power-meter";
                   }
                 ];
@@ -236,6 +424,34 @@
                 ${baseConfig} > "$RUNTIME_DIRECTORY/config.json"
             '';
           };
+
+          systemd.services.power-meter-exporter = {
+            description = "Metrics of the power meter's annotations in Grafana";
+            wantedBy = [ "multi-user.target" ];
+            environment = {
+              GRAFANA_URL = "http://127.0.0.1:${toString config.services.grafana.settings.server.http_port}";
+              PROMETHEUS_URL = "http://127.0.0.1:${toString config.services.prometheus.port}";
+              GRAFANA_PASSWORD_FILE = "%d/grafana";
+              DASHBOARD = "power-meter";
+              SCRAPE_INTERVAL = toString scrapeInterval;
+              PORT = toString marksPort;
+            };
+            serviceConfig = {
+              ExecStart = marksExporter;
+              LoadCredential = [ "grafana:${grafana.adminPasswordFile}" ];
+              DynamicUser = true;
+              Restart = "on-failure";
+              RestartSec = 10;
+            };
+          };
+
+          services.grafana.provision.datasources.settings.datasources = [
+            {
+              name = "Power meter";
+              inherit (measurements) type uid;
+              url = "http://127.0.0.1:${toString marksPort}";
+            }
+          ];
 
           monitoring.server.grafana.dashboards.power-meter = powerMeter;
         };

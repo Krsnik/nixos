@@ -5,8 +5,21 @@ The monitoring VM reads it every 10 s (`modules/system/modules/monitoring/server
 
 ## Mark a Measurement
 
-Hold Ctrl and drag over the "Power" graph, choose "Add annotation" and name the device.
-The oldest metrics are deleted once Prometheus reaches its size limit, annotations are not: write the result into the description.
+Hold Ctrl and drag over the "Power" graph, choose "Add annotation", enter the device's name as the description and add the tag `device`.
+Reload the dashboard after about a minute.
+
+- The table "Devices" adds up a device's measurements (the same name, upper and lower case matter) within the dashboard's time range. One that is only partly in it counts with that part.
+- Selecting one or more devices at the top limits the power graph and the numbers to its measurements.
+
+The oldest metrics are deleted once Prometheus reaches its size limit, and drop out of these numbers. Annotations are not deleted.
+
+## Set the Price for a Time Range
+
+The same way, with the price per kWh as the description (`0.27`) and the tag `price`.
+The costs use it for that range, and the panel "Price per kWh" shows what applies when.
+Edit or delete the annotation to change it.
+
+Everywhere else the price at the top of the dashboard applies. It is not saved; its initial value is `monitoring.server.powerMeter.pricePerKWh`.
 
 ## Set the API Token
 
