@@ -23,6 +23,7 @@ This flake contains the system configuration of my entire network.
 - [Secrets](docs/secrets.md)
 - [GPG](docs/gpg.md)
 - [Micro VMs](docs/microvms.md)
+- [Gateway](docs/gateway.md)
 - [VPN](docs/vpn.md)
 - [VPN Gateway](docs/vpn-gateway.md)
 - [Workstation](docs/workstation.md)
