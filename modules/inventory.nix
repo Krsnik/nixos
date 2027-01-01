@@ -86,6 +86,8 @@
         nvmeofNqn = "nqn.2011-06.com.truenas:uuid:279a2cf9-2aa8-4eb1-a87b-098c88f1ae29";
         sshHostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOXx5AGjXWhWhumjwUnwvkYjDtLZ8w12o02WTSJCaF3V";
       };
+      # A portable power meter (myStrom WiFi Switch v2 EU), read by the monitoring only.
+      power-meter.ip = "10.0.0.183";
       vps = {
         age = "age1w7ddx72ns0m4vxn7ufudtcl07ke6l9kalkly98pmcf52jj4ufvps9wyhll";
         hardware = "Gandi Cloud VPS";

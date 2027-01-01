@@ -15,6 +15,7 @@
         self.nixosModules.monitoring-grafana
         self.nixosModules.monitoring-graphite
         self.nixosModules.monitoring-truenas
+        self.nixosModules.monitoring-power-meter
       ];
 
       options.monitoring.server = {

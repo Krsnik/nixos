@@ -89,6 +89,11 @@
           "grafana/admin_password".owner = guest.users.users.grafana.name;
           # Read as a systemd credential, by root.
           "truenas/apiKey" = { };
+          # Typed into the switch's web interface once (docs/services/power-meter.md).
+          "power-meter/token" = {
+            random = true;
+            restartUnits = [ "prometheus-json-exporter.service" ];
+          };
           # The plain password of alerts@krsnik.at, read by Alertmanager as a systemd credential.
           "alerting/smtpPassword" = { };
           # From `just new-ntfy-users`.
@@ -166,6 +171,11 @@
 
             monitoring.server = {
               internet.resolvers.blocky = "${self.inventory.homebase.ip}:53";
+
+              powerMeter = {
+                address = self.inventory.power-meter.ip;
+                tokenFile = config.sops.secrets."power-meter/token".path;
+              };
 
               truenas = {
                 url = "wss://nas.${web.domain}/api/current";

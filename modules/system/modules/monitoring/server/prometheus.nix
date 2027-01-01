@@ -60,7 +60,8 @@
           rules.scrape = [
             {
               alert = "TargetDown";
-              expr = "up == 0";
+              # The power meter is unplugged whenever it moves.
+              expr = ''up{job!="power-meter"} == 0'';
               for = "5m";
               labels.severity = "critical";
               annotations.summary = "{{ $labels.instance }}: {{ $labels.job }} can't be scraped";
