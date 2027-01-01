@@ -516,7 +516,9 @@
                 api_url = "${cfg.oidc.issuer}/protocol/openid-connect/userinfo";
                 signout_redirect_url = "${cfg.oidc.issuer}/protocol/openid-connect/logout";
                 login_attribute_path = "preferred_username";
-                role_attribute_path = "'Admin'";
+                # A JMESPath literal. Grafana's INI parser strips the outer quotes,
+                # without them it looks up a claim named `Admin` and falls back to Viewer.
+                role_attribute_path = "\"'Admin'\"";
                 allow_assign_grafana_admin = true;
                 auto_login = true;
               };
