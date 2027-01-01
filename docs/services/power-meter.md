@@ -6,7 +6,7 @@ The monitoring VM reads it every 10 s (`modules/system/modules/monitoring/server
 ## Mark a Measurement
 
 Hold Ctrl and drag over the "Power" graph, choose "Add annotation" and name the device.
-Metrics are deleted after 90 days, annotations are not: write the result into the description.
+The oldest metrics are deleted once Prometheus reaches its size limit, annotations are not: write the result into the description.
 
 ## Set the API Token
 

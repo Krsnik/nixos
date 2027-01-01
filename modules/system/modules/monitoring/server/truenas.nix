@@ -45,6 +45,8 @@
           uid = "nas-storage";
           title = "NAS storage";
           from = "now-30d";
+          # As often as the exporter polls.
+          refresh = "5m";
           panels = [
             (panel {
               type = "stat";

@@ -81,16 +81,22 @@
       ];
     };
 
-    # A dashboard of `panels`, the last 7 days by default.
+    # A dashboard of `panels`, the last 7 days by default, reloading itself while it is open.
     dashboard =
       {
         uid,
         title,
         panels,
         from ? "now-7d",
+        refresh ? "1m",
       }:
       {
-        inherit uid title panels;
+        inherit
+          uid
+          title
+          panels
+          refresh
+          ;
         schemaVersion = 39;
         time = {
           inherit from;

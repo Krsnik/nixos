@@ -21,9 +21,12 @@
 
         services.prometheus = {
           enable = true;
-          retentionTime = cfg.retention.metrics;
           # Machines at another site push their internet probes (monitoring.internetProbe).
-          extraFlags = [ "--web.enable-remote-write-receiver" ];
+          extraFlags = [
+            "--web.enable-remote-write-receiver"
+            # Without a time limit next to it, only the size counts.
+            "--storage.tsdb.retention.size=${cfg.retention.metricsSize}"
+          ];
 
           globalConfig = {
             scrape_interval = "30s";

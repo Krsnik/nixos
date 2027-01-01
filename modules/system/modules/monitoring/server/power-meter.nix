@@ -88,6 +88,8 @@
             uid = "power-meter";
             title = "Power meter";
             from = "now-24h";
+            # As often as the switch is polled.
+            refresh = "10s";
             panels = [
               (stat "Now" (at 0 0 6 4) "watt" "power_meter_watts")
               (stat "Average" (at 6 0 6 4) "watt" average)
@@ -156,7 +158,6 @@
             ];
           }
           // {
-            refresh = "10s";
             templating.list = [
               {
                 name = "price";

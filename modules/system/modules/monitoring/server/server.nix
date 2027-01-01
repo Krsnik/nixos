@@ -27,10 +27,14 @@
         };
 
         retention = {
-          metrics = lib.mkOption {
+          metricsSize = lib.mkOption {
             type = lib.types.str;
-            default = "90d";
-            description = "How long Prometheus keeps metrics.";
+            default = "10GB";
+            example = "70GB";
+            description = ''
+              How much Prometheus keeps, however old; past it, the oldest metrics go first. Leave room on the volume:
+              compaction writes the new block before it deletes the old ones.
+            '';
           };
           logs = lib.mkOption {
             type = lib.types.str;

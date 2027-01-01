@@ -170,6 +170,9 @@
             };
 
             monitoring.server = {
+              # Of the volume's 98 GiB, shared with Loki and Grafana.
+              retention.metricsSize = "70GB";
+
               internet.resolvers.blocky = "${self.inventory.homebase.ip}:53";
 
               powerMeter = {
