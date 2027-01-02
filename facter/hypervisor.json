@@ -527,7 +527,7 @@
         "resources": [
           {
             "type": "phys_mem",
-            "range": 34359738368
+            "range": 42949672960
           }
         ]
       }
@@ -643,6 +643,28 @@
     "network_interface": [
       {
         "index": 33,
+        "attached_to": 0,
+        "class_list": [
+          "network_interface"
+        ],
+        "base_class": {
+          "hex": "0107",
+          "name": "Network Interface",
+          "value": 263
+        },
+        "sub_class": {
+          "hex": "0000",
+          "name": "Loopback",
+          "value": 0
+        },
+        "model": "Loopback network interface",
+        "sysfs_id": "/class/net/lo",
+        "unix_device_names": [
+          "lo"
+        ]
+      },
+      {
+        "index": 35,
         "attached_to": 23,
         "class_list": [
           "network_interface"
@@ -683,29 +705,7 @@
         ]
       },
       {
-        "index": 36,
-        "attached_to": 0,
-        "class_list": [
-          "network_interface"
-        ],
-        "base_class": {
-          "hex": "0107",
-          "name": "Network Interface",
-          "value": 263
-        },
-        "sub_class": {
-          "hex": "0000",
-          "name": "Loopback",
-          "value": 0
-        },
-        "model": "Loopback network interface",
-        "sysfs_id": "/class/net/lo",
-        "unix_device_names": [
-          "lo"
-        ]
-      },
-      {
-        "index": 50,
+        "index": 51,
         "attached_to": 20,
         "class_list": [
           "network_interface"
@@ -1516,7 +1516,7 @@
           "name": "Multi-bit",
           "value": 6
         },
-        "max_size": "0x2000000",
+        "max_size": "0x2800000",
         "error_handle": 65534,
         "slots": 1
       }
@@ -1533,7 +1533,7 @@
         "handle": 4865,
         "array_handle": 4096,
         "start_address": "0x100000000",
-        "end_address": "0x840000000",
+        "end_address": "0xa40000000",
         "part_width": 1
       }
     ],
@@ -1548,7 +1548,7 @@
         "error_handle": 65534,
         "width": 0,
         "ecc_bits": 0,
-        "size": 33554432,
+        "size": 41943040,
         "form_factor": {
           "hex": "0009",
           "name": "DIMM",
