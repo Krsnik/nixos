@@ -48,20 +48,6 @@
           asset = "logseq-journals-calendar-v0.11.1";
           hash = "sha256-dhpBnTnR0YDBMByx67lPL1WyZQRHOxX8BHt5hhmyJck=";
         };
-        logseq-kanban-plugin = {
-          repo = "benjypng/logseq-kanban-plugin";
-          version = "3.8.1";
-          asset = "logseq-kanban-plugin";
-          hash = "sha256-yvNyuNzt7I8Z9xMVcE2Y/73rE9X4zyv5e2mJMo/MJeQ=";
-          effect = true;
-        };
-        logseq-link-preview = {
-          repo = "pengx17/logseq-plugin-link-preview";
-          version = "2.3.0";
-          asset = "logseq-plugin-link-preview-2.3.0";
-          hash = "sha256-jb/diTY9wuenRQrOHe3d4udvuiIhxJotiKzi62xJ6co=";
-          effect = true;
-        };
         logseq-query-builder = {
           repo = "hdansou/logseq-query-builder";
           version = "1.1.0";
