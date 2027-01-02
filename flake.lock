@@ -99,12 +99,12 @@
         ]
       },
       "locked": {
-        "lastModified": 1798853202,
+        "lastModified": 1798854504,
         "lfs": true,
-        "narHash": "sha256-ugbd0eDzVwONQ4cKV4DUE4TtnLaN+ly8XquLaPhoPxU=",
+        "narHash": "sha256-1e0tR6gwkjMgrB8aux6CzkWcONPpHnraWEIhDTaOlyY=",
         "ref": "refs/heads/main",
-        "rev": "0ab3bb55feda8a2e3fbbaf6ad324ca42c026fad6",
-        "revCount": 31,
+        "rev": "48984c8f12d9e9ecc5b13dfe6f046ad589b48fbf",
+        "revCount": 32,
         "type": "git",
         "url": "https://git.krsnik.at/kristian/logseq-constellation"
       },
@@ -361,11 +361,11 @@
         "rfx-src": "rfx-src"
       },
       "locked": {
-        "lastModified": 1798744586,
-        "narHash": "sha256-syjGzcZk0D14C346pekPd1OF53ZwzR1+Xnll4f5by7A=",
+        "lastModified": 1798854475,
+        "narHash": "sha256-N9unGAeoIK3CClCBoBm/ez0u3HUs+XVh8vi72urylA8=",
         "ref": "refs/heads/main",
-        "rev": "19e4600d44ea2c4061158b0f4ab60c73bbbbe410",
-        "revCount": 20,
+        "rev": "42e1c70602d5d2b6ab0145ee97c0d0f62f178579",
+        "revCount": 23,
         "type": "git",
         "url": "https://git.krsnik.at/kristian/logseq-flake"
       },
