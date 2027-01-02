@@ -99,12 +99,12 @@
         ]
       },
       "locked": {
-        "lastModified": 1798770135,
+        "lastModified": 1798853202,
         "lfs": true,
-        "narHash": "sha256-L7vEsdrygtpl8pOddmS0+XEOAVVRIuhB0lPNND2Q1c8=",
+        "narHash": "sha256-ugbd0eDzVwONQ4cKV4DUE4TtnLaN+ly8XquLaPhoPxU=",
         "ref": "refs/heads/main",
-        "rev": "4c50eb6fc3af2566674d5bfe7a4d2f45ded6548d",
-        "revCount": 28,
+        "rev": "0ab3bb55feda8a2e3fbbaf6ad324ca42c026fad6",
+        "revCount": 31,
         "type": "git",
         "url": "https://git.krsnik.at/kristian/logseq-constellation"
       },
