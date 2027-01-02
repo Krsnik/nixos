@@ -6,7 +6,7 @@
     # homeStateVersion: the Home Manager release a workstation's home was created with; set as `home.stateVersion`
     # mac: the microvms' NIC (microvm-services.nix); the router's static DHCP lease maps it to ip.
     # syncthingId: the machine's Syncthing device ID (syncthing-mesh).
-    # tailnetIp: the address headscale gave the machine, where only the tailnet reaches it (monitoring of the vps).
+    # tailnetIp: the address headscale gave the machine, where only the tailnet reaches it (monitoring of the vps and the pc).
     # sshUser: who ssh logs in as (just remote), when not admin.
     # hardware: the machine's model, as its maker names it; the topology shows it (topology.nix).
     # age: the machine's sops identity (`ssh-to-age` of its ssh host key); who may read a sops file follows from which machines use it (lib.sopsConfig).
@@ -97,6 +97,7 @@
         stateVersion = "24.05";
       };
       pc = {
+        tailnetIp = "100.64.0.1";
         age = "age12h3xdypq5euzq58rv6fu0jw5kq9kmunkrx5f4gge0pscug8drdjs9th0a3";
         syncthingId = "GTKFGDU-Y3XMBLL-XSLMJDN-HJI47F6-LSU5FU2-CRVE3GY-RBCQOWW-H2YYKQE";
         stateVersion = "24.11";

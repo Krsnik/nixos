@@ -116,6 +116,7 @@
             self.nixosModules.pc-hardware-configuration
             self.nixosModules.pc-disko
             self.nixosModules.pc-gpu
+            self.nixosModules.pc-power
           ];
           extraSystemConfiguration = [
             self.nixosModules.secure-boot

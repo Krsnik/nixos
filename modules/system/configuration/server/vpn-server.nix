@@ -16,6 +16,7 @@ in
         db = config.services.headscale.settings.database.sqlite.path;
         # Only the hosts' range: a /8 would also swallow foreign 10.x networks a client sits in (hotspots, hotels).
         lan = "10.0.0.0/24";
+        pc = (self.lib.configOf "pc").monitoring;
       in
       {
         imports = [
@@ -117,6 +118,12 @@ in
                     action = "accept";
                     src = [ "tag:monitoring" ];
                     dst = [ "tag:vps:*" ];
+                  }
+                  # And the pc's power draw.
+                  {
+                    action = "accept";
+                    src = [ "tag:monitoring" ];
+                    dst = lib.mapAttrsToList (_: scrape: "${pc.address}:${toString scrape.port}") pc.scrape;
                   }
                   # The vps hands incoming mail to the mailserver at home: the one port behind which mail from the internet ends up there.
                   {

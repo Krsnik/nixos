@@ -38,6 +38,8 @@
             description = "The machine this one runs on; a microVM's hypervisor, a host itself.";
           };
 
+          mayBeOff = lib.mkEnableOption "not alerting when this machine can't be scraped, e.g. a PC that is switched off";
+
           serverEnabled = lib.mkOption {
             type = lib.types.bool;
             readOnly = true;

@@ -1,15 +1,15 @@
 # Power Meter
 
 A myStrom WiFi Switch v2 EU (`inventory.power-meter`), moved between devices to measure what they draw.
-The monitoring VM reads it every 10 s (`modules/system/modules/monitoring/server/power-meter.nix`); Grafana shows it in the dashboard "Power meter".
+The monitoring VM reads it every 10 s (`modules/system/modules/monitoring/server/power-meter.nix`); Grafana shows it in the dashboard ["Energy"](energy.md), section "Power meter".
 
 ## Mark a Measurement
 
-Hold Ctrl and drag over the "Power" graph, choose "Add annotation", enter the device's name as the description and add the tag `device`.
+Hold Ctrl and drag over the graph "Power at the meter", choose "Add annotation", enter the device's name as the description and add the tag `device`.
 Reload the dashboard after about a minute.
 
 - The table "Devices" adds up a device's measurements (the same name, upper and lower case matter) within the dashboard's time range. One that is only partly in it counts with that part.
-- Selecting one or more devices at the top limits the power graph and the numbers to its measurements.
+- Selecting one or more devices at the top limits the section to its measurements.
 
 The oldest metrics are deleted once Prometheus reaches its size limit, and drop out of these numbers. Annotations are not deleted.
 
@@ -17,6 +17,7 @@ The oldest metrics are deleted once Prometheus reaches its size limit, and drop 
 
 The same way, with the price per kWh as the description (`0.27`) and the tag `price`.
 The costs use it for that range, and the panel "Price per kWh" shows what applies when.
+It applies to every cost on the dashboard, not only to the power meter's.
 Edit or delete the annotation to change it.
 
 Everywhere else the price at the top of the dashboard applies. It is not saved; its initial value is `monitoring.server.powerMeter.pricePerKWh`.

@@ -204,6 +204,8 @@ in
               monitoring.server = {
                 machines = lib.mapAttrs (_: monitoring.machine) nodes;
                 internet.urls = [ ];
+                # Nothing answers there; the prices marked in Grafana and the Energy dashboard come with it.
+                powerMeter.address = "127.0.0.1";
                 alerting.watchdogUrlFile = "${pkgs.writeText "watchdog-url" "http://${nodes.client.networking.primaryIPAddress}:8080/watchdog"}";
                 grafana = {
                   domain = "grafana.test";
@@ -224,6 +226,9 @@ in
         };
 
         testScript = ''
+          import json
+          import shlex
+
           start_all()
 
           for unit in ["prometheus", "loki", "alertmanager", "grafana"]:
@@ -239,7 +244,7 @@ in
           with subtest("the rule groups of all machines load, each once"):
               server.succeed(
                   "curl -sf http://127.0.0.1:9090/api/v1/rules"
-                  " | jq -e '[.data.groups[].name] | sort == [\"node\", \"probes\", \"scrape\", \"watchdog\"]'"
+                  " | jq -e '[.data.groups[].name] | sort == [\"nas\", \"node\", \"probes\", \"scrape\", \"watchdog\"]'"
               )
               server.wait_until_succeeds(
                   "curl -sf http://127.0.0.1:3100/prometheus/api/v1/rules | jq -e '[.data.groups[].name] == [\"storage\"]'"
@@ -261,6 +266,37 @@ in
                   "curl -sf -u admin:test-password http://127.0.0.1:3000/api/dashboards/uid/overview"
                   " | jq -e '.dashboard.title == \"Overview\"'"
               )
+
+          with subtest("a price marked on the Energy dashboard applies to its time range only"):
+              energy = json.loads(server.wait_until_succeeds(
+                  "curl -sf -u admin:test-password http://127.0.0.1:3000/api/dashboards/uid/power-meter"
+              ))["dashboard"]
+              now = int(server.succeed("date +%s"))
+              mark = json.dumps({
+                  "dashboardUID": "power-meter",
+                  "time": (now - 3600) * 1000,
+                  "timeEnd": (now - 1800) * 1000,
+                  "tags": ["price"],
+                  "text": "0.5",
+              })
+              server.succeed(
+                  "curl -sf -u admin:test-password -H 'Content-Type: application/json'"
+                  f" -d '{mark}' http://127.0.0.1:3000/api/annotations"
+              )
+              server.wait_until_succeeds(
+                  "curl -sfG http://127.0.0.1:9090/api/v1/query --data-urlencode 'query=power_meter_price_per_kwh'"
+                  " | jq -e '.data.result[0].value[1] == \"0.5\"'"
+              )
+              now = int(server.succeed("date +%s"))
+              # 1 kW for an hour, half of it at 0.5 and the rest at the default 0.3.
+              price = next(p for p in energy["panels"] if p["title"] == "Price per kWh")["targets"][0]["expr"]
+              price = price.replace("$now", str(now)).replace("$price", "0.3")
+              cost = f"sum_over_time((vector(1) * on() group_left() {price})[1h:1m]) / 60"
+              result = json.loads(server.succeed(
+                  f"curl -sfG http://127.0.0.1:9090/api/v1/query --data-urlencode {shlex.quote('query=' + cost)}"
+              ))
+              value = float(result["data"]["result"][0]["value"][1])
+              assert abs(value - 0.4) < 0.02, value
         '';
       };
     };

@@ -62,6 +62,72 @@
     # The panel's queries as instant queries: one value at the end of the time range (or over it with $__range).
     instant = p: p // { targets = map (t: t // { instant = true; }) p.targets; };
 
+    # A table with a row per value of the label `key` and a column per query: `columns` are { title, unit, expr }.
+    table =
+      {
+        title,
+        description,
+        gridPos,
+        key,
+        keyTitle,
+        columns,
+        sortBy,
+      }:
+      let
+        value = i: "Value #${lib.elemAt lib.upperChars i}";
+      in
+      instant (panel {
+        type = "table";
+        inherit title description gridPos;
+        targets = map (column: {
+          inherit (column) expr;
+          legend = column.title;
+          format = "table";
+        }) columns;
+        transformations = [
+          {
+            id = "merge";
+            options = { };
+          }
+          {
+            id = "organize";
+            options = {
+              excludeByName.Time = true;
+              renameByName = {
+                ${key} = keyTitle;
+              }
+              // lib.listToAttrs (lib.imap0 (i: column: lib.nameValuePair (value i) column.title) columns);
+              indexByName = {
+                ${key} = 0;
+              }
+              // lib.listToAttrs (lib.imap0 (i: _: lib.nameValuePair (value i) (i + 1)) columns);
+            };
+          }
+        ];
+        overrides = map (column: {
+          matcher = {
+            id = "byName";
+            options = column.title;
+          };
+          properties = [
+            {
+              id = "unit";
+              value = column.unit;
+            }
+            {
+              id = "decimals";
+              value = 2;
+            }
+          ];
+        }) columns;
+        options.sortBy = [
+          {
+            displayName = sortBy;
+            desc = true;
+          }
+        ];
+      });
+
     # 0/1 shown as down/up.
     upDown = {
       mappings = [

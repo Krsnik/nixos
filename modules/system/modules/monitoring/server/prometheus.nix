@@ -13,6 +13,7 @@
         prometheus = config.services.prometheus;
         alertmanager = config.services.prometheus.alertmanager;
         blackbox = config.services.prometheus.exporters.blackbox;
+        mayBeOff = lib.attrNames (lib.filterAttrs (_: m: m.mayBeOff) cfg.machines);
       in
       {
         key = "monitoring-prometheus";
@@ -64,7 +65,7 @@
             {
               alert = "TargetDown";
               # The power meter is unplugged whenever it moves.
-              expr = ''up{job!="power-meter"} == 0'';
+              expr = ''up{job!="power-meter", instance!~"${lib.concatStringsSep "|" mayBeOff}"} == 0'';
               for = "5m";
               labels.severity = "critical";
               annotations.summary = "{{ $labels.instance }}: {{ $labels.job }} can't be scraped";

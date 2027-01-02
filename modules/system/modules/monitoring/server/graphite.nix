@@ -129,6 +129,17 @@
                 parts = n: "^${lib.concatStringsSep "\\." (lib.replicate n "([^.]+)")}$";
               in
               [
+                # Not Netdata's: the CPU's energy counter, pushed by a cron job on the NAS (docs/services/energy.md).
+                {
+                  match = "^[^.]+\\.([^.]+)\\.rapl\\.([^.]+)\\.energy_uj$";
+                  match_type = "regex";
+                  name = "rapl_energy_microjoules";
+                  labels = {
+                    instance = "\${1}";
+                    host = "\${1}";
+                    zone = "\${2}";
+                  };
+                }
                 # The NAS' VMs (cgroup_qemu_<id><name>), with the VM's name as a label rather than in the metric's name.
                 {
                   match = "^([^.]+)\\.([^.]+)\\.cgroup_qemu_[0-9]+([^.]+)\\.([^.]+)\\.([^.]+)$";

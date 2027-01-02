@@ -8,6 +8,7 @@
       inherit (config.monitoring)
         address
         host
+        mayBeOff
         scrape
         probes
         rules
